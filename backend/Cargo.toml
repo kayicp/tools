@@ -1,0 +1,20 @@
+[package]
+name = "backend"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+# rlib lets `cargo test` run the pure simulation natively. The wasm build still produces the cdylib.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+candid = "0.10"
+ic-cdk = "0.20"
+ic-cdk-timers = "1.0"
+ic-stable-structures = "0.7"
+
+[profile.release]
+# The simulation is a hot loop: favour speed over size. The recipe still runs ic-wasm shrink.
+opt-level = 3
+lto = true
+codegen-units = 1

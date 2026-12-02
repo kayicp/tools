@@ -10,7 +10,5 @@
 # environment variables
 .env
 
-# motoko
-.mops
-*.wasm
-
+# rust
+target/

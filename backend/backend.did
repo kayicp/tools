@@ -1,3 +1,52 @@
+type MetaView = record {
+  tick : nat64;
+  width : nat32;
+  height : nat32;
+  world_seed : nat64;
+  players : nat32;
+  tick_secs : nat32;
+  season : nat8;
+  keyframe_every : nat64;
+};
+
+type StatsView = record {
+  tick : nat64;
+  history_entries : nat64;
+  keyframes : nat64;
+  last_tick_instructions : nat64;
+  last_tick_changed : nat32;
+  owners_rle_bytes : nat32;
+};
+
+type Chunk = record { tick : nat64; data : blob };
+
+type DeltaPage = record { after : nat64; latest : nat64; items : vec blob };
+
+type LeaderRow = record { id : nat16; name : text; cells : nat32 };
+
+type MeView = record {
+  id : nat16;
+  name : text;
+  seeds : nat8;
+  pending : opt nat32;
+  steer : nat8;
+  cells : nat32;
+  next_tend_tick : nat64;
+};
+
+type JoinResult = variant { Ok : nat16; Err : text };
+type UnitResult = variant { Ok; Err : text };
+
 service : {
-  greet : (name : text) -> (text) query
+  meta : () -> (MetaView) query;
+  stats : () -> (StatsView) query;
+  terrain : () -> (blob) query;
+  owners_snapshot : () -> (Chunk) query;
+  deltas : (after_tick : nat64, max_bytes : nat32) -> (DeltaPage) query;
+  keyframe_before : (tick : nat64) -> (Chunk) query;
+  leaderboard : () -> (vec LeaderRow) query;
+  me : () -> (opt MeView) query;
+  join : (name : text) -> (JoinResult);
+  queue_seed : (x : nat32, y : nat32) -> (UnitResult);
+  tend : (dir : nat8) -> (UnitResult);
 }

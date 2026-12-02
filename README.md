@@ -6,7 +6,7 @@ This example demonstrates a full-stack app with a frontend and backend canister,
 
 This project consists of two canisters:
 
-- [backend](./backend/): a motoko canister with its [`backend.did`](./backend/backend.did) file.
+- [backend](./backend/): a rust canister with its [`backend.did`](./backend/backend.did) file.
 - [frontend](./frontend/): a svelte webapp deployed in an asset canister.
 
 ### Bindings Generation

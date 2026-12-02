@@ -1,40 +1,54 @@
-# ICP Motoko Recipe Example
+# ICP Rust Recipe Example
 
-This example demonstrates how to use the built-in `motoko` recipe type to build Motoko canisters.
+This example demonstrates how to use the built-in `rust` recipe type to build Rust canisters.
 
 ## Overview
 
-The `motoko` recipe type provides a streamlined way to build Motoko canisters using the Motoko compiler (`moc`). This is one of the built-in recipe types provided by ICP-CLI for common canister development workflows.
+The `rust` recipe type provides a streamlined way to build Rust canisters using Cargo with the WASM target. This is one of the built-in recipe types provided by ICP-CLI for common canister development workflows.
 
 ## Configuration
 
-The [`canister.yaml`](./canister.yaml) file configures a canister using the `motoko` recipe:
+The [`canister.yaml`](./canister.yaml) file configures a canister using the built-in `rust` recipe.
 
 ### Key Components
 
-- **`type: "@dfinity/motoko@<version>"`**: Uses the Motoko recipe type. See [available versions](https://github.com/dfinity/icp-cli-recipes/releases?q=motoko&expanded=true).
-- **`main`**: Specifies the main Motoko source file (defaults to `main.mo` if not provided)
+- **`type: "@dfinity/rust@<version>"`**: Uses the built-in Rust recipe type. See [available versions](https://github.com/dfinity/icp-cli-recipes/releases?q=rust&expanded=true).
+- **`package`**: Specifies the Cargo package name to build (required)
 
-## Source Code
+## Project Structure
 
-The [`src/main.mo`](./src/main.mo) file contains the Motoko canister implementation. This is the entry point that gets compiled by the `moc` compiler.
+- [`Cargo.toml`](./Cargo.toml): Cargo project configuration with WASM target setup
+- [`src/lib.rs`](./src/lib.rs): Rust canister implementation using ic-cdk
+- [`.gitignore`](./.gitignore): Git ignore rules for Rust projects
 
 ## How It Works
 
-1. ICP-CLI uses the built-in `motoko` recipe resolver. This depends on [mops](https://cli.mops.one/), the Motoko package manager.
-2. The recipe is expanded into build steps that:
-   - check if mops is installed
-   - use the correct motoko toolchain to build the canister
-3. Once the canister is built, it is ready for deployment
+1. ICP-CLI uses the built-in `rust` recipe resolver
+2. The resolver generates build steps that:
+   - Build the specified Cargo package with `--target wasm32-unknown-unknown --release`
+   - Move the resulting WASM file to the output path
+   - Inject metadata about the Cargo version used
+3. The canister is built and ready for deployment
 
 ## Prerequisites
 
-- Make sure you've followed the instructions to install [mops](https://cli.mops.one/) and
-that the mops toolchain has been initialized: `mops toolchain init`
+- Rust toolchain with WASM target support
+- Install via: <https://rustup.rs/>
+- Add WASM target: `rustup target add wasm32-unknown-unknown`
+
+## Build Process
+
+The recipe automatically:
+
+1. Compiles the Rust code to WASM using Cargo
+2. Extracts the WASM binary from the target directory
+3. Renames it to match ICP-CLI's expected output format
+4. Injects build metadata using ic-wasm
 
 ## Use Cases
 
-- Standard Motoko canister development
-- Simple build workflows for Motoko projects
-- Projects that don't require custom build logic
+- Standard Rust canister development
+- Projects using ic-cdk for Internet Computer development
+- Canisters that don't require custom build logic
+- Multi-package Rust workspaces
 
