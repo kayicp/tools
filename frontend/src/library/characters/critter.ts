@@ -1,0 +1,289 @@
+/**
+ * Generic cute-critter rig in the flat 3-tone style (docs/STYLE_GUIDE.md).
+ * A species is a small spec (look, ears, tail, muzzle, outfit); this file supplies the rest:
+ * head, eyes with lids, brows, 8 mouths, 9 expressions, idle life (breathing, blinking,
+ * ears, tail), squash, hop, arms, talk.
+ *
+ * Rig (names): root > shadow, body > tail feet torso outfit armL armR head
+ *              head > earL earR face... muzzle eyeL eyeR browL browR mouth extras
+ * Local space: origin = ground contact between the feet, y UP is NEGATIVE, ~570 tall.
+ * Use: const bun = makeBun(); scene.add(bun.root); in update(t): bun.apply({ expr: 'happy' }, t)
+ * apply() is a pure function of (state, t). Never keep animation state anywhere else.
+ */
+import { Item, clamp, circle, ellipse, g, lerp, organic, rect, shape, type Shape } from '../../engine';
+import { vol, type Tones } from '../style';
+
+export type Expr = 'neutral' | 'happy' | 'sad' | 'shocked' | 'angry' | 'smug' | 'scared' | 'thinking' | 'laughing';
+export const EXPRESSIONS: Expr[] = ['neutral', 'happy', 'laughing', 'sad', 'shocked', 'angry', 'smug', 'scared', 'thinking'];
+
+export interface Look {
+  body: Tones;
+  inner: Tones;
+  belly: string;
+  nose: Tones;
+}
+
+type MouthKey = 'smile' | 'open' | 'o' | 'frown' | 'grit' | 'smirk' | 'flat' | 'wobble';
+interface Face {
+  happyEyes: boolean;
+  mouth: MouthKey;
+  sweat: boolean;
+  tears: boolean;
+  red: boolean;
+  lid: number;
+  tilt: number;
+  pupil: number;
+  lookX: number;
+  lookY: number;
+  browLy: number;
+  browLr: number;
+  browRy: number;
+  browRr: number;
+  blush: number;
+  earRot: number;
+  mouthOpen: number;
+}
+const NUM = ['lid', 'tilt', 'pupil', 'lookX', 'lookY', 'browLy', 'browLr', 'browRy', 'browRr', 'blush', 'earRot', 'mouthOpen'] as const;
+const F = (o: Partial<Face>): Face => ({
+  happyEyes: false, mouth: 'smile', sweat: false, tears: false, red: false, lid: 0, tilt: 0, pupil: 1, lookX: 0, lookY: 0,
+  browLy: 0, browLr: 0, browRy: 0, browRr: 0, blush: 0.8, earRot: 0, mouthOpen: 0, ...o,
+});
+// browXr: degrees, positive = inner end DOWN (angry), negative = inner end UP (sad / worried)
+const FACES: Record<Expr, Face> = {
+  neutral: F({}),
+  happy: F({ mouth: 'open', mouthOpen: 0.55, browLy: -6, browRy: -6, blush: 1, earRot: -4 }),
+  laughing: F({ happyEyes: true, mouth: 'open', mouthOpen: 1, browLy: -10, browRy: -10, blush: 1, earRot: -6 }),
+  sad: F({ lid: 0.26, tilt: -14, pupil: 1.12, mouth: 'frown', browLy: 3, browRy: 3, browLr: -18, browRr: -18, blush: 0.45, tears: true, earRot: 26 }),
+  shocked: F({ pupil: 0.55, mouth: 'o', browLy: -22, browRy: -22, blush: 0.25, earRot: -10 }),
+  angry: F({ lid: 0.36, tilt: 20, pupil: 0.9, mouth: 'grit', browLy: 10, browRy: 10, browLr: 22, browRr: 22, blush: 1, red: true, earRot: 6 }),
+  smug: F({ lid: 0.5, lookX: -0.3, mouth: 'smirk', browLy: -10, browLr: -6, browRy: 6, browRr: 8, blush: 0.5 }),
+  scared: F({ pupil: 0.5, mouth: 'wobble', browLy: -14, browRy: -14, browLr: -18, browRr: -18, blush: 0.15, sweat: true, earRot: 14 }),
+  thinking: F({ lid: 0.12, lookX: 0.55, lookY: -0.6, mouth: 'flat', browLy: -14, browRy: 4, browRr: 6, blush: 0.6 }),
+};
+function mixFace(a: Face, b: Face, k: number): Face {
+  const out: Face = { ...(k < 0.5 ? a : b) };
+  for (const key of NUM) out[key] = lerp(a[key], b[key], k);
+  return out;
+}
+
+export interface CritterSpec {
+  id: string;
+  look: Look;
+  head: { rx: number; ry: number };
+  eyeY: number;
+  mouthY: number;
+  earX: number;
+  earY: number;
+  earBase: number;
+  /** Extra eyelid closure always applied. A sly character has some. */
+  baseLid: number;
+  tailPos: [number, number];
+  tailWiggle: number;
+  makeEar(l: Look, side: -1 | 1): Item;
+  makeTail(l: Look): Item;
+  makeMuzzle(l: Look): Item;
+  /** Return a group in TORSO-CENTER coordinates, clipped to clipD (the torso silhouette). */
+  makeOutfit(l: Look, clipD: string): Item;
+}
+
+export interface CharState {
+  expr: Expr;
+  blendTo: Expr | null;
+  blend: number;
+  lookX: number;
+  lookY: number;
+  /** 0..1 how much the mouth is talking (flaps open and closed). */
+  talk: number;
+  lean: number;
+  squash: number;
+  hop: number;
+  /** Degrees to RAISE each arm outward/upward. 0 = hanging. 90 = out sideways. 170 = straight up. */
+  armL: number;
+  armR: number;
+  /** -1 = automatic blinking, 0..1 = forced closure. */
+  blink: number;
+}
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1 };
+
+export interface Character {
+  id: string;
+  root: Item;
+  apply(state: Partial<CharState>, t: number): void;
+}
+
+const INK = '#42200f';
+const MOUTH_DARK = '#4a1a22';
+const TONGUE = '#ff8fa8';
+
+interface EyeParts { root: Item; open: Item; arc: Item; irisG: Item; pupil: Item; lidRot: Item; lid: Item }
+function makeEye(side: 1 | -1, lidColor: string, seed: number): EyeParts {
+  const EX = 38, EY = 47;
+  const sclera = shape(organic(EX, EY, seed, 0.02), { fill: '#ffffff' });
+  const pupil = g({}, [
+    shape(organic(31, 40, seed + 1, 0.02), { fill: '#4a2314' }),
+    shape(organic(21, 14, seed + 2, 0.04), { x: 2, y: 17, fill: '#8c4e26' }),
+  ]);
+  const irisG = g({}, [pupil, shape(organic(9.5, 10.5, seed + 3, 0.03), { x: -10, y: -15, fill: '#ffffff' })]);
+  const lid = g({}, [shape(rect(-80, -160, 160, 160), { fill: lidColor }), shape(rect(-80, -3, 160, 6), { fill: INK })]);
+  const lidRot = g({}, [lid]);
+  const clipG = g({ clip: ellipse(0, 0, EX, EY) }, [irisG, lidRot]);
+  const open = g({}, [sclera, clipG]);
+  const arc = shape('M-31 12Q0 -34 31 12', { fill: null, stroke: { color: INK, width: 13 }, visible: false });
+  return { root: g({ x: side * 62 }, [open, arc]), open, arc, irisG, pupil, lidRot, lid };
+}
+
+function makeMouths(): Record<MouthKey, Item> {
+  const stroke = { color: INK, width: 8 };
+  const openShape = 'M-30 -2Q0 8 30 -2Q28 44 0 50Q-28 44 -30 -2z';
+  return {
+    smile: shape('M-26 0Q0 30 26 0', { fill: null, stroke }),
+    open: g({ originY: -2 }, [
+      g({ clip: openShape }, [shape(openShape, { fill: MOUTH_DARK }), shape(organic(19, 13, 5, 0.06), { y: 40, fill: TONGUE })]),
+    ]),
+    o: g({}, [shape(organic(15, 20, 6, 0.05), { y: 12, fill: MOUTH_DARK }), shape(organic(8, 6, 7, 0.05), { y: 22, fill: TONGUE })]),
+    frown: shape('M-24 18Q0 -10 24 18', { fill: null, stroke }),
+    grit: g({}, [
+      shape('M-30 0Q0 -12 30 0L26 22Q0 30 -26 22z', { fill: MOUTH_DARK }),
+      shape('M-25 2Q0 -7 25 2L22 13Q0 19 -22 13z', { fill: '#ffffff' }),
+    ]),
+    smirk: shape('M-26 8Q6 28 30 -8', { fill: null, stroke }),
+    flat: shape('M-20 8L20 4', { fill: null, stroke }),
+    wobble: shape('M-28 10Q-14 -6 0 10Q14 26 28 10', { fill: null, stroke }),
+  };
+}
+
+export function makeCritter(spec: CritterSpec, seed = 0): Character {
+  const L = spec.look;
+  const { rx, ry } = spec.head;
+  const s0 = Math.round(seed * 10) + 100;
+  const torsoD = organic(96, 92, s0 + 1, 0.04);
+
+  // ---- head ----
+  const earL = spec.makeEar(L, -1).set({ x: -spec.earX, y: spec.earY });
+  const earR = spec.makeEar(L, 1).set({ x: spec.earX, y: spec.earY });
+  const eyeL = makeEye(-1, L.body.base, s0 + 10);
+  const eyeR = makeEye(1, L.body.base, s0 + 20);
+  eyeL.root.y = spec.eyeY;
+  eyeR.root.y = spec.eyeY;
+  const brow = (side: -1 | 1): Shape =>
+    shape('M-26 6Q0 -12 26 6', { x: side * 62, y: spec.eyeY - 76, fill: null, stroke: { color: INK, width: 12 } });
+  const browL = brow(-1);
+  const browR = brow(1);
+  const mouths = makeMouths();
+  const mouth = g({ y: spec.mouthY }, Object.values(mouths));
+  const blushL = shape(organic(31, 20, s0 + 30, 0.07), { x: -106, y: spec.eyeY + 38, fill: '#ff8fb0' });
+  const blushR = shape(organic(31, 20, s0 + 31, 0.07), { x: 106, y: spec.eyeY + 38, fill: '#ff8fb0' });
+  const sweat = g({ x: rx * 0.74, y: -ry * 0.5 }, [
+    shape('M0 -32Q24 4 0 26Q-24 4 0 -32z', { fill: '#5bbcf0' }),
+    shape('M-2 -24Q16 2 -1 19Q-16 2 -2 -24z', { fill: '#9be0ff' }),
+    shape(circle(-6, 5, 4.5), { fill: '#ffffff' }),
+  ]);
+  const tear = (side: -1 | 1): Shape =>
+    shape('M0 -13Q11 4 0 13Q-11 4 0 -13z', { x: side * 72, y: spec.eyeY + 46, fill: '#8fdcff' });
+  const tearL = tear(-1);
+  const tearR = tear(1);
+  const head = g({ name: 'head', x: 0, y: -175, originY: 110 }, [
+    earL, earR,
+    vol(rx, ry, L.body, { seed: s0 + 2, wobble: 0.03 }),
+    blushL, blushR,
+    spec.makeMuzzle(L),
+    eyeL.root, eyeR.root, browL, browR,
+    mouth, sweat, tearL, tearR,
+  ]);
+
+  // ---- body ----
+  const arm = (side: -1 | 1): Item =>
+    g({ x: side * 88, y: -160 }, [vol(25, 56, L.body, { y: 48, seed: s0 + 40 + side, light: false })]);
+  const armL = arm(-1);
+  const armR = arm(1);
+  const foot = (side: -1 | 1): Item => vol(52, 27, L.body, { x: side * 54, y: -12, seed: s0 + 50 + side, light: false });
+  const tail = spec.makeTail(L).set({ x: spec.tailPos[0], y: spec.tailPos[1] });
+  const torso = vol(96, 92, L.body, { y: -105, d: torsoD, seed: s0 + 3, light: false });
+  const belly = shape(organic(56, 62, s0 + 4, 0.05), { x: 2, y: -92, fill: L.belly });
+  const outfit = spec.makeOutfit(L, torsoD).set({ y: -105 });
+  const body = g({ name: 'body' }, [tail, foot(-1), foot(1), torso, belly, outfit, armL, armR, head]);
+  const shadow = shape(organic(135, 27, s0 + 5, 0.05), { y: 8, fill: '#2f7d1c', opacity: 0.4 });
+  const baseOrder = [...body.children];
+  const root = g({ name: spec.id }, [shadow, body]);
+
+  const poseEye = (e: EyeParts, side: -1 | 1, f: Face, blink: number): void => {
+    e.open.visible = !f.happyEyes;
+    e.arc.visible = f.happyEyes;
+    e.root.scaleY = 1 - blink * 0.92;
+    e.irisG.x = f.lookX * 7;
+    e.irisG.y = f.lookY * 8;
+    e.pupil.scale = f.pupil;
+    e.lidRot.rotation = -side * f.tilt;
+    e.lid.y = -47 + clamp(f.lid + spec.baseLid) * 94;
+  };
+
+  return {
+    id: spec.id,
+    root,
+    apply(state, t) {
+      const s: CharState = { ...DEFAULT_STATE, ...state };
+      const fa = FACES[s.expr];
+      const f = mixFace(fa, s.blendTo ? FACES[s.blendTo] : fa, clamp(s.blend));
+      // state.lookX/lookY (-1..1) add to the face's own gaze, so a character can look at someone.
+      f.lookX = clamp(f.lookX + s.lookX, -1, 1);
+      f.lookY = clamp(f.lookY + s.lookY, -1, 1);
+      const ph = t * 2.6 + seed;
+
+      body.scaleX = 1 + 0.012 * Math.sin(ph + 1) + 0.14 * s.squash;
+      body.scaleY = 1 + 0.018 * Math.sin(ph) - 0.2 * s.squash;
+      body.y = -s.hop;
+      body.rotation = s.lean + Math.sin(t * 1.3 + seed) * 0.6;
+      shadow.scale = 1 - clamp(s.hop / 400) * 0.4;
+      shadow.opacity = 0.4 * (1 - clamp(s.hop / 400) * 0.5);
+
+      head.rotation = Math.sin(t * 1.7 + seed) * 1.2 + s.lookX * 3 - s.lean * 0.4;
+      head.y = -175 + Math.sin(ph - 0.5) * 2;
+
+      armL.rotation = 12 + s.armL + Math.sin(ph + 1) * 2;
+      armR.rotation = -(12 + s.armR) - Math.sin(ph + 1) * 2;
+      // a raised arm must draw in FRONT of the head
+      const front = baseOrder.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50));
+      body.children.length = 0;
+      body.children.push(...baseOrder.filter((it) => !front.includes(it)), ...front);
+
+      const earOut = spec.earBase + f.earRot + Math.sin(ph - 1) * 1.6;
+      earL.rotation = -earOut;
+      earR.rotation = earOut;
+      tail.rotation = Math.sin(t * 3 + seed) * spec.tailWiggle;
+
+      const bp = (t + seed * 1.9) % 3.6;
+      const autoBlink = bp < 0.16 ? Math.sin((bp / 0.16) * Math.PI) : 0;
+      const blink = s.blink >= 0 ? s.blink : autoBlink;
+      poseEye(eyeL, -1, f, blink);
+      poseEye(eyeR, 1, f, blink);
+
+      browL.y = spec.eyeY - 76 + f.browLy;
+      browR.y = spec.eyeY - 76 + f.browRy;
+      browL.rotation = f.browLr;
+      browR.rotation = -f.browRr;
+
+      let key: MouthKey = f.mouth;
+      let openAmt = f.mouthOpen;
+      if (s.talk > 0) {
+        key = 'open';
+        openAmt = s.talk * clamp(0.35 + 0.5 * Math.sin(t * 14 + seed) + 0.25 * Math.sin(t * 23), 0, 1);
+      }
+      for (const k of Object.keys(mouths) as MouthKey[]) mouths[k].visible = k === key;
+      mouths.open.scaleY = 0.2 + 0.8 * openAmt;
+
+      const blushColor = f.red ? '#ff5a4a' : '#ff8fb0';
+      blushL.fill = blushColor;
+      blushR.fill = blushColor;
+      blushL.opacity = clamp(f.blush);
+      blushR.opacity = clamp(f.blush);
+      sweat.visible = f.sweat;
+      sweat.y = -ry * 0.5 + Math.sin(t * 5) * 3;
+      for (const [tr, side] of [[tearL, 0], [tearR, 1]] as const) {
+        tr.visible = f.tears;
+        const p = (t * 0.9 + side * 0.4) % 1;
+        tr.y = spec.eyeY + 42 + p * 46;
+        tr.opacity = 1 - p;
+      }
+    },
+  };
+}

@@ -86,7 +86,3 @@ Before writing ICP code for a task, fetch the matching skill's SKILL.md
 Skills are authoritative — prefer them over general knowledge.
 How skills are managed here, and why: https://github.com/dfinity/icp-cli-templates/blob/main/AGENT_SKILLS.md
 <!-- ic-skills:managed:end -->
-
-## Project handoff (read first)
-
-This project ("Lichen", a slow persistent world on one ICP canister) is built across many AI sessions that have no memory of each other. Start with [HANDOFF.md](HANDOFF.md): it holds the resume protocol, current status, and NEXT ACTION. Task board: `docs/TASKS.md`. Log: `docs/LOG.md`. Verify everything with `bash scripts/verify.sh`. Never mark something verified unless you ran it.

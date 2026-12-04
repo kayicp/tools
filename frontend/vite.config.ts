@@ -1,15 +1,15 @@
 import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
+import react from "@vitejs/plugin-react";
 import { icpBindgen } from "@icp-sdk/bindgen/plugins/vite";
 import { execSync } from "child_process";
 
 
 export default defineConfig(({ command }) => {
   const plugins = [
-    svelte(),
+    react(),
     icpBindgen({
       didFile: "../backend/backend.did",
-      outDir: "./src/bindings",
+      outDir: "./src/backend/api",
     }),
   ];
 
@@ -18,7 +18,7 @@ export default defineConfig(({ command }) => {
     return { plugins };
   }
 
-  // If we're running the local npm server, we're going
+  // If we're running the local local npm server, we're going
   // to lookup the local network's root key and the relevant
   // canister ids
   const environment = process.env.ICP_ENVIRONMENT || "local";
@@ -63,7 +63,7 @@ export default defineConfig(({ command }) => {
 
   return {
     plugins,
-    server,
+    server
   };
 
 });
