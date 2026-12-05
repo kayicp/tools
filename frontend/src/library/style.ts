@@ -63,10 +63,10 @@ export interface VolOpts {
 export function vol(rx: number, ry: number, t: Tones, o: VolOpts = {}): Item {
   const seed = o.seed ?? 1;
   const wob = o.wobble ?? 0.045;
-  const inset = o.inset ?? 0.91;
+  const inset = o.inset ?? 0.84;
   const parts: Item[] = [
     shape(o.d ?? organic(rx, ry, seed, wob), { fill: t.dark }),
-    shape(organic(rx * inset, ry * (inset - 0.01), seed + 7, wob), { x: -rx * 0.035, y: -ry * 0.075, fill: t.base }),
+    shape(organic(rx * inset, ry * (inset - 0.01), seed + 7, wob), { x: -rx * 0.045, y: -ry * 0.09, fill: t.base }),
   ];
   if (o.light !== false) {
     const L =

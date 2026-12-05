@@ -1,0 +1,119 @@
+/**
+ * THE REGISTRY: the one place that lists every prop, background, effect, character, camera move and transition.
+ * The director (director.ts) reads these lists, so a thing listed here works in script direction words
+ * AND shows up in the Studio's "Direction words" help by itself.
+ *
+ * Add a thing: build it in its own file (follow the contract in docs/TASKS.md), then add ONE line below
+ * (look for "ADD HERE"). Never edit director.ts to add a thing.
+ * Everything here is generic. No story names, ever.
+ */
+import { H, W, type Component, type Item } from '../engine';
+import { makeMeadow } from './backgrounds/meadow';
+import { makeBun } from './characters/bun';
+import type { Character } from './characters/critter';
+import { makeRat } from './characters/rat';
+import { CAM_MOVES } from './cameras';
+import { FX_KIT } from './effects';
+import { TRANS_KIT } from './transitions';
+import { PROP_KIT, type PropDef } from './props';
+
+export type { PropDef } from './props';
+
+/* ---------- Contract types (same shapes as docs/TASKS.md "The contract") ---------- */
+
+export type Mood = 'day' | 'sunset' | 'night';
+
+export interface BackgroundDef {
+  id: string;
+  /** Moods this background really has. Missing = day only. The director warns about other moods. */
+  moods?: Mood[];
+  make(o?: { mood?: Mood; seed?: number }): Component;
+}
+
+export interface FxDef {
+  id: string;
+  /** Seconds it plays. */
+  dur: number;
+  /**
+   * 'local' (default): drawn around (0,0). The director moves it to the `@slot` (default: center), at face height.
+   * 'screen': covers the whole 1080x1920 stage and is drawn where it is (confetti, flash, vignette, rain...).
+   */
+  area?: 'local' | 'screen';
+  /** update(s): s = seconds since the effect started, 0 up to dur. Must be a pure function of s. */
+  make(o: { seed: number; scale?: number }): { root: Item; update(s: number): void };
+}
+
+export interface CharacterDef {
+  id: string;
+  make(o?: { seed?: number; palette?: string }): Character;
+}
+
+/** Camera pose. x,y = the world point at the screen center. offX/offY = screen-space shake. Same fields as engine/camera.ts. */
+export interface CamPose {
+  x: number;
+  y: number;
+  zoom: number;
+  rotation: number;
+  offX: number;
+  offY: number;
+}
+
+export interface CamDef {
+  id: string;
+  /** Seconds the move takes. */
+  dur: number;
+  /**
+   * Pose `s` seconds after the move started, given the pose it started from.
+   * For s >= dur return the pose the camera STAYS in (a push-in stays zoomed; a shake or punch returns `from`).
+   * Pure function. `arg` = text after the colon, like "bun" in cam:follow:bun. `target` = where that character stands (design px), if arg names one.
+   */
+  pose(s: number, from: CamPose, o: { arg?: string; target?: { x: number; y: number } }): CamPose;
+}
+
+export interface TransDef {
+  id: string;
+  /** Seconds. A `set:` on the same line swaps the background at the midpoint (dur / 2). */
+  dur: number;
+  /** Covers the whole stage, drawn above everything except captions. update(s): s = seconds since the start, 0 up to dur. */
+  make(o: { seed: number }): { root: Item; update(s: number): void };
+}
+
+/* ---------- Registries ---------- */
+
+const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((d) => [d.id, d]));
+
+/** Props (T4). New props go into PROP_KIT in props/index.ts. */
+export const PROPS: Record<string, PropDef> = byId(PROP_KIT);
+
+/** Backgrounds (T5). */
+export const BACKGROUNDS: Record<string, BackgroundDef> = byId<BackgroundDef>([
+  { id: 'meadow', make: (o) => makeMeadow({ seed: o?.seed }) },
+  // ADD HERE: backgrounds
+]);
+
+/** Effects (T7). */
+export const FX: Record<string, FxDef> = byId<FxDef>([
+  ...FX_KIT, // library/effects.ts
+  // ADD HERE: effects
+]);
+
+/** Characters (T6). */
+export const CHARACTERS: Record<string, CharacterDef> = byId<CharacterDef>([
+  { id: 'bun', make: (o) => makeBun({ seed: o?.seed }) },
+  { id: 'rat', make: (o) => makeRat({ seed: o?.seed }) },
+  // ADD HERE: characters
+]);
+
+/** Camera moves (T8). */
+export const CAMS: Record<string, CamDef> = byId<CamDef>([
+  ...CAM_MOVES, // library/cameras.ts
+  // ADD HERE: camera moves (or add them inside cameras.ts)
+]);
+
+/** Transitions (T9). */
+export const TRANSITIONS: Record<string, TransDef> = byId<TransDef>([
+  ...TRANS_KIT, // library/transitions.ts
+  // ADD HERE: transitions (or add them inside transitions.ts)
+]);
+
+export const CAM_REST: CamPose = { x: W / 2, y: H / 2, zoom: 1, rotation: 0, offX: 0, offY: 0 };

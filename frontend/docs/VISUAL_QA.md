@@ -52,6 +52,47 @@ Note (session 2): `scene.ts` now imports a type from `audio/sfx.ts`, so copy `sr
 
 The Studio's "Save cover PNG" button saves the current frame at 1080x1920. Ask the human to upload frames. Claude can read images.
 
+## Method D: only file tools on the human's machine, sandbox with Chromium (worked in session 7)
+
+You cannot run anything on the human's machine, but your sandbox can render. Cost: reading and re-writing about 55 KB of source. Worth it for any visual change.
+1. Read the files you need with the file tools, write them into /home/claude/p/src with bash heredocs. Skip what a render does not need: `safe.ts captions.ts player.ts exporter.ts fonts.ts captionfile.ts camera.ts`, `audio/*`, `scenes/demo.ts`, `scenes/cast.ts`. `script.ts` only needs the `Beat` type.
+2. Replace what you skipped with tiny stubs so imports resolve: `engine/captions.ts` = `export interface Cue { start: number; end: number; text: string }`; `engine/audio/sfx.ts` = the `SFX_NAMES` list (copy it from the real file), `SfxName`, `SfxCue`. Trim `engine/index.ts` to export only what exists. Use a `scenes/index.ts` that lists only `duo`.
+3. tsconfig as in method A. `tsc -p .` must pass. Remember this typechecks YOUR COPY: tell the human to run `npm run typecheck` on the real project.
+4. Harness that takes a direction string, so one scene shows any move or face:
+```ts
+import { Renderer } from './src/engine';
+import { duo } from './src/library/scenes/duo';
+const w = window as unknown as { shot: (dir: string, t: number, s: number) => string };
+w.shot = (dir, t, s) => {
+  const inst = duo.build();
+  inst.setBeats?.(dir ? [{ line: 1, start: 0, end: 1.5, dir }] : []);
+  const r = new Renderer(s);
+  r.draw(inst, t);
+  return r.canvas.toDataURL('image/png');
+};
+```
+5. Bundle: `/opt/npm-tools/node_modules/.bin/esbuild harness.ts --bundle --format=iife --outfile=out/h.js`. Render with Playwright from node: `export NODE_PATH=/opt/npm-tools/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`, launch chromium, `setContent`, `addScriptTag({path:'out/h.js'})`, then `page.evaluate(([d,t,s]) => window.shot(d,t,s), [dir, t, scale])` per frame and write the PNG from the data URL.
+6. Tile with PIL (installed). Crop each frame to the characters (at scale 0.35: x 0..378, y 95..385) and paste 3 columns (3 moments) by N rows (one move per row). Look at it with the image viewer. Zoom in (scale 0.8, crop one character) for anything that looks off.
+Times to use for a move of length `dur`: 0.2, 0.5, 0.8 times `dur`. Move lengths are in `library/actions.ts`.
+Gotchas: `mkdir -p a/{b,c}` makes a folder literally named `{b,c}` in /bin/sh. Check `ls` after writing; a failed write only shows up as a later typecheck error. The leftover folder from an older session may contain stale files: delete them.
+
+## Method E: new standalone art with only file tools (worked in session 8)
+
+Cheaper than D when your new code only needs `g`, `shape`, `text`, `organic` and `style.ts` (props, backgrounds, effects).
+1. In the sandbox, write a SHORT engine stand-in (same public types as `item.ts`, only the drawing you need), plus real copies of `math.ts` `rng`, `shapes.ts` `organic`/`smooth`, and `library/style.ts`.
+2. Develop and render your new files there (`tsc`, `esbuild`, Playwright are on the PATH or in /opt/npm-tools). Fredoka: `npm i @fontsource/fredoka`, embed the woff2 as a data URL.
+3. Write the finished files to the project, then compare byte sizes: `get_file_info` on the project file vs `stat -c %s` on yours. A mismatch means a copying error.
+4. Tell the human to run `npm run typecheck`: the stand-in is not the real engine.
+
+## Method F: GitHub clone + only the newer files (worked in session 11; cheapest)
+
+The project is on GitHub (kayicp/tools, folder `frontend`). The pushed copy may be OLDER than the human's disk, so never write from it blindly.
+1. Clone it read-only into the sandbox, copy `frontend/` to a scratch folder, `npm ci`.
+2. Find what changed: compare `list_directory_with_sizes` on the human's folders with local sizes (1 KB = 1024 bytes). In S11 the engine was identical.
+3. Read only the changed files you need, write them into the scratch copy, and check byte sizes with `get_file_info`. Stub what you do not need (e.g. `props/index.ts` with an empty `PROP_KIT`).
+4. `npx tsc -p tsconfig.studio.json`, then bundle a small harness (`npx esbuild`) and render with Playwright. Say what you stubbed.
+Tip: use a magenta `background` and count magenta pixels to catch empty edges.
+
 ## What to look at
 
 - cast-sheet at times 0.7, 1.5, 2.9, 4.3, 5.7, 7.1, 8.5, 9.9, 11.3 = the 9 expressions.

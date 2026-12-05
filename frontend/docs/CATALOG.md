@@ -1,53 +1,36 @@
-# CATALOG: what visuals exist
+# CATALOG: what exists (generic, story-free)
 
-The story AI may ONLY use ids from this file. Missing something? Put it in `requests`.
-Status: PLANNED = will be built to match this description. BUILT = exists in `src/library`.
-Builders: change PLANNED to BUILT when done, and add anything new you create.
+Updated: session 11. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
+The Studio's "Direction words" box is generated from the code and is the truth for words; this file is the human-friendly list. Builders: when you finish something, move it to BUILT here.
 
-Code exists, awaiting the human's approval (so still PLANNED): `bun`, `rat`, all expressions, `coin`, `meadow-day`. Everything else is PLANNED v1.
+## Characters
+BUILT: `bun` (white bunny, blue overalls), `rat` (lavender rat, green vest). One rig (`library/characters/critter.ts`).
+PLANNED (T6): cat pig fox dog bear frog mouse chick sheep, palette variants, accessories (hat glasses scarf bow-tie crown cape backpack).
 
-## Characters (id: description)
-- `bun` PLANNED: white bunny, blue overalls, curious and kind. Bouncy mover.
-- `rat` PLANNED: lavender rat, smug schemer. Smooth, sneaky mover.
+## Faces (all characters)
+BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk` (mouth flaps).
 
-## Expressions (every character supports all of these)
-`neutral` `happy` `sad` `shocked` `angry` `smug` `scared` `thinking` `laughing`
+## Moves (typed in a script row's Direction box after a character name)
+BUILT: hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left enter-slide-right exit-slide-left exit-slide-right
+PLANNED: walk:<slot> run:<slot> sneak:<slot> (T2) | hold:<prop> give:<char> toss:<char> drop show point:<slot> (T3) | turn:left|right|front|back peek:<slot> (T10)
 
-## Character actions (`do`)
-In the Studio these are typed as words in a script row's Direction box (see HANDOFF, Session 3). Status:
-BUILT (src/library/actions.ts): `hop` `jump` `wave` `nod` `shake-head` `shrug` `cheer` `panic` `spin` `fall-over` `enter-bounce` `enter-slide-left` `enter-slide-right` `exit-slide-left` `exit-slide-right`, and `talk` (director).
-NOT BUILT: `walk-to:<slot>` `point:<slot>` `hold:<prop id>` (need slots and props).
-Awaiting the human's visual approval, so still listed as planned in the brief spec.
-Entrances and exits: `enter-bounce` `enter-slide-left` `enter-slide-right` `exit-slide-left` `exit-slide-right`
-Movement: `hop` `jump` `walk-to:<slot>` `spin` `fall-over`
-Gestures: `wave` `nod` `shake-head` `shrug` `point:<slot>` `cheer` `panic`
-Speaking: `talk` (mouth moves; use while the character is the one speaking)
-Items: `hold:<prop id>`
+## Sounds (`sfx:name`, plus automatic move sounds; `silent` mutes them)
+BUILT (22): pop boing coin whoosh swoosh thud sparkle ding sad click step grab poof kaching tada wrong scratch drumroll heartbeat rise fall splash
+PLANNED (T14): 40 more + ambience beds (rain wind crickets birds).
 
-## Slots (positions on stage, left to right)
-`far-left` `left` `center` `right` `far-right`
-Height: `ground` (default, standing) or `air` (floating, for props and effects)
-Write as `left`, `center-air`, `far-right`. Characters stand in the upper action zone, above the caption band.
+## Positions
+`far-left` `left` `center` `right` `far-right`; add `-air` for floating things (`center-air`).
 
-## Props (id: parameters)
-`coin` `coin-stack` `coin-pile` `carrot` `carrot-crate` `shop-stall` `money-printer` `sack`
-`price-sign` (param `label`, short text like "1" or "3")
-`arrow-up` `arrow-down` `question-mark` `exclamation` `heart`
-Prop actions (`do`): `pop` `bounce` `spin` `shake` `float` `fall` `vanish`
-Params: `count` (how many, for coin / carrot), `label` (only where stated)
+## Props
+BUILT (26, `PROP_KIT` in `library/props/index.ts`; words written by T0, NOT yet looked at on screen): coin coin-stack coin-pile sack price-tag jar crate box chest bag gift arrow-up arrow-down question-mark exclamation-mark heart lightbulb sign letter key hat balloon cake clock flag door. Words: `prop:jar@center` (appear; options `^200` lift, `*1.5` size, `#SALE_50` text), then `pop bounce spin shake float fall vanish` (`library/propmotions.ts`). `sign` and `price-tag` take a `label`. PLANNED (T12): counter bar-chart gauge meter stack.
 
-## Backgrounds (`set`)
-`meadow-day` `meadow-sunset` `town-street` `shop-interior` `night-sky` `plain-color` (param `color`)
+## Backgrounds
+BUILT: `meadow` (day, animated). Word: `set:meadow` (and `set:meadow:night` once a background lists that mood). PLANNED (T5): moods day/sunset/night for meadow, town-street, shop-interior, room, market, hilltop, cave, plain-color.
 
-## Camera (`camera.move`)
-`static` `push-in` `pull-out` `pan-left` `pan-right` `shake` `zoom-punch`
-`amount`: small number, 0.05 subtle, 0.15 strong
+## Camera, effects, transitions
+BUILT: engine has `Camera` and `shake`. Words (T0 wiring, human-confirmed): `fx:<id>[@slot]`, `trans:<name>`, `cam:<move>[:arg]`, `+seconds`; registries in `library/registry.ts`.
+BUILT (T8, stills checked): `cam:` push-in pull-out pan-left pan-right follow:<character> reset shake punch (`library/cameras.ts`). BUILT (T9, stills checked): `trans:` fade wipe-left wipe-right slide iris pop-circle curtain (`library/transitions.ts`). BUILT (T7, stills checked, `library/effects.ts`): `fx:` confetti sparkle coin-rain dust-puff impact-lines speed-lines hearts stars smoke-puff shockwave-ring flash vignette rain snow bubbles zzz exclamation-pop question-pop fireworks spotlight.
+PLANNED: crowd extras (T11).
 
-## Effects (`fx`)
-`sparkle` `confetti` `coin-rain` `dust-puff` `sweat-drops` `dizzy-stars` `impact-lines` `vignette`
-
-## Transitions (`transition`, into this beat)
-`cut` `fade` `wipe-left` `pop-circle`
-
-## Custom
-If the catalog cannot express a moment, use a `custom` request (see BRIEF_SPEC.md). Costs more, so use rarely.
+## Scenes in the Studio
+`duo` (script-driven, bun and rat on the meadow), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop).

@@ -1,26 +1,54 @@
 /**
- * The director: turns the script's direction words into character animation. Generic, no story inside.
+ * The director: turns the script's direction words into what happens on stage. Generic, no story inside.
  * A line's direction is a character name followed by words, for example:   bun happy talk hop
  *   faces   neutral happy ...      stay until changed (blends in over ~0.2s)
  *   talk    mouth moves while the line is spoken
  *   moves   hop wave ...           see actions.ts; several run in order, one after the other
  *   sounds  moves bring their own; add more with sfx:coin ; add the word "silent" to mute the move sounds on that line
  * Several characters on one line: "bun happy talk, rat smug".
+ * Timing:   +0.8 = the words after it start 0.8 s into the line (per character or prop: "bun +1 wave, rat shrug").
+ * Things on stage (lists come from registry.ts, so new things need no change here):
+ *   prop:jar@center            a prop appears at a slot (far-left left center right far-right). Options glued on: ^200 lift, *1.5 size, #HELLO_WORLD label
+ *   prop:jar bounce            motions for the prop named last (propmotions.ts): pop bounce spin shake float fall vanish
+ *   set:meadow[:night]         swap the background (moods day sunset night, if the background has them)
+ *   fx:confetti[@slot]         an effect plays
+ *   cam:push-in  cam:follow:bun   camera move (the scene must apply director.camera(t), see duo.ts)
+ *   trans:iris                 a transition over everything; a set: on the same line swaps at the middle
  * Everything here is a pure function of t and the beats, so scrubbing and export stay exact.
  *
- * Use in a scene:
- *   const director = makeDirector({ bun, rat });   // AFTER setting each root's x, y, scale
- *   return { root, update(t) { director.apply(t); }, setBeats: director.setBeats,
- *            get sfx() { return director.sfx; }, directionHelp: director.help };
+ * Use in a scene (see scenes/duo.ts):
+ *   const director = makeDirector({ bun, rat }, { background: bg });   // AFTER setting each root's x, y, scale
+ *   const world = g({}, [director.layers.back, rat.root, bun.root, director.layers.props, director.layers.fx]);
+ *   const camera = new Camera(world);
+ *   root = g({}, [world, director.layers.over]);
+ *   update(t) { director.apply(t); Object.assign(camera, director.camera(t)); camera.apply(); }
  * The director owns each character's apply() call and root transform (x, y, scale, rotation, visible).
  */
-import { SFX_NAMES, W, clamp, type Beat, type SfxCue } from '../engine';
+import { AIR_Y, GROUND_Y, SFX_NAMES, SLOT_X, W, clamp, g, type Beat, type Component, type Item, type SfxCue } from '../engine';
 import { ACTIONS, ACTION_NAMES, type ActionCtx, type Pose } from './actions';
 import { EXPRESSIONS, type CharState, type Character, type Expr } from './characters/critter';
+import { PROP_MOTIONS, PROP_MOTION_NAMES } from './propmotions';
+import type { PropInstance } from './props';
+import {
+  BACKGROUNDS, CAMS, CAM_REST, FX, PROPS, TRANSITIONS,
+  type BackgroundDef, type CamDef, type CamPose, type FxDef, type Mood, type TransDef,
+} from './registry';
 
 /** Seconds a face takes to blend into the next one. */
 const BLEND = 0.18;
 const TALK = 'talk';
+/** Props are drawn about 100 to 160 px at scale 1. This makes them readable next to a 456 px character. Change after looking at stills. */
+const DEFAULT_PROP_SCALE = 1.5;
+/** Half the height of a typical prop at scale 1, so a prop stands ON the ground line instead of sinking into it. */
+const PROP_HALF = 65;
+
+const PROP_RE = /^prop:([a-z0-9-]+)(?:@([a-z-]+))?(?:\^(-?\d+(?:\.\d+)?))?(?:\*(\d*\.?\d+))?(?:#(.+))?$/i;
+const FX_RE = /^fx:([a-z0-9-]+)(?:@([a-z-]+))?(?:\*(\d*\.?\d+))?$/;
+const SET_RE = /^set:([a-z0-9-]+)(?::([a-z]+))?$/;
+const CAM_RE = /^cam:([a-z0-9-]+)(?::([a-z0-9-]+))?$/;
+const TRANS_RE = /^trans:([a-z0-9-]+)$/;
+const OFFSET_RE = /^\+(\d+(?:\.\d+)?)$/;
+const MOODS: Mood[] = ['day', 'sunset', 'night'];
 
 interface Plan {
   exprs: { t: number; expr: Expr }[];
@@ -35,33 +63,91 @@ interface Base {
   sy: number;
   rot: number;
 }
+interface PropRun {
+  key: string;
+  holder: Item;
+  inst: PropInstance;
+  x: number;
+  y: number;
+  appear: number;
+  motions: { t: number; name: string }[];
+}
+interface FxRun {
+  t: number;
+  def: FxDef;
+  inst: { root: Item; update(s: number): void };
+}
+interface TransRun {
+  t: number;
+  def: TransDef;
+  inst: { root: Item; update(s: number): void };
+}
+interface CamCue {
+  t: number;
+  def: CamDef;
+  arg?: string;
+  target?: { x: number; y: number };
+}
+type Ctx =
+  | { kind: 'char'; key: string }
+  | { kind: 'prop'; key: string; run: PropRun }
+  | { kind: 'skip'; key: string };
+
+export interface DirectorOpts {
+  /** The scene's normal background. Shown until the first set: word; the director then hides it and shows the chosen one. */
+  background?: Component;
+}
 
 export interface Director {
   /** Call when the script changes. Returns plain-language warnings (unknown words). */
   setBeats(beats: Beat[]): string[];
   /** Call every frame from the scene's update(t). */
   apply(t: number): void;
+  /** Where the camera should be at time t. The scene copies it into its Camera (see header). */
+  camera(t: number): CamPose;
   /** Sound effects for the current beats (scene seconds). */
   readonly sfx: SfxCue[];
   /** Text for the Studio: which words work in this scene. */
   readonly help: string;
+  /** Put these in the scene: back = backgrounds (first, below characters), props and fx = above characters, over = transitions (above the camera world). */
+  readonly layers: { back: Item; props: Item; fx: Item; over: Item };
 }
 
 const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [] });
+const names = (o: Record<string, unknown>): string => Object.keys(o).join(' ');
+const orNone = (s: string): string => (s === '' ? '(none built yet)' : s);
 
-export function makeDirector(cast: Record<string, Character>): Director {
+export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts = {}): Director {
   const ids = Object.keys(cast);
   const base: Record<string, Base> = {};
   for (const id of ids) {
     const r = cast[id].root;
     base[id] = { x: r.x, y: r.y, sx: r.scaleX, sy: r.scaleY, rot: r.rotation };
   }
+  const layers = { back: g({ name: 'director-back' }), props: g({ name: 'director-props' }), fx: g({ name: 'director-fx' }), over: g({ name: 'director-over' }) };
+  const defaultBg = opts.background ?? null;
+
   let plans: Record<string, Plan> = {};
   let sfx: SfxCue[] = [];
+  let bgs: Component[] = [];
+  let sets: { t: number; comp: Component }[] = [];
+  let propRuns: PropRun[] = [];
+  let fxRuns: FxRun[] = [];
+  let transRuns: TransRun[] = [];
+  let camCues: CamCue[] = [];
   const reset = (): void => {
     plans = {};
     for (const id of ids) plans[id] = emptyPlan();
     sfx = [];
+    sets = [];
+    propRuns = [];
+    fxRuns = [];
+    transRuns = [];
+    camCues = [];
+    bgs = defaultBg ? [defaultBg] : [];
+    // Item has no remove(): empty the layers directly.
+    for (const l of Object.values(layers)) l.children.length = 0;
+    if (defaultBg) layers.back.add(defaultBg.root);
   };
   reset();
 
@@ -72,60 +158,254 @@ export function makeDirector(cast: Record<string, Character>): Director {
     `Moves (several run one after another): ${ACTION_NAMES.join(' ')}`,
     `talk = the mouth moves during the whole line.`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
+    'Timing: +0.8 starts the words after it 0.8 seconds into the line, for the character or prop named before it. Example: bun +1 wave, rat smug',
+    `Props: prop:<id>@<slot> puts one on stage. Props: ${names(PROPS)}`,
+    `  Slots: ${names(SLOT_X)}. Glue options on the same word: ^200 lifts it 200 up, *1.5 makes it bigger, #SALE_50 sets its text (_ = space). Example: prop:sign@center#SALE_50`,
+    `  Words after a prop (it keeps its name until you name someone else): ${PROP_MOTION_NAMES.join(' ')}. Example: prop:jar@center bounce vanish`,
+    `Backgrounds: set:<id> or set:<id>:night (moods: ${MOODS.join(' ')}). Backgrounds: ${orNone(Object.values(BACKGROUNDS).map((b) => `${b.id}[${(b.moods ?? ['day']).join('/')}]`).join(' '))}`,
+    `Effects: fx:<id> or fx:<id>@<slot>. Effects: ${orNone(names(FX))}`,
+    `Camera: cam:<move>, and cam:follow:<character> for follow. Moves: ${orNone(names(CAMS))}`,
+    `Transitions: trans:<name>. Transitions: ${orNone(names(TRANSITIONS))}. Put set:<id> on the same line to swap the background at the middle of the transition.`,
     'Two characters on one line: bun happy talk, rat smug',
     'A row with a direction but no caption is a silent beat.',
     'In pasted text: [2.5] Hello there // bun happy talk',
   ].join('\n');
 
+  const bgCache = new Map<string, Component>();
+  function getBackground(def: BackgroundDef, mood: Mood): Component {
+    const key = `${def.id}:${mood}`;
+    let comp = bgCache.get(key);
+    if (!comp) {
+      comp = def.make({ mood, seed: 7 });
+      comp.root.visible = false;
+      bgCache.set(key, comp);
+    }
+    if (!bgs.includes(comp)) {
+      bgs.push(comp);
+      layers.back.add(comp.root);
+    }
+    return comp;
+  }
+
   function setBeats(beats: Beat[]): string[] {
     reset();
     const warnings: string[] = [];
+    const warn = (line: number, msg: string): void => {
+      warnings.push(`Line ${line}: ${msg}`);
+    };
+    const unknownWord = (line: number, word: string, kind: string, list: Record<string, unknown>): void => {
+      const n = names(list);
+      warn(line, n === '' ? `no ${kind} is built yet, so "${word}" does nothing.` : `"${word}" is not a ${kind}. Choose from: ${n}`);
+    };
+
     for (const beat of beats) {
-      const words = beat.dir.toLowerCase().split(/[\s,;]+/).filter(Boolean);
-      const silent = words.includes('silent');
-      const next = new Map<string, number>(); // when this character's next move may start
+      const words = beat.dir.split(/[\s,;]+/).filter(Boolean);
+      const silent = words.some((w) => w.toLowerCase() === 'silent');
+      const next = new Map<string, number>(); // when this character's (or prop's) next move may start
+      const off = new Map<string, number>(); // "+seconds" given for each character or prop on this line
       const spoken = new Set<string>(); // characters whose face was named on this line
       const faces = new Map<string, Expr>(); // face suggested by a move
-      let who: string | null = null;
+      const created: { run: PropRun; t0: number }[] = [];
+      const lineSets: { t: number; comp: Component }[] = [];
+      let lineTrans: TransRun | null = null;
+      let ctx: Ctx | null = null;
+      const keyOf = (): string => ctx?.key ?? '*';
+      /** Start time of a word that has no chain: the line start plus the "+seconds" of whoever was named last. */
+      const tOf = (): number => beat.start + (off.get(keyOf()) ?? 0);
 
-      for (const w of words) {
+      for (const raw of words) {
+        const w = raw.toLowerCase();
         if (w === 'silent') continue;
-        if (ids.includes(w)) {
-          who = w;
+
+        // ---- "+seconds"
+        const mo = OFFSET_RE.exec(w);
+        if (mo) {
+          const k = keyOf();
+          off.set(k, Number(mo[1]));
+          next.set(k, beat.start + Number(mo[1]));
           continue;
         }
+
+        // ---- a character
+        if (ids.includes(w)) {
+          ctx = { kind: 'char', key: w };
+          continue;
+        }
+
+        // ---- sounds
         if (w.startsWith('sfx:')) {
           const name = SFX_NAMES.find((n) => n === w.slice(4));
-          if (name) sfx.push({ t: beat.start, name });
-          else warnings.push(`Line ${beat.line}: "${w}" is not a sound. Sounds: ${SFX_NAMES.join(' ')}`);
+          if (name) sfx.push({ t: tOf(), name });
+          else warn(beat.line, `"${w}" is not a sound. Sounds: ${SFX_NAMES.join(' ')}`);
           continue;
         }
-        if (who === null) {
-          warnings.push(`Line ${beat.line}: start with a character name (${ids.join(' or ')}) before "${w}".`);
+
+        // ---- background
+        if (w.startsWith('set:')) {
+          const m = SET_RE.exec(w);
+          const def = m ? BACKGROUNDS[m[1]] : undefined;
+          if (!m || !def) {
+            unknownWord(beat.line, w, 'background', BACKGROUNDS);
+            continue;
+          }
+          let mood: Mood = 'day';
+          if (m[2]) {
+            if (!MOODS.includes(m[2] as Mood)) warn(beat.line, `"${m[2]}" is not a mood. Moods: ${MOODS.join(' ')}. Using day.`);
+            else if (m[2] !== 'day' && !(def.moods ?? []).includes(m[2] as Mood)) {
+              warn(beat.line, `"${def.id}" has no ${m[2]} version yet (it has: ${(def.moods ?? ['day']).join(' ')}). Using day.`);
+            } else mood = m[2] as Mood;
+          }
+          lineSets.push({ t: tOf(), comp: getBackground(def, mood) });
           continue;
         }
+
+        // ---- camera
+        if (w.startsWith('cam:')) {
+          const m = CAM_RE.exec(w);
+          const def = m ? CAMS[m[1]] : undefined;
+          if (!m || !def) {
+            unknownWord(beat.line, w, 'camera move', CAMS);
+            continue;
+          }
+          const arg = m[2];
+          const at = arg && base[arg] ? { x: base[arg].x, y: base[arg].y - 300 } : undefined;
+          camCues.push({ t: tOf(), def, arg, target: at });
+          continue;
+        }
+
+        // ---- transition
+        if (w.startsWith('trans:')) {
+          const m = TRANS_RE.exec(w);
+          const def = m ? TRANSITIONS[m[1]] : undefined;
+          if (!m || !def) {
+            unknownWord(beat.line, w, 'transition', TRANSITIONS);
+            continue;
+          }
+          const inst = def.make({ seed: beat.line * 100 + transRuns.length });
+          inst.root.visible = false;
+          layers.over.add(inst.root);
+          lineTrans = { t: tOf(), def, inst };
+          transRuns.push(lineTrans);
+          continue;
+        }
+
+        // ---- effect
+        if (w.startsWith('fx:')) {
+          const m = FX_RE.exec(w);
+          const def = m ? FX[m[1]] : undefined;
+          if (!m || !def) {
+            unknownWord(beat.line, w, 'effect', FX);
+            continue;
+          }
+          const slot = m[2];
+          if (slot && !(slot in SLOT_X)) warn(beat.line, `"${slot}" is not a slot. Slots: ${names(SLOT_X)}. Using center.`);
+          const inst = def.make({ seed: beat.line * 100 + fxRuns.length, scale: m[3] ? Number(m[3]) : undefined });
+          if (def.area !== 'screen') {
+            inst.root.x = SLOT_X[(slot && slot in SLOT_X ? slot : 'center') as keyof typeof SLOT_X];
+            inst.root.y = AIR_Y;
+          }
+          inst.root.visible = false;
+          layers.fx.add(inst.root);
+          fxRuns.push({ t: tOf(), def, inst });
+          continue;
+        }
+
+        // ---- a prop
+        if (w.startsWith('prop:')) {
+          const m = PROP_RE.exec(raw);
+          const def = m ? PROPS[m[1].toLowerCase()] : undefined;
+          if (!m || !def) {
+            unknownWord(beat.line, w, 'prop', PROPS);
+            ctx = { kind: 'skip', key: `skip${beat.line}` };
+            continue;
+          }
+          const id = m[1].toLowerCase();
+          const slotWord = m[2]?.toLowerCase();
+          if (slotWord && !(slotWord in SLOT_X)) warn(beat.line, `"${slotWord}" is not a slot. Slots: ${names(SLOT_X)}. Using center.`);
+          const before = [...propRuns].reverse().find((r) => r.key.startsWith(`prop:${id}#`));
+          if (!slotWord && before) {
+            ctx = { kind: 'prop', key: before.key, run: before }; // "prop:jar" alone = talk about the jar that is already there
+            continue;
+          }
+          const slot = (slotWord && slotWord in SLOT_X ? slotWord : 'center') as keyof typeof SLOT_X;
+          const size = (m[4] ? Number(m[4]) : 1) * DEFAULT_PROP_SCALE;
+          const lift = m[3] ? Number(m[3]) : 0;
+          const inst = def.make({ label: m[5]?.replace(/_/g, ' '), scale: size, seed: beat.line * 100 + propRuns.length });
+          const x = SLOT_X[slot];
+          const y = GROUND_Y - lift - PROP_HALF * size;
+          const holder = g({ x, y, visible: false }, [inst.root]);
+          layers.props.add(holder);
+          const t0 = tOf();
+          const run: PropRun = { key: `prop:${id}#${propRuns.length}`, holder, inst, x, y, appear: t0, motions: [] };
+          propRuns.push(run);
+          created.push({ run, t0 });
+          off.set(run.key, t0 - beat.start);
+          next.set(run.key, t0);
+          ctx = { kind: 'prop', key: run.key, run };
+          continue;
+        }
+
+        // ---- words that need someone named before them
+        if (ctx === null) {
+          warn(beat.line, `start with a character name (${ids.join(' or ')}) or a prop: word before "${w}".`);
+          continue;
+        }
+        if (ctx.kind === 'skip') continue;
+
+        if (ctx.kind === 'prop') {
+          const motion = PROP_MOTIONS[w];
+          if (!motion) {
+            warn(beat.line, `a prop does not know "${w}". Prop words: ${PROP_MOTION_NAMES.join(' ')}. (To talk to a character, name them first.)`);
+            continue;
+          }
+          const t = next.get(ctx.key) ?? tOf();
+          next.set(ctx.key, t + motion.dur);
+          ctx.run.motions.push({ t, name: w });
+          if (!silent) for (const s of motion.sfx ?? []) sfx.push({ t: t + s.at, name: s.name });
+          continue;
+        }
+
+        // ---- a character's words
+        const who = ctx.key;
         const plan = plans[who];
+        const start = beat.start + (off.get(who) ?? 0);
         const expr = EXPRESSIONS.find((e) => e === w);
         if (expr) {
-          plan.exprs.push({ t: beat.start, expr });
+          plan.exprs.push({ t: start, expr });
           spoken.add(who);
         } else if (w === TALK) {
-          plan.talks.push({ start: beat.start, end: Math.max(beat.end, beat.start + 0.5) });
+          plan.talks.push({ start, end: Math.max(beat.end, start + 0.5) });
         } else if (ACTION_NAMES.includes(w)) {
           const def = ACTIONS[w];
-          const t = next.get(who) ?? beat.start;
+          const t = next.get(who) ?? start;
           next.set(who, t + def.dur);
           plan.acts.push({ t, end: t + def.dur, name: w });
           if (!silent) for (const s of def.sfx ?? []) sfx.push({ t: t + s.at, name: s.name });
           if (def.presence) plan.presence.push({ t: def.presence === 'enter' ? t : t + def.dur, visible: def.presence === 'enter' });
           if (def.face) faces.set(who, def.face);
         } else {
-          warnings.push(`Line ${beat.line}: I don't know "${w}". Open "Direction words" under the script to see what works.`);
+          warn(beat.line, `I don't know "${w}". Open "Direction words" under the script to see what works.`);
         }
       }
-      for (const [id, face] of faces) if (!spoken.has(id)) plans[id].exprs.push({ t: beat.start, expr: face });
+
+      for (const [id, face] of faces) if (!spoken.has(id)) plans[id].exprs.push({ t: beat.start + (off.get(id) ?? 0), expr: face });
+
+      // A prop with no motion word just pops in. With one, it shows up when its first motion starts.
+      for (const { run, t0 } of created) {
+        if (run.motions.length === 0) {
+          run.motions.push({ t: t0, name: 'pop' });
+          if (!silent) sfx.push({ t: t0, name: 'pop' });
+        }
+        run.appear = Math.min(...run.motions.map((mm) => mm.t));
+      }
+      // A set: that shares a line with a transition swaps at the transition's middle.
+      for (const s of lineSets) sets.push({ t: lineTrans ? (lineTrans as TransRun).t + (lineTrans as TransRun).def.dur / 2 : s.t, comp: s.comp });
     }
+
     for (const id of ids) plans[id].presence.sort((a, b) => a.t - b.t);
+    for (const r of propRuns) r.motions.sort((a, b) => a.t - b.t);
+    sets.sort((a, b) => a.t - b.t);
+    camCues.sort((a, b) => a.t - b.t);
     sfx.sort((a, b) => a.t - b.t);
     return warnings;
   }
@@ -141,7 +421,68 @@ export function makeDirector(cast: Record<string, Character>): Director {
     return v;
   };
 
+  function applyStage(t: number): void {
+    // Background: the newest set: that has started. Only that one is visible and updated.
+    let active: Component | null = defaultBg;
+    for (const s of sets) {
+      if (s.t > t) break;
+      active = s.comp;
+    }
+    for (const c of bgs) c.root.visible = c === active;
+    active?.update?.(t);
+
+    // Props: later motions win on the same field.
+    for (const r of propRuns) {
+      let dx = 0;
+      let dy = 0;
+      let rot = 0;
+      let sc = 1;
+      for (const m of r.motions) {
+        if (m.t > t) break;
+        const p = PROP_MOTIONS[m.name].pose(t - m.t);
+        if (p.dx !== undefined) dx = p.dx;
+        if (p.dy !== undefined) dy = p.dy;
+        if (p.rot !== undefined) rot = p.rot;
+        if (p.scale !== undefined) sc = p.scale;
+      }
+      r.holder.visible = t >= r.appear && sc > 0.002;
+      if (!r.holder.visible) continue;
+      r.holder.x = r.x + dx;
+      r.holder.y = r.y + dy;
+      r.holder.rotation = rot;
+      r.holder.scale = sc;
+      r.inst.update?.(t);
+    }
+
+    for (const f of fxRuns) {
+      const s = t - f.t;
+      const on = s >= 0 && s < f.def.dur;
+      f.inst.root.visible = on;
+      if (on) f.inst.update(s);
+    }
+    for (const x of transRuns) {
+      const s = t - x.t;
+      const on = s >= 0 && s < x.def.dur;
+      x.inst.root.visible = on;
+      if (on) x.inst.update(s);
+    }
+  }
+
+  function camera(t: number): CamPose {
+    let cur = CAM_REST;
+    for (let i = 0; i < camCues.length; i++) {
+      const c = camCues[i];
+      if (c.t > t) break;
+      const nxt = camCues[i + 1];
+      // A move that is cut off by the next one is measured at the moment the next one starts.
+      const until = nxt && nxt.t <= t ? nxt.t : t;
+      cur = c.def.pose(until - c.t, cur, { arg: c.arg, target: c.target });
+    }
+    return cur;
+  }
+
   function apply(t: number): void {
+    applyStage(t);
     const speaker = ids.find((id) => plans[id].talks.some((k) => t >= k.start && t < k.end)) ?? null;
     for (const id of ids) {
       const ch = cast[id];
@@ -200,6 +541,8 @@ export function makeDirector(cast: Record<string, Character>): Director {
   return {
     setBeats,
     apply,
+    camera,
+    layers,
     get sfx() {
       return sfx;
     },

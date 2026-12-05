@@ -1,101 +1,58 @@
-# HANDOFF (read this first, update it at the end of EVERY work session)
+# HANDOFF (builders: read ONLY this file, then your task in docs/TASKS.md)
 
-If you are a Claude picking this up: read this file, then ENGINE.md, then docs/STYLE_GUIDE.md. Do not ask the human to re-explain the project. When you stop (limit, end of work), update the sections "Current state", "Next" and "Log" below, so the next Claude can continue. Commit with git if you can.
+Old sessions, old plans and long logs moved to docs/HISTORY.md. Read it only if you need to know why something is the way it is.
 
-## The project (one paragraph)
+## RULE ZERO: builders are story-blind
+You build characters, props, backgrounds, animations, effects, transitions, sounds and tools. You know NOTHING about any story, episode, caption or script, and you never ask. Everything you make must be generic and reusable in any story. If a task mentions plot, names, or lines, the task is badly written: build the generic version (for example "a pig character", not "the baker from episode 3"). The human writes captions and scripts. A different AI writes stories. You never see them.
+Test words and sample rows ("Hello!" / `bun happy talk`) are only for testing.
 
-The human makes TikTok explainer videos (1080x1920, vertical) about money/economics with cute animal characters (bunnies, rats, coins). They refuse image generators (unreliable) and CapCut (watermark). So everything is drawn in code and rendered to mp4 in the browser by this engine. Another AI writes stories, captions and visual briefs; builder Claudes (you) make the visuals WITHOUT knowing the story (docs/PIPELINE.md).
+## The project in 5 lines
+TikTok videos, 1080x1920, drawn in code, rendered to mp4 in the browser (Canvas2D + WebCodecs). No image generators, no CapCut. The Studio (`npm run studio`) previews, takes a script (caption + "direction" words per row), a voiceover, captions, music, and exports mp4 with sound. Flat cute cartoon animals, hand-cut look: docs/STYLE_GUIDE.md.
 
-## The human (working agreement)
+## The human
+Not a programmer. Wants: honesty, no wasted words, plain language. Before work: say your role and why. Questions: give options with tradeoffs and a recommendation. Say "I don't know" when you don't. If you are weak at something, say what the human should do. Push quality beyond the obvious.
 
-Not a programmer. Wants: maximum honesty, no wasted tokens, plain simple language. Before work, say what role you take and why. When asking questions give options, each with tradeoffs, plus your recommendation and why. If you don't know, say so. If you are weak at something, say what the human should do instead. After finishing, suggest outside-the-box ideas. They want quality pushed beyond the obvious ("you can do more").
+## Hard decisions
+- Flat 3-tone, no outlines, no gradients (STYLE_GUIDE). Check by RENDERING a still and LOOKING at it (docs/VISUAL_QA.md).
+- 30 fps. Plain TypeScript + Canvas2D. No React in the engine. A frame is a pure function of time `t` (no `Math.random`, no state between frames; use `rng(seed)`).
+- Layout numbers only in `src/engine/stage.ts`. Caption band (y 1020-1320) and TikTok zones must stay free of important things. Keep faces/action in the upper-middle.
+- Direction grammar lives in `src/library/director.ts` (header). New direction words must appear in the Studio's "Direction words" help automatically.
+- Add a dependency only if needed, and tell the human to run `npm install` (the Studio breaks until then).
 
-## Hard decisions already made
+## Current state (2026-12-06, session 11)
+Built and typechecking (human-verified earlier): engine, Studio, script editor, voiceover, captions (srt/json/txt), music, offline mixer, 22 synth sounds, AAC export, safe-zone audit.
+Characters: `bun`, `rat` (one rig, 9 faces). Background: `meadow` (animated). Props: 26 (`library/props/`). Scenes: `duo` (script-driven, first in the list), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet`.
+S10 built T0 (confirmed by the human: typecheck passes, Studio test as expected): `library/registry.ts` (one list per kind: props, backgrounds, fx, characters, cam moves, transitions; add a thing = one line at `// ADD HERE`), `library/propmotions.ts`, a rewritten `director.ts`, and `duo` now has a Camera. Props, `set:`, `+seconds` work in script words.
+S10 built T8 (cameras) + T9 (transitions); S11 checked both in a sandbox and built T7 (20 effects, `library/effects.ts`). Waiting on the human: `npm run typecheck` + the test rows in TASKS.md "T7 notes". If errors appear, fix them FIRST.
+NEXT: open tasks T5 backgrounds (recommended: biggest visible gap, only meadow exists), T6 characters, T13 mouth follows voice, T14 sounds. LEAD tasks (only if the human says you are lead): T2 walk, T3 hold/give, T10 head turn. Lead tasks are visual, so do them only with a way to render and look.
+Actions (director): hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left/right exit-slide-left/right, talk, faces, `sfx:name`, `silent`.
+NOT built: walk, point, hold/give/toss objects, turn-around, more backgrounds, more characters, per-word timing (`@word`), mouth from voice loudness.
+Session 7 (T1): rendered `duo`, all faces and moves. They look right; the thicker rim looks good. Fixed raised arms covering the face (critter.ts). Small quirks left: TASKS.md "T1 notes". The human still has to run `npm run typecheck` once for S7's edit.
+Unknown: a "session 5" note said walk/hold/props/fx/camera were built in a sandbox and delivered as `animations.patch`. That file does NOT exist in the project and `library/fx.ts` does not exist, so it was never applied. Do not assume it exists. If you have that patch, apply it and mark the tasks done.
 
-- Style: flat 3-tone, hand-cut shapes, NO outlines, NO gradients (docs/STYLE_GUIDE.md). The first attempt violated this and was rejected.
-- No CapCut, no image generation. The ENGINE must do final assembly: captions (read from a project file), voiceover, SFX, music, export mp4.
-- Captions are text the human provides (captions.txt / .json / .srt, in the project). Visual builders stay story-agnostic. Keep the caption band (y 1020-1320) free of important visuals.
-- Voiceover is recorded by the human and loaded in the Studio (file picker exists). Export muxes it as AAC if the browser can encode AAC.
-- Frame rate stays 30 (24 only saves render time and looks choppier for bouncy cartoon motion; 60 doubles export time for no TikTok gain).
-- Plain TypeScript + Canvas2D. No React for the engine. mediabunny + WebCodecs for mp4.
-- TikTok safe zones in src/engine/stage.ts are conservative guesses (no official numbers exist). Human should verify on a phone.
+## How to work
+1. Take ONE task from docs/TASKS.md (or do the BUILDER CARD the human gives you: a story-free task from the story pipeline, see TASKS.md). Write your name/session in its CLAIMED column first (so nobody duplicates it).
+2. Build it. `cd /home/t430/Projects/tools/frontend && npm run typecheck` must pass.
+3. Render stills and look (VISUAL_QA.md). Add a still-test row in the Studio if relevant.
+4. Update: the task's STATUS in TASKS.md, docs/CATALOG.md (BUILT/PLANNED), and ONE line in the Log below. Keep this file short: if it grows past 100 lines, move old text to HISTORY.md.
+5. If the build breaks: fix forward. Never `git checkout -- <files>`.
 
-## Current state (end of session 1)
+## Pitfalls
+- Always `cd /home/t430/Projects/tools/frontend` before npm commands. Git root is /home/t430/Projects/tools.
+- Item.set() only copies known keys; subclasses set their own fields after super().
+- Canvas text needs `loadFonts`. Old hardware (hostname t430): keep previews light, avoid many `layer: true` or filters.
+- mediabunny: numeric `bitrate`. H.264/AAC may be missing in Linux Chrome; exporter falls back and warns.
+- Sandbox filesystem resets between tasks: only the human's project persists. (Not always: S7 found an old leftover folder in /home/claude/p. Check before you trust it.)
+- No shell on the human's machine? CHEAPEST: VISUAL_QA.md "Method F" (GitHub clone). Otherwise use VISUAL_QA.md "Method D" (copy the source into your sandbox, typecheck and render there). For new standalone art, use the cheaper "Method E".
+- Save to the project after each finished batch and note progress in TASKS.md, so a cut-off session loses little.
 
-VERIFIED by the human: `npm run typecheck` passes; `npm run studio` works; the old demo scene played; Export MP4 produced a playable ~8 MB file; cover PNG export works.
-DONE and rendered/looked at by Claude in a sandbox, NOT yet seen by the human in their Studio:
-- engine additions: `organic()` in shapes.ts, `camera.ts` (Camera, shake), layout constants in stage.ts (GROUND_Y, AIR_Y, CHAR_SCALE, SLOT_X), `Component` in scene.ts.
-- library/style.ts (`tones`, `vol`), characters/critter.ts (generic rig: 9 expressions, blink, breathing, squash, hop, talk, arm raise, ears, tail), bun.ts, rat.ts, props/coin.ts, backgrounds/meadow.ts, scenes/cast.ts (cast-sheet, cast-motion).
-- Claude typechecked these with strict flags in the sandbox (clean). Not yet run through the human's `npm run typecheck`.
-NOT BUILT: brief loader/interpreter, SRT/captions loader in Studio, audio engine (voice mixing, SFX synth, music), transitions, particle effects, more characters/props/backgrounds, named actions library (enter-bounce, wave, ...) mapping to CharState, validator, phrase-anchor sync.
-Note: engine Captions class exists (burned-in, pop, word highlight) but is NOT used in scenes yet.
-
-## Session 2: final assembly built (this overrides "NOT BUILT" above for captions and audio)
-
-Built: `engine/audio/{sfx,mix,load}.ts` (10 synth effects, offline mixer with music ducking), `engine/captionfile.ts` (srt/json/txt), Studio inputs for captions/music/volumes, captions drawn over any scene, new Web Audio player clock, export with AAC (WASM fallback), `sfx` on SceneInstance (cast-motion uses it).
-
-Tested in sandbox: sfx, mixer, caption parsing (node); a real MP4 with H.264 + AAC from exporter.ts in headless Chromium (with stub scene/renderer). Strict typecheck of new modules passed.
-NOT tested: studio/main.ts, player.ts, the captions.ts shrink-to-fit change, and anything against the project's real item.ts. Never run on the human's machine.
-
-## Session 2, round 2 (written, awaiting human test)
-
-Human confirmed after `npm install`: Studio runs, SFX play, style "will do for now".
-Built on request: script editor in the Studio (`studio/scriptPanel.ts`: row = text + voice clip + optional start; auto timing in `engine/script.ts`; saved in IndexedDB via `studio/store.ts`), `mix.ts` takes many clips, video length follows the script (`player.def` is the scene with duration overridden), animated meadow (sun rays, trees, grass, daisies, petals, butterflies). No new dependencies.
-Tested in sandbox: timing + mixing (node); editor add/clips/reload/clear in Chromium with a stub engine; meadow stills with stand-in shapes. Not tested on the real project.
-Known limits: scene actions and sound effects have FIXED times, they do not follow script lines. One script is shared by all scenes.
-
-## Session 3: script lines now direct the characters (written, NOT run on the human's machine)
-
-What it does: each script row has a second box, "Direction" (yellow text). Words: a character name, then faces / moves / talk / sounds. Example row: caption `Hello!`, direction `bun happy talk wave`. Full word list is shown in the Studio under the script ("Direction words") and comes from the scene, so it never goes stale.
-- Grammar (src/library/director.ts header has it): `bun happy talk hop, rat smug` / `sfx:coin` adds a sound / `silent` mutes the automatic move sounds on that line. Several moves for one character run one after the other. A face stays until changed (blends 0.18s). A character not talking looks toward the one who is. A row with a direction and no caption is a silent beat (1.2s).
-- Paste format: `[2.5] Hello there // bun happy talk` (the `//` needs spaces around it). The story AI can write this.
-- New files: `src/library/actions.ts` (16 named actions from CATALOG), `src/library/director.ts`, `src/library/scenes/duo.ts` (scene id `duo`, now FIRST in the dropdown).
-- Changed files: `engine/script.ts` (ScriptLine.dir, Beat, Arranged.beats, parseTypedLine returns dir), `engine/scene.ts` (SceneInstance.setBeats, directionHelp, sfx may be a getter), `engine/exporter.ts` (ExportOptions.beats, exportCover gets beats), `library/characters/critter.ts` (state.lookX/lookY now move the EYES; before, only the head tilted. cast-motion looks slightly different: rat now really looks left), `studio/main.ts`, `studio/scriptPanel.ts` (saved scripts without directions still load), `studio/studio.css`, `library/scenes/index.ts`.
-- How a scene opts in: `makeDirector({ bun, rat })` AFTER setting root x/y/scale, then pass `setBeats`, a `sfx` getter and `directionHelp` in the returned scene (see duo.ts). Old scenes (cast-sheet, cast-motion, demo) ignore directions and still work.
-- The Studio audit now runs with the directions applied, so hops/jumps/falls are checked against the TikTok zones too.
-Tested in sandbox (node, strict tsc with noUnusedLocals/Parameters, erasableSyntaxOnly): direction parsing, timing, face blend, talk, listening gaze, sfx list, enter/exit visibility, fall-over direction, every action finite and positive over its whole length, jump height <= 230. The sandbox used STAND-IN versions of Item, engine barrel and critter types (same signatures as the real ones, copied by reading the files).
-NOT tested: the real `npm run typecheck`, the real Studio UI, how it LOOKS (nobody has seen the moves rendered), the real fall-over and spin on screen, `critter.ts` eye change.
-If the build is broken: FIX it forward. Do NOT use `git checkout -- <files>`: session 2 was not committed (as far as known), so that would also erase session 2's work. Commit as soon as it works.
-
-## Session 4: more sounds; animation work waiting for files
-
-Added 12 effects in engine/audio/sfx.ts (step grab poof kaching tada wrong scratch drumroll heartbeat rise fall splash). Usable now as `sfx:name` in a direction. Tested in node + strict tsc; nobody has heard them.
-Human wants: walk, hold object, transfer object, more actions, visual effects. Plan: director keeps positions and who-holds-what (words walk:slot point:x hold:coin give:rat toss:rat drop, fx:name, cam:name), walk cycle (feet) in critter.ts, new library/fx.ts and props.
-GitHub (kayicp/tools, public) is an OLD copy without the engine (last commit 2 Dec). To see renders, get the real files from the human (zip upload or push).
-
-## Next (in this order)
-
-0. Human: `cd /home/t430/Projects/tools/frontend && npm run typecheck`. If it prints errors, a Claude with file access fixes them first (paste the errors). Then `npm run studio`; the "Bun and Rat" scene opens first. Test: type 3 rows, e.g. `Hello!` / `bun happy talk wave`, `Hmm.` / `rat smug talk`, `Oh no!` / `bun scared panic`. Press play, check sound and motion, click "Audit safe zones", export. Report what looks wrong.
-1. LOOK at the moves: render stills of `duo` with a sample script (VISUAL_QA.md method A, call `inst.setBeats(...)` before `draw`) for hop, jump, wave, cheer, panic, fall-over, spin at several times. Fix ugly poses. Nobody has seen them yet.
-2. Mouth movement from voice loudness (now talk is a fixed flap while the line lasts).
-3. Walk/point/hold actions (need slots and props): `walk-to:<slot>`, `point:<slot>`, `hold:<prop>`.
-4. Update docs/WRITER_PROMPT.md so the story AI writes lines as `[time] caption // direction` using only the words in CATALOG.
-5. Idea: a word timing option inside a direction (`+0.8` = start this move 0.8s into the line) so a wave can land on a specific word.
-
-## Older list
-
-3. Actions library: named actions from docs/CATALOG.md (enter-bounce, hop, wave, ...) implemented as functions of (t, startTime) producing CharState, plus a brief interpreter that builds a Scene from brief.json.
-4. Effects and transitions: particles (seeded), confetti, coin-rain, dust-puff, sweat-drops, impact-lines; transitions fade, wipe, pop-circle. All flat style.
-5. More assets: backgrounds (town-street, shop-interior, night-sky), props (carrot, crate, stall, price-sign with label, money-printer, sack, arrows), more critters via makeCritter specs.
-6. Studio quality of life: scene list, "Load brief", scene duration that follows the voiceover length.
-
-## Pitfalls learned
-
-- Always give commands with the full `cd /home/t430/Projects/tools/frontend` first. The human ran npm in another folder and got "Missing script" (session 2, install still pending).
-- Adding a dependency breaks the running Studio ("Failed to resolve import") until the human runs `npm install`. Say so up front.
-- Git repo is at /home/t430/Projects/tools (`.git`).
-
-- Do not use gradients/outlines (style). Do not make perfect ellipses for characters.
-- Canvas text needs fonts loaded first (`loadFonts`). Layout numbers only in stage.ts.
-- Item.set() only copies known keys; subclasses must set their own fields after super() (class fields overwrite).
-- `/bin/sh` mkdir does not expand braces. The sandbox filesystem resets between tasks: everything must live in the human's project.
-- mediabunny: numeric `bitrate` works; newer docs also show `quality`. H.264/AAC encode may be missing in Linux Chrome; exporter falls back and warns.
-- The human's machine may be a very old ThinkPad (hostname t430): keep preview at Draft 540p, avoid heavy `layer: true`/filters.
-
-## Log
-
-- Session 3: script lines drive characters (director, 16 actions, direction box in the script panel, scene `duo`). Tested logic in a sandbox, nothing run on the human's machine. See "Session 3" above.
-
-- Session 2: built final assembly (captions + audio + AAC fallback). Fixed docs that still said CapCut / gradients. No git commit possible (file access only, no shell on the human's machine).
-
-- Session 1: built engine, Studio, export, safe-zone audit, doc pipeline (PIPELINE/BRIEF_SPEC/CATALOG/WRITER_PROMPT), then character kit. First character art rejected (gradients, outlines); rewrote in flat 3-tone. Learned Claude can render PNGs in the sandbox (docs/VISUAL_QA.md).
+## Log (newest first, one line each)
+- S11: T8/T9 checked (typecheck + stills), shake edge bug fixed. T7 built: 20 effects, rendered and looked at, saved file sizes match the tested copy. Added VISUAL_QA Method F. NOT seen in the real Studio yet.
+- S10: T8 camera moves + T9 transitions written (cameras.ts, transitions.ts, registered). NOT run: needs typecheck + the 6 rows in TASKS.md "T8/T9 notes".
+- S10: T0 DONE, human-confirmed.
+- S8: T4 done. 25 card props + coin, helpers in props/kit.ts, `prop-sheet` scene. Rendered and checked, incl. 270px width; saved file sizes match the tested copy. Needs the human's `npm run typecheck`.
+- S7: T1 done. Faces and 15 moves rendered and checked; fixed raised arms over the face (critter.ts arm x/y). Needs the human's `npm run typecheck`. Method D added to VISUAL_QA.md.
+- S6: story prompts P1-P4 now in docs/story/ with BUILDER_CARD_TEMPLATES (story-free task cards for builders); P4 outputs the Studio's `caption // direction` rows.
+- S6: rim fix in vol(); handoff trimmed (old text in HISTORY.md); TASKS.md board; story prompts now live in docs/story/ (builders do not read them).
+- S3-S5: director + 16 actions, 22 sounds, script editor, animated meadow. See HISTORY.md.
+- S1-S2: engine, Studio, character kit, final assembly. See HISTORY.md.

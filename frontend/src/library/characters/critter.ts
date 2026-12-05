@@ -241,6 +241,14 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
 
       armL.rotation = 12 + s.armL + Math.sin(ph + 1) * 2;
       armR.rotation = -(12 + s.armR) - Math.sin(ph + 1) * 2;
+      // A raised arm starts further out and higher, so it rises BESIDE the head, not over the face.
+      const reach = Math.max(0, rx - 88) + 8;
+      const liftL = clamp((s.armL - 40) / 110);
+      const liftR = clamp((s.armR - 40) / 110);
+      armL.x = -(88 + reach * liftL);
+      armL.y = -160 - 30 * liftL;
+      armR.x = 88 + reach * liftR;
+      armR.y = -160 - 30 * liftR;
       // a raised arm must draw in FRONT of the head
       const front = baseOrder.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50));
       body.children.length = 0;

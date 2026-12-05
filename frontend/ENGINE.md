@@ -36,17 +36,14 @@ src/library/   CONTENT: everything reusable that is not engine
   director.ts    script direction words -> character animation (who talks, face, moves, sounds)
   actions.ts     named character moves (hop, wave, fall-over ...). Add new moves here.
   scenes/        one file per video. Register it in scenes/index.ts
-  characters/    (to create) one file per character: makeBun(), makeRat() ...
-  props/         (to create) coin, carrot, shop stand ...
-  backgrounds/   (to create) meadow, town street, room ...
+  characters/    bun.ts rat.ts, critter.ts = the shared rig. One file per species.
+  props/         coin.ts so far. More: TASKS T4.
+  backgrounds/   meadow.ts so far. More: TASKS T5.
 ```
 
-## Story-agnostic pipeline (read docs/PIPELINE.md)
+## Story-blind rule (read docs/HANDOFF.md, Rule Zero)
 
-Builders never see the story. Another AI writes a script and a `brief.json` that uses only ids from `docs/CATALOG.md`.
-- Building an asset (character, prop, background, action): build it generically, so it works in any story. Then change its status to BUILT in CATALOG.md and note its rig and parameters.
-- Assembling an episode: read only the brief. Never ask for the plot.
-- Docs: `docs/PIPELINE.md`, `docs/BRIEF_SPEC.md`, `docs/CATALOG.md`, `docs/WRITER_PROMPT.md`.
+Builders never see the story, episodes, captions or scripts. Build assets and tools generically so they work in any story, then mark them BUILT in `docs/CATALOG.md`. Work comes from `docs/TASKS.md`. The story prompts live in `docs/story/` and are not for builders. Old docs: `docs/legacy/`.
 
 ## Hard rules
 
@@ -124,9 +121,4 @@ Studio, Export MP4: renders every frame at an exact time at 1080x1920, H.264 via
 
 ## Roadmap
 
-1. Verify v0.1 (see STATUS).
-2. Character kit: Bun the bunny, Rat, with the quality bar above.
-3. Props: coin, carrot, stall. Backgrounds: meadow, town street.
-4. Particles helper (seeded), text effects, screen shake, camera (pan/zoom wrapper).
-5. Studio: SRT import button, cue editor, scene list from URL.
-6. Optional: headless batch export with Playwright.
+See `docs/TASKS.md` (the board). Do not keep a second list here.
