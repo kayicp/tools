@@ -14,7 +14,7 @@ Names: use plain generic ids (pig, jar, night). Never story names.
 | T2 | Walk and run (front-view waddle) | M | LEAD | T0 | OPEN | |
 | T3 | Hold, carry, give, toss, drop objects (hand anchors) | L | LEAD | T0, T4 | OPEN | |
 | T4 | Props kit (25 generic props) | M | open | contract below | DONE by S8, needs the human's `npm run typecheck` (see "T4 notes") | S8 (2026-12-05), took over from S7 |
-| T5 | Backgrounds kit (day / sunset / night variants) | L | open | contract below | OPEN | |
+| T5 | Backgrounds kit (day / sunset / night variants) | L | open | contract below | IN PROGRESS: files in `library/backgrounds/` | S11 (2026-12-06) |
 | T6 | More characters (cat pig fox dog bear frog mouse chick sheep) + palette variants + accessories | L | open | none | OPEN | |
 | T7 | Effects kit (flat particles) | M | open | contract below | BUILT (20 effects), needs human check (see "T7 notes") | S11 (2026-12-06) |
 | T8 | Camera words (push, pull, pan, shake, punch, follow) | S | open | T0 | CHECKED in sandbox by S11, needs human check (see "T7 notes") | S10 (2026-12-05) |
