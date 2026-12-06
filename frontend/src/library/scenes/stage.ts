@@ -65,6 +65,8 @@ export const stage = defineScene({
     const cache = new Map<string, Entry>();
     let director: Director;
     let voiceClips: VoiceClip[] = []; // kept here because the director is built again whenever the script changes
+    let current: Record<string, Character> = {}; // the cast of the current script
+    let appears: Record<string, number> = {}; // key -> start of the first row that names it
 
     // The director is built again whenever the script changes, because the cast comes from the script.
     const mount = (cast: Record<string, Character>): void => {
@@ -83,6 +85,7 @@ export const stage = defineScene({
     function setBeats(beats: Beat[]): string[] {
       const warnings: string[] = [];
       const cast: Record<string, Character> = {};
+      const appearAt: Record<string, number> = {};
       const placed: Record<string, Slot> = {}; // key -> slot it stands in
       const dressed: Record<string, string> = {}; // key -> accessory words of its first row, joined with +
       const palOf = new Map<string, string | undefined>(); // key -> palette
@@ -158,6 +161,7 @@ export const stage = defineScene({
           entry.ch.root.set({ x: SLOT_X[slot], y: GROUND_Y, scale: CHAR_SCALE, rotation: 0, visible: true, important: true });
 
           cast[key] = entry.ch;
+          appearAt[key] = beat.start;
           placed[key] = slot;
           dressed[key] = accKey;
           palOf.set(key, palette);
@@ -167,6 +171,8 @@ export const stage = defineScene({
         out.push({ ...beat, dir: words.join(' ') });
       }
 
+      current = cast;
+      appears = appearAt;
       mount(cast);
       director.setVoice(voiceClips);
       return [...warnings, ...director.setBeats(out)];
@@ -182,6 +188,8 @@ export const stage = defineScene({
       background: '#7fd3f5',
       update(t: number) {
         director.apply(t);
+        // A character is not on stage before the first row that names it (the director shows everyone from the start).
+        for (const [key, at] of Object.entries(appears)) if (t < at) current[key].root.visible = false;
         Object.assign(camera, director.camera(t));
         camera.apply();
       },
