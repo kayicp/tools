@@ -35,7 +35,7 @@ Pick ONE task or card, write your session name in CLAIMED first. DONE-WHEN for e
 | T11 | Crowd extras | ON DEMAND | |
 | T15 | Procedural music | ON DEMAND | the human can use any music file instead |
 | T16 | `@word` anchors | ON DEMAND | only `@word` is left (`+seconds` is done) |
-| - | Accessories kit (hat, glasses, sunglasses, scarf, bow tie, crown, cape, backpack) | WIRED by S20, UNVERIFIED | no shell in S20: not typechecked, never rendered. Next Claude with a shell: typecheck, render `cast-accessories` + `stage`, LOOK, fix. Words: `pig+hat:red+glasses@right` |
+| - | Accessories kit (hat, glasses, sunglasses, scarf, bow tie, crown, cape, backpack) | DONE (S20 wired, S21 typechecked + rendered, looks right) | needs human eyes: scene `cast-accessories`. Words: `pig+hat:red+glasses@right` |
 
 ## The story pipeline's cards
 docs/cards/INDEX.md is the work list made by `npm run cards`. Card types: character, prop, background, move, effect, camera, transition, sound, stage. Do the `stage` card last. Set the card's status in INDEX.md (BUILT / SKIPPED-EXISTS) when done.
