@@ -57,7 +57,7 @@ MOTION (max 30 words): [[idle motion if any, else NONE]]
 LABEL: [[YES (short text, max 3 words or a number) or NO]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
- 1. File src/library/props/<id>.ts exporting a `PropDef` (the contract in docs/TASKS.md and the types in src/library/registry.ts). Use the helpers in src/library/props/kit.ts for non-round shapes.
+ 1. File src/library/props/<id>.ts exporting a `PropDef` (the contract in docs/TASK_NOTES.md and the types in src/library/registry.ts). Use the helpers in src/library/props/kit.ts for non-round shapes.
  2. Centered on (0,0). Every volume via vol()/tones(). If LABEL is YES, draw the text with the existing label helper in the props folder.
  3. Add it to the PROP_KIT list in src/library/props/index.ts (one line).
  4. Render it at scale 1 and at 25% size; it must still read at phone size.
@@ -101,7 +101,7 @@ DURATION: [[0.5 to 3 seconds]]
 AREA: [[local (around a character) | screen (covers the whole picture)]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
- 1. Make an `FxDef` (types in src/library/registry.ts) in src/library/fx.ts (create the file if it does not exist) and add one line at the fx `// ADD HERE` marker. make({ seed, scale }) returns { root, update(s) } where s = seconds since the effect started.
+ 1. Make an `FxDef` (types in src/library/registry.ts) in src/library/effects.ts and add it to the FX_KIT list there (one line). make({ seed, scale }) returns { root, update(s) } where s = seconds since the effect started.
  2. Flat shapes only, seeded with rng(seed), at most 60 shapes, every shape a pure function of s.
  3. It must not cover the lower caption band with bright or dense shapes.
 TEST ROWS: Test line. // [[a character id]] happy, fx:[[id]]
@@ -113,7 +113,7 @@ ID: [[camera-word]]
 MOTION (max 30 words): [[e.g. "slowly zoom in 12% toward the middle of the action"]]
 AMOUNT: [[small number like 0.06 subtle, 0.15 strong]]
 USED FOR: [[generic sentence]]
-HOW TO BUILD (only if STEP 0 says it does not exist): add a `CamDef` in src/library/cameras.ts (types in registry.ts; read the contract in docs/TASKS.md "HOW TO ADD YOUR THING"). Pure function of time. Do not leave the camera moved after the row ends unless the word says so.
+HOW TO BUILD (only if STEP 0 says it does not exist): add a `CamDef` in src/library/cameras.ts (types in registry.ts; read the contract in docs/TASK_NOTES.md "HOW TO ADD YOUR THING"). Pure function of time. Do not leave the camera moved after the row ends unless the word says so.
 TEST ROWS: Test line. // [[a character id]] happy, cam:[[id]]
 DONE WHEN: typecheck passes; 3 stills looked at; CATALOG, INDEX and HANDOFF updated.
 ===== END CARD =====
@@ -122,7 +122,7 @@ TYPE transition
 ID: [[transition-name]]
 LOOK (max 30 words): [[e.g. "a colored circle grows from the center and covers the screen, then shrinks away"]]
 DURATION: [[0.4 to 1.2 seconds]]
-HOW TO BUILD (only if STEP 0 says it does not exist): add a `TransDef` in src/library/transitions.ts (types in registry.ts; contract in docs/TASKS.md). Pure function of time. The place swap (`set:`) happens at the midpoint.
+HOW TO BUILD (only if STEP 0 says it does not exist): add a `TransDef` in src/library/transitions.ts (types in registry.ts; contract in docs/TASK_NOTES.md). Pure function of time. The place swap (`set:`) happens at the midpoint.
 TEST ROWS: Test line. // set:[[a background id]], trans:[[id]]
 DONE WHEN: typecheck passes; stills at 0%, 50%, 100% looked at; CATALOG, INDEX and HANDOFF updated.
 ===== END CARD =====

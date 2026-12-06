@@ -109,10 +109,30 @@ export interface CharState {
 }
 const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1 };
 
+/** Where an accessory part goes. head/face = inside the head group (turns and bobs with it), chest = on the torso under the arms, neck = over the chin (in front of the head), back = behind the whole body. */
+export type DressAt = 'head' | 'face' | 'chest' | 'neck' | 'back';
+
+/** Sizes of one character, so an accessory can fit any species. Head-group coordinates: (0,0) = head center, y up is NEGATIVE. */
+export interface Dims {
+  /** Head half-width and half-height. */
+  rx: number;
+  ry: number;
+  eyeY: number;
+  earX: number;
+  earY: number;
+  /** Where the bottom of the head sits in BODY coordinates (feet at 0,0). Use it for things at the chin or neck. */
+  chin: number;
+  seed: number;
+}
+
 export interface Character {
   id: string;
   root: Item;
   apply(state: Partial<CharState>, t: number): void;
+  /** Put a worn thing on (accessories.ts). build gets this character's sizes; update (optional) runs after every apply with the time. Optional so older cards that build a Character by hand still compile. */
+  dress?(at: DressAt, part: Item, update?: (t: number) => void): void;
+  /** Sizes for accessories. */
+  dims?: Dims;
 }
 
 const INK = '#42200f';
@@ -221,9 +241,26 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
     e.lid.y = -47 + clamp(f.lid + spec.baseLid) * 94;
   };
 
+  const dims: Dims = { rx, ry, eyeY: spec.eyeY, earX: spec.earX, earY: spec.earY, chin: -175 + ry * 0.92, seed: s0 };
+  const worn: ((t: number) => void)[] = [];
+
   return {
     id: spec.id,
     root,
+    dims,
+    dress(at, part, update) {
+      if (at === 'head' || at === 'face') {
+        head.add(part);
+      } else {
+        part.parent = body;
+        if (at === 'neck') baseOrder.push(part); // after the head = in front of the chin
+        else if (at === 'back') baseOrder.unshift(part); // before the tail and feet = behind everything
+        else baseOrder.splice(baseOrder.indexOf(armL), 0, part); // chest: over the torso, under the arms
+        body.children.length = 0;
+        body.children.push(...baseOrder);
+      }
+      if (update) worn.push(update);
+    },
     apply(state, t) {
       const s: CharState = { ...DEFAULT_STATE, ...state };
       const fa = FACES[s.expr];
@@ -298,6 +335,7 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
         tr.y = spec.eyeY + 42 + p * 46;
         tr.opacity = 1 - p;
       }
+      for (const u of worn) u(t);
     },
   };
 }
