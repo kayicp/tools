@@ -5,7 +5,7 @@ You can start the story pipeline (part C) NOW, in parallel with the checks (part
 ## A. Check what has been built (about 30 minutes)
 Do these in order. Write down anything wrong in one list, then give the list to a Claude: "Fix these: ..."
 1. `cd /home/t430/Projects/tools/frontend && npm install && npm run typecheck`. If it prints errors, paste them to a Claude.
-2. `npm run studio`. Flip through these scenes (dropdown) and note anything ugly or broken: `bg-sheet`, `cast-species`, `cast-palettes`, `prop-sheet`.
+2. `npm run studio`. Flip through these scenes (dropdown) and note anything ugly or broken: `bg-sheet`, `cast-species`, `cast-palettes`, `prop-sheet`, `cast-accessories` (new, never seen by anyone: does each hat/glasses/scarf/cape/backpack sit on the character sensibly?).
 3. Scene `stage` (first in the list). Click in the first caption box, paste this whole block (several lines paste into several rows), press play:
 ```
 Hello there! // set:meadow, cat:orange@left happy talk wave, fox:white@right smug
@@ -14,7 +14,7 @@ Oh no! // fox:white shocked, fx:stars@right, sfx:wrong
 Time passes. // trans:iris, set:town-street:sunset, cat:orange sad
 Then it all changed. // cam:reset, dog@center happy hop, fx:confetti, sfx:tada
 ```
-   Look: do the characters appear where named, do the face/move/effect/camera/transition words work, is anything in the red zones (turn the overlay on)? Any yellow warnings under the script? Write them down.
+   Look: do the characters appear where named, do the face/move/effect/camera/transition words work, is anything in the red zones (turn the overlay on)? Any yellow warnings under the script? Write them down. Each name should give ONE character for the whole script (cat:orange appears once, not twice). Then try one more row: `Nice hat! // pig:grey+hat:red+glasses@far-right happy`.
 4. Scene `sound-sheet`, sound ON: listen to all sounds. Write down the names of bad, too loud or too quiet ones.
 5. Voice: one row, press "+ voice", pick any recording of you, play. Does the mouth move with your voice?
 6. Export: Export MP4 for the stage test. Play the file. Is the sound there?

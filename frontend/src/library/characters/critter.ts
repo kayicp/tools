@@ -120,7 +120,7 @@ export interface Dims {
   eyeY: number;
   earX: number;
   earY: number;
-  /** Where the bottom of the head sits in BODY coordinates (feet at 0,0). Use it for things at the chin or neck. */
+  /** Where the bottom of the head sits in BODY coordinates (feet at 0,0). Use it for things at the chin or neck. (The head group is pivoted at the neck, 110 below its center: critter.ts `head` y -175, originY 110.) */
   chin: number;
   seed: number;
 }
@@ -241,7 +241,7 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
     e.lid.y = -47 + clamp(f.lid + spec.baseLid) * 94;
   };
 
-  const dims: Dims = { rx, ry, eyeY: spec.eyeY, earX: spec.earX, earY: spec.earY, chin: -175 + ry * 0.92, seed: s0 };
+  const dims: Dims = { rx, ry, eyeY: spec.eyeY, earX: spec.earX, earY: spec.earY, chin: -175 - 110 + ry * 0.92, seed: s0 };
   const worn: ((t: number) => void)[] = [];
 
   return {

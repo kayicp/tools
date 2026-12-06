@@ -1,18 +1,29 @@
 /**
  * The generic stage: an empty stage that the SCRIPT casts and directs. Not a story.
  * ANY character in library/registry.ts can be named in a script row; the scene builds it the first time a row names it.
- * Character words:  pig   pig:grey   pig@right   pig:grey@right      (name, optional :palette, optional @slot to stand in)
+ * Character words:  pig   pig:grey   pig@right   pig:grey@right   pig+hat   pig:grey+hat:red+glasses@right
+ *                   name [:palette] [+accessory[:color]]... [@slot]
  * Without @slot, characters stand where they are first named: left, then right, then center, far-left, far-right.
+ * ONE word = ONE character for the whole script, so later rows can say just `pig` (or `pig:grey`, or `pig@right`) again:
+ *   - `pig` with no palette means the FIRST pig named in the script.
+ *   - `pig:grey` means the pig with that palette; if there is none yet, it is a NEW pig (so `cat:orange` and `cat:black` are two cats).
+ *   - Slot and accessories are taken from the first row that names the character. Later rows may repeat them; different ones give a warning.
+ * Inside the director a character is called by its key: `pig`, or `pig-grey` when a palette was given. The words typed in the script are
+ * rewritten to keys before the director reads them (the director itself knows nothing about palettes, slots or accessories).
  * Everything else (faces, moves, props, set:, fx:, cam:, trans:, sfx:) is the director's (see "Direction words" in the Studio).
  * Ids that come from builder cards (for example pig-1) work the same way once they are registered in registry.ts.
  */
 import { CHAR_SCALE, Camera, GROUND_Y, SLOT_X, defineScene, g, type Beat, type VoiceClip } from '../../engine';
 import type { Character } from '../characters/critter';
+import { ACC_COLORS } from '../accessories';
 import { makeMeadow } from '../backgrounds/meadow';
 import { makeDirector, type Director } from '../director';
-import { CHARACTERS } from '../registry';
+import { dressUp, splitAccessories } from '../dress';
+import { ACCESSORIES, CHARACTERS } from '../registry';
 
-const CHAR_WORD = /^([a-z0-9-]+)(?::([a-z0-9-]+))?(?:@([a-z-]+))?$/;
+/** name, :palette, +accessory:color (any number), @slot */
+const CHAR_WORD = /^([a-z0-9-]+)(?::([a-z0-9-]+))?((?:\+[a-z0-9-]+(?::[a-z0-9-]+)?)*)(?:@([a-z-]+))?$/;
+const FOLLOW_WORD = /^cam:follow:([a-z0-9-]+)$/;
 const AUTO_SLOTS = ['left', 'right', 'center', 'far-left', 'far-right'] as const;
 type Slot = keyof typeof SLOT_X;
 
@@ -20,12 +31,26 @@ const castHelp = (): string => {
   const list = Object.values(CHARACTERS)
     .map((d) => (d.palettes && d.palettes.length > 0 ? `${d.id}(${d.palettes.join('/')})` : d.id))
     .join(' ');
+  const acc = Object.values(ACCESSORIES)
+    .map((a) => `${a.id}(${a.colors[0]})`)
+    .join(' ');
   return [
     `Characters (any of them, no setup): ${list}`,
     '  Write: name, name:palette, name@slot, or name:palette@slot. Example: fox:white@right happy talk',
     '  Without @slot, characters stand where they are first named: left, then right, then center.',
+    '  Later rows can say just the name again. `cat:orange` and `cat:black` are two different cats.',
+    `Accessories (worn by a character; the color in brackets is the default): ${acc}`,
+    `  Write them after the name, glued with +, color after a colon: pig+hat   pig:grey+hat:red+glasses@right`,
+    `  Colors: ${Object.keys(ACC_COLORS).join(' ')}. Two things on the same spot (hat+crown, glasses+sunglasses, scarf+bow-tie, cape+backpack) give a warning.`,
+    '  Dress a character on the first row that names it.',
   ].join('\n');
 };
+
+interface Entry {
+  ch: Character;
+  /** Warnings made while dressing it (kept, because a cached character is not dressed again). */
+  dressWarns: string[];
+}
 
 export const stage = defineScene({
   id: 'stage',
@@ -36,7 +61,8 @@ export const stage = defineScene({
     const world = g({ name: 'world' });
     const root = g({ name: 'root' });
     const camera = new Camera(world);
-    const cache = new Map<string, Character>();
+    // Built characters, kept so editing the script does not rebuild them. Key = character key + accessories.
+    const cache = new Map<string, Entry>();
     let director: Director;
     let voiceClips: VoiceClip[] = []; // kept here because the director is built again whenever the script changes
 
@@ -57,44 +83,93 @@ export const stage = defineScene({
     function setBeats(beats: Beat[]): string[] {
       const warnings: string[] = [];
       const cast: Record<string, Character> = {};
-      const placed: Record<string, Slot> = {};
-      let n = 0;
+      const placed: Record<string, Slot> = {}; // key -> slot it stands in
+      const dressed: Record<string, string> = {}; // key -> accessory words of its first row, joined with +
+      const palOf = new Map<string, string | undefined>(); // key -> palette
+      const bySpecies = new Map<string, string[]>(); // species id -> keys, in the order they were first named
+      const out: Beat[] = [];
+
       for (const beat of beats) {
+        const warn = (msg: string): void => {
+          warnings.push(`Line ${beat.line}: ${msg}`);
+        };
+        const words: string[] = [];
         for (const raw of beat.dir.split(/[\s,;]+/).filter(Boolean)) {
           const w = raw.toLowerCase();
-          if (cast[w]) continue;
+
+          // cam:follow:pig must still work when pig is really called pig-grey
+          const follow = FOLLOW_WORD.exec(w);
+          if (follow && !cast[follow[1]]) {
+            const first = bySpecies.get(follow[1])?.[0];
+            if (first) {
+              words.push(`cam:follow:${first}`);
+              continue;
+            }
+          }
+
           const m = CHAR_WORD.exec(w);
           const def = m && Object.hasOwn(CHARACTERS, m[1]) ? CHARACTERS[m[1]] : undefined;
-          if (!m || !def) continue;
-          let palette: string | undefined = m[2];
-          if (palette && palette !== 'default' && !(def.palettes ?? []).includes(palette)) {
+          if (!m || !def) {
+            words.push(raw); // not a character word: the director reads it as it is
+            continue;
+          }
+
+          let palette: string | undefined = m[2] === 'default' ? undefined : m[2];
+          if (palette && !(def.palettes ?? []).includes(palette)) {
             const have = def.palettes && def.palettes.length > 0 ? `Palettes: ${def.palettes.join(' ')}` : 'It has no palettes';
-            warnings.push(`Line ${beat.line}: ${def.id} has no palette "${palette}". ${have}. Using the default.`);
+            warn(`${def.id} has no palette "${palette}". ${have}. Using the default.`);
             palette = undefined;
           }
+          const accWords = splitAccessories(m[3]);
+          const accKey = accWords.join('+');
           let slot: Slot | undefined;
-          if (m[3]) {
-            if (Object.hasOwn(SLOT_X, m[3])) slot = m[3] as Slot;
-            else warnings.push(`Line ${beat.line}: "${m[3]}" is not a slot. Slots: ${Object.keys(SLOT_X).join(' ')}. Placing it automatically.`);
+          if (m[4]) {
+            if (Object.hasOwn(SLOT_X, m[4])) slot = m[4] as Slot;
+            else warn(`"${m[4]}" is not a slot. Slots: ${Object.keys(SLOT_X).join(' ')}. Placing it automatically.`);
           }
-          slot ??= AUTO_SLOTS[Math.min(n, AUTO_SLOTS.length - 1)];
+
+          // Is this character already on stage? (no palette = the first one of this species)
+          const same = bySpecies.get(def.id) ?? [];
+          const known = palette ? same.find((k) => palOf.get(k) === palette) : same[0];
+          if (known) {
+            if (slot && slot !== placed[known]) warn(`${known} already stands in ${placed[known]}, so "@${slot}" is ignored. Give the slot on the first row that names it.`);
+            if (accKey !== '' && accKey !== dressed[known]) warn(`${known} was already dressed on its first row, so "${accKey}" here is ignored. Dress a character on the first row that names it.`);
+            words.push(known);
+            continue;
+          }
+
+          // A new character.
+          const key = palette ? `${def.id}-${palette}` : def.id;
+          slot ??= AUTO_SLOTS[Math.min(Object.keys(cast).length, AUTO_SLOTS.length - 1)];
           const taken = Object.entries(placed).find(([, s]) => s === slot);
-          if (taken) warnings.push(`Line ${beat.line}: ${w} and ${taken[0]} stand in the same slot (${slot}), so one hides the other. Give one a different @slot (${Object.keys(SLOT_X).join(' ')}).`);
-          placed[w] = slot;
-          let ch = cache.get(w);
-          if (!ch) {
-            ch = def.make({ seed: cache.size * 3 + 1, palette });
-            cache.set(w, ch);
+          if (taken) warn(`${key} and ${taken[0]} stand in the same slot (${slot}), so one hides the other. Give one a different @slot (${Object.keys(SLOT_X).join(' ')}).`);
+
+          const cacheKey = `${key}|${accKey}`;
+          let entry = cache.get(cacheKey);
+          if (!entry) {
+            const ch = def.make({ seed: cache.size * 3 + 1, palette });
+            const dressWarns: string[] = [];
+            dressUp(ch, accWords, (msg) => dressWarns.push(msg));
+            entry = { ch, dressWarns };
+            cache.set(cacheKey, entry);
           }
+          for (const msg of entry.dressWarns) warn(msg);
           // Reset the home position: the director remembers it and moves the root every frame.
-          ch.root.set({ x: SLOT_X[slot], y: GROUND_Y, scale: CHAR_SCALE, rotation: 0, visible: true, important: true });
-          cast[w] = ch;
-          n++;
+          entry.ch.root.set({ x: SLOT_X[slot], y: GROUND_Y, scale: CHAR_SCALE, rotation: 0, visible: true, important: true });
+
+          cast[key] = entry.ch;
+          placed[key] = slot;
+          dressed[key] = accKey;
+          palOf.set(key, palette);
+          bySpecies.set(def.id, [...same, key]);
+          words.push(key);
         }
+        out.push({ ...beat, dir: words.join(' ') });
       }
+
       mount(cast);
       director.setVoice(voiceClips);
-      return [...warnings, ...director.setBeats(beats)];
+      return [...warnings, ...director.setBeats(out)];
     }
 
     function setVoice(clips: VoiceClip[]): void {

@@ -31,6 +31,7 @@ import { makeRat } from './characters/rat';
 import { CAM_MOVES } from './cameras';
 import { FX_KIT } from './effects';
 import { TRANS_KIT } from './transitions';
+import { ACCESSORY_KIT, type AccessoryDef } from './accessories';
 import { PROP_KIT, type PropDef } from './props';
 
 export type { PropDef } from './props';
@@ -137,6 +138,9 @@ export const CHARACTERS: Record<string, CharacterDef> = byId<CharacterDef>([
   { id: 'mouse', palettes: ['brown', 'white'], make: (o) => makeMouse(o) },
   // ADD HERE: characters
 ]);
+
+/** Accessories (T6 rest): things a character wears. New ones go into ACCESSORY_KIT in library/accessories.ts. */
+export const ACCESSORIES: Record<string, AccessoryDef> = byId(ACCESSORY_KIT);
 
 /** Camera moves (T8). */
 export const CAMS: Record<string, CamDef> = byId<CamDef>([

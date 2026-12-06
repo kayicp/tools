@@ -17,6 +17,7 @@ const text = fs.readFileSync(file, 'utf8');
 const cardsDir = path.join(root, 'docs/cards');
 const rejDir = path.join(root, 'docs/story/runs/rejected'); // story side only: rejected cards still contain story words
 fs.mkdirSync(rejDir, { recursive: true });
+fs.mkdirSync(cardsDir, { recursive: true }); // git does not keep empty folders, so a fresh clone has no docs/cards
 
 // 1. story names from the NAME MAP section (last one wins)
 function lastSection(name) {

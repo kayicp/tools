@@ -47,6 +47,8 @@ export interface AccessoryDef {
 }
 
 const ALL = Object.keys(ACC_COLORS);
+/** Where the shoulders are in BODY coordinates. The torso is the same on every species (critter.ts: center y -105, half-height 92), so this is a constant. */
+const SHOULDER_Y = -183;
 const first = (c: string, ...rest: string[]): string[] => [c, ...rest, ...ALL.filter((n) => n !== c && !rest.includes(n))];
 
 /** A contrasting stripe color for a thing of color `name`. */
@@ -223,7 +225,7 @@ const cape: AccessoryDef = {
   slot: 'back',
   colors: first('red', 'blue', 'purple', 'green'),
   make({ d, color, colorName }) {
-    const top = d.chin - 118; // shoulders
+    const top = SHOULDER_Y; // shoulders
     const hem = 'L172 -16Q132 4 88 -12Q44 6 0 -10Q-44 6 -88 -12Q-132 4 -172 -16';
     const outer = `M-78 ${top}L78 ${top}${hem}Z`;
     const inner = `M-70 ${top + 6}L70 ${top + 6}L158 -26Q120 -8 84 -22Q44 -6 0 -20Q-44 -6 -84 -22Q-120 -8 -158 -26Z`;
@@ -264,7 +266,7 @@ const backpack: AccessoryDef = {
   slot: 'back',
   colors: first('green', 'red', 'blue', 'orange', 'purple'),
   make({ d, color }) {
-    const top = d.chin - 118;
+    const top = SHOULDER_Y;
     const body: Pt[] = [[-118, top - 20], [118, top - 20], [134, -30], [-134, -30]];
     const pocket: Pt[] = [[-92, -96], [92, -96], [98, -40], [-98, -40]];
     const back = g({}, [

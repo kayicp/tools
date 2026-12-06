@@ -7,7 +7,7 @@ The Studio's "Direction words" box is generated from the code and is the truth f
 BUILT: `bun` (white bunny, blue overalls), `rat` (lavender rat, green vest). One rig (`library/characters/critter.ts`).
 BUILT (T6, S13, rendered and looked at, NOT yet seen in the real Studio; CANNOT be used in script rows yet, `duo` only has bun and rat, see TASKS "T6 notes"): `cat` (orange, black variants), `pig` (brown, grey), `fox` (grey, white), `dog` (black, white), `bear` (polar, black), `chick` (pink, blue), `sheep` (grey, pink). Variants are `make({ palette })`; list in each CharacterDef's `palettes`. Helpers: `characters/kit.ts`. Review scenes: `cast-species`, `cast-palettes`.
 BUILT (T6, S15, faces and palettes looked at): `frog` (green, teal, yellow), `mouse` (grey, brown, white). Both work in `stage` script rows (`frog:teal@right`, `mouse`).
-PLANNED (T6 rest): accessories (hat glasses scarf bow-tie crown cape backpack).
+BUILT but UNVERIFIED (S20 wired it with file tools only: NOT typechecked, NEVER rendered; do not use in story scripts until the human has seen scene `cast-accessories`): accessories `hat` `crown` `glasses` `sunglasses` `scarf` `bow-tie` `cape` `backpack`, 10 colors (`red blue green yellow purple pink orange black white gold`). Words in `stage`: `pig+hat`, `pig+hat:red`, `pig:grey+crown+glasses@right` (name, :palette, +accessory[:color], @slot). One thing per spot (hat/crown, glasses/sunglasses, scarf/bow-tie, cape/backpack). Code: `library/accessories.ts`, `library/dress.ts`.
 
 ## Faces (all characters)
 BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk` (mouth moves; when the row has a voice clip the mouth follows the clip's loudness (T13, S16 checked with a synthetic clip), otherwise a fixed flap).
@@ -38,4 +38,4 @@ BUILT (T8, stills checked): `cam:` push-in pull-out pan-left pan-right follow:<c
 PLANNED: crowd extras (T11).
 
 ## Scenes in the Studio
-`stage` (script-driven, ANY character named in a script row: `pig`, `fox:white@right`; first in the list), `duo` (script-driven, bun and rat on the meadow), `sound-sheet` (plays every new sound and bed, turn sound on), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop), `bg-sheet` (every background, every mood), `cast-species` (every character, every face), `cast-palettes` (every color variant).
+`stage` (script-driven, ANY character named in a script row: `pig`, `fox:white@right`; first in the list), `duo` (script-driven, bun and rat on the meadow), `sound-sheet` (plays every new sound and bed, turn sound on), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop), `bg-sheet` (every background, every mood), `cast-species` (every character, every face), `cast-palettes` (every color variant), `cast-accessories` (every accessory on every character, 2 s per accessory).
