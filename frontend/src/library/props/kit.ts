@@ -14,6 +14,8 @@ export interface PropOpts {
 export interface PropInstance {
   root: Item;
   update?(t: number): void;
+  /** The director calls this once with the time the prop appears, so update(t) can count from it (T12). Optional. */
+  start?(t0: number): void;
   /** Where a hand holds it, in root space. */
   grip?: { x: number; y: number };
 }
@@ -24,6 +26,7 @@ export interface PropDef {
 export interface Built {
   parts: Item[];
   update?(t: number): void;
+  start?(t0: number): void;
   grip?: { x: number; y: number };
 }
 
@@ -35,7 +38,7 @@ export function prop(id: string, build: (seed: number, label?: string) => Built)
       const b = build(o.seed ?? 1, o.label);
       const grip = b.grip ?? { x: 0, y: 0 };
       const root = g({ name: id }, [g({ name: 'body', scale: k }, b.parts)]);
-      return { root, update: b.update, grip: { x: grip.x * k, y: grip.y * k } };
+      return { root, update: b.update, start: b.start, grip: { x: grip.x * k, y: grip.y * k } };
     },
   };
 }

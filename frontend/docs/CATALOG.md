@@ -1,6 +1,6 @@
 # CATALOG: what exists (generic, story-free)
 
-Updated: session 16. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
+Updated: session 17. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
 The Studio's "Direction words" box is generated from the code and is the truth for words; this file is the human-friendly list. Builders: when you finish something, move it to BUILT here.
 
 ## Characters
@@ -26,6 +26,8 @@ BUILT (T14, NOT heard yet) ambience beds: `ambience:rain` `ambience:wind` `ambie
 
 ## Props
 BUILT (26, `PROP_KIT` in `library/props/index.ts`; words written by T0, NOT yet looked at on screen): coin coin-stack coin-pile sack price-tag jar crate box chest bag gift arrow-up arrow-down question-mark exclamation-mark heart lightbulb sign letter key hat balloon cake clock flag door. Words: `prop:jar@center` (appear; options `^200` lift, `*1.5` size, `#SALE_50` text), then `pop bounce spin shake float fall vanish` (`library/propmotions.ts`). `sign` and `price-tag` take a `label`. PLANNED (T12): counter bar-chart gauge meter stack.
+
+BUILT (T12, S17, stills looked at, NOT yet seen in the real Studio; numbers in the label, see the Studio help): `counter` (`#0>250`), `bar-chart` (`#3/5/2/8`), `gauge` (`#20>85`), `meter` (`#10>90`), `stack` (`#0>6`), `arrow-right`, `arrow-left`.
 
 ## Backgrounds
 BUILT (T5, stills checked, `library/backgrounds/`, 8 backgrounds x 3 moods, shared parts in `backgrounds/kit.ts`): `meadow` `hilltop` `plain-color` `town-street` `shop-interior` `room` `market` `cave`. Words: `set:<id>` and `set:<id>:day|sunset|night` (e.g. `set:town-street:night`). Review scene: `bg-sheet` (all 22 in one picture). Gentle ambient motion (clouds, stars, flags). Lower 45% kept quiet. Cave has almost no day/night difference (it is indoors).

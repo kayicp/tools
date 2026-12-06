@@ -171,6 +171,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     'Timing: +0.8 starts the words after it 0.8 seconds into the line, for the character or prop named before it. Example: bun +1 wave, rat smug',
     `Props: prop:<id>@<slot> puts one on stage. Props: ${names(PROPS)}`,
     `  Slots: ${names(SLOT_X)}. Glue options on the same word: ^200 lifts it 200 up, *1.5 makes it bigger, #SALE_50 sets its text (_ = space). Example: prop:sign@center#SALE_50`,
+    'Info props take numbers in the text: prop:counter#0>250 (counts up), prop:bar-chart#3/5/2/8 (up to 6 bars, separate with / or -), prop:gauge#20>85, prop:meter#10>90 (percent), prop:stack#0>6 (blocks). One number (#250) counts from 0. They start moving 0.35 s after they appear.',
     `  Words after a prop (it keeps its name until you name someone else): ${PROP_MOTION_NAMES.join(' ')}. Example: prop:jar@center bounce vanish`,
     `Backgrounds: set:<id> or set:<id>:night (moods: ${MOODS.join(' ')}). Backgrounds: ${orNone(Object.values(BACKGROUNDS).map((b) => `${b.id}[${(b.moods ?? ['day']).join('/')}]`).join(' '))}`,
     `Effects: fx:<id> or fx:<id>@<slot>. Effects: ${orNone(names(FX))}`,
@@ -355,6 +356,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
           const holder = g({ x, y, visible: false }, [inst.root]);
           layers.props.add(holder);
           const t0 = tOf();
+          inst.start?.(t0);
           const run: PropRun = { key: `prop:${id}#${propRuns.length}`, holder, inst, x, y, appear: t0, motions: [] };
           propRuns.push(run);
           created.push({ run, t0 });
