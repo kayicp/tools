@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "studio": "vite --config vite.studio.config.ts",
-    "typecheck": "tsc -p tsconfig.studio.json"
+    "typecheck": "tsc -p tsconfig.studio.json",
+    "prompts": "node tools/make-prompts.mjs",
+    "cards": "node tools/extract-cards.mjs"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.0",

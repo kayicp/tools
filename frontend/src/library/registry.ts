@@ -8,7 +8,14 @@
  * Everything here is generic. No story names, ever.
  */
 import { H, W, type Component, type Item } from '../engine';
+import { makeCave } from './backgrounds/cave';
+import { makeHilltop } from './backgrounds/hilltop';
+import { makeMarket } from './backgrounds/market';
 import { makeMeadow } from './backgrounds/meadow';
+import { makePlainColor } from './backgrounds/plain-color';
+import { makeRoom } from './backgrounds/room';
+import { makeShopInterior } from './backgrounds/shop-interior';
+import { makeTownStreet } from './backgrounds/town-street';
 import { makeBun } from './characters/bun';
 import type { Character } from './characters/critter';
 import { makeRat } from './characters/rat';
@@ -87,7 +94,14 @@ export const PROPS: Record<string, PropDef> = byId(PROP_KIT);
 
 /** Backgrounds (T5). */
 export const BACKGROUNDS: Record<string, BackgroundDef> = byId<BackgroundDef>([
-  { id: 'meadow', make: (o) => makeMeadow({ seed: o?.seed }) },
+  { id: 'meadow', moods: ['day', 'sunset', 'night'], make: (o) => makeMeadow({ seed: o?.seed, mood: o?.mood }) },
+  { id: 'hilltop', moods: ['day', 'sunset', 'night'], make: (o) => makeHilltop(o) },
+  { id: 'plain-color', moods: ['day', 'sunset', 'night'], make: (o) => makePlainColor(o) },
+  { id: 'town-street', moods: ['day', 'sunset', 'night'], make: (o) => makeTownStreet(o) },
+  { id: 'shop-interior', moods: ['day', 'sunset', 'night'], make: (o) => makeShopInterior(o) },
+  { id: 'room', moods: ['day', 'sunset', 'night'], make: (o) => makeRoom(o) },
+  { id: 'market', moods: ['day', 'sunset', 'night'], make: (o) => makeMarket(o) },
+  { id: 'cave', moods: ['day', 'sunset', 'night'], make: (o) => makeCave(o) },
   // ADD HERE: backgrounds
 ]);
 

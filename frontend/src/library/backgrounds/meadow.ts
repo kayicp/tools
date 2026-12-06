@@ -1,6 +1,7 @@
 /** Sunny meadow in the flat 3-tone style. Everything moves with the wind: sun rays turn, clouds drift, trees, grass and daisies sway, petals blow past, butterflies flutter. Not important content. */
 import { H, W, circle, g, organic, rect, rng, shape, smooth, type Component, type Item } from '../../engine';
 import { tones, vol } from '../style';
+import { glow, grader, makeSky, recolor, type Mood } from './kit';
 
 type Pt = [number, number];
 
@@ -8,7 +9,8 @@ type Pt = [number, number];
 const wind = (t: number, x: number): number =>
   (0.7 * Math.sin(2.2 * t - x / 160) + 0.3 * Math.sin(3.9 * t - x / 90 + 1)) * (0.75 + 0.25 * Math.sin(0.6 * t - x / 500));
 
-export function makeMeadow(opts: { seed?: number } = {}): Component {
+export function makeMeadow(opts: { seed?: number; mood?: Mood } = {}): Component {
+  const mood = opts.mood ?? 'day';
   const rand = rng(opts.seed ?? 11);
   const root = g({ name: 'meadow' });
   const rays = g({ x: 850, y: 330 });
@@ -21,14 +23,15 @@ export function makeMeadow(opts: { seed?: number } = {}): Component {
     shape(organic(122, 122, 6, 0.01), { fill: '#fff4bd' }),
     shape(organic(100, 100, 7, 0.01), { fill: '#ffe680' }),
   ]);
-  root.add(
+  const dayRoot = g({ name: 'keep-sky' }, [
     shape(rect(0, 0, W, H), { fill: '#7fd3f5' }),
     shape(organic(900, 360, 3, 0.03), { x: 540, y: 1000, fill: '#a2e3fa' }),
     shape(organic(820, 250, 4, 0.03), { x: 520, y: 1020, fill: '#c6effc' }),
     shape(organic(215, 215, 5, 0.01), { x: 850, y: 330, fill: '#c9effb' }),
     rays,
     sunDisc,
-  );
+  ]);
+  root.add(dayRoot);
 
   const cloudT = tones('#ffffff', { dark: '#c3dff5', light: '#ffffff' });
   const clouds: Item[] = [];
@@ -142,9 +145,35 @@ export function makeMeadow(opts: { seed?: number } = {}): Component {
     return { ...b, item, wings };
   });
 
+  // Moods: same drawing, new colors. The day sky is swapped for the shared sky; at night the butterflies sleep and fireflies come out.
+  const flies: { item: Item; x: number; y: number; ph: number }[] = [];
+  let sky: Component | null = null;
+  if (mood !== 'day') {
+    recolor(root, grader(mood));
+    dayRoot.visible = false;
+    sky = makeSky(mood, { seed: opts.seed ?? 11, horizon: 900, clouds: 0 });
+    sky.root.parent = root;
+    root.children.unshift(sky.root);
+    if (mood === 'night') {
+      for (const b of butterflies) b.item.visible = false;
+      for (let i = 0; i < 12; i++) {
+        const item = shape(organic(6, 6, 90 + i, 0.05), { fill: glow(mood, '#ffd96a') });
+        item.name = 'keep-fly';
+        root.add(item);
+        flies.push({ item, x: rand() * W, y: 1000 + rand() * 300, ph: rand() * 6 });
+      }
+    }
+  }
+
   return {
     root,
     update(t: number) {
+      sky?.update?.(t);
+      for (const f of flies) {
+        f.item.x = f.x + Math.sin(t * 0.7 + f.ph) * 60;
+        f.item.y = f.y + Math.sin(t * 1.1 + f.ph * 2) * 40;
+        f.item.opacity = Math.max(0, Math.sin(t * 2 + f.ph * 3)) ** 2;
+      }
       rays.rotation = t * 14;
       sunDisc.scale = 1 + 0.025 * Math.sin(t * 2);
       clouds.forEach((c, i) => {
