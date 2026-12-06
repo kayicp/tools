@@ -93,6 +93,10 @@ The project is on GitHub (kayicp/tools, folder `frontend`). The pushed copy may 
 4. `npx tsc -p tsconfig.studio.json`, then bundle a small harness (`npx esbuild`) and render with Playwright. Say what you stubbed.
 Tip: use a magenta `background` and count magenta pixels to catch empty edges.
 
+## Method G: `node tools/shot.mjs` (S21; best when you have a shell and Playwright)
+
+Clone (or use the project), `npm ci`, write a jobs file `[{"name":"x","scene":"stage","t":1.5,"scale":0.5,"dirs":["cat:orange@left happy, dog@center happy"]}]`, run `node tools/shot.mjs ../out jobs.json`. Row i of `dirs` covers 3*i to 3*i+3 s. It prints the director's warnings and writes PNGs. Tile with PIL, then look. Works in Claude sandboxes (finds /opt/npm-tools Playwright).
+
 ## What to look at
 
 - cast-sheet at times 0.7, 1.5, 2.9, 4.3, 5.7, 7.1, 8.5, 9.9, 11.3 = the 9 expressions.
