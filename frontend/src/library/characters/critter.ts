@@ -79,6 +79,8 @@ export interface CritterSpec {
   baseLid: number;
   tailPos: [number, number];
   tailWiggle: number;
+  /** 1 (default) = ear points UP from its pivot. -1 = ear hangs DOWN from its pivot (floppy ears). */
+  earDir?: 1 | -1;
   makeEar(l: Look, side: -1 | 1): Item;
   makeTail(l: Look): Item;
   makeMuzzle(l: Look): Item;
@@ -255,8 +257,9 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
       body.children.push(...baseOrder.filter((it) => !front.includes(it)), ...front);
 
       const earOut = spec.earBase + f.earRot + Math.sin(ph - 1) * 1.6;
-      earL.rotation = -earOut;
-      earR.rotation = earOut;
+      const ed = spec.earDir ?? 1;
+      earL.rotation = -earOut * ed;
+      earR.rotation = earOut * ed;
       tail.rotation = Math.sin(t * 3 + seed) * spec.tailWiggle;
 
       const bp = (t + seed * 1.9) % 3.6;

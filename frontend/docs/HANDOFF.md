@@ -19,19 +19,19 @@ Not a programmer. Wants: honesty, no wasted words, plain language. Before work: 
 - Direction grammar lives in `src/library/director.ts` (header). New direction words must appear in the Studio's "Direction words" help automatically.
 - Add a dependency only if needed, and tell the human to run `npm install` (the Studio breaks until then).
 
-## Current state (2026-12-06, session 11)
+## Current state (2026-12-06, session 13)
 Built and typechecking (human-verified earlier): engine, Studio, script editor, voiceover, captions (srt/json/txt), music, offline mixer, 22 synth sounds, AAC export, safe-zone audit.
-Characters: `bun`, `rat` (one rig, 9 faces). Background: `meadow` (animated). Props: 26 (`library/props/`). Scenes: `duo` (script-driven, first in the list), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet`.
+Characters: `bun`, `rat` (one rig, 9 faces) plus S13's `cat pig fox dog bear chick sheep` (2 palettes each, `characters/kit.ts` helpers; not yet seen in the real Studio). Backgrounds: 8, each with day/sunset/night (`library/backgrounds/`, T5). Props: 26 (`library/props/`). Scenes: `duo` (script-driven, first in the list), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet`, `bg-sheet`.
 S10 built T0 (confirmed by the human: typecheck passes, Studio test as expected): `library/registry.ts` (one list per kind: props, backgrounds, fx, characters, cam moves, transitions; add a thing = one line at `// ADD HERE`), `library/propmotions.ts`, a rewritten `director.ts`, and `duo` now has a Camera. Props, `set:`, `+seconds` work in script words.
-S10 built T8 (cameras) + T9 (transitions); S11 checked both in a sandbox and built T7 (20 effects, `library/effects.ts`). Waiting on the human: `npm run typecheck` + the test rows in TASKS.md "T7 notes". If errors appear, fix them FIRST.
-NEXT: open tasks T5 backgrounds (recommended: biggest visible gap, only meadow exists), T6 characters, T13 mouth follows voice, T14 sounds. LEAD tasks (only if the human says you are lead): T2 walk, T3 hold/give, T10 head turn. Lead tasks are visual, so do them only with a way to render and look.
+S10 built T8 (cameras) + T9 (transitions); S11 checked both in a sandbox and built T7 (20 effects, `library/effects.ts`). S12: typecheck PASSES on the pushed project (GitHub dfc515c + `bg-sheet` registered), real engine, so T7/T8/T9/T5 all compile. Still waiting on the human's EYES in the Studio: test rows in TASKS.md "T7 notes" and "T5 notes". If the human reports errors or ugly results, fix those FIRST.
+NEXT: FIRST the human's typecheck and eyes on `cast-species` / `cast-palettes` (S13, T6); fix what they report. THEN check S14's `stage` scene (below). S14 solved the cast gap WITHOUT touching director.ts: the Studio scene `stage` (first in the list) builds any registered character when a script row names it (`pig`, `pig:grey`, `pig@right`, `pig:grey@right`; placed left, right, center by first mention). Written but NOT run: it needs the human's typecheck and the test rows in TASKS.md "S14 notes". Other open tasks: T6 rest (frog, mouse, accessories), T13 mouth follows voice, T14 sounds. T5 is built; small quirks are listed in "T5 notes". LEAD tasks (only if the human says you are lead): T2 walk, T3 hold/give, T10 head turn. Lead tasks are visual, so do them only with a way to render and look.
 Actions (director): hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left/right exit-slide-left/right, talk, faces, `sfx:name`, `silent`.
-NOT built: walk, point, hold/give/toss objects, turn-around, more backgrounds, more characters, per-word timing (`@word`), mouth from voice loudness.
+NOT built: walk, point, hold/give/toss objects, turn-around, frog/mouse/accessories, per-word timing (`@word`), mouth from voice loudness, choosing the cast or a palette from script words.
 Session 7 (T1): rendered `duo`, all faces and moves. They look right; the thicker rim looks good. Fixed raised arms covering the face (critter.ts). Small quirks left: TASKS.md "T1 notes". The human still has to run `npm run typecheck` once for S7's edit.
 Unknown: a "session 5" note said walk/hold/props/fx/camera were built in a sandbox and delivered as `animations.patch`. That file does NOT exist in the project and `library/fx.ts` does not exist, so it was never applied. Do not assume it exists. If you have that patch, apply it and mark the tasks done.
 
 ## How to work
-1. Take ONE task from docs/TASKS.md (or do the BUILDER CARD the human gives you: a story-free task from the story pipeline, see TASKS.md). Write your name/session in its CLAIMED column first (so nobody duplicates it).
+1. Take ONE task from docs/TASKS.md, or ONE OPEN card from docs/cards/INDEX.md (story-free build tasks made by the story pipeline; each card starts with an EXISTENCE CHECK: build only what does not exist yet, otherwise register an alias; see TASKS.md "BUILDER CARDS"). Write your name/session in its CLAIMED column (or the card's status) first, so nobody duplicates it.
 2. Build it. `cd /home/t430/Projects/tools/frontend && npm run typecheck` must pass.
 3. Render stills and look (VISUAL_QA.md). Add a still-test row in the Studio if relevant.
 4. Update: the task's STATUS in TASKS.md, docs/CATALOG.md (BUILT/PLANNED), and ONE line in the Log below. Keep this file short: if it grows past 100 lines, move old text to HISTORY.md.
@@ -42,11 +42,14 @@ Unknown: a "session 5" note said walk/hold/props/fx/camera were built in a sandb
 - Item.set() only copies known keys; subclasses set their own fields after super().
 - Canvas text needs `loadFonts`. Old hardware (hostname t430): keep previews light, avoid many `layer: true` or filters.
 - mediabunny: numeric `bitrate`. H.264/AAC may be missing in Linux Chrome; exporter falls back and warns.
+- GitHub clone (Method F) can be OLDER than the human's disk, and the human force-pushes: run `git fetch --depth=1 origin && git reset --hard origin/main` in your clone, then compare file sizes with the disk (`list_directory_with_sizes`, 1 KB = 1024 bytes) before trusting it. In S12 the real project typechecked in a clone with `npm ci` (about 1 minute); `npm run typecheck` works there, no stubs needed. Esbuild is at /opt/npm-tools/node_modules/.bin/esbuild (not in the project); harness can import the project's `src/` by absolute path.
 - Sandbox filesystem resets between tasks: only the human's project persists. (Not always: S7 found an old leftover folder in /home/claude/p. Check before you trust it.)
 - No shell on the human's machine? CHEAPEST: VISUAL_QA.md "Method F" (GitHub clone). Otherwise use VISUAL_QA.md "Method D" (copy the source into your sandbox, typecheck and render there). For new standalone art, use the cheaper "Method E".
 - Save to the project after each finished batch and note progress in TASKS.md, so a cut-off session loses little.
 
 ## Log (newest first, one line each)
+- S13: T6 partly done: 7 new species (cat pig fox dog bear chick sheep) + 2 palettes each, `kit.ts`, `earDir` in critter.ts, Studio scenes `cast-species` and `cast-palettes`. Sandbox typecheck passed on GitHub dfc515c + these files; all faces rendered and looked at. NOT run on the real disk, NOT seen in the real Studio, NOT usable in scripts yet (director cast limit, see TASKS "T6 notes"). Disk has an unexplained `scenes/sound-sheet.ts` (not in index.ts, not S13's).
+- S12: checked T5 (8 backgrounds x 3 moods): real-project typecheck passes, rendered `bg-sheet` + night stills + `duo` through the director with `set:` words; registered `bg-sheet` in the Studio; quirks in TASKS.md "T5 notes". Docs updated. NOT seen in the real Studio yet.
 - S11: T8/T9 checked (typecheck + stills), shake edge bug fixed. T7 built: 20 effects, rendered and looked at, saved file sizes match the tested copy. Added VISUAL_QA Method F. NOT seen in the real Studio yet.
 - S10: T8 camera moves + T9 transitions written (cameras.ts, transitions.ts, registered). NOT run: needs typecheck + the 6 rows in TASKS.md "T8/T9 notes".
 - S10: T0 DONE, human-confirmed.

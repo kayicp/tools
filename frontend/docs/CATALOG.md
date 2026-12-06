@@ -1,11 +1,12 @@
 # CATALOG: what exists (generic, story-free)
 
-Updated: session 11. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
+Updated: session 13. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
 The Studio's "Direction words" box is generated from the code and is the truth for words; this file is the human-friendly list. Builders: when you finish something, move it to BUILT here.
 
 ## Characters
 BUILT: `bun` (white bunny, blue overalls), `rat` (lavender rat, green vest). One rig (`library/characters/critter.ts`).
-PLANNED (T6): cat pig fox dog bear frog mouse chick sheep, palette variants, accessories (hat glasses scarf bow-tie crown cape backpack).
+BUILT (T6, S13, rendered and looked at, NOT yet seen in the real Studio; CANNOT be used in script rows yet, `duo` only has bun and rat, see TASKS "T6 notes"): `cat` (orange, black variants), `pig` (brown, grey), `fox` (grey, white), `dog` (black, white), `bear` (polar, black), `chick` (pink, blue), `sheep` (grey, pink). Variants are `make({ palette })`; list in each CharacterDef's `palettes`. Helpers: `characters/kit.ts`. Review scenes: `cast-species`, `cast-palettes`.
+PLANNED (T6 rest): frog, mouse, accessories (hat glasses scarf bow-tie crown cape backpack).
 
 ## Faces (all characters)
 BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk` (mouth flaps).
@@ -25,7 +26,7 @@ PLANNED (T14): 40 more + ambience beds (rain wind crickets birds).
 BUILT (26, `PROP_KIT` in `library/props/index.ts`; words written by T0, NOT yet looked at on screen): coin coin-stack coin-pile sack price-tag jar crate box chest bag gift arrow-up arrow-down question-mark exclamation-mark heart lightbulb sign letter key hat balloon cake clock flag door. Words: `prop:jar@center` (appear; options `^200` lift, `*1.5` size, `#SALE_50` text), then `pop bounce spin shake float fall vanish` (`library/propmotions.ts`). `sign` and `price-tag` take a `label`. PLANNED (T12): counter bar-chart gauge meter stack.
 
 ## Backgrounds
-BUILT: `meadow` (day, animated). Word: `set:meadow` (and `set:meadow:night` once a background lists that mood). PLANNED (T5): moods day/sunset/night for meadow, town-street, shop-interior, room, market, hilltop, cave, plain-color.
+BUILT (T5, stills checked, `library/backgrounds/`, 8 backgrounds x 3 moods, shared parts in `backgrounds/kit.ts`): `meadow` `hilltop` `plain-color` `town-street` `shop-interior` `room` `market` `cave`. Words: `set:<id>` and `set:<id>:day|sunset|night` (e.g. `set:town-street:night`). Review scene: `bg-sheet` (all 22 in one picture). Gentle ambient motion (clouds, stars, flags). Lower 45% kept quiet. Cave has almost no day/night difference (it is indoors).
 
 ## Camera, effects, transitions
 BUILT: engine has `Camera` and `shake`. Words (T0 wiring, human-confirmed): `fx:<id>[@slot]`, `trans:<name>`, `cam:<move>[:arg]`, `+seconds`; registries in `library/registry.ts`.
@@ -33,4 +34,4 @@ BUILT (T8, stills checked): `cam:` push-in pull-out pan-left pan-right follow:<c
 PLANNED: crowd extras (T11).
 
 ## Scenes in the Studio
-`duo` (script-driven, bun and rat on the meadow), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop).
+`duo` (script-driven, bun and rat on the meadow), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop), `bg-sheet` (every background, every mood), `cast-species` (every character, every face), `cast-palettes` (every color variant).

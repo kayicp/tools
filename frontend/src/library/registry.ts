@@ -17,6 +17,13 @@ import { makeRoom } from './backgrounds/room';
 import { makeShopInterior } from './backgrounds/shop-interior';
 import { makeTownStreet } from './backgrounds/town-street';
 import { makeBun } from './characters/bun';
+import { makeBear } from './characters/bear';
+import { makeCat } from './characters/cat';
+import { makeChick } from './characters/chick';
+import { makeDog } from './characters/dog';
+import { makeFox } from './characters/fox';
+import { makePig } from './characters/pig';
+import { makeSheep } from './characters/sheep';
 import type { Character } from './characters/critter';
 import { makeRat } from './characters/rat';
 import { CAM_MOVES } from './cameras';
@@ -52,6 +59,8 @@ export interface FxDef {
 
 export interface CharacterDef {
   id: string;
+  /** Names of the color variants make({ palette }) accepts, besides 'default'. */
+  palettes?: string[];
   make(o?: { seed?: number; palette?: string }): Character;
 }
 
@@ -115,6 +124,13 @@ export const FX: Record<string, FxDef> = byId<FxDef>([
 export const CHARACTERS: Record<string, CharacterDef> = byId<CharacterDef>([
   { id: 'bun', make: (o) => makeBun({ seed: o?.seed }) },
   { id: 'rat', make: (o) => makeRat({ seed: o?.seed }) },
+  { id: 'cat', palettes: ['orange', 'black'], make: (o) => makeCat(o) },
+  { id: 'pig', palettes: ['brown', 'grey'], make: (o) => makePig(o) },
+  { id: 'fox', palettes: ['grey', 'white'], make: (o) => makeFox(o) },
+  { id: 'dog', palettes: ['black', 'white'], make: (o) => makeDog(o) },
+  { id: 'bear', palettes: ['polar', 'black'], make: (o) => makeBear(o) },
+  { id: 'chick', palettes: ['pink', 'blue'], make: (o) => makeChick(o) },
+  { id: 'sheep', palettes: ['grey', 'pink'], make: (o) => makeSheep(o) },
   // ADD HERE: characters
 ]);
 
