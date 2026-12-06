@@ -38,8 +38,12 @@ export const duo = defineScene({
         camera.apply();
       },
       setBeats: director.setBeats,
+      setVoice: director.setVoice,
       get sfx() {
         return director.sfx;
+      },
+      get ambience() {
+        return director.ambience;
       },
       get directionHelp() {
         return director.help;

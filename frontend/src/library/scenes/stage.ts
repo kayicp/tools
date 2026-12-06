@@ -6,7 +6,7 @@
  * Everything else (faces, moves, props, set:, fx:, cam:, trans:, sfx:) is the director's (see "Direction words" in the Studio).
  * Ids that come from builder cards (for example pig-1) work the same way once they are registered in registry.ts.
  */
-import { CHAR_SCALE, Camera, GROUND_Y, SLOT_X, defineScene, g, type Beat } from '../../engine';
+import { CHAR_SCALE, Camera, GROUND_Y, SLOT_X, defineScene, g, type Beat, type VoiceClip } from '../../engine';
 import type { Character } from '../characters/critter';
 import { makeMeadow } from '../backgrounds/meadow';
 import { makeDirector, type Director } from '../director';
@@ -38,6 +38,7 @@ export const stage = defineScene({
     const camera = new Camera(world);
     const cache = new Map<string, Character>();
     let director: Director;
+    let voiceClips: VoiceClip[] = []; // kept here because the director is built again whenever the script changes
 
     // The director is built again whenever the script changes, because the cast comes from the script.
     const mount = (cast: Record<string, Character>): void => {
@@ -56,6 +57,7 @@ export const stage = defineScene({
     function setBeats(beats: Beat[]): string[] {
       const warnings: string[] = [];
       const cast: Record<string, Character> = {};
+      const placed: Record<string, Slot> = {};
       let n = 0;
       for (const beat of beats) {
         for (const raw of beat.dir.split(/[\s,;]+/).filter(Boolean)) {
@@ -64,7 +66,7 @@ export const stage = defineScene({
           const m = CHAR_WORD.exec(w);
           const def = m && Object.hasOwn(CHARACTERS, m[1]) ? CHARACTERS[m[1]] : undefined;
           if (!m || !def) continue;
-          let palette = m[2];
+          let palette: string | undefined = m[2];
           if (palette && palette !== 'default' && !(def.palettes ?? []).includes(palette)) {
             const have = def.palettes && def.palettes.length > 0 ? `Palettes: ${def.palettes.join(' ')}` : 'It has no palettes';
             warnings.push(`Line ${beat.line}: ${def.id} has no palette "${palette}". ${have}. Using the default.`);
@@ -76,6 +78,9 @@ export const stage = defineScene({
             else warnings.push(`Line ${beat.line}: "${m[3]}" is not a slot. Slots: ${Object.keys(SLOT_X).join(' ')}. Placing it automatically.`);
           }
           slot ??= AUTO_SLOTS[Math.min(n, AUTO_SLOTS.length - 1)];
+          const taken = Object.entries(placed).find(([, s]) => s === slot);
+          if (taken) warnings.push(`Line ${beat.line}: ${w} and ${taken[0]} stand in the same slot (${slot}), so one hides the other. Give one a different @slot (${Object.keys(SLOT_X).join(' ')}).`);
+          placed[w] = slot;
           let ch = cache.get(w);
           if (!ch) {
             ch = def.make({ seed: cache.size * 3 + 1, palette });
@@ -88,7 +93,13 @@ export const stage = defineScene({
         }
       }
       mount(cast);
+      director.setVoice(voiceClips);
       return [...warnings, ...director.setBeats(beats)];
+    }
+
+    function setVoice(clips: VoiceClip[]): void {
+      voiceClips = clips;
+      director.setVoice(clips);
     }
 
     return {
@@ -100,8 +111,12 @@ export const stage = defineScene({
         camera.apply();
       },
       setBeats,
+      setVoice,
       get sfx() {
         return director.sfx;
+      },
+      get ambience() {
+        return director.ambience;
       },
       get directionHelp() {
         const rest = director.help

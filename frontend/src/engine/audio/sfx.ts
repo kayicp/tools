@@ -1,13 +1,17 @@
 /**
  * Synthesized sound effects. No audio files. Pure and deterministic: same name = same samples,
  * so preview and export are identical. Add a sound: add a name and a recipe to RECIPES.
+ * Sound kit 2 (T14) lives in sfx2.ts and is merged in below: SFX_NAMES and synthSfx cover both kits.
  * A scene plays them by returning `sfx: [{ t: 1.2, name: 'pop' }]` from build().
  */
 import { rng } from '../math';
+import { RECIPES2, SFX2_NAMES, type Sfx2Name } from './sfx2';
 
-export const SFX_NAMES = ['pop', 'boing', 'coin', 'whoosh', 'swoosh', 'thud', 'sparkle', 'ding', 'sad', 'click',
+const SFX1_NAMES = ['pop', 'boing', 'coin', 'whoosh', 'swoosh', 'thud', 'sparkle', 'ding', 'sad', 'click',
   'step', 'grab', 'poof', 'kaching', 'tada', 'wrong', 'scratch', 'drumroll', 'heartbeat', 'rise', 'fall', 'splash'] as const;
-export type SfxName = (typeof SFX_NAMES)[number];
+type Sfx1Name = (typeof SFX1_NAMES)[number];
+export const SFX_NAMES = [...SFX1_NAMES, ...SFX2_NAMES] as const;
+export type SfxName = Sfx1Name | Sfx2Name;
 
 export interface SfxCue {
   /** Scene seconds. */
@@ -58,7 +62,7 @@ const air = (rate: number, seed: number, cutoff: (t: number) => number): ((t: nu
 const bell = (t: number, f: number, decay: number): number =>
   t < 0 ? 0 : (Math.sin(TAU * f * t) + 0.4 * Math.sin(TAU * f * 2.76 * t) * Math.exp(-t * 8)) * Math.exp(-t * decay);
 
-const RECIPES: Record<SfxName, (rate: number) => Float32Array> = {
+const RECIPES: Record<Sfx1Name, (rate: number) => Float32Array> = {
   pop: (r) => {
     const s = sweep(r, (t) => 280 + 900 * Math.min(1, t / 0.07));
     return render(r, 0.12, (t) => 0.8 * s(t) * Math.exp(-t * 28));
@@ -170,7 +174,7 @@ const RECIPES: Record<SfxName, (rate: number) => Float32Array> = {
 };
 
 export const synthSfx = (name: SfxName, rate: number): Float32Array => {
-  const recipe = RECIPES[name];
+  const recipe = Object.hasOwn(RECIPES, name) ? RECIPES[name as Sfx1Name] : RECIPES2[name as Sfx2Name];
   if (!recipe) throw new Error(`Unknown sound effect "${name}". Use one of: ${SFX_NAMES.join(', ')}`);
   return recipe(rate);
 };

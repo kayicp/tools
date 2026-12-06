@@ -119,9 +119,10 @@ async function main(): Promise<void> {
     // Directions first: they decide the scene's sound effects, which the mix below reads.
     beats = plan.beats;
     const notes = [...plan.warnings, ...(player.inst.setBeats?.(beats) ?? [])];
+    player.inst.setVoice?.(voice);
     panel.setHelp(player.inst.directionHelp ?? 'This scene ignores directions. Pick "Bun and Rat" to use them.');
     try {
-      player.setSound(mixToBuffer({ ...soundOptions(), duration: plan.duration, sfx: player.inst.sfx }));
+      player.setSound(mixToBuffer({ ...soundOptions(), duration: plan.duration, sfx: player.inst.sfx, ambience: player.inst.ambience }));
     } catch (e) {
       player.setSound(null);
       notes.push(`Sound failed: ${message(e)}`);

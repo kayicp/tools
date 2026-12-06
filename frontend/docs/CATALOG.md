@@ -1,12 +1,13 @@
 # CATALOG: what exists (generic, story-free)
 
-Updated: session 13. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
+Updated: session 15. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
 The Studio's "Direction words" box is generated from the code and is the truth for words; this file is the human-friendly list. Builders: when you finish something, move it to BUILT here.
 
 ## Characters
 BUILT: `bun` (white bunny, blue overalls), `rat` (lavender rat, green vest). One rig (`library/characters/critter.ts`).
 BUILT (T6, S13, rendered and looked at, NOT yet seen in the real Studio; CANNOT be used in script rows yet, `duo` only has bun and rat, see TASKS "T6 notes"): `cat` (orange, black variants), `pig` (brown, grey), `fox` (grey, white), `dog` (black, white), `bear` (polar, black), `chick` (pink, blue), `sheep` (grey, pink). Variants are `make({ palette })`; list in each CharacterDef's `palettes`. Helpers: `characters/kit.ts`. Review scenes: `cast-species`, `cast-palettes`.
-PLANNED (T6 rest): frog, mouse, accessories (hat glasses scarf bow-tie crown cape backpack).
+BUILT (T6, S15, faces and palettes looked at): `frog` (green, teal, yellow), `mouse` (grey, brown, white). Both work in `stage` script rows (`frog:teal@right`, `mouse`).
+PLANNED (T6 rest): accessories (hat glasses scarf bow-tie crown cape backpack).
 
 ## Faces (all characters)
 BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk` (mouth flaps).
@@ -17,7 +18,8 @@ PLANNED: walk:<slot> run:<slot> sneak:<slot> (T2) | hold:<prop> give:<char> toss
 
 ## Sounds (`sfx:name`, plus automatic move sounds; `silent` mutes them)
 BUILT (22): pop boing coin whoosh swoosh thud sparkle ding sad click step grab poof kaching tada wrong scratch drumroll heartbeat rise fall splash
-PLANNED (T14): 40 more + ambience beds (rain wind crickets birds).
+BUILT (T14, 41 more, wired by S15, NOT heard by anyone yet): slide-up slide-down squeak honk rimshot fail win bonk splat smack crash slam knock creak tick tock alarm camera-click zip blip laser power-up power-down typing notify bubble drip gulp pop-high pop-low pop-double magic-up magic-down bell step-soft step-hard step-grass whoosh-low whoosh-fast whoosh-up whoosh-down. Review scene: `sound-sheet`.
+BUILT (T14, NOT heard yet) ambience beds: `ambience:rain` `ambience:wind` `ambience:crickets` `ambience:birds`, optional `:60` = percent loudness, `ambience:off` stops. A bed runs until the next ambience word.
 
 ## Positions
 `far-left` `left` `center` `right` `far-right`; add `-air` for floating things (`center-air`).
@@ -34,4 +36,4 @@ BUILT (T8, stills checked): `cam:` push-in pull-out pan-left pan-right follow:<c
 PLANNED: crowd extras (T11).
 
 ## Scenes in the Studio
-`duo` (script-driven, bun and rat on the meadow), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop), `bg-sheet` (every background, every mood), `cast-species` (every character, every face), `cast-palettes` (every color variant).
+`stage` (script-driven, ANY character named in a script row: `pig`, `fox:white@right`; first in the list), `duo` (script-driven, bun and rat on the meadow), `sound-sheet` (plays every new sound and bed, turn sound on), `cast-sheet`, `cast-motion`, `demo`, `prop-sheet` (every prop), `bg-sheet` (every background, every mood), `cast-species` (every character, every face), `cast-palettes` (every color variant).

@@ -20,7 +20,7 @@ export interface ExportOptions {
   /** Video bits per second. Default 14 Mbps (TikTok re-compresses anyway). */
   bitrate?: number;
   /** Voice, music and volumes. Duration and the scene's sound effects are filled in here. */
-  audio?: Omit<MixInput, 'duration' | 'sfx'>;
+  audio?: Omit<MixInput, 'duration' | 'sfx' | 'ambience'>;
   /** Drawn on top of every frame (captions). */
   top?: Item | null;
   /** The script's directions (from arrangeScript). Scenes that support directing use them. */
@@ -59,6 +59,7 @@ export async function exportMp4(def: SceneDef, o: ExportOptions = {}): Promise<E
   const inst = def.build();
   // Directions must be set BEFORE the sound mix reads inst.sfx.
   warnings.push(...(inst.setBeats?.(o.beats ?? []) ?? []));
+  inst.setVoice?.(o.audio?.voice ?? []);
 
   const codec = await getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: W, height: H });
   if (!codec) throw new Error('This browser cannot encode video at 1080x1920. Use desktop Chrome.');
@@ -68,7 +69,7 @@ export async function exportMp4(def: SceneDef, o: ExportOptions = {}): Promise<E
   const video = new CanvasSource(renderer.canvas, { codec, bitrate: o.bitrate ?? 14_000_000 });
   output.addVideoTrack(video);
 
-  const audioBuffer = mixToBuffer({ ...o.audio, duration: def.duration, sfx: inst.sfx });
+  const audioBuffer = mixToBuffer({ ...o.audio, duration: def.duration, sfx: inst.sfx, ambience: inst.ambience });
   let audioSource: AudioBufferSource | null = null;
   if (audioBuffer) {
     await ensureAac();

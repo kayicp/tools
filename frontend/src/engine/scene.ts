@@ -1,3 +1,5 @@
+import type { AmbCue } from './audio/ambience';
+import type { VoiceClip } from './audio/mix';
 import type { SfxCue } from './audio/sfx';
 import { CanvasPool, type Item } from './item';
 import type { Beat } from './script';
@@ -21,11 +23,15 @@ export interface SceneInstance {
   update?: (t: number) => void;
   /** Sound effects, in scene seconds. May be a getter that follows the current beats. */
   sfx?: SfxCue[];
+  /** Ambience beds (rain, wind...), in scene seconds. A bed runs until the next cue. May be a getter like sfx. */
+  ambience?: AmbCue[];
   /**
    * Optional. The Studio and the exporter call this with the script's directions (before reading sfx and before drawing).
    * Returns plain-language warnings. See library/director.ts. Scenes without it ignore directions.
    */
   setBeats?: (beats: Beat[]) => string[];
+  /** Optional. The Studio and the exporter call this with the voice clips (after setBeats) so mouths can follow the voice loudness. */
+  setVoice?: (clips: VoiceClip[]) => void;
   /** Optional. Words that work in this scene's direction boxes. Shown in the Studio. */
   directionHelp?: string;
   /** Canvas color behind everything. Default black. */

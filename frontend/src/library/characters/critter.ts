@@ -96,6 +96,8 @@ export interface CharState {
   lookY: number;
   /** 0..1 how much the mouth is talking (flaps open and closed). */
   talk: number;
+  /** 0..1 how open the mouth is while talking, from the voice loudness. -1 (default) = no voice: flap on a fixed pattern. */
+  talkLevel: number;
   lean: number;
   squash: number;
   hop: number;
@@ -105,7 +107,7 @@ export interface CharState {
   /** -1 = automatic blinking, 0..1 = forced closure. */
   blink: number;
 }
-const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1 };
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1 };
 
 export interface Character {
   id: string;
@@ -256,8 +258,9 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
       body.children.length = 0;
       body.children.push(...baseOrder.filter((it) => !front.includes(it)), ...front);
 
-      const earOut = spec.earBase + f.earRot + Math.sin(ph - 1) * 1.6;
       const ed = spec.earDir ?? 1;
+      // Floppy ears (earDir -1) do the opposite of pointy ones: sad = hang in, happy = swing out a little.
+      const earOut = spec.earBase + f.earRot * (ed === -1 ? -0.6 : 1) + Math.sin(ph - 1) * 1.6;
       earL.rotation = -earOut * ed;
       earR.rotation = earOut * ed;
       tail.rotation = Math.sin(t * 3 + seed) * spec.tailWiggle;
@@ -277,7 +280,7 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
       let openAmt = f.mouthOpen;
       if (s.talk > 0) {
         key = 'open';
-        openAmt = s.talk * clamp(0.35 + 0.5 * Math.sin(t * 14 + seed) + 0.25 * Math.sin(t * 23), 0, 1);
+        openAmt = s.talkLevel >= 0 ? s.talk * clamp(0.06 + 0.94 * s.talkLevel) : s.talk * clamp(0.35 + 0.5 * Math.sin(t * 14 + seed) + 0.25 * Math.sin(t * 23), 0, 1);
       }
       for (const k of Object.keys(mouths) as MouthKey[]) mouths[k].visible = k === key;
       mouths.open.scaleY = 0.2 + 0.8 * openAmt;

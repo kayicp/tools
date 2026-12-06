@@ -22,6 +22,8 @@ import { makeCat } from './characters/cat';
 import { makeChick } from './characters/chick';
 import { makeDog } from './characters/dog';
 import { makeFox } from './characters/fox';
+import { makeFrog } from './characters/frog';
+import { makeMouse } from './characters/mouse';
 import { makePig } from './characters/pig';
 import { makeSheep } from './characters/sheep';
 import type { Character } from './characters/critter';
@@ -131,6 +133,8 @@ export const CHARACTERS: Record<string, CharacterDef> = byId<CharacterDef>([
   { id: 'bear', palettes: ['polar', 'black'], make: (o) => makeBear(o) },
   { id: 'chick', palettes: ['pink', 'blue'], make: (o) => makeChick(o) },
   { id: 'sheep', palettes: ['grey', 'pink'], make: (o) => makeSheep(o) },
+  { id: 'frog', palettes: ['teal', 'yellow'], make: (o) => makeFrog(o) },
+  { id: 'mouse', palettes: ['brown', 'white'], make: (o) => makeMouse(o) },
   // ADD HERE: characters
 ]);
 
