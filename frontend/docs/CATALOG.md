@@ -1,6 +1,6 @@
 # CATALOG: what exists (generic, story-free)
 
-Updated: session 15. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
+Updated: session 16. BUILT = in `src/library` or `src/engine`. PLANNED = a task in docs/TASKS.md will build it.
 The Studio's "Direction words" box is generated from the code and is the truth for words; this file is the human-friendly list. Builders: when you finish something, move it to BUILT here.
 
 ## Characters
@@ -10,7 +10,7 @@ BUILT (T6, S15, faces and palettes looked at): `frog` (green, teal, yellow), `mo
 PLANNED (T6 rest): accessories (hat glasses scarf bow-tie crown cape backpack).
 
 ## Faces (all characters)
-BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk` (mouth flaps).
+BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk` (mouth moves; when the row has a voice clip the mouth follows the clip's loudness (T13, S16 checked with a synthetic clip), otherwise a fixed flap).
 
 ## Moves (typed in a script row's Direction box after a character name)
 BUILT: hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left enter-slide-right exit-slide-left exit-slide-right

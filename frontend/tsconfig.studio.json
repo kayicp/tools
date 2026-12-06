@@ -3,5 +3,5 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.studio.tsbuildinfo"
   },
-  "include": ["src/engine", "src/studio", "src/library", "src/vite-env.d.ts"]
+  "include": ["src/engine", "src/studio", "src/library", "src/vite-env.d.ts", "tools/golden"]
 }

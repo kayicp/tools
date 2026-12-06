@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# T17 golden stills: made per computer (pixels differ between machines), never commit them
+golden-out/
