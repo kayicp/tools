@@ -12,9 +12,16 @@ Hello there! // set:meadow, cat:orange@left happy talk wave, fox:white@right smu
 Look at this jar. // prop:jar@center pop, cam:push-in
 Oh no! // fox:white shocked, fx:stars@right, sfx:wrong
 Time passes. // trans:iris, set:town-street:sunset, cat:orange sad
-Then it all changed. // cam:reset, dog@center happy hop, fx:confetti, sfx:tada
+Then it all changed. // cam:reset, fox:white happy hop, fx:confetti, sfx:tada
 ```
-   Look: do the characters appear where named, do the face/move/effect/camera/transition words work, is anything in the red zones (turn the overlay on)? Any yellow warnings under the script? Write them down. Each name should give ONE character for the whole script (cat:orange appears once, not twice). Then try one more row: `Nice hat! // pig:grey+hat:red+glasses@far-right happy`.
+   Look: do the characters appear where named, do the face/move/effect/camera/transition words work, is anything in the red zones (turn the overlay on)? Any yellow warnings under the script? Write them down. Each name should give ONE character for the whole script (cat:orange appears once, not twice). Expected: NO yellow warnings for this block (S24 checked it).
+   Then, in a NEW script (clear the box first), test three characters. Expected: no warnings, nobody hidden:
+```
+One. // set:meadow, cat:orange@far-left happy
+Two. // dog@center happy hop
+Three. // fox:white@far-right smug wave
+```
+   Two more tests, one at a time in a new script: `Nice hat! // pig:grey+hat:red+glasses@right happy` (hat and glasses sit right?), then `a // cat@left, dog@center, fox@right` (three too close: you SHOULD see a yellow warning, and the middle one is half hidden).
 4. Scene `sound-sheet`, sound ON: listen to all sounds. Write down the names of bad, too loud or too quiet ones.
 5. Voice: one row, press "+ voice", pick any recording of you, play. Does the mouth move with your voice?
 6. Export: Export MP4 for the stage test. Play the file. Is the sound there?
