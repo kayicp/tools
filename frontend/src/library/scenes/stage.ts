@@ -39,7 +39,8 @@ const castHelp = (): string => {
   return [
     `Characters (any of them, no setup): ${list}`,
     '  Write: name, name:palette, name@slot, or name:palette@slot. Example: fox:white@right happy talk',
-    '  Without @slot, characters stand where they are first named: left, then right, then center.',
+    '  Without @slot, characters stand where they are first named: left, then right. Two characters: @left and @right.',
+    '  THREE characters: write @far-left, @center, @far-right (left/center/right are too close and overlap; you get a warning).',
     '  Later rows can say just the name again. `cat:orange` and `cat:black` are two different cats.',
     `Accessories (worn by a character; the color in brackets is the default): ${acc}`,
     `  Write them after the name, glued with +, color after a colon: pig+hat   pig:grey+hat:red+glasses@right`,
