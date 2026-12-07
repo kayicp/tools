@@ -24,6 +24,8 @@ import { ACCESSORIES, CHARACTERS } from '../registry';
 /** name, :palette, +accessory:color (any number), @slot */
 const CHAR_WORD = /^([a-z0-9-]+)(?::([a-z0-9-]+))?((?:\+[a-z0-9-]+(?::[a-z0-9-]+)?)*)(?:@([a-z-]+))?$/;
 const FOLLOW_WORD = /^cam:follow:([a-z0-9-]+)$/;
+/** Smallest distance between two character centers that still shows both (a character is about 220 px wide). */
+const MIN_GAP = 200;
 const AUTO_SLOTS = ['left', 'right', 'center', 'far-left', 'far-right'] as const;
 type Slot = keyof typeof SLOT_X;
 
@@ -144,8 +146,16 @@ export const stage = defineScene({
           // A new character.
           const key = palette ? `${def.id}-${palette}` : def.id;
           slot ??= AUTO_SLOTS[Math.min(Object.keys(cast).length, AUTO_SLOTS.length - 1)];
-          const taken = Object.entries(placed).find(([, s]) => s === slot);
-          if (taken) warn(`${key} and ${taken[0]} stand in the same slot (${slot}), so one hides the other. Give one a different @slot (${Object.keys(SLOT_X).join(' ')}).`);
+          // A character is about 220 px wide: two closer than MIN_GAP hide each other (3 in left/center/right = 170 apart).
+          for (const [other, os] of Object.entries(placed)) {
+            const gap = Math.abs(SLOT_X[slot] - SLOT_X[os]);
+            if (gap >= MIN_GAP) continue;
+            warn(
+              gap === 0
+                ? `${key} and ${other} stand in the same slot (${slot}), so one hides the other. Give one a different @slot (${Object.keys(SLOT_X).join(' ')}).`
+                : `${key} (${slot}) and ${other} (${os}) are only ${gap} px apart, so they overlap. For three characters use @far-left, @center, @far-right. For two use @left and @right.`,
+            );
+          }
 
           const cacheKey = `${key}|${accKey}`;
           let entry = cache.get(cacheKey);
