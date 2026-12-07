@@ -29,7 +29,7 @@ Pick ONE task or card, write your session name in CLAIMED first. DONE-WHEN for e
 | T14 | 41 more sounds + 4 ambience beds | DONE and wired, NOT HEARD | human must listen: scene `sound-sheet` (register it in scenes/index.ts if it is missing) |
 | T17 | Golden stills + speed (`npm run golden`) | DONE (S16) | speed on the t430 not measured |
 | S14 | Scene `stage`: any character by script word | DONE (S14, S15) | needs human check |
-| T2 | Walk / run / sneak | ON DEMAND (LEAD) | front-view waddle, design in TASK_NOTES |
+| T2 | Walk / run / sneak | DONE (S26) | `walk:<slot>` `run:<slot>` `sneak:<slot>`; needs human eyes (HUMAN_TODO A, step 3b) |
 | T3 | Hold / carry / give / toss / drop | ON DEMAND (LEAD) | hand anchors, design in TASK_NOTES |
 | T10 | Head turn / peek / back view | ON DEMAND (LEAD) | |
 | T11 | Crowd extras | ON DEMAND | |

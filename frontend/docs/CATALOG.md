@@ -14,7 +14,8 @@ BUILT: neutral happy laughing sad shocked angry smug scared thinking. Plus `talk
 
 ## Moves (typed in a script row's Direction box after a character name)
 BUILT: hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left enter-slide-right exit-slide-left exit-slide-right
-PLANNED: walk:<slot> run:<slot> sneak:<slot> (T2) | hold:<prop> give:<char> toss:<char> drop show point:<slot> (T3) | turn:left|right|front|back peek:<slot> (T10)
+BUILT (S26, T2, rendered and looked at, not yet seen in the real Studio): `walk:<slot>` `run:<slot>` `sneak:<slot>` (slot = far-left left center right far-right). The character waddles to that slot (front view), STAYS there, and its next move starts when it arrives. Example: `cat walk:right wave`. It walks through others, not around them.
+PLANNED: hold:<prop> give:<char> toss:<char> drop show point:<slot> (T3) | turn:left|right|front|back peek:<slot> (T10)
 
 ## Sounds (`sfx:name`, plus automatic move sounds; `silent` mutes them)
 BUILT (22): pop boing coin whoosh swoosh thud sparkle ding sad click step grab poof kaching tada wrong scratch drumroll heartbeat rise fall splash

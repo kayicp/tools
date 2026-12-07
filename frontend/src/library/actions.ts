@@ -5,7 +5,8 @@
  * Built: hop jump wave nod shake-head shrug cheer panic spin fall-over
  *        enter-bounce enter-slide-left enter-slide-right exit-slide-left exit-slide-right
  * (talk is handled by the director: mouth moves during the whole line.)
- * NOT built yet: walk-to:<slot> point:<slot> hold:<prop> (need slots and props).
+ * Walking is NOT here: walk:<slot> run:<slot> sneak:<slot> are read by the director and planned in walking.ts (T2).
+ * NOT built yet: point:<slot> hold:<prop> (need props).
  * Add an action: add an entry to ACTIONS. Keep jumps under ~230px: the head must stay below the TikTok top bar.
  */
 import { W, clamp, ease } from '../engine';

@@ -106,8 +106,12 @@ export interface CharState {
   armR: number;
   /** -1 = automatic blinking, 0..1 = forced closure. */
   blink: number;
+  /** Walking (T2, see library/walking.ts): step phase in steps. 0 = standing. 0.5 = left foot highest, 1.5 = right foot highest. */
+  walk: number;
+  /** How big the steps are: 0 = none, 1 = a walk (foot lift 18 px, bob 8 px, sway 3.5 deg), about 1.7 = a run. */
+  walkAmt: number;
 }
-const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1 };
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0 };
 
 /** Where an accessory part goes. head/face = inside the head group (turns and bobs with it), chest = on the torso under the arms, neck = over the chin (in front of the head), back = behind the whole body. */
 export type DressAt = 'head' | 'face' | 'chest' | 'neck' | 'back';
@@ -136,6 +140,8 @@ export interface Character {
 }
 
 const INK = '#42200f';
+/** Local y of the feet when the character stands. */
+const FOOT_Y = -12;
 const MOUTH_DARK = '#4a1a22';
 const TONGUE = '#ff8fa8';
 
@@ -220,12 +226,14 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
     g({ x: side * 88, y: -160 }, [vol(25, 56, L.body, { y: 48, seed: s0 + 40 + side, light: false })]);
   const armL = arm(-1);
   const armR = arm(1);
-  const foot = (side: -1 | 1): Item => vol(52, 27, L.body, { x: side * 54, y: -12, seed: s0 + 50 + side, light: false });
+  const foot = (side: -1 | 1): Item => vol(52, 27, L.body, { x: side * 54, y: FOOT_Y, seed: s0 + 50 + side, light: false });
+  const footL = foot(-1);
+  const footR = foot(1);
   const tail = spec.makeTail(L).set({ x: spec.tailPos[0], y: spec.tailPos[1] });
   const torso = vol(96, 92, L.body, { y: -105, d: torsoD, seed: s0 + 3, light: false });
   const belly = shape(organic(56, 62, s0 + 4, 0.05), { x: 2, y: -92, fill: L.belly });
   const outfit = spec.makeOutfit(L, torsoD).set({ y: -105 });
-  const body = g({ name: 'body' }, [tail, foot(-1), foot(1), torso, belly, outfit, armL, armR, head]);
+  const body = g({ name: 'body' }, [tail, footL, footR, torso, belly, outfit, armL, armR, head]);
   const shadow = shape(organic(135, 27, s0 + 5, 0.05), { y: 8, fill: '#2f7d1c', opacity: 0.4 });
   const baseOrder = [...body.children];
   const root = g({ name: spec.id }, [shadow, body]);
@@ -270,18 +278,29 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
       f.lookY = clamp(f.lookY + s.lookY, -1, 1);
       const ph = t * 2.6 + seed;
 
+      // Walking: a waddle. sn = +1 when the left foot is highest, -1 when the right foot is. The body bobs up between steps,
+      // so a planted foot is moved down by the same amount and stays ON the ground.
+      const am = s.walkAmt;
+      const sn = am > 0 ? Math.sin(Math.PI * s.walk) : 0;
+      const bob = am * 8 * Math.abs(sn);
+      footL.y = FOOT_Y - am * 18 * Math.max(0, sn) + bob;
+      footR.y = FOOT_Y - am * 18 * Math.max(0, -sn) + bob;
+      const up = s.hop + bob;
+
       body.scaleX = 1 + 0.012 * Math.sin(ph + 1) + 0.14 * s.squash;
       body.scaleY = 1 + 0.018 * Math.sin(ph) - 0.2 * s.squash;
-      body.y = -s.hop;
-      body.rotation = s.lean + Math.sin(t * 1.3 + seed) * 0.6;
-      shadow.scale = 1 - clamp(s.hop / 400) * 0.4;
-      shadow.opacity = 0.4 * (1 - clamp(s.hop / 400) * 0.5);
+      body.y = -up;
+      body.rotation = s.lean + Math.sin(t * 1.3 + seed) * 0.6 + am * 3.5 * sn;
+      shadow.scale = 1 - clamp(up / 400) * 0.4;
+      shadow.opacity = 0.4 * (1 - clamp(up / 400) * 0.5);
 
       head.rotation = Math.sin(t * 1.7 + seed) * 1.2 + s.lookX * 3 - s.lean * 0.4;
       head.y = -175 + Math.sin(ph - 0.5) * 2;
 
-      armL.rotation = 12 + s.armL + Math.sin(ph + 1) * 2;
-      armR.rotation = -(12 + s.armR) - Math.sin(ph + 1) * 2;
+      // Walking swings the arms against the feet: the arm on the far side of the lifted foot goes out.
+      const swing = am * 11 * sn;
+      armL.rotation = 12 + s.armL + Math.sin(ph + 1) * 2 - swing;
+      armR.rotation = -(12 + s.armR) - Math.sin(ph + 1) * 2 - swing;
       // A raised arm starts further out and higher, so it rises BESIDE the head, not over the face.
       const reach = Math.max(0, rx - 88) + 8;
       const liftL = clamp((s.armL - 40) / 110);
@@ -297,7 +316,7 @@ export function makeCritter(spec: CritterSpec, seed = 0): Character {
 
       const ed = spec.earDir ?? 1;
       // Floppy ears (earDir -1) do the opposite of pointy ones: sad = hang in, happy = swing out a little.
-      const earOut = spec.earBase + f.earRot * (ed === -1 ? -0.6 : 1) + Math.sin(ph - 1) * 1.6;
+      const earOut = spec.earBase + f.earRot * (ed === -1 ? -0.6 : 1) + Math.sin(ph - 1) * 1.6 + am * 5 * Math.sin(2 * Math.PI * s.walk - 1);
       earL.rotation = -earOut * ed;
       earR.rotation = earOut * ed;
       tail.rotation = Math.sin(t * 3 + seed) * spec.tailWiggle;

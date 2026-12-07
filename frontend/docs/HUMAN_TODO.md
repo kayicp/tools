@@ -22,6 +22,14 @@ Two. // dog@center happy hop
 Three. // fox:white@far-right smug wave
 ```
    Two more tests, one at a time in a new script: `Nice hat! // pig:grey+hat:red+glasses@right happy` (hat and glasses sit right?), then `a // cat@left, dog@center, fox@right` (three too close: you SHOULD see a yellow warning, and the middle one is half hidden).
+   3b. WALKING (new, S26, never seen by you yet). New script, paste:
+```
+Let's go. // set:meadow, cat:orange@far-left happy walk:center
+Faster! // cat run:far-right
+Shh. // cat sneak:right
+Done. // cat walk:far-left wave
+```
+   Expected: no yellow warnings, safe-zone audit clean. Look: do the feet lift one after the other, does the body rock and bob, do the arms swing, does the cat lean when running and crouch when sneaking, does it stop with both feet on the ground and stay where it stopped? Listen (sound on): footsteps on every step; tell a Claude if they are too loud or too quiet. Write down anything ugly.
 4. Scene `sound-sheet`, sound ON: listen to all sounds. Write down the names of bad, too loud or too quiet ones.
 5. Voice: one row, press "+ voice", pick any recording of you, play. Does the mouth move with your voice?
 6. Export: Export MP4 for the stage test. Play the file. Is the sound there?

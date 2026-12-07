@@ -29,6 +29,7 @@ import { AIR_Y, AMBIENCE_NAMES, ENV_FPS, GROUND_Y, SFX_NAMES, SLOT_X, W, clamp, 
 import { ACTIONS, ACTION_NAMES, type ActionCtx, type Pose } from './actions';
 import { EXPRESSIONS, type CharState, type Character, type Expr } from './characters/critter';
 import { PROP_MOTIONS, PROP_MOTION_NAMES } from './propmotions';
+import { GAITS, GAIT_NAMES, footfalls, planWalk, standAt, type GaitName, type Walk } from './walking';
 import type { PropInstance } from './props';
 import {
   BACKGROUNDS, CAMS, CAM_REST, FX, PROPS, TRANSITIONS,
@@ -49,6 +50,7 @@ const SET_RE = /^set:([a-z0-9-]+)(?::([a-z]+))?$/;
 const CAM_RE = /^cam:([a-z0-9-]+)(?::([a-z0-9-]+))?$/;
 const TRANS_RE = /^trans:([a-z0-9-]+)$/;
 const OFFSET_RE = /^\+(\d+(?:\.\d+)?)$/;
+const WALK_RE = /^(walk|run|sneak):([a-z-]+)$/;
 const MOODS: Mood[] = ['day', 'sunset', 'night'];
 
 interface Plan {
@@ -57,6 +59,8 @@ interface Plan {
   /** from = start of the script line (a voice clip of the line starts there, even when the words are delayed by +seconds). */
   talks: { from: number; start: number; end: number }[];
   presence: { t: number; visible: boolean }[];
+  /** walk: / run: / sneak: in time order (library/walking.ts). The character stays where the last one ends. */
+  walks: Walk[];
 }
 interface Base {
   x: number;
@@ -119,7 +123,7 @@ export interface Director {
   readonly layers: { back: Item; props: Item; fx: Item; over: Item };
 }
 
-const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [] });
+const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [] });
 const names = (o: Record<string, unknown>): string => Object.keys(o).join(' ');
 const orNone = (s: string): string => (s === '' ? '(none built yet)' : s);
 
@@ -165,6 +169,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Characters: ${ids.join(' ')}`,
     `Faces (stay until you change them): ${EXPRESSIONS.join(' ')}`,
     `Moves (several run one after another): ${ACTION_NAMES.join(' ')}`,
+    `Walking: ${GAIT_NAMES.map((n) => `${n}:<slot>`).join(' ')} (slots: ${names(SLOT_X)}). The character walks there at ${GAIT_NAMES.map((n) => `${n} ${GAITS[n].speed} px/s`).join(', ')} and STAYS there; the next move starts when it arrives. Example: cat walk:right wave. It walks THROUGH others (it does not go around them), so pick a free slot.`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
     `Ambience (a bed under the video until the next one): ambience:<name> or ambience:<name>:60 for 60% loudness, ambience:off to stop. Beds: ${AMBIENCE_NAMES.join(' ')}`,
@@ -208,6 +213,9 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
       const n = names(list);
       warn(line, n === '' ? `no ${kind} is built yet, so "${word}" does nothing.` : `"${word}" is not a ${kind}. Choose from: ${n}`);
     };
+
+    const walkX: Record<string, number> = {}; // where each character will stand after the walks planned so far
+    for (const id of ids) walkX[id] = base[id].x;
 
     for (const beat of beats) {
       const words = beat.dir.split(/[\s,;]+/).filter(Boolean);
@@ -288,7 +296,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             continue;
           }
           const arg = m[2];
-          const at = arg && base[arg] ? { x: base[arg].x, y: base[arg].y - 300 } : undefined;
+          const at = arg && base[arg] ? { x: walkX[arg], y: base[arg].y - 300 } : undefined;
           camCues.push({ t: tOf(), def, arg, target: at });
           continue;
         }
@@ -391,7 +399,30 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
         const plan = plans[who];
         const start = beat.start + (off.get(who) ?? 0);
         const expr = EXPRESSIONS.find((e) => e === w);
-        if (expr) {
+        const wm = WALK_RE.exec(w);
+        if (wm) {
+          const gait = wm[1] as GaitName;
+          const slot = wm[2];
+          if (!Object.hasOwn(SLOT_X, slot)) {
+            warn(beat.line, `"${w}" is not a place to walk to. Slots: ${names(SLOT_X)}. Example: ${gait}:right`);
+            continue;
+          }
+          let t = next.get(who) ?? start;
+          const last = plan.walks[plan.walks.length - 1];
+          if (last && t < last.end) {
+            warn(beat.line, `${who} is still walking from an earlier line, so "${w}" starts when it arrives (${(last.end - t).toFixed(1)} s later). Give the earlier walk more time or put this walk on a later line.`);
+            t = last.end;
+          }
+          const walk = planWalk(gait, t, walkX[who], SLOT_X[slot as keyof typeof SLOT_X]);
+          if (!walk) {
+            warn(beat.line, `${who} is already at ${slot}, so "${w}" does nothing.`);
+            continue;
+          }
+          plan.walks.push(walk);
+          walkX[who] = walk.to;
+          next.set(who, walk.end);
+          if (!silent) for (const ft of footfalls(walk)) sfx.push({ t: ft, name: GAITS[gait].sfx, gain: GAITS[gait].gain });
+        } else if (expr) {
           plan.exprs.push({ t: start, expr });
           spoken.add(who);
         } else if (w === TALK) {
@@ -551,7 +582,16 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
       if (speaker !== null && speaker !== id) state.lookX = clamp(Math.sign(base[speaker].x - b.x) * 0.6, -1, 1);
 
       // Moves: all that are running right now. Later ones win on the same field.
-      const ctx: ActionCtx = { baseX: b.x, side: b.x < W / 2 ? 1 : -1 };
+      const stand = standAt(plan.walks, b.x, t);
+      if (stand.gait) {
+        // Walking: step phase, step size, a little lean toward where it goes, a crouch for sneaking.
+        const G = GAITS[stand.gait];
+        state.walk = stand.phase;
+        state.walkAmt = G.amt;
+        state.lean = stand.dir * G.lean * stand.speed;
+        state.squash = G.crouch * stand.speed;
+      }
+      const ctx: ActionCtx = { baseX: stand.x, side: stand.x < W / 2 ? 1 : -1 };
       let dx = 0;
       let dy = 0;
       let rot = 0;
@@ -570,7 +610,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
 
       ch.apply(state, t);
       const r = ch.root;
-      r.x = b.x + dx;
+      r.x = stand.x + dx;
       r.y = b.y + dy;
       r.rotation = b.rot + rot;
       r.scaleX = b.sx * sx * pop;
