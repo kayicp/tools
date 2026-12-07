@@ -67,7 +67,7 @@ export function auditSafeZones(def: SceneDef, step = 0.2): Violation[] {
   const found = new Map<string, Violation>();
   const zones = inst.captionBandReserved === false
     ? UI_ZONES
-    : [...UI_ZONES, { id: 'captions', label: 'Caption band (CapCut captions go here)', ...CAPTION_BAND }];
+    : [...UI_ZONES, { id: 'captions', label: 'Caption band (the Studio burns captions here)', ...CAPTION_BAND }];
   for (let t = 0; t <= def.duration + 1e-6; t += step) {
     r.draw(inst, t, { onlyImportant: true, transparent: true });
     for (const z of zones) {

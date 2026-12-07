@@ -26,6 +26,8 @@ export interface ExportOptions {
   /** The script's directions (from arrangeScript). Scenes that support directing use them. */
   beats?: Beat[];
   onProgress?: (fraction: number, message: string) => void;
+  /** Abort to stop the export. exportMp4 then rejects with a DOMException named 'AbortError'. */
+  signal?: AbortSignal;
 }
 
 export interface ExportResult {
@@ -80,6 +82,10 @@ export async function exportMp4(def: SceneDef, o: ExportOptions = {}): Promise<E
   await output.start();
   const total = Math.round(def.duration * fps);
   for (let i = 0; i < total; i++) {
+    if (o.signal?.aborted) {
+      await output.cancel();
+      throw new DOMException('Export cancelled', 'AbortError');
+    }
     const t = i / fps;
     renderer.draw(inst, t, { top: o.top });
     await video.add(t, 1 / fps);

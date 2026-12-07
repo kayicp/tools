@@ -53,6 +53,7 @@ app.innerHTML = `
   <button id="audit">Audit safe zones</button>
   <button id="cover">Save cover PNG (current frame)</button>
   <button id="export">Export MP4</button>
+  <button id="cancelexport" class="small" disabled>Cancel export</button>
   <pre id="log">Ready.</pre>
   <p class="hint">Space play/pause. Left/Right: 1 frame. Shift: 1 second. O: overlay.<br />The overlay is never exported.</p>
 </aside>
@@ -215,18 +216,35 @@ async function main(): Promise<void> {
     player.pause();
     $('play').textContent = 'Play';
     btn.disabled = true;
+    const abort = new AbortController();
+    const cancelBtn = $<HTMLButtonElement>('cancelexport');
+    cancelBtn.disabled = false;
+    cancelBtn.onclick = () => {
+      abort.abort();
+      cancelBtn.disabled = true;
+      log('Cancelling...');
+    };
+    const started = performance.now();
     try {
       const res = await exportMp4(player.def, {
         audio: soundOptions(),
         top: player.top,
         beats,
-        onProgress: (p, m) => log(`${Math.round(p * 100)}%  ${m}`),
+        signal: abort.signal,
+        onProgress: (p, m) => {
+          if (abort.signal.aborted) return;
+          const elapsed = (performance.now() - started) / 1000;
+          // The ETA needs a few frames first, or the first guess is wild.
+          const eta = p > 0.03 && p < 0.98 ? `  about ${Math.ceil(elapsed / p - elapsed)} s left` : '';
+          log(`${Math.round(p * 100)}%  ${m}${eta}`);
+        },
       });
       downloadBlob(res.blob, `${player.def.id}.mp4`);
       log([`Done. Video codec: ${res.codec}. Audio: ${res.hasAudio ? 'yes' : 'no'}.`, ...res.warnings].join('\n'));
     } catch (e) {
-      log(`Export failed: ${message(e)}`);
+      log(e instanceof DOMException && e.name === 'AbortError' ? 'Export cancelled. No file was saved.' : `Export failed: ${message(e)}`);
     } finally {
+      cancelBtn.disabled = true;
       btn.disabled = false;
       player.draw();
     }
