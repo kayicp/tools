@@ -361,7 +361,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
           const inst = def.make({ label: m[5]?.replace(/_/g, ' '), scale: size, seed: beat.line * 100 + propRuns.length });
           const x = SLOT_X[slot];
           const y = GROUND_Y - lift - PROP_HALF * size;
-          const holder = g({ x, y, visible: false }, [inst.root]);
+          const holder = g({ x, y, visible: false, important: true }, [inst.root]); // important: the safe-zone audit must see props too (S30)
           layers.props.add(holder);
           const t0 = tOf();
           inst.start?.(t0);
