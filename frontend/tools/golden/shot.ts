@@ -3,10 +3,16 @@
  */
 import css600 from '@fontsource/fredoka/600.css?inline';
 import css700 from '@fontsource/fredoka/700.css?inline';
-import { Renderer, loadFonts, type Beat } from '../../src/engine';
+import { Renderer, auditSafeZones, loadFonts, type Beat, type SceneDef } from '../../src/engine';
+import { ACTION_NAMES } from '../../src/library/actions';
+import { CAMS, CHARACTERS, FX, PROPS } from '../../src/library/registry';
 import { scenes } from '../../src/library/scenes';
 
 (window as unknown as Record<string, unknown>).shot = {
+  /** What exists right now (for building job lists). */
+  names() {
+    return { props: Object.keys(PROPS), fx: Object.keys(FX), cams: Object.keys(CAMS), characters: Object.keys(CHARACTERS), actions: [...ACTION_NAMES], scenes: scenes.map((x) => x.id) };
+  },
   async init() {
     for (const css of [css600, css700]) {
       const s = document.createElement('style');
@@ -28,5 +34,21 @@ import { scenes } from '../../src/library/scenes';
     const r = new Renderer(scale);
     r.draw(inst, t);
     return { url: r.canvas.toDataURL('image/png'), warn, dur: def.duration };
+  },
+  /** The Studio's "Audit safe zones" for script rows (3 s per row). Returns the zones that an important item touches, with times. */
+  audit(scene: string, dirs: string[]) {
+    const def = scenes.find((x) => x.id === scene);
+    if (!def) throw new Error('no scene ' + scene);
+    const beats: Beat[] = dirs.map((dir, i) => ({ line: i + 1, start: i * 3, end: i * 3 + 3, dir }));
+    const directed: SceneDef = {
+      ...def,
+      duration: dirs.length * 3,
+      build: () => {
+        const inst = def.build();
+        inst.setBeats?.(beats);
+        return inst;
+      },
+    };
+    return auditSafeZones(directed).map((v) => `${v.zone} ${v.firstTime.toFixed(1)}-${v.lastTime.toFixed(1)}s`);
   },
 };

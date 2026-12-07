@@ -4,6 +4,7 @@
  *   node tools/shot.mjs <outDir> <jobs.json>
  * jobs.json = [{ "name": "pig", "scene": "stage", "t": 1.5, "scale": 0.5, "dirs": ["pig:grey+hat:red@right happy"] }, ...]
  * Writes <outDir>/<name>.png and prints the director's warnings. Row i of `dirs` covers 3*i to 3*i+3 s.
+ * A job with "audit": true (and `dirs`) runs the Studio's safe-zone audit instead and prints which TikTok zones an important item touches.
  * Needs Playwright (see docs/VISUAL_QA.md). Looks in /opt/npm-tools/node_modules too (Claude sandboxes).
  */
 import { build } from 'vite';
@@ -61,6 +62,11 @@ await page.setContent('<html><body></body></html>');
 await page.addScriptTag({ path: path.join(out, 'bundle/h.js') });
 await page.evaluate(() => window.shot.init());
 for (const j of jobs) {
+  if (j.audit) {
+    const hits = await page.evaluate(([s, d]) => window.shot.audit(s, d), [j.scene, j.dirs]);
+    console.log(j.name, hits.length ? 'HITS: ' + hits.join(', ') : 'clean');
+    continue;
+  }
   const r = await page.evaluate(([s, t, sc, d]) => window.shot.one(s, t, sc, d), [j.scene, j.t, j.scale ?? 0.5, j.dirs]);
   fs.writeFileSync(path.join(out, j.name + '.png'), Buffer.from(r.url.split(',')[1], 'base64'));
   console.log(j.name, r.warn.length ? 'WARN: ' + r.warn.join(' | ') : 'ok');

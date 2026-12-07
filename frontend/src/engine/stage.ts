@@ -50,5 +50,11 @@ export const GROUND_Y = 980;
 export const AIR_Y = 640;
 /** Default character scale: a ~570 tall critter becomes ~456 tall, inside ACTION_ZONE. */
 export const CHAR_SCALE = 0.8;
-export const SLOT_X = { 'far-left': 150, left: 320, center: 490, right: 660, 'far-right': 830 } as const;
+/**
+ * Character centers. SAFE is x 60..920 (center 490). Characters are wider than their bodies (tails, ears, wool).
+ * far-left/far-right were 150/830 and made EVERY character touch the left margin / right rail (S21 audit);
+ * 240/740 is the narrowest spacing at which every character standing there passes the audit.
+ * Three in a row (far-left, center, far-right) are 250 apart.
+ */
+export const SLOT_X = { 'far-left': 240, left: 320, center: 490, right: 660, 'far-right': 740 } as const;
 export type SlotName = keyof typeof SLOT_X;
