@@ -37,8 +37,8 @@ src/library/   CONTENT: everything reusable that is not engine
   actions.ts     named character moves (hop, wave, fall-over ...). Add new moves here.
   scenes/        one file per video. Register it in scenes/index.ts
   characters/    bun.ts rat.ts, critter.ts = the shared rig. One file per species.
-  props/         coin.ts so far. More: TASKS T4.
-  backgrounds/   meadow.ts so far. More: TASKS T5.
+  props/         every prop; the list is props/index.ts (PROP_KIT).
+  backgrounds/   8 backgrounds x 3 moods (day, sunset, night); the list is in registry.ts.
 ```
 
 ## Story-blind rule (read docs/HANDOFF.md, Rule Zero)
@@ -106,11 +106,11 @@ Rigging convention: a character is a tree of named Items with pivots (`originX/Y
 
 ## Directing (script lines drive characters)
 
-A scene opts in with `makeDirector({ ...characters })` (see `library/scenes/duo.ts`). The Studio then passes each script row's Direction words to `inst.setBeats(beats)`; the scene's `sfx` must be a getter so it follows the beats. Rule 1 still holds: the beats are fixed input, `apply(t)` is a pure function of t and the beats. Details: HANDOFF.md, Session 3.
+A scene opts in with `makeDirector({ ...characters })` (see `library/scenes/duo.ts`). The Studio then passes each script row's Direction words to `inst.setBeats(beats)`; the scene's `sfx` must be a getter so it follows the beats. Rule 1 still holds: the beats are fixed input, `apply(t)` is a pure function of t and the beats. Details: the comment at the top of `library/director.ts`.
 
 ## Export
 
-Studio, Export MP4: renders every frame at an exact time at 1080x1920, H.264 via WebCodecs, 14 Mbps, with captions and the audio mix (voice + ducked music + effects, `engine/audio/mix.ts`) as AAC. Falls back to VP9 if H.264 is unavailable. If the browser has no AAC encoder, `@mediabunny/aac-encoder` (WASM) is used. Length = scene duration; longer voiceover is cut.
+Studio, Export MP4: renders every frame at an exact time at 1080x1920, H.264 via WebCodecs, 14 Mbps, with captions and the audio mix (voice + ducked music + effects, `engine/audio/mix.ts`) as AAC. Falls back to VP9 if H.264 is unavailable. If the browser has no AAC encoder, `@mediabunny/aac-encoder` (WASM) is used. Length (automatic) = end of the last script row + 0.8 s, never shorter than the scene's own `duration` (see `engine/script.ts`, `arrangeScript`). A length typed in the Studio overrides it, and script rows after that time are cut (the Studio warns).
 
 ## Known issues / unverified
 

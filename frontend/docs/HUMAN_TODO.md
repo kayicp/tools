@@ -43,7 +43,7 @@ Copy your 3 reference images into `docs/reference/` (create the folder). Claudes
 2. Follow docs/story/README.md: P1, then P2, then P3, each in a new DeepSeek chat; paste the WHOLE previous chat under the last line.
 3. Save the whole P3 chat as `docs/story/runs/p3.txt`, run `npm run cards`. Give builder Claudes ONLY the cards (kickoff line is in docs/story/README.md). They build only what does not exist yet.
 4. `npm run prompts` again, then P4 once per episode.
-5. For each episode: record ONE voice clip per script row (name them 01, 02, 03... so the file order is the row order), paste the Studio script rows, add the clips (several at once is fine), add music if you want, check the safe zones, Export MP4, save the cover PNG.
+5. For each episode (button-by-button steps: docs/MAKE_A_VIDEO.md): record ONE voice clip per script row (name them 01, 02, 03... so the file order is the row order), paste the Studio script rows, add the clips (several at once is fine), add music if you want, check the safe zones, Export MP4, save the cover PNG.
 6. Post. Check TikTok's analytics after episodes 1 to 3 and tell the next Claude where people leave.
 
 ## D. When does building stop?
