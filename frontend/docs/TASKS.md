@@ -2,17 +2,30 @@
 
 The long per-task notes, test rows, and the exact "contract" and "HOW TO ADD YOUR THING" live in docs/TASK_NOTES.md. Read it only for the task you touch.
 
-## FREEZE (set in session 18, the human wants to start making videos)
-The generic engine is feature-complete for a first series. Do NOT start new generic kits or features. Allowed work:
-1. Fixes for things the human reports (the human's list: docs/HUMAN_TODO.md).
-2. A BUILDER CARD from docs/cards/INDEX.md (story-free tasks written by the story pipeline). Every card starts with an EXISTENCE CHECK: build only what does not exist yet; otherwise register an alias.
-3. LEAD tasks T2 (walk), T3 (hold/give/toss) and T10 (turn/peek/back) ONLY when a card or the human asks for that move.
-Tasks marked ON DEMAND are built only when a card needs them.
+## MODE (set in session 18): FINISH what exists, then BUILD ON DEMAND
+The human wants to start making videos soon, and the STORY decides what else gets built. So:
+1. FINISH: do the finish list below (small, concrete jobs that make what exists solid and documented). Do not start NEW generic kits.
+2. DEMAND-DRIVEN: new characters, scenes, props, moves, effects, sounds and abilities (walking, holding, turning...) are built ONLY from a BUILDER CARD in docs/cards/INDEX.md. The story pipeline writes the cards without knowing what exists; each card begins with an EXISTENCE CHECK (build only what is missing, otherwise register an alias). ABILITY cards may change critter.ts and director.ts, but every old script must keep working (use `npm run golden` stills before and after).
+3. FIXES: whatever the human reports (docs/HUMAN_TODO.md part A).
 
 ## Rules
-Pick ONE task or card, write your session name in CLAIMED first. DONE-WHEN for everything: `npm run typecheck` passes; you rendered stills and LOOKED at them (docs/VISUAL_QA.md) in the style of docs/STYLE_GUIDE.md; new things show up in the Studio "Direction words"; docs/CATALOG.md updated; one HANDOFF log line; nothing mentions any story. Ids are plain and generic. If a card contains a story name, plot, episode number or quote: STOP and tell the human.
+Pick ONE job or card, write your session name in CLAIMED first. DONE-WHEN for everything: `npm run typecheck` passes; you rendered stills and LOOKED at them (docs/VISUAL_QA.md) in the style of docs/STYLE_GUIDE.md; new things show up in the Studio "Direction words"; docs/CATALOG.md updated; one HANDOFF log line; nothing mentions any story. Ids are plain and generic. If a card contains a story name, plot, episode number or quote: STOP and tell the human.
 
-## Board
+## FINISH LIST (take one; write your session in CLAIMED)
+
+| ID | Job and how to finish it | CLAIMED | STATUS |
+|---|---|---|---|
+| F1 | Run `npm run typecheck` (and `npm run lint` if it works). Fix every error. Record the result in the HANDOFF log. | | OPEN |
+| F2 | Dry-run the story tooling on this machine. `npm run prompts` must write docs/story/ready/P1..P4.md with NO leftover `{{include`; check P3 and P4 contain the engine limits, the card templates and (P4 only) the catalog, and that each ends with an INPUT slot. Then test `npm run cards` with a small fake result file OUTSIDE the project (for example /tmp/p3-sample.txt: a NAME MAP table, two clean cards, one card that contains a name from the map). Afterwards restore docs/cards/ to just INDEX.md with an empty table and delete docs/story/runs/rejected/. Report what failed. | | OPEN |
+| F3 | Verify the card templates against the real code. Act as a builder for ONE sample card of EACH type in docs/story/src/BUILDER_CARD_TEMPLATES.md (character, prop, background, move, effect, camera, transition, sound, ability, stage): do the HOW TO BUILD steps for real on a throwaway branch/copy, and note every step that does not match the code (file paths, `// ADD HERE` markers, PROP_KIT / FX_KIT, registry types, actions.ts structure, sfx.ts vs sfx2.ts, palettes). Fix the TEMPLATE text (keep it story-free and do not name existing characters, props or backgrounds in it). Throw away the sample builds. | | OPEN |
+| F4 | Make docs/CATALOG.md exactly match the code: every character with palettes, accessories and colors, props, backgrounds with moods, moves (incl. walk/run/sneak), faces, effects, camera, transitions, sounds, ambience, info-graphics, the `stage` words (`name:palette+accessory@slot`), and an "Aliases" section (even if empty). Concise. P4 pastes this file, so keep it under about 6 KB. | | OPEN |
+| F5 | Write docs/MAKE_A_VIDEO.md for the human: step by step in the Studio using the REAL button labels (read src/studio/*.ts): paste script rows, ONE voice clip per row (name files 01, 02...), add several clips at once, music, safe-zone overlay and audit, export, cover PNG, what to do when AAC/H.264 is missing. Plain words, short. | | OPEN |
+| F6 | 50-second stress test: make a 10-row script on scene `stage` totalling about 50 s (use generated tone clips if no voice), export on this machine, report time, memory and any crash in the HANDOFF log. Fix crashes. If the export has no progress/ETA or no way to cancel, add it. | | OPEN |
+| F7 | Safe-zone audit: confirm characters, props, counters, charts and accessories are flagged `important` so the audit sees them, that the audit button reports the caption band as off-limits, and that the exported video never contains the overlay. Fix gaps. | | OPEN |
+| F8 | Ability readiness: write a short "how to add an ability safely" in docs/TASK_NOTES.md: take golden stills before (`npm run golden`), change, take after, compare; list which files an ability may touch; the existing design notes for T3 (hold/give/toss/drop), T10 (turn/peek/back), T11 (crowd). Check the notes still match the code (walk exists now, S26). | | OPEN |
+| F9 | Trim: docs/HANDOFF.md under 100 lines (move old text to docs/HISTORY.md), ENGINE.md accurate, no stale mentions of `fx.ts` or other files that do not exist. | | OPEN |
+
+## Board of built things (for reference)
 
 | ID | Task | STATUS | Notes |
 |---|---|---|---|
@@ -20,22 +33,20 @@ Pick ONE task or card, write your session name in CLAIMED first. DONE-WHEN for e
 | T1 | Look and fix | DONE (S7) | |
 | T4 | Props kit (26) | DONE (S8) | needs human eyes |
 | T5 | Backgrounds (8 x 3 moods) | DONE (S11, S12) | needs human eyes: `bg-sheet` |
-| T6 | Characters: cat pig fox dog bear chick sheep frog mouse (+ bun, rat) with palettes | DONE except accessories and quirks | accessories ON DEMAND |
+| T6 | Characters: cat pig fox dog bear chick sheep frog mouse (+ bun, rat) with palettes | DONE | accessories: last row |
 | T7 | Effects (20) | DONE (S11) | needs human eyes |
 | T8 | Camera words | DONE (S10, S11) | needs human eyes |
 | T9 | Transitions | DONE (S10, S11) | needs human eyes |
 | T12 | Info-graphics (counter, bar-chart, gauge, meter, stack, arrows) | DONE (S17) | needs human eyes |
 | T13 | Mouth follows voice loudness | DONE, needs a real voice clip | |
-| T14 | 41 more sounds + 4 ambience beds | DONE and wired, NOT HEARD | human must listen: scene `sound-sheet` (register it in scenes/index.ts if it is missing) |
+| T14 | 41 more sounds + 4 ambience beds | DONE and wired, NOT HEARD | human must listen: scene `sound-sheet` |
 | T17 | Golden stills + speed (`npm run golden`) | DONE (S16) | speed on the t430 not measured |
 | S14 | Scene `stage`: any character by script word | DONE (S14, S15) | needs human check |
-| T2 | Walk / run / sneak | DONE (S26) | `walk:<slot>` `run:<slot>` `sneak:<slot>`; needs human eyes (HUMAN_TODO A, step 3b) |
-| T3 | Hold / carry / give / toss / drop | ON DEMAND (LEAD) | hand anchors, design in TASK_NOTES |
-| T10 | Head turn / peek / back view | ON DEMAND (LEAD) | |
-| T11 | Crowd extras | ON DEMAND | |
-| T15 | Procedural music | ON DEMAND | the human can use any music file instead |
-| T16 | `@word` anchors | ON DEMAND | only `@word` is left (`+seconds` is done) |
-| - | Accessories kit (hat, glasses, sunglasses, scarf, bow tie, crown, cape, backpack) | DONE (S20 wired, S21 typechecked + rendered, looks right) | needs human eyes: scene `cast-accessories`. Words: `pig+hat:red+glasses@right` |
+| T2 | Walk / run / sneak | DONE (S26) | `walk:<slot>` `run:<slot>` `sneak:<slot>`; needs human eyes |
+| - | Accessories (hat, glasses, sunglasses, scarf, bow tie, crown, cape, backpack) | DONE (S20, S21) | scene `cast-accessories`; words `pig+hat:red+glasses@right` |
+
+## Abilities still to be built ON DEMAND (only when a card asks)
+T3 hold / carry / give / toss / drop (hand anchors). T10 head turn / peek / back view. T11 crowd extras. T15 procedural music (the human can use any music file instead). T16 `@word` anchors (`+seconds` already exists). New faces, riding, sitting, objects with moving parts.
 
 ## The story pipeline's cards
-docs/cards/INDEX.md is the work list made by `npm run cards`. Card types: character, prop, background, move, effect, camera, transition, sound, stage. Do the `stage` card last. Set the card's status in INDEX.md (BUILT / SKIPPED-EXISTS) when done.
+docs/cards/INDEX.md is the work list made by `npm run cards`. Card types: ability, character, prop, background, move, effect, camera, transition, sound, stage. Do ability cards first and the `stage` card last. Set the card's status in INDEX.md: BUILT, SKIPPED-EXISTS (alias of x), or NEEDS-ABILITY (a move card that needs a new ability: tell the human so an ability card gets written).

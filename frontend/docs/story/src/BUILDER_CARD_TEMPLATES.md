@@ -15,7 +15,7 @@ RULES FOR FILLING A CARD
 
 SHARED HEADER (put at the top of EVERY card, verbatim)
 ===== BUILDER CARD =====
-CARD ID: [[B-001, B-002, ...]]     TYPE: [[character | prop | background | move | effect | camera | transition | sound | stage]]
+CARD ID: [[B-001, B-002, ...]]     TYPE: [[ability | character | prop | background | move | effect | camera | transition | sound | stage]]
 PROJECT: /home/t430/Projects/tools/frontend  (TypeScript, Canvas2D; `npm run studio` to look, `npm run typecheck` to check)
 READ FIRST (in this order, nothing else): docs/HANDOFF.md, docs/STYLE_GUIDE.md, ENGINE.md, docs/CATALOG.md. Do NOT read docs/story/ or docs/legacy/.
 RULE ZERO: you do not know any story and you must not ask for one. This card is complete. If something is unclear, make the most generic sensible choice and note it in the HANDOFF log.
@@ -26,7 +26,7 @@ STEP 0, EXISTENCE CHECK (do this BEFORE building anything):
  d) If something CLOSE exists (same kind, different color or accessory): extend it with a variant or palette option instead of copying files, register the card's ID as that variant, and set the status to BUILT (variant of existing-id).
  e) If nothing matches: build it with the steps below.
 LOOK RULES: flat colors, 3 tones per volume (dark silhouette, inset base, small light patch), hand-cut lumpy shapes, NO outlines, NO gradients, NO blur. Use `vol()` and `tones()` from src/library/style.ts and `organic()` from the engine.
-CODE RULES: a frame is a pure function of time t (no Math.random, use rng(seed); no state between frames). Design space 1080x1920. Keep important things above y=1000 (captions live below). Register new things with ONE line at the `// ADD HERE` marker of the right list in src/library/registry.ts. Do not edit director.ts. Do not touch the ICP template files (App.tsx, vite.config.ts, backend).
+CODE RULES: a frame is a pure function of time t (no Math.random, use rng(seed); no state between frames). Design space 1080x1920. Keep important things above y=1000 (captions live below). Register new things with ONE line at the `// ADD HERE` marker of the right list in src/library/registry.ts. Do not edit director.ts or critter.ts unless this card's TYPE is ability. Do not touch the ICP template files (App.tsx, vite.config.ts, backend).
 WHEN DONE: set this card's status in docs/cards/INDEX.md (BUILT / SKIPPED-EXISTS), update docs/CATALOG.md, add one HANDOFF log line, run `npm run typecheck`.
 
 TYPE character
@@ -87,6 +87,7 @@ DURATION: [[seconds, 0.4 to 2.5]]
 SOUND: [[a short sound idea in plain words, or NONE]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
+ 0. If the move cannot be made with the existing pose fields (hop, squash, lean, arm angles, offsets, face hints), STOP: set this card's status to NEEDS-ABILITY in docs/cards/INDEX.md and add one HANDOFF line naming the missing ability. Do not change critter.ts for a move card.
  1. Add the move to src/library/actions.ts following the existing ones (name, duration, a pure pose function of local time returning the character state fields: hop, squash, lean, arm angles, offsets, face hints). Optional sound entries.
  2. It must be finite and smooth over its whole duration, start and end at the neutral pose, and never lift a character above y = 260 on screen or push it outside x 60..1020.
  3. It must work for every character that exists (check at least two different ones).
@@ -134,6 +135,20 @@ LENGTH: [[0.1 to 2 seconds]]
 HOW TO BUILD (only if STEP 0 says it does not exist): add the name to SFX_NAMES and a recipe to the recipes in src/engine/audio/sfx.ts (synthesized, deterministic, no audio files, 3 ms fade in and 10 ms fade out, peak below 0.9). Check with a node script that the samples are finite and not silent. You cannot listen: say so in the HANDOFF log and ask the human to listen.
 TEST ROWS: Test line. // [[a character id]] happy, sfx:[[id]]
 DONE WHEN: typecheck passes; sample check passes; CATALOG, INDEX and HANDOFF updated.
+===== END CARD =====
+
+TYPE ability (a NEW capability of the engine itself: it changes the engine, so ask for it rarely; the story gets at most 3)
+ID: [[ability-name]]            EXAMPLES: walk, carry-object, turn-around, crowd, sit-on-object, ride, new-face
+WHAT THE VIEWER SEES (max 50 words, general, no story): [[...]]
+WHERE IT IS USED: [[generic sentence, e.g. "a character crosses the stage from one side to the other, several times in a series"]]
+SCRIPT WORDS IT SHOULD ADD (the words a script row will use): [[e.g. walk:right, hold:jar]]
+HOW TO BUILD (only if STEP 0 says no existing ability covers it):
+ 1. Read the design notes of the matching LEAD task in docs/TASK_NOTES.md (T2 walk, T3 hold/give/toss/drop, T10 turn/peek/back, T11 crowd) if there is one, and follow them.
+ 2. For this card you MAY change src/library/characters/critter.ts (the shared rig) and src/library/director.ts, but every old script must keep working exactly as before: render the old stills (docs/VISUAL_QA.md) before and after and compare them.
+ 3. The new words must appear in the Studio "Direction words" help automatically. A frame stays a pure function of time.
+ 4. Test with at least two different existing species.
+TEST ROWS: Test line. // [[a character id]] [[one of the new words]]
+DONE WHEN: typecheck passes; before/after stills of the old behavior are identical; stills of the new ability looked at; CATALOG, INDEX and HANDOFF updated. Do ability cards BEFORE the move and stage cards that use them.
 ===== END CARD =====
 
 TYPE stage (the cast and places the scripts will use; write ONE of these)
