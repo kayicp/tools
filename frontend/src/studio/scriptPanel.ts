@@ -47,9 +47,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(
   return node;
 };
 
-const pickFiles = (accept: string, multiple: boolean, use: (files: File[]) => void): void => {
+const pickFiles = (accept: string, multiple: boolean, onFiles: (files: File[]) => void): void => {
   const input = el('input', { type: 'file', accept, multiple });
-  input.onchange = () => use([...(input.files ?? [])]);
+  input.onchange = () => onFiles([...(input.files ?? [])]);
   input.click();
 };
 

@@ -1,5 +1,5 @@
 /**
- * Review scenes for the character kit. Not stories. cast-sheet steps through every expression,
+ * Review scenes for the character kit. cast-sheet steps through every expression,
  * cast-motion shows life: pop-in, talk, raised arm, hop with squash, expression blend,
  * camera push-in and shake. Use them to check any change to characters or backgrounds.
  */

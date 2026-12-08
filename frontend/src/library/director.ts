@@ -1,5 +1,5 @@
 /**
- * The director: turns the script's direction words into what happens on stage. Generic, no story inside.
+ * The director: turns the script's direction words into what happens on stage. Generic.
  * A line's direction is a character name followed by words, for example:   bun happy talk hop
  *   faces   neutral happy ...      stay until changed (blends in over ~0.2s)
  *   talk    mouth moves while the line is spoken

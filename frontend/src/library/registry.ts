@@ -3,9 +3,9 @@
  * The director (director.ts) reads these lists, so a thing listed here works in script direction words
  * AND shows up in the Studio's "Direction words" help by itself.
  *
- * Add a thing: build it in its own file (follow the contract in docs/TASKS.md), then add ONE line below
+ * Add a thing: build it in its own file (steps: docs/HOW_TO_ADD.md), then add ONE line below
  * (look for "ADD HERE"). Never edit director.ts to add a thing.
- * Everything here is generic. No story names, ever.
+ * Everything here is generic, with plain ids.
  */
 import { H, W, type Component, type Item } from '../engine';
 import { makeCave } from './backgrounds/cave';
@@ -36,7 +36,7 @@ import { PROP_KIT, type PropDef } from './props';
 
 export type { PropDef } from './props';
 
-/* ---------- Contract types (same shapes as docs/TASKS.md "The contract") ---------- */
+/* ---------- Contract types (same shapes as docs/TASK_NOTES.md "HOW TO ADD YOUR THING") ---------- */
 
 export type Mood = 'day' | 'sunset' | 'night';
 

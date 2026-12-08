@@ -4,7 +4,7 @@ You can start making videos (part C) NOW, in parallel with the checks (part A). 
 
 ## A. Check what has been built (about 30 minutes)
 Do these in order. Write down anything wrong in one list, then give the list to a Claude: "Fix these: ..."
-1. `cd /home/t430/Projects/tools/frontend && npm install && npm run typecheck`, then `npm run lint`. Paste what both print to a Claude (a Claude changed 3 small things without being able to run these).
+1. `cd /home/t430/Projects/tools/frontend && npm install && npm run typecheck`, then `npm run lint`. Both should print no errors (a Claude checked them on a copy, not on your computer). If either prints errors, paste them to a Claude.
 2. `npm run studio`. Flip through these scenes (dropdown) and note anything ugly or broken: `bg-sheet`, `cast-species`, `cast-palettes`, `prop-sheet`, `cast-accessories` (never seen by you; Claudes only checked still pictures: does each hat/glasses/scarf/cape/backpack sit on the character sensibly?).
 3. Scene `stage` (first in the list). Click in the first caption box, paste this whole block (several lines paste into several rows), press play:
 ```

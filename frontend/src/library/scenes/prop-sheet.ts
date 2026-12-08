@@ -1,4 +1,4 @@
-/** Review scene for the props kit. Not a story. Shows every prop with its id. */
+/** Review scene for the props kit. Shows every prop with its id. */
 import { H, W, defineScene, g, rect, shape, text } from '../../engine';
 import { PROP_KIT } from '../props';
 

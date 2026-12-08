@@ -1,5 +1,5 @@
 /**
- * Review scene for the sound kit (T14). Not a story. Press play WITH SOUND ON in the Studio:
+ * Review scene for the sound kit (T14). Press play WITH SOUND ON in the Studio:
  * it plays every new sound (sfx2.ts) one by one with its name on screen, then each ambience bed for 6 seconds.
  * Use the name you hear in a script row as `sfx:<name>` or `ambience:<name>`.
  */

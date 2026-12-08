@@ -1,5 +1,5 @@
 /**
- * Engine demo. Not a story: it exists to prove the engine works and to show
+ * Engine demo: it exists to prove the engine works and to show
  * the techniques (gradients, layered shading, clip, shadows, tweens, captions,
  * seeded randomness). Copy its structure for new scenes.
  */

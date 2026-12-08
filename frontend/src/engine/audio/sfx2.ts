@@ -1,5 +1,5 @@
 /**
- * Sound kit 2 (T14): 41 more synthesized sounds. Generic, no story. Same rules as sfx.ts:
+ * Sound kit 2 (T14): 41 more synthesized sounds. Generic. Same rules as sfx.ts:
  * deterministic, no audio files. Add a sound: add its name to SFX2_NAMES and a recipe to RECIPES2.
  * Every recipe goes through P(peak, ...), which scales the finished sound so its loudest sample is `peak`
  * (so loudness is decided in one place, not by guesswork inside each recipe). Sustained tones (honk, slide, alarm, power-up) get a LOWER peak than clicks because they sound louder at the same peak: this balance is a guess until someone listens.

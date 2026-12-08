@@ -1,5 +1,5 @@
 /**
- * The generic stage: an empty stage that the SCRIPT casts and directs. Not a story.
+ * The generic stage: an empty stage that the SCRIPT casts and directs.
  * ANY character in library/registry.ts can be named in a script row; the scene builds it the first time a row names it.
  * Character words:  pig   pig:grey   pig@right   pig:grey@right   pig+hat   pig:grey+hat:red+glasses@right
  *                   name [:palette] [+accessory[:color]]... [@slot]
@@ -11,7 +11,7 @@
  * Inside the director a character is called by its key: `pig`, or `pig-grey` when a palette was given. The words typed in the script are
  * rewritten to keys before the director reads them (the director itself knows nothing about palettes, slots or accessories).
  * Everything else (faces, moves, props, set:, fx:, cam:, trans:, sfx:) is the director's (see "Direction words" in the Studio).
- * Ids that come from builder cards (for example pig-1) work the same way once they are registered in registry.ts.
+ * New character ids (for example pig-1) work the same way once they are registered in registry.ts.
  */
 import { CHAR_SCALE, Camera, GROUND_Y, SLOT_X, defineScene, g, type Beat, type VoiceClip } from '../../engine';
 import type { Character } from '../characters/critter';

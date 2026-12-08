@@ -1,5 +1,5 @@
 /**
- * "Bun and Rat": an empty stage that the SCRIPT directs. Not a story.
+ * "Bun and Rat": an empty stage that the SCRIPT directs.
  * Put direction words next to each script line in the Studio (see "Direction words" under the script).
  * Example row: caption "Hello!"  direction "bun happy talk wave".
  * Props, backgrounds, effects, camera moves and transitions come from library/registry.ts through the director.

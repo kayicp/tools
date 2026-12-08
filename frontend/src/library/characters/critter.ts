@@ -133,7 +133,7 @@ export interface Character {
   id: string;
   root: Item;
   apply(state: Partial<CharState>, t: number): void;
-  /** Put a worn thing on (accessories.ts). build gets this character's sizes; update (optional) runs after every apply with the time. Optional so older cards that build a Character by hand still compile. */
+  /** Put a worn thing on (accessories.ts). build gets this character's sizes; update (optional) runs after every apply with the time. Optional so a Character built by hand without it still compiles. */
   dress?(at: DressAt, part: Item, update?: (t: number) => void): void;
   /** Sizes for accessories. */
   dims?: Dims;

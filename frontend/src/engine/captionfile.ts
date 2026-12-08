@@ -14,7 +14,7 @@ export interface CaptionFile {
 }
 
 export function parseCaptions(name: string, source: string, duration: number): CaptionFile {
-  const src = source.replace(/^﻿/, '').replace(/\r/g, '').trim();
+  const src = (source.charCodeAt(0) === 0xfeff ? source.slice(1) : source).replace(/\r/g, '').trim(); // drop a byte-order mark
   const lower = name.toLowerCase();
   let cues: Cue[];
   let estimated = false;

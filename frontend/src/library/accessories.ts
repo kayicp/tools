@@ -1,6 +1,6 @@
 /**
  * Accessories kit (T6 rest). Things a character WEARS: hat, crown, glasses, sunglasses, scarf, bow-tie, cape, backpack.
- * Generic and story-free. Every piece is built from the character's own sizes (Dims), so it fits any species.
+ * Generic. Every piece is built from the character's own sizes (Dims), so it fits any species.
  * Flat 3-tone like the rest (docs/STYLE_GUIDE.md): a dark silhouette, an inset base, a small light patch.
  *
  * Script words (scene `stage`):  pig+hat   pig+hat:red   pig:grey+crown+glasses@right

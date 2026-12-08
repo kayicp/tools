@@ -1,5 +1,5 @@
 /**
- * Shared helpers for the props kit (docs/TASKS.md T4). Flat 3-tone, no outlines.
+ * Shared helpers for the props kit (T4). Flat 3-tone, no outlines.
  * Props are centered on (0,0), about 100 to 160 px, deterministic (seeded).
  * make() returns root > body(scale) > parts. Move or animate `root` freely; update(t) only moves inner parts.
  */

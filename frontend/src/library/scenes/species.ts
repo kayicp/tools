@@ -1,5 +1,5 @@
 /**
- * Review scenes for the species kit (T6). Not stories. Everything comes from the registry,
+ * Review scenes for the species kit (T6). Everything comes from the registry,
  * so a new character added at "ADD HERE" in registry.ts shows up here by itself.
  * cast-species: every character, 3 per row, stepping through all faces (1.4 s each).
  * cast-palettes: every character in all its color variants (happy face).

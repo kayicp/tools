@@ -1,5 +1,5 @@
 /**
- * Review scene for the accessories kit (T6 rest). Not a story. Everything comes from the registries,
+ * Review scene for the accessories kit (T6 rest). Everything comes from the registries,
  * so a new accessory added in accessories.ts shows up here by itself.
  * cast-accessories: one page per accessory (2 s each), the accessory on every character in a grid.
  * Even characters wear the default color, odd ones the second color.

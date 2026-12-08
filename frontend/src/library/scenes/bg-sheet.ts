@@ -1,4 +1,4 @@
-/** Review scene for the backgrounds kit. Not a story. Every background in every mood, small, with its id. */
+/** Review scene for the backgrounds kit. Every background in every mood, small, with its id. */
 import { H, W, defineScene, g, rect, shape, text } from '../../engine';
 import { BACKGROUNDS, type Mood } from '../registry';
 
