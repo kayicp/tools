@@ -37,7 +37,7 @@ interface Range {
 
 /** "250", "0>250", "$0>250", "40>80%" -> numbers plus the text around them. Bad text gives `dflt`. */
 function parseRange(label: string | undefined, dflt: [number, number]): Range {
-  const m = /^\s*([^\d.\-]*)(-?\d+(?:\.\d+)?)(?:\s*>\s*(-?\d+(?:\.\d+)?))?\s*(\D*)$/.exec(label ?? '');
+  const m = /^\s*([^\d.-]*)(-?\d+(?:\.\d+)?)(?:\s*>\s*(-?\d+(?:\.\d+)?))?\s*(\D*)$/.exec(label ?? '');
   if (!m) return { from: dflt[0], to: dflt[1], pre: '', post: '', dec: 0 };
   const a = Number(m[2]);
   const hasTo = m[3] !== undefined;

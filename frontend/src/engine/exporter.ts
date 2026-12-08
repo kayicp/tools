@@ -94,6 +94,11 @@ export async function exportMp4(def: SceneDef, o: ExportOptions = {}): Promise<E
       await tick();
     }
   }
+  // A cancel that arrives after the last frame must still stop the export.
+  if (o.signal?.aborted) {
+    await output.cancel();
+    throw new DOMException('Export cancelled', 'AbortError');
+  }
   if (audioSource && audioBuffer) await audioSource.add(audioBuffer);
   say(0.99, 'Finishing file');
   await output.finalize();

@@ -20,13 +20,13 @@ PROJECT: /home/t430/Projects/tools/frontend  (TypeScript, Canvas2D; `npm run stu
 READ FIRST (in this order, nothing else): docs/HANDOFF.md, docs/STYLE_GUIDE.md, ENGINE.md, docs/CATALOG.md. Do NOT read docs/story/ or docs/legacy/.
 RULE ZERO: you do not know any story and you must not ask for one. This card is complete. If something is unclear, make the most generic sensible choice and note it in the HANDOFF log.
 STEP 0, EXISTENCE CHECK (do this BEFORE building anything):
- a) Read docs/CATALOG.md and look at the files under src/library/ (characters/, props/, backgrounds/, registry.ts, actions.ts).
+ a) Read docs/CATALOG.md and look at the files under src/library/ (characters/, props/, backgrounds/, registry.ts, actions.ts, effects.ts, cameras.ts, transitions.ts, accessories.ts) and src/engine/audio/ (sfx.ts, sfx2.ts).
  b) The item ALREADY EXISTS if there is an item of the same TYPE that is the same kind of thing. character: same species AND same main body-color family AND same outfit/accessory idea. prop: same object. background: same kind of place. move: same body action. effect, camera, transition, sound: same described behavior. Differences only in size, small color shifts or tiny details do NOT make it new.
- c) If it exists: do NOT build. Make this card's ID work as a word in the Studio script by registering the existing thing under the card's ID, one line at the `// ADD HERE` marker of the right list in src/library/registry.ts. A prop, background, effect, camera or transition: `{ ...existingDef, id: 'CARD-ID' }`. A character that exists as a species with a matching color palette: `{ id: 'CARD-ID', make: (o) => makeSpecies({ ...o, palette: 'palette-name' }) }` (look at the existing lines for the right function name). A move: add the alias in src/library/actions.ts. Add one line under "Aliases" in docs/CATALOG.md: `CARD-ID = existing-id`. In docs/cards/INDEX.md set this card's status to SKIPPED-EXISTS (alias of existing-id). Add one HANDOFF log line. Stop.
+ c) If it exists: do NOT build. Make this card's ID work as a word in the Studio script by registering the existing thing under the card's ID with ONE alias line, exactly as docs/TASK_NOTES.md "Aliases" says for this TYPE. Add one line under "Aliases" in docs/CATALOG.md: `CARD-ID = existing-id`. In docs/cards/INDEX.md set this card's status to SKIPPED-EXISTS (alias of existing-id). Add one HANDOFF log line. Stop.
  d) If something CLOSE exists (same kind, different color or accessory): extend it with a variant or palette option instead of copying files, register the card's ID as that variant, and set the status to BUILT (variant of existing-id).
  e) If nothing matches: build it with the steps below.
 LOOK RULES: flat colors, 3 tones per volume (dark silhouette, inset base, small light patch), hand-cut lumpy shapes, NO outlines, NO gradients, NO blur. Use `vol()` and `tones()` from src/library/style.ts and `organic()` from the engine.
-CODE RULES: a frame is a pure function of time t (no Math.random, use rng(seed); no state between frames). Design space 1080x1920. Keep important things above y=1000 (captions live below). Register new things with ONE line at the `// ADD HERE` marker of the right list in src/library/registry.ts. Do not edit director.ts or critter.ts unless this card's TYPE is ability. Do not touch the ICP template files (App.tsx, vite.config.ts, backend).
+CODE RULES: a frame is a pure function of time t (no Math.random, use rng(seed); no state between frames). Design space 1080x1920. Keep important things above y=1000 (captions live below). Register new things with ONE line at the `// ADD HERE` marker of the right list in src/library/registry.ts (exceptions, said in the type's steps: props, moves, sounds). Do not edit director.ts or critter.ts unless this card's TYPE is ability. Do not touch the ICP template files (App.tsx, vite.config.ts, backend).
 WHEN DONE: set this card's status in docs/cards/INDEX.md (BUILT / SKIPPED-EXISTS), update docs/CATALOG.md, add one HANDOFF log line, run `npm run typecheck`.
 
 TYPE character
@@ -39,9 +39,9 @@ ACCESSORY OR OUTFIT: [[one item or NONE]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
  1. Copy the most similar existing file in src/library/characters/ as a starting point. The shared rig is src/library/characters/critter.ts: do NOT change it (if you need a rig change, write it in the HANDOFF log as a request).
- 2. Write src/library/characters/<id>.ts exporting make<PascalId>(opts?: { seed?: number }): Character, built with makeCritter({ id, look, head, eyeY, mouthY, earX, earY, earBase, baseLid, tailPos, tailWiggle, makeEar, makeTail, makeMuzzle, makeOutfit }).
- 3. Every volume uses vol() with tones(). Use a different seed for each shape.
- 4. Register it at the characters `// ADD HERE` marker so the Studio direction box accepts the id.
+ 2. Write src/library/characters/<id>.ts exporting make<PascalId>(opts: { seed?: number; palette?: string } = {}): Character, built with makeCritter({ id, look, head, eyeY, mouthY, earX, earY, earBase, baseLid, tailPos, tailWiggle, makeEar, makeTail, makeMuzzle, makeOutfit }).
+ 3. Every volume uses vol() with tones(). Use a different seed for each shape. SIZE: the rig has no size option and the stage draws every character at the same scale, so for small or big multiply the shape numbers in your file (head, ears, eye and mouth positions) by 0.85 or 1.2. If ACCESSORY OR OUTFIT is already in the accessory list (docs/CATALOG.md), do not draw it: put it on in make with dressUp (docs/TASK_NOTES.md "Aliases").
+ 4. Register it at the characters `// ADD HERE` marker: `{ id: '<id>', palettes: [...], make: (o) => make<PascalId>(o) }`, so the Studio direction box accepts the id.
  5. All 9 faces (neutral happy laughing sad shocked angry smug scared thinking) must read clearly. Render a contact sheet (docs/VISUAL_QA.md) and look at it next to an existing character.
 TEST ROWS (paste in the Studio script): Test line. // [[id]] happy talk wave   |   Test line. // [[id]] sad   |   Test line. // [[id]] angry hop
 DONE WHEN: typecheck passes; 9-face contact sheet looked at; docs/STYLE_GUIDE.md checklist ticked; CATALOG, INDEX and HANDOFF updated.
@@ -57,9 +57,9 @@ MOTION (max 30 words): [[idle motion if any, else NONE]]
 LABEL: [[YES (short text, max 3 words or a number) or NO]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
- 1. File src/library/props/<id>.ts exporting a `PropDef` (the contract in docs/TASK_NOTES.md and the types in src/library/registry.ts). Use the helpers in src/library/props/kit.ts for non-round shapes.
- 2. Centered on (0,0). Every volume via vol()/tones(). If LABEL is YES, draw the text with the existing label helper in the props folder.
- 3. Add it to the PROP_KIT list in src/library/props/index.ts (one line).
+ 1. File src/library/props/<id>.ts exporting a `PropDef` made with `prop('<id>', (seed, label) => ({ parts, grip }))` from src/library/props/kit.ts (it also has cut, cutPath, slab, patch, tube for non-round shapes). `grip` = the GRIP POINT, in px from the center.
+ 2. Centered on (0,0). Every volume via vol()/tones(). If LABEL is YES, draw `label` with `text()` from the engine, the way the labeled props in things.ts and money.ts do; keep a default text.
+ 3. Add it to the PROP_KIT list in src/library/props/index.ts (an import line and one list entry; props have no marker in registry.ts).
  4. Render it at scale 1 and at 25% size; it must still read at phone size.
 TEST ROWS: Test line. // prop:[[id]]@center pop   |   Test line. // prop:[[id]] bounce
 DONE WHEN: typecheck passes; stills looked at; style checklist ticked; CATALOG, INDEX and HANDOFF updated.
@@ -88,8 +88,8 @@ SOUND: [[a short sound idea in plain words, or NONE]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
  0. If the move cannot be made with the existing pose fields (hop, squash, lean, arm angles, offsets, face hints), STOP: set this card's status to NEEDS-ABILITY in docs/cards/INDEX.md and add one HANDOFF line naming the missing ability. Do not change critter.ts for a move card.
- 1. Add the move to src/library/actions.ts following the existing ones (name, duration, a pure pose function of local time returning the character state fields: hop, squash, lean, arm angles, offsets, face hints). Optional sound entries.
- 2. It must be finite and smooth over its whole duration, start and end at the neutral pose, and never lift a character above y = 260 on screen or push it outside x 60..1020.
+ 1. Add a new key to the ACTIONS list in src/library/actions.ts following the existing ones: `'<id>': { dur, pose: (p, c) => ({ state: {...}, dx, dy, rot }), sfx: [{ at, name }], face }` where p = seconds since the move started (0 to dur) and state holds the rig fields (hop, squash, lean, arm angles, face hints). sfx and face are optional.
+ 2. It must be finite and smooth over its whole duration, start and end at the neutral pose, keep `hop` at 230 or less (the head must stay below the TikTok top bar) and never push the character outside x 60..1020.
  3. It must work for every character that exists (check at least two different ones).
 TEST ROWS: Test line. // [[a character id]] [[id]]   |   Test line. // [[a character id]] happy [[id]], sfx:pop
 DONE WHEN: typecheck passes; 4 stills at 0%, 33%, 66%, 100% of the move looked at; CATALOG, INDEX and HANDOFF updated. The Studio "Direction words" help lists it automatically.
@@ -102,8 +102,8 @@ DURATION: [[0.5 to 3 seconds]]
 AREA: [[local (around a character) | screen (covers the whole picture)]]
 USED FOR: [[generic sentence]]
 HOW TO BUILD (only if STEP 0 says it does not exist):
- 1. Make an `FxDef` (types in src/library/registry.ts) in src/library/effects.ts and add it to the FX_KIT list there (one line). make({ seed, scale }) returns { root, update(s) } where s = seconds since the effect started.
- 2. Flat shapes only, seeded with rng(seed), at most 60 shapes, every shape a pure function of s.
+ 1. Make an `FxDef` (types in src/library/registry.ts) as a new entry of the FX_KIT list in src/library/effects.ts, using its `local(id, dur, build)` or `screen(id, dur, build)` helper like the other entries. make({ seed, scale }) returns { root, update(s) } where s = seconds since the effect started.
+ 2. Flat shapes only, seeded with rng(seed), at most about 80 shapes (old laptop), every shape a pure function of s.
  3. It must not cover the lower caption band with bright or dense shapes.
 TEST ROWS: Test line. // [[a character id]] happy, fx:[[id]]
 DONE WHEN: typecheck passes; stills at 3 times looked at; CATALOG, INDEX and HANDOFF updated.
@@ -114,7 +114,7 @@ ID: [[camera-word]]
 MOTION (max 30 words): [[e.g. "slowly zoom in 12% toward the middle of the action"]]
 AMOUNT: [[small number like 0.06 subtle, 0.15 strong]]
 USED FOR: [[generic sentence]]
-HOW TO BUILD (only if STEP 0 says it does not exist): add a `CamDef` in src/library/cameras.ts (types in registry.ts; read the contract in docs/TASK_NOTES.md "HOW TO ADD YOUR THING"). Pure function of time. Do not leave the camera moved after the row ends unless the word says so.
+HOW TO BUILD (only if STEP 0 says it does not exist): add a `CamDef` to the CAM_MOVES list in src/library/cameras.ts (types in registry.ts; contract in docs/TASK_NOTES.md "HOW TO ADD YOUR THING"). pose(s, from, o) is a pure function of time; for s >= dur it returns the pose the camera STAYS in: return `from` unless the word means a lasting move (like a zoom-in).
 TEST ROWS: Test line. // [[a character id]] happy, cam:[[id]]
 DONE WHEN: typecheck passes; 3 stills looked at; CATALOG, INDEX and HANDOFF updated.
 ===== END CARD =====
@@ -123,7 +123,7 @@ TYPE transition
 ID: [[transition-name]]
 LOOK (max 30 words): [[e.g. "a colored circle grows from the center and covers the screen, then shrinks away"]]
 DURATION: [[0.4 to 1.2 seconds]]
-HOW TO BUILD (only if STEP 0 says it does not exist): add a `TransDef` in src/library/transitions.ts (types in registry.ts; contract in docs/TASK_NOTES.md). Pure function of time. The place swap (`set:`) happens at the midpoint.
+HOW TO BUILD (only if STEP 0 says it does not exist): add a `TransDef` to the TRANS_KIT list in src/library/transitions.ts (types in registry.ts; contract in docs/TASK_NOTES.md). Its `def()` helper uses the shared duration; for another DURATION write `{ id, dur, make }` yourself. Pure function of time. The place swap (`set:`) happens at the midpoint.
 TEST ROWS: Test line. // set:[[a background id]], trans:[[id]]
 DONE WHEN: typecheck passes; stills at 0%, 50%, 100% looked at; CATALOG, INDEX and HANDOFF updated.
 ===== END CARD =====
@@ -132,7 +132,7 @@ TYPE sound
 ID: [[sound-name]]
 DESCRIPTION (max 30 words, describe the sound in plain words): [[e.g. "a short rising two-note sparkle, like a magic chime"]]
 LENGTH: [[0.1 to 2 seconds]]
-HOW TO BUILD (only if STEP 0 says it does not exist): add the name to SFX_NAMES and a recipe to the recipes in src/engine/audio/sfx.ts (synthesized, deterministic, no audio files, 3 ms fade in and 10 ms fade out, peak below 0.9). Check with a node script that the samples are finite and not silent. You cannot listen: say so in the HANDOFF log and ask the human to listen.
+HOW TO BUILD (only if STEP 0 says it does not exist): add the name to SFX2_NAMES and a recipe to RECIPES2 in src/engine/audio/sfx2.ts (SFX_NAMES in sfx.ts is built from the two lists; do not edit it). Synthesized, deterministic, no audio files; build it with `P(peak, (r) => render(r, seconds, (t) => ...))` like the others (render fades 3 ms in and 10 ms out; keep peak below 0.9). Check with a node script (bundle it with esbuild) that synthSfx('<id>', 48000) is finite and not silent. You cannot listen: say so in the HANDOFF log and ask the human to listen.
 TEST ROWS: Test line. // [[a character id]] happy, sfx:[[id]]
 DONE WHEN: typecheck passes; sample check passes; CATALOG, INDEX and HANDOFF updated.
 ===== END CARD =====
@@ -144,7 +144,7 @@ WHERE IT IS USED: [[generic sentence, e.g. "a character crosses the stage from o
 SCRIPT WORDS IT SHOULD ADD (the words a script row will use): [[e.g. walk:right, hold:jar]]
 HOW TO BUILD (only if STEP 0 says no existing ability covers it):
  1. Read the design notes of the matching LEAD task in docs/TASK_NOTES.md (T2 walk, T3 hold/give/toss/drop, T10 turn/peek/back, T11 crowd) if there is one, and follow them.
- 2. For this card you MAY change src/library/characters/critter.ts (the shared rig) and src/library/director.ts, but every old script must keep working exactly as before: render the old stills (docs/VISUAL_QA.md) before and after and compare them.
+ 2. For this card you MAY change src/library/characters/critter.ts (the shared rig) and src/library/director.ts, but every old script must keep working exactly as before: render the old stills before and after (`npm run golden`, docs/VISUAL_QA.md) and compare them. Read docs/TASK_NOTES.md "How to add an ability safely".
  3. The new words must appear in the Studio "Direction words" help automatically. A frame stays a pure function of time.
  4. Test with at least two different existing species.
 TEST ROWS: Test line. // [[a character id]] [[one of the new words]]

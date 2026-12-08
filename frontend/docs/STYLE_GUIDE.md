@@ -1,6 +1,6 @@
 # STYLE GUIDE: flat 3-tone, hand-cut shapes
 
-This is the look of the whole series. It was corrected by the human after a first attempt used gradients and outlines. Do not drift back.
+This is the look of every video. It was corrected by the human after a first attempt used gradients and outlines. Do not drift back.
 
 References: the human's 3 reference images (cute pet game: blue cat, brown dog, pink bunny, pig, fox, town street). Ask the human to keep copies in `docs/reference/` (Claude cannot copy images into the project). Read them before making any art.
 

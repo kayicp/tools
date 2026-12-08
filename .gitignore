@@ -14,3 +14,6 @@
 .icp/cache/
 # Do NOT ignore .icp/data/ — it stores mainnet canister ID mappings.
 # See: https://github.com/dfinity/icp-cli/blob/main/docs/concepts/project-model.md#whats-safe-to-delete
+
+# Story pipeline material moved out of frontend/ (S36). Not part of the motion studio. Delete this folder when you no longer want it.
+story-removed/

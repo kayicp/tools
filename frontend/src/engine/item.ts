@@ -234,7 +234,8 @@ export class Item {
     return f as T;
   }
 
-  /** Subclasses draw their own content here, in local space. */
+  /** Subclasses draw their own content here, in local space. The `_dc` name is kept so subclasses may take `dc`. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   drawSelf(_dc: DrawContext): void {}
 
   render(dc: DrawContext, parentImportant: boolean): void {

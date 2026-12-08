@@ -18,7 +18,7 @@ Current state, next steps and history live in `docs/HANDOFF.md` only. Look there
 ## Map
 
 ```
-src/engine/    the engine. Generic. No story content here.
+src/engine/    the engine. Generic.
   item.ts        scene graph: Item (group), Shape (SVG path), TextItem, gradients, shadows, layers
   shapes.ts      path builders: rect roundRect ellipse circle polygon star smooth blob
   timeline.ts    seek-safe tweens: tl.to / tl.set / tl.pop / tl.fade
@@ -41,9 +41,9 @@ src/library/   CONTENT: everything reusable that is not engine
   backgrounds/   8 backgrounds x 3 moods (day, sunset, night); the list is in registry.ts.
 ```
 
-## Story-blind rule (read docs/HANDOFF.md, Rule Zero)
+## No story in this project (read docs/HANDOFF.md, Rule Zero)
 
-Builders never see the story, episodes, captions or scripts. Build assets and tools generically so they work in any story, then mark them BUILT in `docs/CATALOG.md`. Work comes from `docs/TASKS.md`. The story prompts live in `docs/story/` and are not for builders. Old docs: `docs/legacy/`.
+This is a motion studio. Nothing here knows about any story, episode or script text. Build assets and tools generically, then record them in `docs/CATALOG.md`. Work comes from `docs/TASKS.md` or from the human's request in chat; how to add a thing: `docs/HOW_TO_ADD.md`.
 
 ## Hard rules
 

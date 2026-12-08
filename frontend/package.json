@@ -10,8 +10,6 @@
     "preview": "vite preview",
     "studio": "vite --config vite.studio.config.ts",
     "typecheck": "tsc -p tsconfig.studio.json",
-    "prompts": "node tools/make-prompts.mjs",
-    "cards": "node tools/extract-cards.mjs",
     "golden": "node tools/golden.mjs"
   },
   "dependencies": {

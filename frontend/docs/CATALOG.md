@@ -1,6 +1,6 @@
-# CATALOG: what exists (generic, story-free)
+# CATALOG: what exists
 
-Checked against the code in S31 (registry.ts, props/index.ts, effects.ts, transitions.ts, cameras.ts, actions.ts, sfx.ts, sfx2.ts, engine/stage.ts). The Studio's "Direction words" box is generated from the code and is the truth for words. After any change here the human reruns `npm run prompts` (P4 pastes this whole file; keep it short).
+Checked against the code in S31 (registry.ts, props/index.ts, effects.ts, transitions.ts, cameras.ts, actions.ts, sfx.ts, sfx2.ts, engine/stage.ts). The Studio's "Direction words" box is generated from the code and is the truth for words. Keep this file short.
 Not yet seen/heard by the human: new species/palettes, accessories, walking, backgrounds, effects, cameras, transitions, info props, all sounds.
 
 ## Characters (any of them works in scene `stage`; `duo` has only bun and rat)
@@ -39,7 +39,7 @@ Kit 2 (41): slide-up slide-down squeak honk rimshot fail win bonk splat smack cr
 Beds: `ambience:rain` `ambience:wind` `ambience:crickets` `ambience:birds`, `:60` = percent loudness, `ambience:off` stops. A bed runs until the next ambience word.
 
 ## Aliases
-(none yet. When a card is SKIPPED-EXISTS, list it here as `new-name = existing-name`.)
+(none yet. When a thing is registered under a second name, list it here as `new-name = existing-name`.)
 
 ## Scenes in the Studio
 `stage` (first; script-driven, any character), `duo` (bun and rat), `sound-sheet`, `cast-sheet`, `cast-motion`, `demo`, `prop-sheet`, `bg-sheet`, `cast-species`, `cast-palettes`, `cast-accessories`.

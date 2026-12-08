@@ -38,7 +38,7 @@ Automatic: the end of the last row plus 0.8 s, never shorter than the scene's mi
 4. Read the log box (left panel, bottom): warnings about bad words appear there.
 
 ## Export
-1. **Export MP4**. The log box shows the percent. There is no Cancel button: reload the page to stop it (you lose nothing, the script is saved).
+1. **Export MP4**. The log box shows the percent and about how many seconds are left. **Cancel export** (under Export MP4) stops it and saves no file. (Added by S32, never tried in a browser yet.)
 2. When done it downloads `stage.mp4` (named after the scene) and the log says `Done. Video codec: ... Audio: yes`. 1080x1920, 30 fps, captions burned in. If it says `Audio: no`, check that you have a voice, music or effects.
 3. **Save cover PNG (current frame)**: move the playhead to the frame you like first. The cover has no captions. It downloads as `stage-cover.png`.
 4. Play the mp4 once with sound before you upload.
