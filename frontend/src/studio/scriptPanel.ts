@@ -25,6 +25,8 @@ export interface ScriptPanel {
   /** Text under the script: which direction words this scene understands. */
   setHelp(text: string): void;
   restore(): Promise<void>;
+  /** Apply an edit typed in the last 350 ms now. Call before Audit, Export and Cover, or they use the old script. */
+  flush(): void;
 }
 
 export interface ScriptHooks {
@@ -69,9 +71,17 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
   const changed = (): void => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
+      timer = 0;
       save();
       hooks.changed();
     }, 350);
+  };
+  const flush = (): void => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = 0;
+    save();
+    hooks.changed();
   };
 
   const list = el('div', { id: 'rows' });
@@ -284,6 +294,7 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     clips: (s) => rows.flatMap((r, i) => (r.clip && s[i] !== null ? [{ at: s[i] as number, channels: r.clip.channels }] : [])),
     length: () => length,
     showStarts,
+    flush,
     setHelp(text) {
       helpText.textContent = text;
     },

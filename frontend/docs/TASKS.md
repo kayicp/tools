@@ -46,5 +46,17 @@ Pick ONE job, write your session name in CLAIMED first. DONE-WHEN for everything
 | T2 | Walk / run / sneak | DONE (S26) | `walk:<slot>` `run:<slot>` `sneak:<slot>`; needs human eyes |
 | - | Accessories (hat, glasses, sunglasses, scarf, bow tie, crown, cape, backpack) | DONE (S20, S21) | scene `cast-accessories`; words `pig+hat:red+glasses@right` |
 
+## CREATOR (asked for by the human in S41; spec: docs/CREATOR.md; all NOT built; need a Claude WITH a shell that can render and LOOK)
+Goal: the human pastes a text block (or uses pet-game style controls) and the Studio CREATES characters, props and places; script rows then animate them (scene `stage`). Do the slices IN ORDER, one per session. DONE-WHEN for each: the usual list above, plus `npm run golden` shows NO change to old scripts, plus the test rows in docs/CREATOR.md for that slice.
+
+| ID | Slice | CLAIMED | STATUS |
+|---|---|---|---|
+| C0 | Plumbing and recolor: `CHARACTER id = species key:value...` lines, runtime registry, Studio `Create` panel (text box, Apply, warnings, saved in IndexedDB), colors (body belly inner nose, outfit), `size`, accessories with hex colors. Needs the 11 species to accept color overrides (CREATOR.md C0). | | OPEN |
+| C1 | Shape kits: ears, tail, muzzle, head size, eye size and gap, as `key:value` words. | | OPEN |
+| C2 | Patterns (spots, stripes, patches, socks, mask), outfits, new accessories. | | OPEN |
+| C3 | The pet-game UI: live preview, tabs, swatches, sliders, randomize, save, gallery, two-way with the text. | | OPEN |
+| C4 | Places (recolor per mood) and props (recolor, label, small shape-built props). | | OPEN |
+| C5 | Help, catalog, export/import file, MAKE_A_VIDEO update; custom things listed in "Direction words". | | OPEN |
+
 ## Abilities still to be built ON REQUEST (when the human asks)
 T3 hold / carry / give / toss / drop (hand anchors). T10 head turn / peek / back view. T11 crowd extras. T15 procedural music (the human can use any music file instead). T16 `@word` anchors (`+seconds` already exists). New faces, riding, sitting, objects with moving parts.

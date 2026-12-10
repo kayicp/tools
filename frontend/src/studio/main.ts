@@ -180,6 +180,7 @@ async function main(): Promise<void> {
     player.draw();
   });
   $('audit').addEventListener('click', () => {
+    panel.flush();
     player.pause();
     $('play').textContent = 'Play';
     // Audit the scene as directed, so hops, jumps and falls are checked too.
@@ -203,6 +204,7 @@ async function main(): Promise<void> {
   });
 
   $('cover').addEventListener('click', async () => {
+    panel.flush();
     try {
       // No captions on the cover.
       downloadBlob(await exportCover(player.def, player.time, null, beats), `${player.def.id}-cover.png`);
@@ -212,6 +214,7 @@ async function main(): Promise<void> {
   });
 
   $('export').addEventListener('click', async () => {
+    panel.flush();
     const btn = $<HTMLButtonElement>('export');
     player.pause();
     $('play').textContent = 'Play';
