@@ -18,7 +18,7 @@ import {
   type SceneDef,
   type VoiceClip,
 } from '../engine';
-import { registerCustom } from '../library/custom';
+import { createWords, registerCustom } from '../library/create';
 import { scenes } from '../library/scenes';
 import { createScriptPanel } from './scriptPanel';
 import { storeDelete, storeGet, storeSet } from './store';
@@ -56,6 +56,11 @@ app.innerHTML = `
     <textarea id="createtext" rows="7" spellcheck="false" placeholder="CHARACTER pig-1 = pig body:#c98b6b size:small hat:red"></textarea>
     <button id="createapply" class="small">Apply</button>
     <pre id="createlog" class="hint">Nothing made yet. One line per character: CHARACTER id = species key:value ...</pre>
+    <details id="createwords">
+      <summary>Create words</summary>
+      <button id="createwordscopy" class="small">Copy all</button>
+      <pre id="createwordstext" class="hint"></pre>
+    </details>
   </details>
   <hr />
   <button id="audit">Audit safe zones</button>
@@ -117,6 +122,24 @@ async function main(): Promise<void> {
 
   /** Make the characters in the Create box (and forget the ones whose line is gone). */
   const createText = $<HTMLTextAreaElement>('createtext');
+  $('createwordstext').textContent = createWords(); // generated from the code, like "Direction words"
+  /** One click puts the whole list on the clipboard, to paste into an outside chat. */
+  const copyBtn = $<HTMLButtonElement>('createwordscopy');
+  copyBtn.addEventListener('click', () => {
+    const show = (label: string): void => {
+      copyBtn.textContent = label;
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy all';
+      }, 2000);
+    };
+    navigator.clipboard.writeText(createWords()).then(
+      () => show('Copied!'),
+      (e: unknown) => {
+        show('Could not copy');
+        log(`Could not copy the Create words (${message(e)}). Open "Create words", select the text and copy it by hand.`);
+      },
+    );
+  });
   const applyCreate = (): void => {
     const res = registerCustom(createText.value);
     const head = res.created.length > 0 ? `Made ${res.created.length}: ${res.created.join(' ')}` : 'Nothing made.';

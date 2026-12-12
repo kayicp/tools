@@ -61,7 +61,7 @@ Goal: the human pastes a text block (or uses pet-game style controls) and the St
 ### CREATOR V2 (S44, human request: richer parts, more things made by pasted text, less waiting for builders). Spec: docs/CREATOR_V2.md. Two builders can work at once: A = characters, B = everything else. File ownership and order are in that file. New rows:
 | ID | Slice | CLAIMED | STATUS |
 |---|---|---|---|
-| C0b | Split custom.ts into src/library/create/ (index routes lines, character.ts = today's code). "Create words" help box generated from code. No behavior change. First builder to start does it and logs SPLIT DONE. | | OPEN |
+| C0b | Split custom.ts into src/library/create/ (index routes lines, character.ts = today's code). "Create words" help box generated from code. No behavior change. First builder to start does it and logs SPLIT DONE. | S46 (Claude B) | DONE (S46: code in src/library/create/ index.ts + character.ts + shared.ts; "Create words" box in the Studio; typecheck, lint, golden 120 same, old-vs-new parser identical on 14 texts; custom.ts left as a one-line re-export, delete when convenient) |
 | C1+ | (A) shape kits and numbers, then C2 patterns and equippables by slot (eyes, head, top, bottom, feet, neck, hands, back, face, waist). | | OPEN |
 | C4a, C4b | (B) PROP composer (recolor, label, shapes), PLACE composer (mood colors, add: pieces). | | OPEN |
 | C6, C7 | (B) FX emitter line, SOUND layer line; MOVE keyframe line. | | OPEN |

@@ -19,7 +19,7 @@ import { ACC_COLORS } from '../accessories';
 import { makeMeadow } from '../backgrounds/meadow';
 import { makeDirector, type Director } from '../director';
 import { dressUp, splitAccessories } from '../dress';
-import { customVersion } from '../custom';
+import { customVersion } from '../create';
 import { ACCESSORIES, CHARACTERS } from '../registry';
 
 /** name, :palette, +accessory:color (any number), @slot */

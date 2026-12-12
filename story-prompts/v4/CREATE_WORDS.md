@@ -1,5 +1,8 @@
 CREATE WORDS (paste this under Prompt 6, together with the Studio's "Direction words" box)
-Last checked against src/library/custom.ts in S45 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (all 11 species, all 9 faces on 3 of them). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. If the Studio gets a "Create words" box later, paste THAT instead: it is generated from the code and is the truth.
+Last checked against src/library/custom.ts in S45 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (all 11 species, all 9 faces on 3 of them). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. The Studio now HAS a "Create words" box (generated from the code), but it lists only key NAMES, not the PLANNED word kits below. So paste THIS file; paste the box as well if you like. Where they differ, the box is the truth for what works today.
+
+KIND STATUS (Prompt 6 reads this line. A builder changes PLANNED to BUILT only when that kind really works in the Studio):
+  CHARACTER = works today (keys marked PLANNED light up later). PLACE = PLANNED. PROP = PLANNED.
 
 HOW A CREATE BLOCK LOOKS
 One thing per line. Words are `key:value` separated by spaces. Colors are `#rrggbb`. Numbers are plain (`1.2`). Every key is optional. Lines starting with `#` are comments. A later line with the same id replaces the earlier one.

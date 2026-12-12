@@ -7,7 +7,7 @@ import { Renderer, auditSafeZones, loadFonts, type Beat, type SceneDef } from '.
 import { ACTION_NAMES } from '../../src/library/actions';
 import { CAMS, CHARACTERS, FX, PROPS } from '../../src/library/registry';
 import { scenes } from '../../src/library/scenes';
-import { registerCustom } from '../../src/library/custom';
+import { registerCustom } from '../../src/library/create';
 
 (window as unknown as Record<string, unknown>).shot = {
   /** What exists right now (for building job lists). */

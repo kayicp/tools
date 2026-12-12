@@ -41,7 +41,8 @@ Beds: `ambience:rain` `ambience:wind` `ambience:crickets` `ambience:birds`, `:60
 ## Aliases
 (none yet. When a thing is registered under a second name, list it here as `new-name = existing-name`.)
 
-## Created characters (Studio panel "Create characters (paste text)"; code: src/library/custom.ts; spec: docs/CREATOR.md, CREATOR_V2.md)
+## Created characters (Studio panel "Create characters (paste text)"; code: src/library/create/ (index.ts routes lines, character.ts, shared.ts); spec: docs/CREATOR.md, CREATOR_V2.md)
+The panel has a "Create words" box (with a Copy all button, to paste the list into an outside chat): the list of lines and words that work, generated from the code (S46, S47).
 Paste lines like `CHARACTER pig-1 = pig body:#c98b6b belly:#ffe3ec size:small hat:#aa3322`, press Apply. The made id works at once as a script word in scene `stage` (`pig-1@left happy hop`) and shows in "Direction words". A line taken out of the box takes its character away on the next Apply. The text is saved in the browser (key `create-v1`) and restored on reload.
 Works now (S45 verified): base = any of the 11 species; colors `body belly inner nose outfit-color` (only #rrggbb, color NAMES are for accessories only); `size` small|normal|big or 0.7 to 1.3; accessories `hat crown glasses sunglasses scarf bow-tie cape backpack` with a color name or #rrggbb (one per slot). Not built yet (give a warning, are skipped): cheeks eyes outfit2-color head eye-size eye-gap eye-y mouth-y ear-size ear-gap tail-size ear tail muzzle sleepy blush pattern outfit; PLACE and PROP lines.
 Rules: ids `[a-z0-9-]+`; an id cannot be a built-in character or a script word (face, move, prop, accessory, fx, cam, transition, slot); the same id always draws the same picture (seed comes from the id).

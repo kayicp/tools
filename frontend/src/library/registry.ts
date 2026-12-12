@@ -64,7 +64,7 @@ export interface CharacterDef {
   id: string;
   /** Names of the color variants make({ palette }) accepts, besides 'default'. */
   palettes?: string[];
-  /** Size on top of CHAR_SCALE (1 = normal). Made characters (library/custom.ts) can set it; the stage scene applies it. */
+  /** Size on top of CHAR_SCALE (1 = normal). Made characters (library/create/) can set it; the stage scene applies it. */
   scale?: number;
   make(o?: CharOpts): Character;
 }
