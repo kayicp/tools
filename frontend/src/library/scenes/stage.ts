@@ -19,6 +19,7 @@ import { ACC_COLORS } from '../accessories';
 import { makeMeadow } from '../backgrounds/meadow';
 import { makeDirector, type Director } from '../director';
 import { dressUp, splitAccessories } from '../dress';
+import { customVersion } from '../custom';
 import { ACCESSORIES, CHARACTERS } from '../registry';
 
 /** name, :palette, +accessory:color (any number), @slot */
@@ -66,6 +67,7 @@ export const stage = defineScene({
     const camera = new Camera(world);
     // Built characters, kept so editing the script does not rebuild them. Key = character key + accessories.
     const cache = new Map<string, Entry>();
+    let cacheVersion = customVersion(); // made characters changed (Create > Apply) = build everything again, so seeds stay as a fresh start would give
     let director: Director;
     let voiceClips: VoiceClip[] = []; // kept here because the director is built again whenever the script changes
     let current: Record<string, Character> = {}; // the cast of the current script
@@ -86,6 +88,10 @@ export const stage = defineScene({
     mount({});
 
     function setBeats(beats: Beat[]): string[] {
+      if (cacheVersion !== customVersion()) {
+        cache.clear();
+        cacheVersion = customVersion();
+      }
       const warnings: string[] = [];
       const cast: Record<string, Character> = {};
       const appearAt: Record<string, number> = {};
@@ -169,7 +175,7 @@ export const stage = defineScene({
           }
           for (const msg of entry.dressWarns) warn(msg);
           // Reset the home position: the director remembers it and moves the root every frame.
-          entry.ch.root.set({ x: SLOT_X[slot], y: GROUND_Y, scale: CHAR_SCALE, rotation: 0, visible: true, important: true });
+          entry.ch.root.set({ x: SLOT_X[slot], y: GROUND_Y, scale: CHAR_SCALE * (def.scale ?? 1), rotation: 0, visible: true, important: true });
 
           cast[key] = entry.ch;
           appearAt[key] = beat.start;

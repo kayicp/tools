@@ -1,16 +1,17 @@
 /** Fox: orange fox in a teal vest. Cream cheek mask, tall dark-tipped ears, big white-tipped tail. Palettes: default (orange), grey, white. */
 import { g } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick, poly3 } from './kit';
 
 const FUR = { default: tones('#ff8a3d'), grey: tones('#9fa6b8'), white: tones('#f3ece4', { dark: '#cdbfb4', light: '#ffffff' }) };
 const cream = tones('#fff5e6', { dark: '#ecd5b6', light: '#ffffff' });
 const tip = tones('#5a3322', { dark: '#3d2216', light: '#7a4a33' });
 const nose = tones('#4a3340', { dark: '#2b1d26', light: '#7a5a6c' });
-const vest = tones('#2fb5a6', { dark: '#1c8479', light: '#7fded1' });
+const vestDefault = tones('#2fb5a6', { dark: '#1c8479', light: '#7fded1' });
 
-export function makeFox(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeFox(opts: CharOpts = {}): Character {
+  const vest = opts.outfit ?? vestDefault;
   const fur = pick(FUR, opts.palette);
   const look: Look = { body: fur, inner: cream, belly: '#fff5e6', nose };
   return makeCritter(
@@ -44,6 +45,6 @@ export function makeFox(opts: { seed?: number; palette?: string } = {}): Charact
           vol(8, 8, tones('#ffd23f'), { x: 0, y: 58, seed: 34, light: false }),
         ]),
     },
-    opts.seed ?? 9,
+    opts.seed ?? 9, opts.look,
   );
 }

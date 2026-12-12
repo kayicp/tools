@@ -1,7 +1,7 @@
 /** Mouse: small grey mouse in a red sweater. Big round ears, tiny pink nose, thin whiskers, long thin tail. Palettes: default (grey), brown, white. */
 import { g, shape } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick } from './kit';
 
 const FUR = {
@@ -10,10 +10,11 @@ const FUR = {
   white: tones('#f6f1f3', { dark: '#d4c9d0', light: '#ffffff' }),
 };
 const pink = tones('#ffb3c9', { dark: '#ee88a8', light: '#ffd9e5' });
-const sweater = tones('#ef5b5b', { dark: '#c23b43', light: '#ff9a94' });
+const sweaterDefault = tones('#ef5b5b', { dark: '#c23b43', light: '#ff9a94' });
 const muzzle = tones('#fff3f0', { dark: '#e6cfcb', light: '#ffffff' });
 
-export function makeMouse(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeMouse(opts: CharOpts = {}): Character {
+  const sweater = opts.outfit ?? sweaterDefault;
   const fur = pick(FUR, opts.palette);
   const look: Look = { body: fur, inner: pink, belly: '#fff3f0', nose: pink };
   const whisk = fur.dark;
@@ -48,6 +49,6 @@ export function makeMouse(opts: { seed?: number; palette?: string } = {}): Chara
           shape('M-130 56H130M-130 78H130', { fill: null, stroke: { color: '#fff3f0', width: 8 } }),
         ]),
     },
-    opts.seed ?? 9,
+    opts.seed ?? 9, opts.look,
   );
 }

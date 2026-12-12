@@ -1,16 +1,17 @@
 /** Cat: blue-grey cat in an orange sweater. Pointy ears, cream cheeks, whiskers, long tail. Palettes: default (blue-grey), orange, black. */
 import { g, shape, rect } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick, poly3 } from './kit';
 
 const FUR = { default: tones('#7fb0e8'), orange: tones('#f2a24b'), black: tones('#5a5870', { dark: '#34324a', light: '#8a88a4' }) };
 const cream = tones('#fff3e0', { dark: '#e6cfae', light: '#ffffff' });
 const pink = tones('#ff9fbd', { dark: '#e5779c', light: '#ffc9da' });
 const nose = tones('#ff7a9e', { dark: '#d4557d', light: '#ffc2d3' });
-const sweater = tones('#ff8a4c', { dark: '#d8602a', light: '#ffb582' });
+const sweaterDefault = tones('#ff8a4c', { dark: '#d8602a', light: '#ffb582' });
 
-export function makeCat(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeCat(opts: CharOpts = {}): Character {
+  const sweater = opts.outfit ?? sweaterDefault;
   const fur = pick(FUR, opts.palette);
   const look: Look = { body: fur, inner: pink, belly: '#fff3e0', nose };
   return makeCritter(
@@ -47,6 +48,6 @@ export function makeCat(opts: { seed?: number; palette?: string } = {}): Charact
           shape(rect(-120, 76, 240, 14), { fill: cream.base }),
         ]),
     },
-    opts.seed ?? 5,
+    opts.seed ?? 5, opts.look,
   );
 }

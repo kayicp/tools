@@ -1,5 +1,7 @@
 # CREATOR (spec written in S41 by a Claude WITHOUT a shell. NOTHING here is built or tested.)
 
+**S44 UPDATE: read docs/CREATOR_V2.md too. It extends this file: a much bigger parts catalog (eyes, ears, horns, wings, tops, bottoms, shoes, eyewear...), composers for props, places, effects, sounds and moves, and who builds what. If the two disagree, V2 wins.**
+
 Read docs/HANDOFF.md first. Rule Zero applies: this is generic. The Creator knows no story; ids are plain.
 A Claude without a shell must NOT write code for this (HANDOFF "Pitfalls": blind code broke typecheck in S20). Docs and reading only.
 

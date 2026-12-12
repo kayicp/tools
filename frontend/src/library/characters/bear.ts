@@ -1,15 +1,16 @@
 /** Bear: brown bear in a red-and-white striped tee. Round ears, cream muzzle. Palettes: default (brown), polar (white), black. */
 import { g, rect, shape } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick } from './kit';
 
 const FUR = { default: tones('#b27a50'), polar: tones('#f4f6fb', { dark: '#bccae6', light: '#ffffff' }), black: tones('#4d4a58', { dark: '#2f2c3a', light: '#7a7688' }) };
 const cream = tones('#ffe9c9', { dark: '#e3c395', light: '#fffaf0' });
 const nose = tones('#3b2c34', { dark: '#241a20', light: '#6e5560' });
-const red = tones('#f0545a', { dark: '#c23038', light: '#ff8f92' });
+const redDefault = tones('#f0545a', { dark: '#c23038', light: '#ff8f92' });
 
-export function makeBear(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeBear(opts: CharOpts = {}): Character {
+  const red = opts.outfit ?? redDefault;
   const fur = pick(FUR, opts.palette);
   const inner = tones(cream.base, { dark: cream.dark, light: cream.light });
   const look: Look = { body: fur, inner, belly: '#ffe9c9', nose };
@@ -38,6 +39,6 @@ export function makeBear(opts: { seed?: number; palette?: string } = {}): Charac
           shape(rect(-120, 80, 240, 15), { fill: '#fff5ee' }),
         ]),
     },
-    opts.seed ?? 13,
+    opts.seed ?? 13, opts.look,
   );
 }

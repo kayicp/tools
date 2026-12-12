@@ -58,5 +58,15 @@ Goal: the human pastes a text block (or uses pet-game style controls) and the St
 | C4 | Places (recolor per mood) and props (recolor, label, small shape-built props). | | OPEN |
 | C5 | Help, catalog, export/import file, MAKE_A_VIDEO update; custom things listed in "Direction words". | | OPEN |
 
+### CREATOR V2 (S44, human request: richer parts, more things made by pasted text, less waiting for builders). Spec: docs/CREATOR_V2.md. Two builders can work at once: A = characters, B = everything else. File ownership and order are in that file. New rows:
+| ID | Slice | CLAIMED | STATUS |
+|---|---|---|---|
+| C0b | Split custom.ts into src/library/create/ (index routes lines, character.ts = today's code). "Create words" help box generated from code. No behavior change. First builder to start does it and logs SPLIT DONE. | | OPEN |
+| C1+ | (A) shape kits and numbers, then C2 patterns and equippables by slot (eyes, head, top, bottom, feet, neck, hands, back, face, waist). | | OPEN |
+| C4a, C4b | (B) PROP composer (recolor, label, shapes), PLACE composer (mood colors, add: pieces). | | OPEN |
+| C6, C7 | (B) FX emitter line, SOUND layer line; MOVE keyframe line. | | OPEN |
+| RQ | (B) Request books from the outside story tool: cards with TYPE, ID, PRIORITY, LOOK, MOTION, SCRIPT WORDS, FALLBACK. MUST first. Character-part cards go to A. | | OPEN |
+| T3 | hold / carry / give / toss / drop: B, only after A logs C1 done (touches critter.ts). | | OPEN |
+
 ## Abilities still to be built ON REQUEST (when the human asks)
 T3 hold / carry / give / toss / drop (hand anchors). T10 head turn / peek / back view. T11 crowd extras. T15 procedural music (the human can use any music file instead). T16 `@word` anchors (`+seconds` already exists). New faces, riding, sitting, objects with moving parts.

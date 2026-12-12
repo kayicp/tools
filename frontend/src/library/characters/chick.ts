@@ -1,14 +1,15 @@
 /** Chick: round yellow chick in a red bib. Orange beak, head feathers, wing arms, tail feathers. Palettes: default (yellow), pink, blue. */
 import { g } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick, poly3 } from './kit';
 
 const FUR = { default: tones('#ffd84a', { dark: '#f0a92a', light: '#fff0a0' }), pink: tones('#ffa3cc'), blue: tones('#7cc4ff') };
 const beak = tones('#ff9a2e', { dark: '#d9701a', light: '#ffc87a' });
-const bib = tones('#f0545a', { dark: '#c23038', light: '#ff8f92' });
+const bibDefault = tones('#f0545a', { dark: '#c23038', light: '#ff8f92' });
 
-export function makeChick(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeChick(opts: CharOpts = {}): Character {
+  const bib = opts.outfit ?? bibDefault;
   const fur = pick(FUR, opts.palette);
   const look: Look = { body: fur, inner: fur, belly: fur.light, nose: beak };
   return makeCritter(
@@ -31,6 +32,6 @@ export function makeChick(opts: { seed?: number; palette?: string } = {}): Chara
           vol(40, 18, tones('#fff5ee'), { y: 50, seed: 32, light: false }),
         ]),
     },
-    opts.seed ?? 15,
+    opts.seed ?? 15, opts.look,
   );
 }

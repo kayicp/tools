@@ -1,15 +1,16 @@
 /** Sheep: peach-faced sheep with a wool cap and wool coat, mint scarf. Side ears. Palettes: default (cream wool), grey, pink. */
 import { g } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick } from './kit';
 
 const WOOL = { default: tones('#fffaf2', { dark: '#cbd2ec', light: '#ffffff' }), grey: tones('#cfd3e0', { dark: '#9aa0bc', light: '#f0f2fa' }), pink: tones('#ffe0ec', { dark: '#e6a9c4', light: '#fff4f8' }) };
 const face = tones('#f4cfae', { dark: '#d6a483', light: '#fbe6d2' });
 const nose = tones('#ff9aae', { dark: '#d8647c', light: '#ffc7d2' });
-const mint = tones('#5fd0b0', { dark: '#34a085', light: '#a6ebd6' });
+const mintDefault = tones('#5fd0b0', { dark: '#34a085', light: '#a6ebd6' });
 
-export function makeSheep(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeSheep(opts: CharOpts = {}): Character {
+  const mint = opts.outfit ?? mintDefault;
   const wool = pick(WOOL, opts.palette);
   const look: Look = { body: face, inner: tones('#f2a9b8'), belly: wool.base, nose };
   return makeCritter(
@@ -38,6 +39,6 @@ export function makeSheep(opts: { seed?: number; palette?: string } = {}): Chara
           vol(18, 34, mint, { x: 46, y: 80, rotation: 8, seed: 33, light: false }),
         ]),
     },
-    opts.seed ?? 17,
+    opts.seed ?? 17, opts.look,
   );
 }

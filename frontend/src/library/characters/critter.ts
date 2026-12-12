@@ -23,6 +23,14 @@ export interface Look {
   nose: Tones;
 }
 
+/** What every species' make() accepts. look = colors that replace the species' own (Creator, docs/CREATOR.md). outfit = color of the main piece of clothing. */
+export interface CharOpts {
+  seed?: number;
+  palette?: string;
+  look?: Partial<Look>;
+  outfit?: Tones;
+}
+
 type MouthKey = 'smile' | 'open' | 'o' | 'frown' | 'grit' | 'smirk' | 'flat' | 'wobble';
 interface Face {
   happyEyes: boolean;
@@ -182,8 +190,8 @@ function makeMouths(): Record<MouthKey, Item> {
   };
 }
 
-export function makeCritter(spec: CritterSpec, seed = 0): Character {
-  const L = spec.look;
+export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): Character {
+  const L: Look = over ? { ...spec.look, ...over } : spec.look;
   const { rx, ry } = spec.head;
   const s0 = Math.round(seed * 10) + 100;
   const torsoD = organic(96, 92, s0 + 1, 0.04);

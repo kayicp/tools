@@ -18,6 +18,7 @@ import {
   type SceneDef,
   type VoiceClip,
 } from '../engine';
+import { registerCustom } from '../library/custom';
 import { scenes } from '../library/scenes';
 import { createScriptPanel } from './scriptPanel';
 import { storeDelete, storeGet, storeSet } from './store';
@@ -49,6 +50,13 @@ app.innerHTML = `
   <div class="row"><span id="musicname" class="hint">No music.</span><button id="nomusic" class="small">remove</button></div>
   <label>Music volume <input id="musicvol" type="range" min="0" max="100" value="25" /></label>
   <label>Effects volume <input id="sfxvol" type="range" min="0" max="100" value="50" /></label>
+  <hr />
+  <details id="create">
+    <summary>Create characters (paste text)</summary>
+    <textarea id="createtext" rows="7" spellcheck="false" placeholder="CHARACTER pig-1 = pig body:#c98b6b size:small hat:red"></textarea>
+    <button id="createapply" class="small">Apply</button>
+    <pre id="createlog" class="hint">Nothing made yet. One line per character: CHARACTER id = species key:value ...</pre>
+  </details>
   <hr />
   <button id="audit">Audit safe zones</button>
   <button id="cover">Save cover PNG (current frame)</button>
@@ -107,6 +115,14 @@ async function main(): Promise<void> {
     error: log,
   });
 
+  /** Make the characters in the Create box (and forget the ones whose line is gone). */
+  const createText = $<HTMLTextAreaElement>('createtext');
+  const applyCreate = (): void => {
+    const res = registerCustom(createText.value);
+    const head = res.created.length > 0 ? `Made ${res.created.length}: ${res.created.join(' ')}` : 'Nothing made.';
+    $('createlog').textContent = [head, ...res.warnings].join('\n');
+  };
+
   /** Rebuild times, captions and the sound mix after any change. */
   function refresh(): void {
     const plan = arrangeScript(panel.lines(), scene.duration, panel.length());
@@ -153,6 +169,11 @@ async function main(): Promise<void> {
     showMusic(null);
     refresh();
     storeDelete('music').catch((e) => log(message(e)));
+  });
+  $('createapply').addEventListener('click', () => {
+    applyCreate();
+    storeSet('create-v1', createText.value).catch((e) => log(`Could not save the Create text: ${message(e)}`));
+    refresh();
   });
   $('musicvol').addEventListener('change', refresh);
   $('sfxvol').addEventListener('change', refresh);
@@ -255,7 +276,7 @@ async function main(): Promise<void> {
 
   addEventListener('keydown', (e) => {
     const tag = (e.target as HTMLElement).tagName;
-    if (tag === 'INPUT' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     const step = e.shiftKey ? 1 : 1 / fpsOf();
     if (e.code === 'Space') {
       e.preventDefault();
@@ -270,6 +291,15 @@ async function main(): Promise<void> {
     }
   });
 
+  try {
+    const madeText = await storeGet<string>('create-v1');
+    if (madeText) {
+      createText.value = madeText;
+      applyCreate(); // before the script is read, so a script that names a made character finds it
+    }
+  } catch (e) {
+    log(`Could not restore your Create text: ${message(e)}`);
+  }
   try {
     await panel.restore();
     const saved = await storeGet<File>('music');

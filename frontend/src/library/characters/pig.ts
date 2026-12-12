@@ -1,13 +1,14 @@
 /** Pig: pink pig in a yellow hoodie. Big snout, folded ears, curly tail. Palettes: default (pink), brown, grey. */
 import { g, organic, shape } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick, poly3 } from './kit';
 
 const FUR = { default: tones('#ffa6c1'), brown: tones('#c98b6b'), grey: tones('#b4b0c4') };
-const hoodie = tones('#ffd23f', { dark: '#e0a416', light: '#fff09a' });
+const hoodieDefault = tones('#ffd23f', { dark: '#e0a416', light: '#fff09a' });
 
-export function makePig(opts: { seed?: number; palette?: string } = {}): Character {
+export function makePig(opts: CharOpts = {}): Character {
+  const hoodie = opts.outfit ?? hoodieDefault;
   const fur = pick(FUR, opts.palette);
   const snout = tones(fur.base, { dark: fur.dark, light: fur.light });
   const look: Look = { body: fur, inner: tones(fur.dark), belly: '#ffe3ec', nose: snout };
@@ -42,6 +43,6 @@ export function makePig(opts: { seed?: number; palette?: string } = {}): Charact
           shape('M-30 36V54M30 36V54', { fill: null, stroke: { color: hoodie.light, width: 5 } }),
         ]),
     },
-    opts.seed ?? 7,
+    opts.seed ?? 7, opts.look,
   );
 }

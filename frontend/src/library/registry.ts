@@ -26,7 +26,7 @@ import { makeFrog } from './characters/frog';
 import { makeMouse } from './characters/mouse';
 import { makePig } from './characters/pig';
 import { makeSheep } from './characters/sheep';
-import type { Character } from './characters/critter';
+import type { CharOpts, Character } from './characters/critter';
 import { makeRat } from './characters/rat';
 import { CAM_MOVES } from './cameras';
 import { FX_KIT } from './effects';
@@ -64,7 +64,9 @@ export interface CharacterDef {
   id: string;
   /** Names of the color variants make({ palette }) accepts, besides 'default'. */
   palettes?: string[];
-  make(o?: { seed?: number; palette?: string }): Character;
+  /** Size on top of CHAR_SCALE (1 = normal). Made characters (library/custom.ts) can set it; the stage scene applies it. */
+  scale?: number;
+  make(o?: CharOpts): Character;
 }
 
 /** Camera pose. x,y = the world point at the screen center. offX/offY = screen-space shake. Same fields as engine/camera.ts. */
@@ -125,8 +127,8 @@ export const FX: Record<string, FxDef> = byId<FxDef>([
 
 /** Characters (T6). */
 export const CHARACTERS: Record<string, CharacterDef> = byId<CharacterDef>([
-  { id: 'bun', make: (o) => makeBun({ seed: o?.seed }) },
-  { id: 'rat', make: (o) => makeRat({ seed: o?.seed }) },
+  { id: 'bun', make: (o) => makeBun(o) },
+  { id: 'rat', make: (o) => makeRat(o) },
   { id: 'cat', palettes: ['orange', 'black'], make: (o) => makeCat(o) },
   { id: 'pig', palettes: ['brown', 'grey'], make: (o) => makePig(o) },
   { id: 'fox', palettes: ['grey', 'white'], make: (o) => makeFox(o) },

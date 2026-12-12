@@ -1,7 +1,7 @@
 /** Frog: green frog in a yellow raincoat. Round eye bumps on top of the head, wide pale muzzle, no tail. Palettes: default (green), teal, yellow. */
 import { g, organic, shape } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick } from './kit';
 
 const FUR = {
@@ -9,10 +9,11 @@ const FUR = {
   teal: tones('#4fc6b4', { dark: '#2d9486', light: '#8ae8da' }),
   yellow: tones('#f2cc3c', { dark: '#c99a1c', light: '#fff09a' }),
 };
-const coat = tones('#ffb02e', { dark: '#d9831a', light: '#ffd98a' });
+const coatDefault = tones('#ffb02e', { dark: '#d9831a', light: '#ffd98a' });
 const muzzle = tones('#f0ffd9', { dark: '#c9e3a3', light: '#ffffff' });
 
-export function makeFrog(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeFrog(opts: CharOpts = {}): Character {
+  const coat = opts.outfit ?? coatDefault;
   const fur = pick(FUR, opts.palette);
   const look: Look = { body: fur, inner: tones(fur.light, { dark: fur.base, light: '#ffffff' }), belly: '#f0ffd9', nose: tones(fur.dark) };
   return makeCritter(
@@ -43,6 +44,6 @@ export function makeFrog(opts: { seed?: number; palette?: string } = {}): Charac
           shape(organic(6, 6, 34, 0.05), { x: -14, y: 70, fill: coat.light }),
         ]),
     },
-    opts.seed ?? 5,
+    opts.seed ?? 5, opts.look,
   );
 }

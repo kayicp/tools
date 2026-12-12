@@ -1,15 +1,16 @@
 /** Dog: tan dog in a purple tee. Floppy ears, cream muzzle, big dark nose, one eye patch. Palettes: default (tan), black, white. */
 import { g, organic, shape, rect } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 import { pick } from './kit';
 
 const FUR = { default: tones('#d9a05f'), black: tones('#55505e', { dark: '#34303c', light: '#847e92' }), white: tones('#f6f1ea', { dark: '#cdc2b6', light: '#ffffff' }) };
 const cream = tones('#fff1da', { dark: '#e8cfa6', light: '#ffffff' });
 const nose = tones('#3b2c34', { dark: '#241a20', light: '#6e5560' });
-const tee = tones('#a77bf0', { dark: '#7b4fc8', light: '#cdb2ff' });
+const teeDefault = tones('#a77bf0', { dark: '#7b4fc8', light: '#cdb2ff' });
 
-export function makeDog(opts: { seed?: number; palette?: string } = {}): Character {
+export function makeDog(opts: CharOpts = {}): Character {
+  const tee = opts.outfit ?? teeDefault;
   const fur = pick(FUR, opts.palette);
   const dk = tones(fur.dark, { dark: fur.dark, light: fur.base });
   const look: Look = { body: fur, inner: dk, belly: '#fff1da', nose };
@@ -41,6 +42,6 @@ export function makeDog(opts: { seed?: number; palette?: string } = {}): Charact
           shape(rect(-120, 60, 240, 16), { fill: '#ffffff' }),
         ]),
     },
-    opts.seed ?? 11,
+    opts.seed ?? 11, opts.look,
   );
 }

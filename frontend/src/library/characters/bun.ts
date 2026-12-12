@@ -1,15 +1,16 @@
 /** Bun: white bunny in blue overalls. Curious, kind, bouncy. Long ears droop when sad. */
 import { circle, g, organic, shape } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 
 const white = tones('#f5f8ff', { dark: '#b9c8ea', light: '#ffffff' });
 const pink = tones('#ff9fbd', { dark: '#e5779c', light: '#ffc9da' });
 const nose = tones('#ff7a9e', { dark: '#d4557d', light: '#ffc2d3' });
-const blue = tones('#4aa3ff', { dark: '#2b73d6', light: '#9ad0ff' });
+const blueDefault = tones('#4aa3ff', { dark: '#2b73d6', light: '#9ad0ff' });
 const look: Look = { body: white, inner: pink, belly: '#ffffff', nose };
 
-export function makeBun(opts: { seed?: number } = {}): Character {
+export function makeBun(opts: CharOpts = {}): Character {
+  const blue = opts.outfit ?? blueDefault;
   return makeCritter(
     {
       id: 'bun',
@@ -46,6 +47,6 @@ export function makeBun(opts: { seed?: number } = {}): Character {
           shape(circle(49, -29, 3), { fill: '#fff1a6' }),
         ]),
     },
-    opts.seed ?? 0,
+    opts.seed ?? 0, opts.look,
   );
 }

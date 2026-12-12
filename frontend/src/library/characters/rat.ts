@@ -1,16 +1,17 @@
 /** Rat: lavender rat in a green vest. Smug schemer. Smooth and sneaky, half-lidded by default. */
 import { g, organic, shape, smooth } from '../../engine';
 import { tones, vol } from '../style';
-import { makeCritter, type Character, type Look } from './critter';
+import { makeCritter, type CharOpts, type Character, type Look } from './critter';
 
 const lav = tones('#b9abe6', { dark: '#8a79c2', light: '#dcd2fb' });
 const pink = tones('#ffb3c9', { dark: '#ee88a8', light: '#ffd9e5' });
 const nose = tones('#ff7a9e', { dark: '#d4557d', light: '#ffc2d3' });
-const green = tones('#37a874', { dark: '#1f7a52', light: '#6fd1a0' });
+const greenDefault = tones('#37a874', { dark: '#1f7a52', light: '#6fd1a0' });
 const muzzle = tones('#efeafc', { dark: '#cfc4ee', light: '#ffffff' });
 const look: Look = { body: lav, inner: pink, belly: '#efe9ff', nose };
 
-export function makeRat(opts: { seed?: number } = {}): Character {
+export function makeRat(opts: CharOpts = {}): Character {
+  const green = opts.outfit ?? greenDefault;
   const whisk = '#6a5aa0';
   return makeCritter(
     {
@@ -52,6 +53,6 @@ export function makeRat(opts: { seed?: number } = {}): Character {
           shape(organic(9, 9, 43, 0.05), { x: 2, y: 44, fill: '#ffd23f' }),
         ]),
     },
-    opts.seed ?? 3,
+    opts.seed ?? 3, opts.look,
   );
 }
