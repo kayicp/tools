@@ -51,7 +51,7 @@ Goal: the human pastes a text block (or uses pet-game style controls) and the St
 
 | ID | Slice | CLAIMED | STATUS |
 |---|---|---|---|
-| C0 | Plumbing and recolor: `CHARACTER id = species key:value...` lines, runtime registry, Studio `Create` panel (text box, Apply, warnings, saved in IndexedDB), colors (body belly inner nose, outfit), `size`, accessories with hex colors. Needs the 11 species to accept color overrides (CREATOR.md C0). | | OPEN |
+| C0 | Plumbing and recolor: `CHARACTER id = species key:value...` lines, runtime registry, Studio `Create` panel (text box, Apply, warnings, saved in IndexedDB), colors (body belly inner nose, outfit), `size`, accessories with hex colors. Needs the 11 species to accept color overrides (CREATOR.md C0). | | DONE (S45: verified by running; all 11 species recolor; golden 120 same; the Studio panel tested in a headless browser) |
 | C1 | Shape kits: ears, tail, muzzle, head size, eye size and gap, as `key:value` words. | | OPEN |
 | C2 | Patterns (spots, stripes, patches, socks, mask), outfits, new accessories. | | OPEN |
 | C3 | The pet-game UI: live preview, tabs, swatches, sliders, randomize, save, gallery, two-way with the text. | | OPEN |

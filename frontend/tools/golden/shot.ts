@@ -7,11 +7,16 @@ import { Renderer, auditSafeZones, loadFonts, type Beat, type SceneDef } from '.
 import { ACTION_NAMES } from '../../src/library/actions';
 import { CAMS, CHARACTERS, FX, PROPS } from '../../src/library/registry';
 import { scenes } from '../../src/library/scenes';
+import { registerCustom } from '../../src/library/custom';
 
 (window as unknown as Record<string, unknown>).shot = {
   /** What exists right now (for building job lists). */
   names() {
     return { props: Object.keys(PROPS), fx: Object.keys(FX), cams: Object.keys(CAMS), characters: Object.keys(CHARACTERS), actions: [...ACTION_NAMES], scenes: scenes.map((x) => x.id) };
+  },
+  /** The Studio's Create > Apply: make characters from pasted CREATE lines. Returns what was made and the warnings. */
+  create(text: string) {
+    return registerCustom(text);
   },
   async init() {
     for (const css of [css600, css700]) {

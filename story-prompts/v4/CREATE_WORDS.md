@@ -1,5 +1,5 @@
 CREATE WORDS (paste this under Prompt 6, together with the Studio's "Direction words" box)
-Last checked against src/library/custom.ts by a Claude WITHOUT a shell (reading only, nothing run). If the Studio gets a "Create words" box later, paste THAT instead: it is generated from the code and is the truth.
+Last checked against src/library/custom.ts in S45 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (all 11 species, all 9 faces on 3 of them). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. If the Studio gets a "Create words" box later, paste THAT instead: it is generated from the code and is the truth.
 
 HOW A CREATE BLOCK LOOKS
 One thing per line. Words are `key:value` separated by spaces. Colors are `#rrggbb`. Numbers are plain (`1.2`). Every key is optional. Lines starting with `#` are comments. A later line with the same id replaces the earlier one.

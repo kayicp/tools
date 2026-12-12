@@ -4,6 +4,7 @@
  *   node tools/shot.mjs <outDir> <jobs.json>
  * jobs.json = [{ "name": "pig", "scene": "stage", "t": 1.5, "scale": 0.5, "dirs": ["pig:grey+hat:red@right happy"] }, ...]
  * Writes <outDir>/<name>.png and prints the director's warnings. Row i of `dirs` covers 3*i to 3*i+3 s.
+ * A job {"create": "CHARACTER ..."} runs the Studio's Create > Apply first (jobs after it can use the made ids).
  * A job with "audit": true (and `dirs`) runs the Studio's safe-zone audit instead and prints which TikTok zones an important item touches.
  * Needs Playwright (see docs/VISUAL_QA.md). Looks in /opt/npm-tools/node_modules too (Claude sandboxes).
  */
@@ -62,6 +63,11 @@ await page.setContent('<html><body></body></html>');
 await page.addScriptTag({ path: path.join(out, 'bundle/h.js') });
 await page.evaluate(() => window.shot.init());
 for (const j of jobs) {
+  if (typeof j.create === 'string') {
+    const res = await page.evaluate((t) => window.shot.create(t), j.create);
+    console.log('create: made', res.created.join(' ') || 'nothing', res.warnings.length ? '\n  WARN: ' + res.warnings.join('\n  WARN: ') : '');
+    continue;
+  }
   if (j.audit) {
     const hits = await page.evaluate(([s, d]) => window.shot.audit(s, d), [j.scene, j.dirs]);
     console.log(j.name, hits.length ? 'HITS: ' + hits.join(', ') : 'clean');
