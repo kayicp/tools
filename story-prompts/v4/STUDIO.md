@@ -9,7 +9,7 @@ You control it with plain text. A video = a SCRIPT = a list of rows. Each row is
    caption // direction
 - caption = the words the narrator says. The Studio shows them on screen by itself, below the middle.
 - direction = what the viewer SEES and HEARS while those words are said.
-Each row is one voice clip. Rows play one after another. A row lasts about (words / 2.5 + 0.3) seconds, never under 1.2. A 10-word row is about 4 seconds.
+Each row is one voice clip. Rows play one after another, 0.25 seconds apart. A row lasts as long as its voice clip. To plan, guess (words / 2.5 + 0.3) seconds, never under 1.2. A 10-word row is about 4 seconds.
 Characters are seen from the FRONT only. There is one narrator voice. There are no speech bubbles.
 
 ## 2. THE STAGE
@@ -18,14 +18,15 @@ Five places to stand, left to right (the numbers are pixels across):
 - One character: use center or left.
 - Two characters: left and right.
 - Three characters: far-left, center, far-right. Never put two closer than these (they cover each other).
-- A character is about 400 pixels tall and 240 wide. Feet stand on the floor line.
+- A character is about 320 to 480 pixels tall (bun is the tallest because of its ears, dog the shortest) and 230 to 330 wide (mouse and sheep are the widest; their ears may touch a neighbor, that is fine). Feet stand on the floor line.
 
 ## 3. MEMORY: WHAT STAYS (read twice; most mistakes are here)
 The Studio remembers things from row to row:
 - A FACE stays until you change it.
-- A BACKGROUND stays until the next set:.
+- A BACKGROUND stays until the next set:. Before the first set: you see meadow (day).
 - A PROP stays on screen FOREVER until you write `vanish`. Old props pile up. Remove them.
-- A CHARACTER stays on screen until an exit move. After it left, bring it back with an enter move.
+- A CHARACTER is not on stage before the first row that names it. From that row it stays until an exit move. After it left, bring it back with an enter move.
+- An enter move keeps the character HIDDEN until the move starts, even if an earlier row already named it. So use an enter move only in the row that first names the character, or after an exit move. Never on a character who is already standing there. Without an enter move, the character is simply there from its first row.
 - A CAMERA zoom or pan stays until `cam:reset`.
 - An AMBIENCE sound stays until `ambience:off`.
 - A character keeps its place. Say the place (@left) only the FIRST time.
@@ -37,7 +38,7 @@ These do not carry from one script to another: each episode starts empty.
 - Words after a prop belong to that prop: `prop:jar@right pop shake`
 - So after a prop, NAME THE CHARACTER AGAIN before giving it a face or a move.
 - Commas are only to help your eyes. They do not reset anything.
-- `+2` means "2 seconds into the row". It delays EVERY word after it (also sfx, fx, cam) until you name another character or prop. So write delayed things LAST.
+- `+2` means "2 seconds into the row". It delays EVERY word after it (also sfx, fx, cam) until you name another character or a prop that is already on stage. A NEW prop (`prop:x@place`) written after a delayed word is delayed too. So write delayed things LAST, and write new props BEFORE them. BAD: `cat +2 hop, prop:key@right pop` (the key also appears at 2 s).
       GOOD: `cat smug, sfx:ding, cat +2 hop`
       To show a prop later in the row: `prop:key@right +2 pop`
 - Several moves after one name happen one after another: `cat enter-bounce wave`
@@ -46,10 +47,10 @@ These do not carry from one script to another: each episode starts empty.
 Eleven animals. Each has its own clothes (you can change the clothes COLOR, not the clothes).
 | word | default look | clothes | other color words |
 | bun | white rabbit, long ears | blue overalls | (none) |
-| rat | lavender, half-closed sly eyes | green vest | (none) |
-| cat | blue-grey, whiskers, long tail | orange sweater | orange black |
-| pig | pink, snout, curly tail | yellow hoodie | brown grey |
-| fox | orange, tall ears, big tail | teal vest | grey white |
+| rat | lavender, whiskers, long pink tail, eyes a little sleepy | green vest | (none) |
+| cat | blue, whiskers, long tail | orange sweater | orange black |
+| pig | pink, snout | yellow hoodie | brown grey |
+| fox | orange, tall ears | teal vest | grey white |
 | dog | tan, floppy ears | purple t-shirt | black white |
 | bear | brown, round ears | red and white striped t-shirt | polar black |
 | chick | round yellow, orange beak | red bib | pink blue |
@@ -63,9 +64,9 @@ WORN THINGS (only these 8, one per body spot):
 Colors: red blue green yellow purple pink orange black white gold. Write: `pig+hat:red+glasses@right`
 
 ## 6. MAKING YOUR OWN CHARACTER (a CHARACTER line)
-The human pastes these lines into the Studio's "Create" box first. Then your id works like any character word.
+The human pastes these lines into the Studio's "Create characters (paste text)" box and presses Apply, before the script. Then your id works like any character word.
    CHARACTER <id> = <animal> key:value key:value ...
-id = small letters, numbers, hyphens (pig-1, mouse-2). Never a story name.
+id = small letters, numbers, hyphens (pig-1, mouse-2). Never a story name. An id that is an animal name or any word of this manual (hop, happy, coin, red, left...) is refused: add a number, like pig-1. The animal after = must be one of the 11 animals, never another made id.
 Example: CHARACTER mouse-1 = mouse body:#c99a72 outfit-color:#3f8fe8 size:small glasses:black
 Keys that work:
 - colors, written as #rrggbb ONLY: body belly inner nose cheeks eyes outfit-color
@@ -106,12 +107,12 @@ scared = small pupils, wobbly mouth, sweat drop | thinking = looks up to one sid
 | enter-slide-right | slides in from the right edge | 0.9 | yes | |
 | exit-slide-left | slides off to the left | 0.9 | yes | |
 | exit-slide-right | slides off to the right | 0.9 | yes | |
-| walk:<place> | walks there and stays | about 1.5 | steps | |
-| run:<place> | runs there | under 1 | steps | |
-| sneak:<place> | creeps there, crouched | about 3 | soft steps | |
-<place> = far-left left center right far-right. Example: `cat walk:right`. A walker passes IN FRONT OF or THROUGH others, so walk to an empty place.
+| walk:<place> | walks there and stays | by distance (below) | soft steps | |
+| run:<place> | runs there | by distance (below) | soft steps, louder | |
+| sneak:<place> | creeps there, crouched | by distance (below) | soft steps, quiet | |
+<place> = far-left left center right far-right. Example: `cat walk:right`. A walker passes IN FRONT OF or THROUGH others, so walk to an empty place. Walk time = distance / speed + 0.2 to 0.3 s. Speeds: walk 260 pixels per second, run 560, sneak 120. Left to right: walk 1.6 s, run 0.8 s, sneak 3.1 s. Far-left to far-right: walk 2.2 s, run 1.1 s, sneak 4.5 s. The next move of that character starts when it arrives.
 A face that a move brings also STAYS. Name the face you want.
-`silent` anywhere in a row = the moves in that row make no sound.
+`silent` anywhere in a row = the moves, steps and prop motions in that row make no sound (sfx: words still play).
 
 ## 9. PROPS (objects)
 `prop:<name>@<place>` puts one on stage, standing on the floor (about half as tall as a character).
@@ -124,17 +125,18 @@ Names:
 Number boards (the numbers move by themselves):
    prop:counter@right#0>250 (number counts up) | prop:bar-chart@right#3/5/2/8 (up to 6 bars) |
    prop:gauge@right#20>85 (dial) | prop:meter@right#10>90 (percent bar) | prop:stack@right#0>6 (blocks pile up)
-Options, glued on with no spaces: ^300 (lift up 300) | *1.5 (bigger) or *0.6 (smaller) | #TEXT (text for sign and price-tag, _ means space, at most 3 words). Example: prop:sign@right^0#NO_ENTRY
+Options, glued on with no spaces: ^300 (lift up 300) | *1.5 (bigger) or *0.6 (smaller) | #TEXT (text for sign and price-tag, _ means space, only the first 3 words show). Example: prop:sign@right^0#NO_ENTRY
 Write the options in this order only: ^ first, then *, then #. Example with all three: prop:sign@right^200*1.2#NO_ENTRY
 Motions after a prop: pop (appear) bounce spin shake float (rises and keeps floating) fall (drops from the sky) vanish (disappear)
-A new prop pops in by itself.
+A new prop with no motion word pops in by itself (with a pop sound).
+Motions bring a sound: pop = pop, bounce = boing, spin = swoosh, fall = thud, vanish = pop. shake and float are silent. A prop first shows when its first motion starts, so `prop:x@right fall` starts high and drops. `silent` in the row mutes these sounds.
 PROP RULES:
-- Give @place ONCE. Later write only `prop:key shake`. Writing @place again makes a SECOND copy.
+- Give @place ONCE. Later write only `prop:key shake`. Writing @place again makes a SECOND copy. A prop that is not on stage yet and has no @place appears at center.
 - Never have two of the same prop on stage: the first copy can no longer be removed.
 - A prop is drawn IN FRONT of characters. A floor prop at a character's place or next to it covers them.
   Character at left -> floor prop at right or far-right. Character at right -> prop at left or far-left.
-  Character at center -> prop at far-left or far-right. Or lift it above the heads with ^500.
-- Heights: ^0 floor, ^200 head height, ^500 above the head. Never more than ^550. Never a negative number.
+  Character at center -> prop at far-left or far-right. Or lift it above the heads with ^400.
+- Heights: ^0 floor, ^200 head height (a prop here covers the face of a character at the same place), ^400 above the head. Never more than ^450, or the prop touches TikTok's top bar. A bigger prop reaches it sooner: with *1.2 never more than ^400, with *1.5 never more than ^350. Never a negative number.
 - Number boards and signs are wide: at most two, one at left and one at right.
 
 ## 10. PLACES (backgrounds)
@@ -147,14 +149,15 @@ PROP RULES:
 | shop-interior | indoor shop: window, shelves with jars, hanging lamps, wooden wall and floor |
 | room | home: window with curtains, pictures, bookshelf left, plant right, rug |
 | market | two outdoor stalls with fruit (left and right), flag strings, houses |
-| cave | dark rock, glowing crystals, a beam of light (looks the same at all times of day) |
-There is no other place. night = dark blue mood. sunset = orange mood.
+| cave | dark rock, glowing crystals, a beam of light (always dark: a bit warmer at sunset, bluer at night) |
+There is no other place. night = dark blue mood. sunset = orange mood. Before the first set: the place is meadow (day).
 
 ## 11. CAMERA, EFFECTS, TRANSITIONS, SOUNDS
-CAMERA: cam:push-in (zoom closer; twice = closer) | cam:pull-out | cam:pan-left | cam:pan-right | cam:follow:<character id> | cam:reset | cam:shake (quick rattle) | cam:punch (fast zoom hit, then back)
+CAMERA: cam:push-in (zoom closer; twice = closer) | cam:pull-out | cam:pan-left | cam:pan-right (both also zoom in a little) | cam:follow:<character id> | cam:reset | cam:shake (quick rattle) | cam:punch (fast zoom hit, then back)
    push-in, pull-out, pan and follow STAY: use cam:reset after. Do not zoom with three characters.
 EFFECTS: fx:<name> or fx:<name>@<place>. Whole screen: confetti, coin-rain, speed-lines, flash (white), vignette (dark edges), rain, snow, fireworks. At one place (head height): sparkle, hearts, stars (dizzy circle), dust-puff (at the feet), smoke-puff (big cloud), impact-lines, shockwave-ring, bubbles, zzz (sleep), exclamation-pop (!), question-pop (?), spotlight (all dark except one round spot).
-   rain, snow and vignette last only 3 seconds. To keep rain going, write fx:rain on every row and add ambience:rain once.
+   Effects play once and then disappear. Lengths: confetti, vignette, rain, snow 3 s | coin-rain, fireworks, spotlight 2.5 | zzz 2.4 | bubbles 2.2 | stars 2 | hearts 1.8 | sparkle, exclamation-pop, question-pop 1.2 | speed-lines, smoke-puff 1 | dust-puff 0.7 | shockwave-ring 0.6 | flash, impact-lines 0.5.
+   A row is often longer than 3 s, so rain stops partway. To keep rain going, write `fx:rain, +3 fx:rain` (as the LAST words of the row) and add ambience:rain once.
 TRANSITIONS (0.8 s, covers the screen): trans:fade trans:wipe-left trans:wipe-right trans:slide trans:iris trans:pop-circle trans:curtain. Put set: in the SAME row: the place changes while covered.
 SOUNDS: sfx:<name>
    reveal/idea: ding sparkle bell magic-up magic-down notify
@@ -162,15 +165,15 @@ SOUNDS: sfx:<name>
    comedy/fail: boing squeak honk rimshot fail wrong sad splat
    win/money: tada win coin kaching
    movement: whoosh swoosh whoosh-low whoosh-fast whoosh-up whoosh-down slide-up slide-down rise fall step step-soft step-hard step-grass
-   things: click grab pop poof thud knock creak scratch tick tock camera-click typing blip laser zap power-up power-down
+   things: click grab pop poof thud knock creak scratch tick tock camera-click typing blip laser power-up power-down
    water: splash bubble drip gulp
    other: pop-high pop-low pop-double
-AMBIENCE (keeps playing): ambience:rain ambience:wind ambience:crickets ambience:birds | quieter: ambience:wind:50 | stop: ambience:off
+AMBIENCE (keeps playing; a new one replaces the old one): ambience:rain ambience:wind ambience:crickets ambience:birds | quieter: ambience:wind:50 | stop: ambience:off
 No music words exist. The human adds music by hand.
 
 ## 12. TRICKS (use these to show what the Studio has no word for)
 - Holding something: a small prop in front of the belly: `prop:letter@left^30*0.6` over a character at left. (It does not follow moves: the character must stand still.)
-- A thought, memory or wish: a prop above the head: `prop:coin@left^500`, then `prop:coin vanish`.
+- A thought, memory or wish: a prop above the head: `prop:coin@left^400`, then `prop:coin vanish`.
 - "He gave it to her": `prop:gift vanish`, then `prop:gift@right^30*0.6` by the other one.
 - Time passes: `trans:fade, set:room:night`.
 - A flashback or a dream: `trans:iris, set:plain-color:sunset`, and later `trans:iris, set:...` back.
@@ -220,7 +223,7 @@ Script:
 ```
 Dot found a letter that was not there yesterday. // set:room, mouse-1@left shocked enter-bounce, prop:letter@right pop, sfx:ding
 Dot knew every single thing in her house. // mouse-1 smug nod, cam:push-in
-This one was new, and it had her name on it. // cam:reset, mouse-1 thinking, prop:question-mark@left^500 pop
+This one was new, and it had her name on it. // cam:reset, mouse-1 thinking, prop:question-mark@left^400 pop
 Her paws shook as she picked it up. // prop:question-mark vanish, prop:letter vanish, prop:letter@left^30*0.6, mouse-1 scared, sfx:heartbeat
 Inside was a small key that seemed to glow. // prop:letter vanish, prop:key@right pop spin, fx:sparkle@right, mouse-1 shocked +2 hop
 Her neighbor Bo burst in and grabbed for it. // prop:key vanish, pig-1@right angry enter-slide-right, cam:shake
