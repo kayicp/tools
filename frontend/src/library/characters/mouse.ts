@@ -40,8 +40,8 @@ export function makeMouse(opts: CharOpts = {}): Character {
         g({}, [
           vol(54, 38, muzzle, { y: 50, seed: 91, light: false }),
           vol(15, 12, l.nose, { y: 28, seed: 92, light: { x: -4, y: -3, rx: 4, ry: 2.5, rot: -20 } }),
-          shape('M-52 56L-126 44M-52 66L-132 68M-52 76L-122 92', { fill: null, stroke: { color: whisk, width: 3 } }),
-          shape('M52 56L126 44M52 66L132 68M52 76L122 92', { fill: null, stroke: { color: whisk, width: 3 } }),
+          shape('M-52 56L-126 44M-52 66L-132 68M-52 76L-122 92', { name: 'whiskers', fill: null, stroke: { color: whisk, width: 3 } }),
+          shape('M52 56L126 44M52 66L132 68M52 76L122 92', { name: 'whiskers', fill: null, stroke: { color: whisk, width: 3 } }),
         ]),
       makeOutfit: (_l, clipD) =>
         g({ clip: clipD }, [
@@ -49,6 +49,6 @@ export function makeMouse(opts: CharOpts = {}): Character {
           shape('M-130 56H130M-130 78H130', { fill: null, stroke: { color: '#fff3f0', width: 8 } }),
         ]),
     },
-    opts.seed ?? 9, opts.look,
+    opts.seed ?? 9, opts.look, opts.parts,
   );
 }

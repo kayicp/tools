@@ -45,6 +45,6 @@ export function makeFox(opts: CharOpts = {}): Character {
           vol(8, 8, tones('#ffd23f'), { x: 0, y: 58, seed: 34, light: false }),
         ]),
     },
-    opts.seed ?? 9, opts.look,
+    opts.seed ?? 9, opts.look, opts.parts,
   );
 }

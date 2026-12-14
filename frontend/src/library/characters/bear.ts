@@ -39,6 +39,6 @@ export function makeBear(opts: CharOpts = {}): Character {
           shape(rect(-120, 80, 240, 15), { fill: '#fff5ee' }),
         ]),
     },
-    opts.seed ?? 13, opts.look,
+    opts.seed ?? 13, opts.look, opts.parts,
   );
 }

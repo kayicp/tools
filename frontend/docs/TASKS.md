@@ -52,7 +52,7 @@ Goal: the human pastes a text block (or uses pet-game style controls) and the St
 | ID | Slice | CLAIMED | STATUS |
 |---|---|---|---|
 | C0 | Plumbing and recolor: `CHARACTER id = species key:value...` lines, runtime registry, Studio `Create` panel (text box, Apply, warnings, saved in IndexedDB), colors (body belly inner nose, outfit), `size`, accessories with hex colors. Needs the 11 species to accept color overrides (CREATOR.md C0). | | DONE (S45: verified by running; all 11 species recolor; golden 120 same; the Studio panel tested in a headless browser) |
-| C1 | Shape kits: ears, tail, muzzle, head size, eye size and gap, as `key:value` words. | | OPEN |
+| C1 | Shape kits: ears, tail, muzzle, head size, eye size and gap, as `key:value` words. | S52 (Claude A) | PARTLY (S52: BUILT in characters/parts.ts + critter.ts + create/character.ts: ear (14 words), tail (9), teeth, whiskers, pupil, eye-style, lashes, head, eye-size, eye-gap, eye-y, mouth-y, ear-size, ear-gap, tail-size, sleepy, blush, cheeks, eyes. Looked at: bun, rat, mouse with all 9 faces on the human's test looks, 8 other species with kit words. NOT BUILT: muzzle, horns, wings, tuft, tail lizard/fish/spiky/lightning. Typecheck passes, lint clean, golden 120 same. NOT run on the t430 and NOT seen by the human.) |
 | C2 | Patterns (spots, stripes, patches, socks, mask), outfits, new accessories. | | OPEN |
 | C3 | The pet-game UI: live preview, tabs, swatches, sliders, randomize, save, gallery, two-way with the text. | | OPEN |
 | C4 | Places (recolor per mood) and props (recolor, label, small shape-built props). | | OPEN |

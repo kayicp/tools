@@ -47,6 +47,6 @@ export function makeBun(opts: CharOpts = {}): Character {
           shape(circle(49, -29, 3), { fill: '#fff1a6' }),
         ]),
     },
-    opts.seed ?? 0, opts.look,
+    opts.seed ?? 0, opts.look, opts.parts,
   );
 }

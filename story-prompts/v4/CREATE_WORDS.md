@@ -1,5 +1,5 @@
 CREATE WORDS (paste this at the very bottom of Prompt 6, after the DIRECTION WORDS box)
-Last checked against src/library/custom.ts in S45 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (all 11 species, all 9 faces on 3 of them). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. The Studio now HAS a "Create words" box (generated from the code), but it lists only key NAMES, not the PLANNED word kits below. So paste THIS file and nothing else for CREATE WORDS (do not paste the box too). Where they differ, the box is the truth for what works today.
+Last checked against src/library/create/character.ts and characters/parts.ts in S52 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (bun, rat and mouse with all 9 faces; the other 8 species with the kit words, no crash). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. The Studio now HAS a "Create words" box (generated from the code), but it lists only key NAMES, not the PLANNED word kits below. So paste THIS file and nothing else for CREATE WORDS (do not paste the box too). Where they differ, the box is the truth for what works today.
 
 KIND STATUS (Prompt 6 reads this line. A builder changes PLANNED to BUILT only when that kind really works in the Studio):
   CHARACTER = works today (keys marked PLANNED light up later). PLACE = PLANNED. PROP = PLANNED.
@@ -18,23 +18,23 @@ STATUS WORDS: BUILT = works today. PLANNED = specified, a builder is working on 
 CHARACTER
 --------------------------------------------------------------
 SPECIES (BUILT): bun rat cat pig fox dog bear chick sheep frog mouse. (A different animal = a REQUEST card TYPE character. First check if a species + parts can make it: a duck = chick with `muzzle:beak`; a lion = cat with `tuft:mane`.)
-COLORS, #hex:  BUILT: body belly inner nose outfit-color.  PLANNED: cheeks eyes hair horn-color wing-color tail-color tail-tip.
+COLORS, #hex:  BUILT: body belly inner nose cheeks eyes outfit-color.  PLANNED: hair horn-color wing-color tail-color tail-tip.
 SIZE: BUILT: `size:small|normal|big` or a number 0.7 to 1.3.
-NUMBERS 0.7 to 1.4 (PLANNED): head (`1.1` or `1.1x0.95` = width x height) eye-size eye-gap eye-y mouth-y ear-size ear-gap tail-size belly-size.
-WORD KITS (all PLANNED):
-  ear: pointed round long floppy folded tiny bunny big-round tall-pointed bat elf tufted one-up-one-down none
-  eye-style: round oval wide narrow sleepy sparkle dot sharp
-  pupil: dot big small slit star heart
-  lashes: yes | no
-  teeth: none buck fang
-  muzzle: none small snout long beak flat duck-bill
-  whiskers: none short long
-  tail: none short long fluffy curly bushy thin round puff lizard fish spiky lightning
-  horns: none small curved antlers unicorn devil
-  wings: none small-bird bat fairy angel
-  tuft: none single three curl mohawk bangs ponytail mane
-  pattern:<kind>:<#color>  kinds: spots stripes patch-left-eye patch-right-eye socks mask belly-patch freckles two-tone tail-rings ear-tips tabby
-  sleepy:0..1   blush:0..1
+NUMBERS 0.7 to 1.4 (BUILT): head (`1.1` or `1.1x0.95` = width x height) eye-size eye-gap eye-y mouth-y ear-size ear-gap tail-size.  PLANNED: belly-size.
+WORD KITS (BUILT unless marked PLANNED; a word that is not built gives a yellow warning and is skipped; if one key is written twice the last one wins):
+  ear: pointed round long floppy folded tiny bunny big-round tall-pointed bat elf tufted one-up-one-down none   (BUILT, all of them; bunny = long)
+  eye-style: round oval wide narrow sleepy sparkle dot sharp   (BUILT)
+  pupil: dot big small slit star heart   (BUILT)
+  lashes: yes | no   (BUILT)
+  teeth: none buck fang   (BUILT)
+  muzzle: none small snout long beak flat duck-bill   (PLANNED)
+  whiskers: none short long   (BUILT; replaces the whiskers a rat or mouse already has)
+  tail: none short long fluffy curly bushy thin round puff   (BUILT)   PLANNED: lizard fish spiky lightning
+  horns: none small curved antlers unicorn devil   (PLANNED)
+  wings: none small-bird bat fairy angel   (PLANNED)
+  tuft: none single three curl mohawk bangs ponytail mane   (PLANNED)
+  pattern:<kind>:<#color>  (PLANNED) kinds: spots stripes patch-left-eye patch-right-eye socks mask belly-patch freckles two-tone tail-rings ear-tips tabby
+  sleepy:0..1   blush:0..1   (BUILT; blush 1 = the normal cheeks, 0 = none)
 EQUIPPABLES. Written `item` or `item:color` or `item:color/accent`. Color = a name (red blue green yellow purple pink orange black white gold) or #hex. ONE item per slot (a second one in the same slot is skipped with a warning).
   head:   BUILT: hat crown.  PLANNED: cap beanie top-hat party-hat chef-hat wizard-hat cowboy-hat helmet hood headband bow flower antenna halo straw-hat beret pirate-hat hard-hat santa-hat
   eyes:   BUILT: glasses sunglasses.  PLANNED: monocle goggles eye-patch domino-mask 3d-glasses

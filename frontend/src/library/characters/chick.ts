@@ -32,6 +32,6 @@ export function makeChick(opts: CharOpts = {}): Character {
           vol(40, 18, tones('#fff5ee'), { y: 50, seed: 32, light: false }),
         ]),
     },
-    opts.seed ?? 15, opts.look,
+    opts.seed ?? 15, opts.look, opts.parts,
   );
 }

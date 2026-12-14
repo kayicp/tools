@@ -42,6 +42,6 @@ export function makeDog(opts: CharOpts = {}): Character {
           shape(rect(-120, 60, 240, 16), { fill: '#ffffff' }),
         ]),
     },
-    opts.seed ?? 11, opts.look,
+    opts.seed ?? 11, opts.look, opts.parts,
   );
 }

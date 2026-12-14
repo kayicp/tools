@@ -44,6 +44,6 @@ export function makeFrog(opts: CharOpts = {}): Character {
           shape(organic(6, 6, 34, 0.05), { x: -14, y: 70, fill: coat.light }),
         ]),
     },
-    opts.seed ?? 5, opts.look,
+    opts.seed ?? 5, opts.look, opts.parts,
   );
 }

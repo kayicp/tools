@@ -12,6 +12,7 @@
  */
 import { Item, clamp, circle, ellipse, g, lerp, organic, rect, shape, type Shape } from '../../engine';
 import { vol, type Tones } from '../style';
+import { EARS, EYE_STYLES, TAILS, hideNamed, lashPath, makeTeeth, makeWhiskers, pupilParts, type Parts } from './parts';
 
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shocked' | 'angry' | 'smug' | 'scared' | 'thinking' | 'laughing';
 export const EXPRESSIONS: Expr[] = ['neutral', 'happy', 'laughing', 'sad', 'shocked', 'angry', 'smug', 'scared', 'thinking'];
@@ -29,6 +30,8 @@ export interface CharOpts {
   palette?: string;
   look?: Partial<Look>;
   outfit?: Tones;
+  /** Shape kits and number tweaks from the Creator (characters/parts.ts). */
+  parts?: Parts;
 }
 
 type MouthKey = 'smile' | 'open' | 'o' | 'frown' | 'grit' | 'smirk' | 'flat' | 'wobble';
@@ -153,21 +156,24 @@ const FOOT_Y = -12;
 const MOUTH_DARK = '#4a1a22';
 const TONGUE = '#ff8fa8';
 
-interface EyeParts { root: Item; open: Item; arc: Item; irisG: Item; pupil: Item; lidRot: Item; lid: Item }
-function makeEye(side: 1 | -1, lidColor: string, seed: number): EyeParts {
-  const EX = 38, EY = 47;
-  const sclera = shape(organic(EX, EY, seed, 0.02), { fill: '#ffffff' });
-  const pupil = g({}, [
-    shape(organic(31, 40, seed + 1, 0.02), { fill: '#4a2314' }),
-    shape(organic(21, 14, seed + 2, 0.04), { x: 2, y: 17, fill: '#8c4e26' }),
-  ]);
-  const irisG = g({}, [pupil, shape(organic(9.5, 10.5, seed + 3, 0.03), { x: -10, y: -15, fill: '#ffffff' })]);
+interface EyeParts { root: Item; open: Item; arc: Item; irisG: Item; pupil: Item; lidRot: Item; lid: Item; lashes?: Item; ey: number }
+interface EyeOpts { ex?: number; ey?: number; dot?: boolean; sparkle?: boolean; pupil?: string; iris?: Tones; lashes?: boolean }
+function makeEye(side: 1 | -1, lidColor: string, seed: number, o: EyeOpts = {}): EyeParts {
+  const EX = o.ex ?? 38, EY = o.ey ?? 47;
+  const sclera = shape(organic(EX, EY, seed, 0.02), { fill: o.dot ? '#2a1208' : '#ffffff' });
+  const pupil = g({}, o.dot ? [] : pupilParts(o.pupil, o.iris, seed));
+  const shine = o.dot
+    ? [shape(organic(5, 6, seed + 3, 0.03), { x: -5, y: -8, fill: '#ffffff' })]
+    : [shape(organic(9.5, 10.5, seed + 3, 0.03), { x: -10, y: -15, fill: '#ffffff' })];
+  if (o.sparkle) shine.push(shape(organic(5, 5, seed + 4, 0.03), { x: 12, y: 12, fill: '#ffffff' }), shape(organic(3, 3, seed + 5, 0.03), { x: -16, y: 6, fill: '#ffffff' }));
+  const irisG = g(o.dot || (EX === 38 && EY === 47) ? {} : { scaleX: EX / 38, scaleY: EY / 47 }, [pupil, ...shine]);
   const lid = g({}, [shape(rect(-80, -160, 160, 160), { fill: lidColor }), shape(rect(-80, -3, 160, 6), { fill: INK })]);
   const lidRot = g({}, [lid]);
   const clipG = g({ clip: ellipse(0, 0, EX, EY) }, [irisG, lidRot]);
   const open = g({}, [sclera, clipG]);
   const arc = shape('M-31 12Q0 -34 31 12', { fill: null, stroke: { color: INK, width: 13 }, visible: false });
-  return { root: g({ x: side * 62 }, [open, arc]), open, arc, irisG, pupil, lidRot, lid };
+  const lashes = o.lashes ? shape(lashPath(side, EX, EY), { fill: null, stroke: { color: INK, width: 7 } }) : undefined;
+  return { root: g({ x: side * 62 }, lashes ? [open, arc, lashes] : [open, arc]), open, arc, irisG, pupil, lidRot, lid, lashes, ey: EY };
 }
 
 function makeMouths(): Record<MouthKey, Item> {
@@ -190,43 +196,77 @@ function makeMouths(): Record<MouthKey, Item> {
   };
 }
 
-export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): Character {
+export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, parts?: Parts): Character {
   const L: Look = over ? { ...spec.look, ...over } : spec.look;
-  const { rx, ry } = spec.head;
+  const P: Parts = parts ?? {};
+  const hw = P.head?.[0] ?? 1, hh = P.head?.[1] ?? 1;
+  const rx = spec.head.rx * hw, ry = spec.head.ry * hh;
+  const eyeGap = P.eyeGap ?? 1, eyeSize = P.eyeSize ?? 1;
+  const eyeY = spec.eyeY + ((P.eyeY ?? 1) - 1) * 60;
+  const mouthY = spec.mouthY + ((P.mouthY ?? 1) - 1) * 60;
+  const eyeX = 62 * eyeGap;
+  const cheekX = 106 + (eyeGap - 1) * 62;
+  const style = P.eyeStyle ? EYE_STYLES[P.eyeStyle] : undefined;
+  const baseLid = clamp(spec.baseLid + (P.sleepy ?? 0) * 0.5 + (style?.lid ?? 0), 0, 0.9);
   const s0 = Math.round(seed * 10) + 100;
   const torsoD = organic(96, 92, s0 + 1, 0.04);
 
   // ---- head ----
-  const earL = spec.makeEar(L, -1).set({ x: -spec.earX, y: spec.earY });
-  const earR = spec.makeEar(L, 1).set({ x: spec.earX, y: spec.earY });
-  const eyeL = makeEye(-1, L.body.base, s0 + 10);
-  const eyeR = makeEye(1, L.body.base, s0 + 20);
-  eyeL.root.y = spec.eyeY;
-  eyeR.root.y = spec.eyeY;
+  const eg = P.earGap ?? 1;
+  const makeEarOf = (side: -1 | 1): { item: Item; side: -1 | 1; dir: 1 | -1; base: number } => {
+    const name = P.ear === 'one-up-one-down' ? (side === -1 ? 'long' : 'floppy') : P.ear;
+    const kit = name ? EARS[name] : undefined;
+    if (!kit) return { item: spec.makeEar(L, side).set({ x: side * spec.earX * hw * eg, y: spec.earY * hh, scale: P.earSize ?? 1 }), side, dir: spec.earDir ?? 1, base: spec.earBase };
+    return { item: kit.make(L, side).set({ x: side * rx * kit.ax * eg, y: ry * kit.ay, scale: P.earSize ?? 1 }), side, dir: kit.dir, base: kit.base };
+  };
+  const ears = [makeEarOf(-1), makeEarOf(1)];
+  const earL = ears[0].item, earR = ears[1].item;
+  const eo: EyeOpts = { ex: style?.ex, ey: style?.ey, dot: style?.dot, sparkle: style?.sparkle, pupil: P.pupil, iris: P.eyes, lashes: P.lashes };
+  const eyeL = makeEye(-1, L.body.base, s0 + 10, eo);
+  const eyeR = makeEye(1, L.body.base, s0 + 20, eo);
+  for (const [e, side] of [[eyeL, -1], [eyeR, 1]] as const) {
+    e.root.x = side * eyeX;
+    e.root.y = eyeY;
+  }
+  const eyeWrap = (e: EyeParts, side: -1 | 1): Item => {
+    if (eyeSize === 1 && !style?.tilt) return e.root;
+    // blinking sets scaleY on e.root, so size and tilt go on a group around it
+    const w = g({ x: e.root.x, y: e.root.y, scale: eyeSize, rotation: -side * (style?.tilt ?? 0) }, [e.root]);
+    e.root.x = 0;
+    e.root.y = 0;
+    return w;
+  };
+  const eyeWL = eyeWrap(eyeL, -1);
+  const eyeWR = eyeWrap(eyeR, 1);
+  const browUp = 76 * (0.5 + 0.5 * eyeSize);
   const brow = (side: -1 | 1): Shape =>
-    shape('M-26 6Q0 -12 26 6', { x: side * 62, y: spec.eyeY - 76, fill: null, stroke: { color: INK, width: 12 } });
+    shape('M-26 6Q0 -12 26 6', { x: side * eyeX, y: eyeY - browUp, fill: null, stroke: { color: INK, width: 12 } });
   const browL = brow(-1);
   const browR = brow(1);
   const mouths = makeMouths();
-  const mouth = g({ y: spec.mouthY }, Object.values(mouths));
-  const blushL = shape(organic(31, 20, s0 + 30, 0.07), { x: -106, y: spec.eyeY + 38, fill: '#ff8fb0' });
-  const blushR = shape(organic(31, 20, s0 + 31, 0.07), { x: 106, y: spec.eyeY + 38, fill: '#ff8fb0' });
+  const mouth = g({ y: mouthY }, Object.values(mouths));
+  const blushL = shape(organic(31, 20, s0 + 30, 0.07), { x: -cheekX, y: eyeY + 38, fill: P.cheeks ?? '#ff8fb0' });
+  const blushR = shape(organic(31, 20, s0 + 31, 0.07), { x: cheekX, y: eyeY + 38, fill: P.cheeks ?? '#ff8fb0' });
   const sweat = g({ x: rx * 0.74, y: -ry * 0.5 }, [
     shape('M0 -32Q24 4 0 26Q-24 4 0 -32z', { fill: '#5bbcf0' }),
     shape('M-2 -24Q16 2 -1 19Q-16 2 -2 -24z', { fill: '#9be0ff' }),
     shape(circle(-6, 5, 4.5), { fill: '#ffffff' }),
   ]);
   const tear = (side: -1 | 1): Shape =>
-    shape('M0 -13Q11 4 0 13Q-11 4 0 -13z', { x: side * 72, y: spec.eyeY + 46, fill: '#8fdcff' });
+    shape('M0 -13Q11 4 0 13Q-11 4 0 -13z', { x: side * (72 + (eyeGap - 1) * 62), y: eyeY + 46, fill: '#8fdcff' });
   const tearL = tear(-1);
   const tearR = tear(1);
+  const muzzle = spec.makeMuzzle(L);
+  if (P.whiskers) hideNamed(muzzle, 'whiskers'); // a whiskers word replaces the species' own
+  const whiskers = P.whiskers && P.whiskers !== 'none' ? [makeWhiskers(P.whiskers, L.body.dark)] : [];
+  const teethG = P.teeth && P.teeth !== 'none' ? g({ y: mouthY }, [makeTeeth(P.teeth)]) : undefined;
   const head = g({ name: 'head', x: 0, y: -175, originY: 110 }, [
     earL, earR,
     vol(rx, ry, L.body, { seed: s0 + 2, wobble: 0.03 }),
     blushL, blushR,
-    spec.makeMuzzle(L),
-    eyeL.root, eyeR.root, browL, browR,
-    mouth, sweat, tearL, tearR,
+    muzzle, ...whiskers,
+    eyeWL, eyeWR, browL, browR,
+    mouth, ...(teethG ? [teethG] : []), sweat, tearL, tearR,
   ]);
 
   // ---- body ----
@@ -237,7 +277,9 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): 
   const foot = (side: -1 | 1): Item => vol(52, 27, L.body, { x: side * 54, y: FOOT_Y, seed: s0 + 50 + side, light: false });
   const footL = foot(-1);
   const footR = foot(1);
-  const tail = spec.makeTail(L).set({ x: spec.tailPos[0], y: spec.tailPos[1] });
+  const tailKit = P.tail ? TAILS[P.tail] : undefined;
+  const tail = (tailKit ? tailKit.make(L) : spec.makeTail(L)).set({ x: spec.tailPos[0], y: spec.tailPos[1], scale: P.tailSize ?? 1 });
+  const tailWiggle = tailKit ? tailKit.wiggle : spec.tailWiggle;
   const torso = vol(96, 92, L.body, { y: -105, d: torsoD, seed: s0 + 3, light: false });
   const belly = shape(organic(56, 62, s0 + 4, 0.05), { x: 2, y: -92, fill: L.belly });
   const outfit = spec.makeOutfit(L, torsoD).set({ y: -105 });
@@ -254,10 +296,11 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): 
     e.irisG.y = f.lookY * 8;
     e.pupil.scale = f.pupil;
     e.lidRot.rotation = -side * f.tilt;
-    e.lid.y = -47 + clamp(f.lid + spec.baseLid) * 94;
+    e.lid.y = -e.ey + clamp(f.lid + baseLid) * 2 * e.ey;
+    if (e.lashes) e.lashes.visible = !f.happyEyes;
   };
 
-  const dims: Dims = { rx, ry, eyeY: spec.eyeY, earX: spec.earX, earY: spec.earY, chin: -175 - 110 + ry * 0.92, seed: s0 };
+  const dims: Dims = { rx, ry, eyeY, earX: Math.abs(earR.x), earY: earR.y, chin: -175 - 110 + ry * 0.92, seed: s0 };
   const worn: ((t: number) => void)[] = [];
 
   return {
@@ -322,12 +365,12 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): 
       body.children.length = 0;
       body.children.push(...baseOrder.filter((it) => !front.includes(it)), ...front);
 
-      const ed = spec.earDir ?? 1;
-      // Floppy ears (earDir -1) do the opposite of pointy ones: sad = hang in, happy = swing out a little.
-      const earOut = spec.earBase + f.earRot * (ed === -1 ? -0.6 : 1) + Math.sin(ph - 1) * 1.6 + am * 5 * Math.sin(2 * Math.PI * s.walk - 1);
-      earL.rotation = -earOut * ed;
-      earR.rotation = earOut * ed;
-      tail.rotation = Math.sin(t * 3 + seed) * spec.tailWiggle;
+      // Floppy ears (dir -1) do the opposite of pointy ones: sad = hang in, happy = swing out a little.
+      for (const e of ears) {
+        const out = e.base + f.earRot * (e.dir === -1 ? -0.6 : 1) + Math.sin(ph - 1) * 1.6 + am * 5 * Math.sin(2 * Math.PI * s.walk - 1);
+        e.item.rotation = e.side * out * e.dir;
+      }
+      tail.rotation = Math.sin(t * 3 + seed) * tailWiggle;
 
       const bp = (t + seed * 1.9) % 3.6;
       const autoBlink = bp < 0.16 ? Math.sin((bp / 0.16) * Math.PI) : 0;
@@ -335,8 +378,8 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): 
       poseEye(eyeL, -1, f, blink);
       poseEye(eyeR, 1, f, blink);
 
-      browL.y = spec.eyeY - 76 + f.browLy;
-      browR.y = spec.eyeY - 76 + f.browRy;
+      browL.y = eyeY - browUp + f.browLy;
+      browR.y = eyeY - browUp + f.browRy;
       browL.rotation = f.browLr;
       browR.rotation = -f.browRr;
 
@@ -347,19 +390,20 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>): 
         openAmt = s.talkLevel >= 0 ? s.talk * clamp(0.06 + 0.94 * s.talkLevel) : s.talk * clamp(0.35 + 0.5 * Math.sin(t * 14 + seed) + 0.25 * Math.sin(t * 23), 0, 1);
       }
       for (const k of Object.keys(mouths) as MouthKey[]) mouths[k].visible = k === key;
+      if (teethG) teethG.visible = key === 'smile' || key === 'open' || key === 'smirk' || key === 'flat' || key === 'wobble';
       mouths.open.scaleY = 0.2 + 0.8 * openAmt;
 
-      const blushColor = f.red ? '#ff5a4a' : '#ff8fb0';
+      const blushColor = f.red ? '#ff5a4a' : (P.cheeks ?? '#ff8fb0');
       blushL.fill = blushColor;
       blushR.fill = blushColor;
-      blushL.opacity = clamp(f.blush);
-      blushR.opacity = clamp(f.blush);
+      blushL.opacity = clamp(f.blush * (P.blush ?? 1));
+      blushR.opacity = clamp(f.blush * (P.blush ?? 1));
       sweat.visible = f.sweat;
       sweat.y = -ry * 0.5 + Math.sin(t * 5) * 3;
       for (const [tr, side] of [[tearL, 0], [tearR, 1]] as const) {
         tr.visible = f.tears;
         const p = (t * 0.9 + side * 0.4) % 1;
-        tr.y = spec.eyeY + 42 + p * 46;
+        tr.y = eyeY + 42 + p * 46;
         tr.opacity = 1 - p;
       }
       for (const u of worn) u(t);

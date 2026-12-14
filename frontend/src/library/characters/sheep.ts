@@ -39,6 +39,6 @@ export function makeSheep(opts: CharOpts = {}): Character {
           vol(18, 34, mint, { x: 46, y: 80, rotation: 8, seed: 33, light: false }),
         ]),
     },
-    opts.seed ?? 17, opts.look,
+    opts.seed ?? 17, opts.look, opts.parts,
   );
 }

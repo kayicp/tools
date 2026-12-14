@@ -42,8 +42,8 @@ export function makeRat(opts: CharOpts = {}): Character {
         g({}, [
           vol(66, 44, muzzle, { y: 50, seed: 91, light: false }),
           vol(21, 16, l.nose, { y: 26, seed: 92, light: { x: -6, y: -4, rx: 6, ry: 3.5, rot: -20 } }),
-          shape('M-58 64L-136 54M-58 74L-140 78M-58 84L-130 102', { fill: null, stroke: { color: whisk, width: 4 } }),
-          shape('M58 64L136 54M58 74L140 78M58 84L130 102', { fill: null, stroke: { color: whisk, width: 4 } }),
+          shape('M-58 64L-136 54M-58 74L-140 78M-58 84L-130 102', { name: 'whiskers', fill: null, stroke: { color: whisk, width: 4 } }),
+          shape('M58 64L136 54M58 74L140 78M58 84L130 102', { name: 'whiskers', fill: null, stroke: { color: whisk, width: 4 } }),
         ]),
       makeOutfit: (l, clipD) =>
         g({ clip: clipD }, [
@@ -53,6 +53,6 @@ export function makeRat(opts: CharOpts = {}): Character {
           shape(organic(9, 9, 43, 0.05), { x: 2, y: 44, fill: '#ffd23f' }),
         ]),
     },
-    opts.seed ?? 3, opts.look,
+    opts.seed ?? 3, opts.look, opts.parts,
   );
 }

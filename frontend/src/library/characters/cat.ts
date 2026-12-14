@@ -48,6 +48,6 @@ export function makeCat(opts: CharOpts = {}): Character {
           shape(rect(-120, 76, 240, 14), { fill: cream.base }),
         ]),
     },
-    opts.seed ?? 5, opts.look,
+    opts.seed ?? 5, opts.look, opts.parts,
   );
 }

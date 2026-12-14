@@ -43,6 +43,6 @@ export function makePig(opts: CharOpts = {}): Character {
           shape('M-30 36V54M30 36V54', { fill: null, stroke: { color: hoodie.light, width: 5 } }),
         ]),
     },
-    opts.seed ?? 7, opts.look,
+    opts.seed ?? 7, opts.look, opts.parts,
   );
 }
