@@ -248,7 +248,24 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
   }
 
   const helpText = el('pre', { className: 'hint', textContent: '' });
-  const helpBox = el('details', {}, [el('summary', { textContent: 'Direction words' }), helpText]);
+  /** One click puts the label line and the whole list on the clipboard, to paste into an outside chat (the story prompts read the label). */
+  const helpCopy = el('button', { className: 'small', textContent: 'Copy all' });
+  helpCopy.onclick = () => {
+    const show = (label: string): void => {
+      helpCopy.textContent = label;
+      setTimeout(() => {
+        helpCopy.textContent = 'Copy all';
+      }, 2000);
+    };
+    navigator.clipboard.writeText(`DIRECTION WORDS:\n${helpText.textContent ?? ''}`).then(
+      () => show('Copied!'),
+      (e: unknown) => {
+        show('Could not copy');
+        hooks.error(`Could not copy the Direction words (${e instanceof Error ? e.message : String(e)}). Open "Direction words", select the text and copy it by hand.`);
+      },
+    );
+  };
+  const helpBox = el('details', {}, [el('summary', { textContent: 'Direction words' }), helpCopy, helpText]);
 
   host.append(
     el('h2', { textContent: 'Script' }),
