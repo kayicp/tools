@@ -1,7 +1,7 @@
-CREATE WORDS (paste this at the very bottom of Prompt 6, after the DIRECTION WORDS box)
-Last checked against src/library/create/character.ts and characters/parts.ts in S52 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (bun, rat and mouse with all 9 faces; the other 8 species with the kit words, no crash). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. The Studio now HAS a "Create words" box (generated from the code), but it lists only key NAMES, not the PLANNED word kits below. So paste THIS file and nothing else for CREATE WORDS (do not paste the box too). Where they differ, the box is the truth for what works today.
+CREATE WORDS (BUILDERS' TRACKER since S55. It is NOT pasted into any prompt any more: the story prompts read story-prompts/v4/STUDIO.md. When you move a key or a kind from PLANNED to BUILT here, ALSO add one line for it under NEW THINGS at the end of STUDIO.md.)
+Last checked against src/library/create/character.ts and characters/parts.ts in S52 by a Claude WITH a shell: every BUILT key below was run and its stills were looked at (bun, rat and mouse with all 9 faces; the other 8 species with the kit words, no crash). Names of colors (red, blue...) work ONLY on accessories; body, belly, inner, nose and outfit-color need #rrggbb. The Studio now HAS a "Create words" box (generated from the code), but it lists only key NAMES, not the PLANNED word kits below. (Not pasted any more; STUDIO.md section 6 lists the BUILT character keys for the story writers.) Where they differ, the box is the truth for what works today.
 
-KIND STATUS (Prompt 6 reads this line. A builder changes PLANNED to BUILT only when that kind really works in the Studio):
+KIND STATUS (a builder changes PLANNED to BUILT only when that kind really works in the Studio, and then teaches it to the story writers under NEW THINGS in STUDIO.md):
   CHARACTER = works today (keys marked PLANNED light up later). PLACE = PLANNED. PROP = PLANNED.
 
 HOW A CREATE BLOCK LOOKS

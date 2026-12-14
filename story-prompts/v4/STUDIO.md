@@ -125,6 +125,7 @@ Number boards (the numbers move by themselves):
    prop:counter@right#0>250 (number counts up) | prop:bar-chart@right#3/5/2/8 (up to 6 bars) |
    prop:gauge@right#20>85 (dial) | prop:meter@right#10>90 (percent bar) | prop:stack@right#0>6 (blocks pile up)
 Options, glued on with no spaces: ^300 (lift up 300) | *1.5 (bigger) or *0.6 (smaller) | #TEXT (text for sign and price-tag, _ means space, at most 3 words). Example: prop:sign@right^0#NO_ENTRY
+Write the options in this order only: ^ first, then *, then #. Example with all three: prop:sign@right^200*1.2#NO_ENTRY
 Motions after a prop: pop (appear) bounce spin shake float (rises and keeps floating) fall (drops from the sky) vanish (disappear)
 A new prop pops in by itself.
 PROP RULES:
@@ -194,6 +195,20 @@ MOVES: [how it moves and for how long, or NONE]
 I WOULD WRITE: [one example direction using it, for example `cat@left sit-down`]
 UNTIL THEN: [the stand-in using ONLY words from this manual]
 Ask once for each thing, even if the story needs it many times. Number cards R-001, R-002 and so on.
+HOW TO WRITE A GOOD CARD (the builder cannot ask you questions, so the card must be complete):
+- ID: plain and generic, small letters and hyphens. Good: lantern, sit-down, night-market, shiver. Bad: a story name, or an id that names its use in the story.
+- LOOKS, for any type: shapes, colors as #rrggbb, size compared with a character (a character is about 400 pixels tall, a prop about half of that). Flat cartoon style: flat colors, no outlines.
+- place: what is in the upper half (sky, far shapes, things), the ground color, and which moods you need (day, sunset, night). The lower part of the screen stays plain, because captions sit there.
+- prop: shapes, colors, size, and the text or numbers it shows, if any.
+- attire: the body spot (head, eyes, face, neck, top, bottom, feet, hands, back, waist), the look, and that it must fit every animal.
+- animal: body shape, ears, tail, default colors, default clothes. It must be able to show all 9 faces.
+- character-option: the key and its values (for example `horns: small curved antlers`) and what each value looks like.
+- face: what the eyes, brows and mouth do.
+- move: what the body does, in order, and how long. Name the face it should bring, if any.
+- ability: what the viewer sees, which parts of the character or prop move, how it starts and stops. An ability changes the Studio's engine itself.
+- effect: where (whole screen or one place), shapes and colors, how long it lasts.
+- camera and transition: what the frame does or what covers the screen, how long, and whether it stays or goes back.
+- sound: say it in plain words (for example: two short rising beeps, then a soft pop) and how long.
 
 ## 15. A FULL EXAMPLE THAT RUNS (made-up world; copy the METHOD, never the names or the story)
 Create box:
@@ -217,4 +232,5 @@ Something on the other side knocked three times. // mouse-1 shocked, prop:door s
 ##### END OF STUDIO MANUAL #####
 
 ## NEW THINGS (builders add here; these words exist too)
+(Builders: add ONE line per new thing, exactly in this form, and delete the line "(nothing yet)": `TYPE | word to write | what the viewer sees or hears, max 20 words | example: one direction using it`)
 (nothing yet)
