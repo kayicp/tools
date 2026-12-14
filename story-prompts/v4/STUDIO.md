@@ -258,3 +258,8 @@ prop | carrot | Orange carrot with three green tops and two ridge lines. | examp
 prop-word | ring | The prop swings and chimes like a bell, then slows to still over 2 seconds. | example: prop:shift-bell@far-right^400 ring
 prop-word | tilt | The prop tips forward as if pouring, then rights itself. | example: prop:bucket@far-left tilt
 prop-word | jab | The prop pokes forward and back once, quickly. | example: prop:brush@left^400 jab
+place | burrow-door | Earth bank with a low arch, blue plank door with one nail, mud step, carrot crate. Moods day, dusk, night. | example: set:burrow-door:dusk
+place | stepping-stones | Wide flat stream with five grey stones crossing it, reeds on both banks, dark hedge far away. Moods day, dusk, night. | example: set:stepping-stones:dusk
+place | the-board | Big cork sheet nailed to a warren wall under one warm hanging lamp. Moods night, dawn. | example: set:the-board:dawn
+place | mill-floor | Long dim grey shed with two running belts, three lamps, a roster board and drifting flour dust. Night only. | example: set:mill-floor:night
+place | the-counter | Thick plank counter with a dented red tin and brush on it, a small stool behind, shelves of tins. Day only. | example: set:the-counter:day

@@ -51,7 +51,7 @@ const CAM_RE = /^cam:([a-z0-9-]+)(?::([a-z0-9-]+))?$/;
 const TRANS_RE = /^trans:([a-z0-9-]+)$/;
 const OFFSET_RE = /^\+(\d+(?:\.\d+)?)$/;
 const WALK_RE = /^(walk|run|sneak):([a-z-]+)$/;
-const MOODS: Mood[] = ['day', 'sunset', 'night'];
+const MOODS: string[] = ['day', 'sunset', 'night', 'dawn', 'morning', 'dusk', 'evening', 'dark'];
 
 interface Plan {
   exprs: { t: number; expr: Expr }[];
@@ -188,11 +188,11 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
   ].join('\n');
 
   const bgCache = new Map<string, Component>();
-  function getBackground(def: BackgroundDef, mood: Mood): Component {
+  function getBackground(def: BackgroundDef, mood: string): Component {
     const key = `${def.id}:${mood}`;
     let comp = bgCache.get(key);
     if (!comp) {
-      comp = def.make({ mood, seed: 7 });
+      comp = def.make({ mood: mood as Mood, seed: 7 });
       comp.root.visible = false;
       bgCache.set(key, comp);
     }
@@ -276,12 +276,12 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             unknownWord(beat.line, w, 'background', BACKGROUNDS);
             continue;
           }
-          let mood: Mood = 'day';
+          let mood = 'day';
           if (m[2]) {
-            if (!MOODS.includes(m[2] as Mood)) warn(beat.line, `"${m[2]}" is not a mood. Moods: ${MOODS.join(' ')}. Using day.`);
-            else if (m[2] !== 'day' && !(def.moods ?? []).includes(m[2] as Mood)) {
+            if (!MOODS.includes(m[2])) warn(beat.line, `"${m[2]}" is not a mood. Moods: ${MOODS.join(' ')}. Using day.`);
+            else if (m[2] !== 'day' && !(def.moods ?? []).includes(m[2])) {
               warn(beat.line, `"${def.id}" has no ${m[2]} version yet (it has: ${(def.moods ?? ['day']).join(' ')}). Using day.`);
-            } else mood = m[2] as Mood;
+            } else mood = m[2];
           }
           lineSets.push({ t: tOf(), comp: getBackground(def, mood) });
           continue;

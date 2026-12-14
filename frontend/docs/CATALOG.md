@@ -26,8 +26,9 @@ Info-graphics (7, numbers in `#`): `counter` (`#0>250`), `bar-chart` (`#3/5/2/8`
 
 RQ props (S55, 19; looked at in stills; file props/paperwork.ts and props/yard.ts): note-page red-total paint-pot brush nail hammer year-card blue-door rubber-stamp ladder roster-board bucket purse coin-tin shift-bell iron-bracket pen slip carrot. Text props: `red-total#2` (3 chars) `year-card#2012` (4) `rubber-stamp#PAID` `slip#40`. Self-moving: red-total paints then drips, year-card fades out after 2 s, paint-pot drips, hammer swings twice, pen and slip wobble when they appear, note-page sways. New prop words: `ring` `tilt` `jab` (propmotions.ts). NOT wired (card MOVES with no word): nail drive/pull, stamp press + mark, door swing, pot slosh, tin tip-over, carrot roll, purse wobble, bucket pivot is the center.
 
-## Backgrounds (`set:<id>` or `set:<id>:day|sunset|night`)
+## Backgrounds (`set:<id>` or `set:<id>:day|sunset|night`; the places below also take dawn morning dusk evening dark, only the moods listed)
 meadow hilltop plain-color town-street shop-interior room market cave (each has all 3 moods; cave looks the same in all). Review scene `bg-sheet`.
+Places (request book RQ): burrow-door [day dusk night], stepping-stones [day dusk night], the-board [night dawn; default night], mill-floor [night only], the-counter [day only]. A place asked for a mood it lacks warns and uses its first mood. Code: backgrounds/place-kit.ts + one file each.
 
 ## Camera, effects, transitions
 - `cam:` push-in pull-out pan-left pan-right follow:<character> reset shake punch

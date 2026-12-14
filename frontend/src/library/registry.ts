@@ -8,6 +8,11 @@
  * Everything here is generic, with plain ids.
  */
 import { H, W, type Component, type Item } from '../engine';
+import { BURROW_DOOR_MOODS, makeBurrowDoor } from './backgrounds/burrow-door';
+import { STEPPING_STONES_MOODS, makeSteppingStones } from './backgrounds/stepping-stones';
+import { THE_BOARD_MOODS, makeTheBoard } from './backgrounds/the-board';
+import { MILL_FLOOR_MOODS, makeMillFloor } from './backgrounds/mill-floor';
+import { THE_COUNTER_MOODS, makeTheCounter } from './backgrounds/the-counter';
 import { makeCave } from './backgrounds/cave';
 import { makeHilltop } from './backgrounds/hilltop';
 import { makeMarket } from './backgrounds/market';
@@ -43,7 +48,7 @@ export type Mood = 'day' | 'sunset' | 'night';
 export interface BackgroundDef {
   id: string;
   /** Moods this background really has. Missing = day only. The director warns about other moods. */
-  moods?: Mood[];
+  moods?: string[];
   make(o?: { mood?: Mood; seed?: number }): Component;
 }
 
@@ -116,6 +121,11 @@ export const BACKGROUNDS: Record<string, BackgroundDef> = byId<BackgroundDef>([
   { id: 'room', moods: ['day', 'sunset', 'night'], make: (o) => makeRoom(o) },
   { id: 'market', moods: ['day', 'sunset', 'night'], make: (o) => makeMarket(o) },
   { id: 'cave', moods: ['day', 'sunset', 'night'], make: (o) => makeCave(o) },
+  { id: 'burrow-door', moods: BURROW_DOOR_MOODS, make: (o) => makeBurrowDoor(o) },
+  { id: 'stepping-stones', moods: STEPPING_STONES_MOODS, make: (o) => makeSteppingStones(o) },
+  { id: 'the-board', moods: THE_BOARD_MOODS, make: (o) => makeTheBoard(o) },
+  { id: 'mill-floor', moods: MILL_FLOOR_MOODS, make: (o) => makeMillFloor(o) },
+  { id: 'the-counter', moods: THE_COUNTER_MOODS, make: (o) => makeTheCounter(o) },
   // ADD HERE: backgrounds
 ]);
 
