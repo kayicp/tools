@@ -236,4 +236,25 @@ Something on the other side knocked three times. // mouse-1 shocked, prop:door s
 
 ## NEW THINGS (builders add here; these words exist too)
 (Builders: add ONE line per new thing, exactly in this form, and delete the line "(nothing yet)": `TYPE | word to write | what the viewer sees or hears, max 20 words | example: one direction using it`)
-(nothing yet)
+prop | note-page | Cream folded paper page, six ruled lines, a thick red bar, a nail hole; sways gently. | example: prop:note-page@right^400 float
+prop | red-total | A thick brush-painted red number that paints itself left to right, then drips. #TEXT, up to 3 characters. | example: prop:red-total@right^400#2
+prop | paint-pot | Dented tin pot full of red paint with smears down the side; a drip runs every 2 seconds. | example: prop:paint-pot@far-right float
+prop | brush | Wooden brush hovering tip down, its fat pointed tip loaded with red. | example: prop:brush@far-left^400 spin
+prop | nail | One iron nail with a flat round head and a slightly bent point. | example: prop:nail@far-right^400
+prop | hammer | Small iron hammer held end up; it swings down twice after it appears. | example: prop:hammer@left^400 bounce
+prop | year-card | Small cream card with a heavy four-digit number (#TEXT); holds 2 seconds, then fades out. | example: prop:year-card@far-left^400#2012
+prop | blue-door | Small blue plank door with iron hinges, a brass hook and three chalk marks. | example: prop:blue-door@far-right
+prop | rubber-stamp | Wooden stamp with a red inked face and one short word (#TEXT, default PAID). | example: prop:rubber-stamp@right^400
+prop | ladder | Tall wooden step ladder with six rungs, leaning slightly, dark foot caps. | example: prop:ladder@far-left
+prop | roster-board | Dark board on a post with chalk names in two columns, tally marks, one name struck out. | example: prop:roster-board@far-right
+prop | bucket | Dented tin bucket with thick mud over the rim and down the side; use tilt to pour. | example: prop:bucket@far-left tilt
+prop | purse | Fat brown cloth purse with a gathered neck and a drawstring. | example: prop:purse@far-right fall
+prop | coin-tin | Small dented open tin with three gold coins at the bottom. | example: prop:coin-tin@left^30*0.6 shake
+prop | shift-bell | Small dark iron bell on a beam with a pull rope; ring makes it swing and chime. | example: prop:shift-bell@far-right^400 ring
+prop | iron-bracket | Bare iron angle bracket on the wall with a pale dust ring around it and nothing on it. | example: prop:iron-bracket@far-right
+prop | pen | Short dark pen with a silver nib, point down; wobbles when it appears. | example: prop:pen@left^30*0.6
+prop | slip | Small torn cream paper slip with two ruled lines and one red figure (#TEXT); flutters when it appears. | example: prop:slip@left^200
+prop | carrot | Orange carrot with three green tops and two ridge lines. | example: prop:carrot@far-right float
+prop-word | ring | The prop swings and chimes like a bell, then slows to still over 2 seconds. | example: prop:shift-bell@far-right^400 ring
+prop-word | tilt | The prop tips forward as if pouring, then rights itself. | example: prop:bucket@far-left tilt
+prop-word | jab | The prop pokes forward and back once, quickly. | example: prop:brush@left^400 jab

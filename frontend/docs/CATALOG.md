@@ -24,6 +24,8 @@ NOT built: hold/give/toss/drop/show/point (T3), turn/peek/back view (T10), crowd
 26: coin coin-stack coin-pile sack price-tag jar crate box chest bag gift arrow-up arrow-down question-mark exclamation-mark heart lightbulb sign letter key hat balloon cake clock flag door. `sign` and `price-tag` take a label.
 Info-graphics (7, numbers in `#`): `counter` (`#0>250`), `bar-chart` (`#3/5/2/8`), `gauge` (`#20>85`), `meter` (`#10>90`), `stack` (`#0>6`), `arrow-right`, `arrow-left`.
 
+RQ props (S55, 19; looked at in stills; file props/paperwork.ts and props/yard.ts): note-page red-total paint-pot brush nail hammer year-card blue-door rubber-stamp ladder roster-board bucket purse coin-tin shift-bell iron-bracket pen slip carrot. Text props: `red-total#2` (3 chars) `year-card#2012` (4) `rubber-stamp#PAID` `slip#40`. Self-moving: red-total paints then drips, year-card fades out after 2 s, paint-pot drips, hammer swings twice, pen and slip wobble when they appear, note-page sways. New prop words: `ring` `tilt` `jab` (propmotions.ts). NOT wired (card MOVES with no word): nail drive/pull, stamp press + mark, door swing, pot slosh, tin tip-over, carrot roll, purse wobble, bucket pivot is the center.
+
 ## Backgrounds (`set:<id>` or `set:<id>:day|sunset|night`)
 meadow hilltop plain-color town-street shop-interior room market cave (each has all 3 moods; cave looks the same in all). Review scene `bg-sheet`.
 
@@ -39,7 +41,7 @@ Kit 2 (41): slide-up slide-down squeak honk rimshot fail win bonk splat smack cr
 Beds: `ambience:rain` `ambience:wind` `ambience:crickets` `ambience:birds`, `:60` = percent loudness, `ambience:off` stops. A bed runs until the next ambience word.
 
 ## Aliases
-(none yet. When a thing is registered under a second name, list it here as `new-name = existing-name`.)
+(none yet; RQ step 0 found no alias: none of the 19 prop ids existed. `door` stays; `blue-door` is a separate prop.)
 
 ## Created characters (Studio panel "Create characters (paste text)"; code: src/library/create/ (index.ts routes lines, character.ts, shared.ts); spec: docs/CREATOR.md, CREATOR_V2.md)
 The panel has a "Create words" box (with a Copy all button, to paste the list into an outside chat): the list of lines and words that work, generated from the code (S46, S47).

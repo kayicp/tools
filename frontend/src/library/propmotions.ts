@@ -63,6 +63,27 @@ export const PROP_MOTIONS: Record<string, PropMotion> = {
     pose: (p) => ({ dy: -700 * (1 - ease.outBounce(clamp(p / 0.9))) }),
     sfx: [{ at: 0.33, name: 'thud' }],
   },
+  ring: {
+    // Swings 0.4 s, rings, then slows to still over 1.5 s (a bell on a beam).
+    dur: 1.9,
+    pose: (p) => ({ rot: p < 0.4 ? 14 * ease.outCubic(p / 0.4) : 14 * Math.cos((p - 0.4) * 17) * (1 - clamp((p - 0.4) / 1.5)) }),
+    sfx: [{ at: 0.4, name: 'bell' }],
+  },
+  tilt: {
+    // Tips forward 0.4 s and pours, rights itself 0.4 s.
+    dur: 1.2,
+    pose: (p) => ({ rot: p < 0.4 ? 62 * ease.inOutCubic(p / 0.4) : p < 0.8 ? 62 : 62 * (1 - ease.inOutCubic((p - 0.8) / 0.4)) }),
+    sfx: [{ at: 0.4, name: 'splash' }],
+  },
+  jab: {
+    // One quick poke forward and back, 0.4 s.
+    dur: 0.4,
+    pose: (p) => {
+      const k = Math.sin(clamp(p / 0.4) * Math.PI);
+      return { dx: 70 * k, dy: 36 * k };
+    },
+    sfx: [{ at: 0.15, name: 'whoosh' }],
+  },
   vanish: {
     dur: 0.35,
     pose: (p) => ({ scale: Math.max(0, 1 - ease.inBack(clamp(p / 0.35))) }),
