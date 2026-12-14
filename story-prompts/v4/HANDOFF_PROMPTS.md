@@ -1,5 +1,16 @@
 # HANDOFF: rewrite of Prompt 6 onward (session S55, started 2026-12-14)
 
+## S56 (newest; read this first). If Claude S56 stopped, you continue here.
+Job: the human asked if P1-P8 match their 7 steps, to fix/improve them ("make no mistake"), and to leave this handoff.
+Answer so far: YES, P1-P8 already cover the 7 steps. Do NOT redesign. The gap = nothing was proven against the real code.
+Steps (tick when done):
+- [x] 1. Read all v4 files.
+- [ ] 2. Prove STUDIO.md against the code (= "CLAUDE C" brief in BUILDERS.md). Code: github.com/kayicp/tools, frontend/.
+- [ ] 3. Fix STUDIO.md + P6/P7/P8 where wrong. Check this suspect first: P7 rule 2 forces an enter move in row 1, so frame 1 of each video may be an EMPTY background (bad TikTok hook).
+- [ ] 4. Check TikTok facts that affect the prompts (video length for payout, safe zones) by web search.
+- [ ] 5. Final check + short report to the human (role, what changed, what is NOT tested: nobody has run the chain on DeepSeek).
+Rules from the human: honest, short, simple words; say your role and why (S56 role: prompt pipeline engineer for a weak model); questions = options + tradeoffs + recommendation; say "I don't know"; end with ideas outside the box.
+
 The human's request (their words, short): P1 to P5 are used and fine. From P6 on, the prompts were wrong.
 They want prompts where DeepSeek KNOWS HOW TO USE THE STUDIO (taught inside the prompts, DeepSeek is weak).
 If the Studio cannot do what DeepSeek's story needs, DeepSeek REQUESTS it, and a Claude builds it
