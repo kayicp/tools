@@ -124,8 +124,10 @@ export interface CharState {
   walkAmt: number;
   /** Sitting (R-004): 0 = standing, 1 = sitting on a block of bedding. The director eases it over 0.5 s. */
   sit: number;
+  /** Back view (R-005): 0 = front, 1 = back. The body squeezes flat at 0.5 and the faces swap there, so 0 to 1 over 0.5 s is a half spin. */
+  back: number;
 }
-const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0 };
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0, back: 0 };
 
 /** Where an accessory part goes. head/face = inside the head group (turns and bobs with it), chest = on the torso under the arms, neck = over the chin (in front of the head), back = behind the whole body. */
 export type DressAt = 'head' | 'face' | 'chest' | 'neck' | 'back';
@@ -162,6 +164,14 @@ const SIT_TRUNK = 0.5;
 const BEDDING = '#D9C9A8';
 const MOUTH_DARK = '#4a1a22';
 const TONGUE = '#ff8fa8';
+
+/** Every fill color in an item tree, in drawing order. */
+function fillsOf(it: Item, out: string[] = []): string[] {
+  const f = (it as { fill?: unknown }).fill;
+  if (typeof f === 'string') out.push(f);
+  for (const c of it.children) fillsOf(c, out);
+  return out;
+}
 
 interface EyeParts { root: Item; open: Item; arc: Item; irisG: Item; pupil: Item; lidRot: Item; lid: Item; lashes?: Item; ey: number }
 interface EyeOpts { ex?: number; ey?: number; dot?: boolean; sparkle?: boolean; pupil?: string; iris?: Tones; lashes?: boolean }
@@ -301,12 +311,33 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
   const belly = shape(organic(56, 62, s0 + 4, 0.05), { x: 2, y: -92, fill: L.belly });
   const patches = P.patches ? makePatches(P.patches, torsoD, s0) : undefined;
   const outfit = spec.makeOutfit(L, torsoD).set({ y: -105 });
-  const body = g({ name: 'body' }, [tail, footL, footR, torso, ...(patches ? [patches] : []), belly, outfit, armL, armR, head]);
+  // Back view (R-005): the clothes seen from behind = a plain panel in the outfit's main color with a seam; the pink inside of the ears is hidden.
+  const outfitFills = fillsOf(outfit);
+  const backColor = outfitFills[1] ?? outfitFills[0];
+  const backClothes = backColor
+    ? g({ clip: torsoD, visible: false }, [
+        vol(112, 80, tones(backColor), { y: 68, seed: s0 + 60, light: false }),
+        vol(100, 66, tones(backColor), { y: -6, seed: s0 + 61, light: { x: -24, y: -22, rx: 24, ry: 9, rot: -15 } }),
+        shape('M0 -62V66', { fill: null, stroke: { color: tones(backColor).dark, width: 5 } }),
+      ]).set({ y: -105 })
+    : undefined;
+  const bodyFills = new Set([L.body.base, L.body.dark, L.body.light]);
+  const innerFills = new Set([L.inner.base, L.inner.dark, L.inner.light].filter((c) => !bodyFills.has(c)));
+  const earInner: Item[] = [];
+  const findInner = (it: Item): void => {
+    const f = (it as { fill?: unknown }).fill;
+    if (typeof f === 'string' && innerFills.has(f)) earInner.push(it);
+    for (const c of it.children) findInner(c);
+  };
+  for (const e of ears) findInner(e.item);
+  const faceDress: Item[] = [];
+  const chestDress: Item[] = [];
+  const body = g({ name: 'body' }, [tail, footL, footR, torso, ...(patches ? [patches] : []), belly, outfit, ...(backClothes ? [backClothes] : []), armL, armR, head]);
   const shadow = shape(organic(135, 27, s0 + 5, 0.05), { y: 8, fill: '#2f7d1c', opacity: 0.4 });
   const baseOrder = [...body.children];
   // Sitting: the parts that squash down with the trunk, and the parts that drop with the head (neck pieces).
   const keep = (it: Item): { it: Item; y0: number; sy0: number } => ({ it, y0: it.y, sy0: it.scaleY });
-  const trunk = [tail, torso, ...(patches ? [patches] : []), belly, outfit].map(keep);
+  const trunk = [tail, torso, ...(patches ? [patches] : []), belly, outfit, ...(backClothes ? [backClothes] : [])].map(keep);
   const neckParts: { it: Item; y0: number; sy0: number }[] = [];
   const bedding = g({ name: 'bedding', y: 8, visible: false }, [
     poly3([[-196, -30], [196, -30], [214, 34], [-214, 34]], tones(BEDDING), { r: 20, inset: 0.88, light: true }),
@@ -335,6 +366,7 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
     dress(at, part, update) {
       if (at === 'head' || at === 'face') {
         head.add(part);
+        if (at === 'face') faceDress.push(part);
       } else {
         part.parent = body;
         if (at === 'neck') {
@@ -345,6 +377,7 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
           trunk.push(keep(part));
         } else {
           baseOrder.splice(baseOrder.indexOf(armL), 0, part); // chest: over the torso, under the arms
+          chestDress.push(part);
           trunk.push(keep(part));
         }
         body.children.length = 0;
@@ -386,8 +419,12 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       bedding.opacity = clamp(sit * 3);
       bedding.scaleX = 0.85 + 0.15 * sit;
       const up = s.hop + bob;
+      // Back view: the body squeezes to a sliver at the middle of the turn; from the middle on it shows its back.
+      const back = clamp(s.back);
+      const isBack = back >= 0.5;
+      const flip = Math.max(0.04, Math.abs(Math.cos(Math.PI * back)));
 
-      body.scaleX = 1 + 0.012 * Math.sin(ph + 1) + 0.14 * s.squash;
+      body.scaleX = (1 + 0.012 * Math.sin(ph + 1) + 0.14 * s.squash) * flip;
       body.scaleY = 1 + 0.018 * Math.sin(ph) - 0.2 * s.squash;
       body.y = -up;
       body.rotation = s.lean + Math.sin(t * 1.3 + seed) * 0.6 + am * 3.5 * sn;
@@ -413,9 +450,19 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       armL.scaleY = 1 - 0.6 * sit * (1 - liftL);
       armR.scaleY = 1 - 0.6 * sit * (1 - liftR);
       // a raised arm must draw in FRONT of the head
-      const front = baseOrder.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50) || ((it === armL || it === armR) && sit > 0.3) || ((it === footL || it === footR) && sit > 0.3));
+      for (const it of [eyeWL, eyeWR, browL, browR, blushL, blushR, muzzle, mouth, ...whiskers, ...faceDress, belly, outfit, ...chestDress]) it.visible = !isBack;
+      if (backClothes) backClothes.visible = isBack;
+      for (const it of earInner) it.visible = !isBack;
+      trunk[0].y0 = isBack ? spec.tailPos[1] + 14 : spec.tailPos[1]; // the tail sits low in the middle of the back
+      tail.x = isBack ? 0 : spec.tailPos[0];
+      let order = baseOrder;
+      if (isBack) {
+        order = baseOrder.filter((it) => it !== tail);
+        order.splice(order.indexOf(armL), 0, tail); // the tail shows in front of the back of the body
+      }
+      const front = order.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50) || ((it === armL || it === armR) && sit > 0.3) || ((it === footL || it === footR) && sit > 0.3));
       body.children.length = 0;
-      body.children.push(...baseOrder.filter((it) => !front.includes(it)), ...front);
+      body.children.push(...order.filter((it) => !front.includes(it)), ...front);
 
       // Floppy ears (dir -1) do the opposite of pointy ones: sad = hang in, happy = swing out a little.
       for (const e of ears) {
@@ -442,7 +489,7 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
         openAmt = s.talkLevel >= 0 ? s.talk * clamp(0.06 + 0.94 * s.talkLevel) : s.talk * clamp(0.35 + 0.5 * Math.sin(t * 14 + seed) + 0.25 * Math.sin(t * 23), 0, 1);
       }
       for (const k of Object.keys(mouths) as MouthKey[]) mouths[k].visible = k === key;
-      if (teethG) teethG.visible = key === 'smile' || key === 'open' || key === 'smirk' || key === 'flat' || key === 'wobble';
+      if (teethG) teethG.visible = !isBack && (key === 'smile' || key === 'open' || key === 'smirk' || key === 'flat' || key === 'wobble');
       mouths.open.scaleY = 0.2 + 0.8 * openAmt;
 
       const blushColor = f.red ? '#ff5a4a' : (P.cheeks ?? '#ff8fb0');
@@ -450,10 +497,10 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       blushR.fill = blushColor;
       blushL.opacity = clamp(f.blush * (P.blush ?? 1));
       blushR.opacity = clamp(f.blush * (P.blush ?? 1));
-      sweat.visible = f.sweat;
+      sweat.visible = f.sweat && !isBack;
       sweat.y = -ry * 0.5 + Math.sin(t * 5) * 3;
       for (const [tr, side] of [[tearL, 0], [tearR, 1]] as const) {
-        tr.visible = f.tears;
+        tr.visible = f.tears && !isBack;
         const p = (t * 0.9 + side * 0.4) % 1;
         tr.y = eyeY + 42 + p * 46;
         tr.opacity = 1 - p;

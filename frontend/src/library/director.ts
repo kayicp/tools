@@ -55,6 +55,8 @@ const CROWD_RE = /^crowd(?::([a-z0-9]+))?(?:@([a-z-]+))?$/;
 const WALK_RE = /^(walk|run|sneak):([a-z-]+)$/;
 /** Seconds to sit down and to stand up (R-004). */
 const SIT_TIME = 0.5;
+/** Seconds for a half spin to the back view and back (R-005). */
+const TURN_TIME = 0.5;
 const MOODS: string[] = ['day', 'sunset', 'night', 'dawn', 'morning', 'dusk', 'evening', 'dark'];
 
 interface Plan {
@@ -67,6 +69,8 @@ interface Plan {
   walks: Walk[];
   /** sit-down: from t the character lowers (SIT_TIME), stays until `end`, then rises (SIT_TIME). end = Infinity while it is still sitting. */
   sits: { t: number; end: number }[];
+  /** turn-around: from t the character spins to its back (TURN_TIME) and stays until `end`, then spins to the front (TURN_TIME). end = Infinity while it shows its back. */
+  turns: { t: number; end: number }[];
 }
 interface Base {
   x: number;
@@ -129,7 +133,7 @@ export interface Director {
   readonly layers: { back: Item; props: Item; fx: Item; over: Item };
 }
 
-const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [], sits: [] });
+const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [], sits: [], turns: [] });
 const names = (o: Record<string, unknown>): string => Object.keys(o).join(' ');
 const orNone = (s: string): string => (s === '' ? '(none built yet)' : s);
 
@@ -180,6 +184,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Moves (several run one after another): ${ACTION_NAMES.join(' ')}`,
     `Walking: ${GAIT_NAMES.map((n) => `${n}:<slot>`).join(' ')} (slots: ${names(SLOT_X)}). The character walks there at ${GAIT_NAMES.map((n) => `${n} ${GAITS[n].speed} px/s`).join(', ')} and STAYS there; the next move starts when it arrives. Example: cat walk:right wave. It walks THROUGH others (it does not go around them), so pick a free slot.`,
     `Sitting: sit-down lowers the character onto a block of bedding (0.5 s) and it stays there. A second sit-down, any move or a walk stands it up first (0.5 s), then the move starts. Faces, talk, props and effects do not stand it up. Example: bun@left sit-down talk`,
+    `Back view: turn-around spins the character to show its back (no face, only the back of the head, ears, clothes and tail) in 0.5 s and it stays that way. A second turn-around spins it back to the front (0.5 s). Faces and talk have no effect while the back shows. Example: bun@center turn-around`,
     `Crowd: crowd:idle (or crowd:6 for six) brings up to ${CROWD_MAX} small dim bunnies in two rows behind everyone; crowd:cheer makes them all bounce once with arms up; crowd:point@<slot> aims every arm at that place and keeps them aiming; the word crowd alone sends them away (0.5 s). Example: crowd:point@right, fx:confetti`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
@@ -475,6 +480,17 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             plan.sits.push({ t, end: Infinity });
             next.set(who, t + SIT_TIME);
           }
+        } else if (w === 'turn-around') {
+          const t = next.get(who) ?? start;
+          const open = plan.turns[plan.turns.length - 1];
+          if (open && open.end === Infinity) {
+            // a second turn-around = turn back to the front
+            open.end = Math.max(t, open.t + TURN_TIME);
+            next.set(who, open.end + TURN_TIME);
+          } else {
+            plan.turns.push({ t, end: Infinity });
+            next.set(who, t + TURN_TIME);
+          }
         } else if (ACTION_NAMES.includes(w)) {
           const def = ACTIONS[w];
           const t = standFirst(plan, next.get(who) ?? start);
@@ -657,6 +673,15 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
         sit = Math.max(sit, down * down * (3 - 2 * down) * (1 - up * up * (3 - 2 * up)));
       }
       if (sit > 0) state.sit = sit;
+      // Back view: eased 0 to 1 over TURN_TIME, and back. The body squeezes flat at the middle, where the faces swap.
+      let back = 0;
+      for (const tp of plan.turns) {
+        if (t < tp.t) break;
+        const spin = clamp((t - tp.t) / TURN_TIME);
+        const unspin = t >= tp.end ? clamp((t - tp.end) / TURN_TIME) : 0;
+        back = Math.max(back, spin * (1 - unspin));
+      }
+      if (back > 0) state.back = back;
       const ctx: ActionCtx = { baseX: stand.x, side: stand.x < W / 2 ? 1 : -1 };
       let dx = 0;
       let dy = 0;
