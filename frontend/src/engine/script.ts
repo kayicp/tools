@@ -35,7 +35,7 @@ export interface Arranged {
   warnings: string[];
 }
 
-export const FIRST_AT = 0.3;
+export const FIRST_AT = 0;
 export const LINE_GAP = 0.25;
 const TAIL = 0.8;
 
