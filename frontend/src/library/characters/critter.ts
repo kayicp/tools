@@ -11,7 +11,8 @@
  * apply() is a pure function of (state, t). Never keep animation state anywhere else.
  */
 import { Item, clamp, circle, ellipse, g, lerp, organic, rect, shape, type Shape } from '../../engine';
-import { vol, type Tones } from '../style';
+import { tones, vol, type Tones } from '../style';
+import { poly3 } from './kit';
 import { EARS, EYE_STYLES, TAILS, hideNamed, lashPath, makePatches, patchBlob, makeTeeth, makeWhiskers, pupilParts, type Parts } from './parts';
 
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shocked' | 'angry' | 'smug' | 'scared' | 'thinking' | 'laughing';
@@ -121,8 +122,10 @@ export interface CharState {
   walk: number;
   /** How big the steps are: 0 = none, 1 = a walk (foot lift 18 px, bob 8 px, sway 3.5 deg), about 1.7 = a run. */
   walkAmt: number;
+  /** Sitting (R-004): 0 = standing, 1 = sitting on a block of bedding. The director eases it over 0.5 s. */
+  sit: number;
 }
-const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0 };
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0 };
 
 /** Where an accessory part goes. head/face = inside the head group (turns and bobs with it), chest = on the torso under the arms, neck = over the chin (in front of the head), back = behind the whole body. */
 export type DressAt = 'head' | 'face' | 'chest' | 'neck' | 'back';
@@ -153,6 +156,10 @@ export interface Character {
 const INK = '#42200f';
 /** Local y of the feet when the character stands. */
 const FOOT_Y = -12;
+/** Sitting: how far the head drops (px), how short the trunk gets (fraction of its height), and the bedding color. */
+const SIT_DROP = 108;
+const SIT_TRUNK = 0.5;
+const BEDDING = '#D9C9A8';
 const MOUTH_DARK = '#4a1a22';
 const TONGUE = '#ff8fa8';
 
@@ -297,7 +304,14 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
   const body = g({ name: 'body' }, [tail, footL, footR, torso, ...(patches ? [patches] : []), belly, outfit, armL, armR, head]);
   const shadow = shape(organic(135, 27, s0 + 5, 0.05), { y: 8, fill: '#2f7d1c', opacity: 0.4 });
   const baseOrder = [...body.children];
-  const root = g({ name: spec.id }, [shadow, body]);
+  // Sitting: the parts that squash down with the trunk, and the parts that drop with the head (neck pieces).
+  const keep = (it: Item): { it: Item; y0: number; sy0: number } => ({ it, y0: it.y, sy0: it.scaleY });
+  const trunk = [tail, torso, ...(patches ? [patches] : []), belly, outfit].map(keep);
+  const neckParts: { it: Item; y0: number; sy0: number }[] = [];
+  const bedding = g({ name: 'bedding', y: 8, visible: false }, [
+    poly3([[-196, -30], [196, -30], [214, 34], [-214, 34]], tones(BEDDING), { r: 20, inset: 0.88, light: true }),
+  ]);
+  const root = g({ name: spec.id }, [shadow, bedding, body]);
 
   const poseEye = (e: EyeParts, side: -1 | 1, f: Face, blink: number): void => {
     e.open.visible = !f.happyEyes;
@@ -323,9 +337,16 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
         head.add(part);
       } else {
         part.parent = body;
-        if (at === 'neck') baseOrder.push(part); // after the head = in front of the chin
-        else if (at === 'back') baseOrder.unshift(part); // before the tail and feet = behind everything
-        else baseOrder.splice(baseOrder.indexOf(armL), 0, part); // chest: over the torso, under the arms
+        if (at === 'neck') {
+          baseOrder.push(part); // after the head = in front of the chin
+          neckParts.push(keep(part));
+        } else if (at === 'back') {
+          baseOrder.unshift(part); // before the tail and feet = behind everything
+          trunk.push(keep(part));
+        } else {
+          baseOrder.splice(baseOrder.indexOf(armL), 0, part); // chest: over the torso, under the arms
+          trunk.push(keep(part));
+        }
         body.children.length = 0;
         body.children.push(...baseOrder);
       }
@@ -345,8 +366,25 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       const am = s.walkAmt;
       const sn = am > 0 ? Math.sin(Math.PI * s.walk) : 0;
       const bob = am * 8 * Math.abs(sn);
-      footL.y = FOOT_Y - am * 18 * Math.max(0, sn) + bob;
-      footR.y = FOOT_Y - am * 18 * Math.max(0, -sn) + bob;
+      // Sitting: the head drops, the trunk gets short, the feet stick out in front a little lower and wider.
+      const sit = clamp(s.sit);
+      const drop = SIT_DROP * sit;
+      const kt = 1 - (1 - SIT_TRUNK) * sit;
+      const footY = FOOT_Y + 8 * sit;
+      footL.y = footY - am * 18 * Math.max(0, sn) + bob;
+      footR.y = footY - am * 18 * Math.max(0, -sn) + bob;
+      footL.x = -(54 + 16 * sit);
+      footR.x = 54 + 16 * sit;
+      footL.scaleX = footR.scaleX = 1 + 0.12 * sit;
+      footL.scaleY = footR.scaleY = 1 + 0.12 * sit;
+      for (const p of trunk) {
+        p.it.y = p.y0 * kt;
+        p.it.scaleY = p.sy0 * kt;
+      }
+      for (const p of neckParts) p.it.y = p.y0 + drop;
+      bedding.visible = sit > 0.001;
+      bedding.opacity = clamp(sit * 3);
+      bedding.scaleX = 0.85 + 0.15 * sit;
       const up = s.hop + bob;
 
       body.scaleX = 1 + 0.012 * Math.sin(ph + 1) + 0.14 * s.squash;
@@ -357,7 +395,7 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       shadow.opacity = 0.4 * (1 - clamp(up / 400) * 0.5);
 
       head.rotation = Math.sin(t * 1.7 + seed) * 1.2 + s.lookX * 3 - s.lean * 0.4;
-      head.y = -175 + Math.sin(ph - 0.5) * 2;
+      head.y = -175 + drop + Math.sin(ph - 0.5) * 2;
 
       // Walking swings the arms against the feet: the arm on the far side of the lifted foot goes out.
       const swing = am * 11 * sn;
@@ -368,11 +406,14 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       const liftL = clamp((s.armL - 40) / 110);
       const liftR = clamp((s.armR - 40) / 110);
       armL.x = -(88 + reach * liftL);
-      armL.y = -160 - 30 * liftL;
+      armL.y = -160 - 30 * liftL + drop;
       armR.x = 88 + reach * liftR;
-      armR.y = -160 - 30 * liftR;
+      armR.y = -160 - 30 * liftR + drop;
+      // sitting: arms hanging at the sides get short and rest on the lap; raised arms keep their length
+      armL.scaleY = 1 - 0.6 * sit * (1 - liftL);
+      armR.scaleY = 1 - 0.6 * sit * (1 - liftR);
       // a raised arm must draw in FRONT of the head
-      const front = baseOrder.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50));
+      const front = baseOrder.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50) || ((it === armL || it === armR) && sit > 0.3) || ((it === footL || it === footR) && sit > 0.3));
       body.children.length = 0;
       body.children.push(...baseOrder.filter((it) => !front.includes(it)), ...front);
 

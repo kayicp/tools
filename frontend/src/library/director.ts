@@ -51,6 +51,8 @@ const CAM_RE = /^cam:([a-z0-9-]+)(?::([a-z0-9-]+))?$/;
 const TRANS_RE = /^trans:([a-z0-9-]+)$/;
 const OFFSET_RE = /^\+(\d+(?:\.\d+)?)$/;
 const WALK_RE = /^(walk|run|sneak):([a-z-]+)$/;
+/** Seconds to sit down and to stand up (R-004). */
+const SIT_TIME = 0.5;
 const MOODS: string[] = ['day', 'sunset', 'night', 'dawn', 'morning', 'dusk', 'evening', 'dark'];
 
 interface Plan {
@@ -61,6 +63,8 @@ interface Plan {
   presence: { t: number; visible: boolean }[];
   /** walk: / run: / sneak: in time order (library/walking.ts). The character stays where the last one ends. */
   walks: Walk[];
+  /** sit-down: from t the character lowers (SIT_TIME), stays until `end`, then rises (SIT_TIME). end = Infinity while it is still sitting. */
+  sits: { t: number; end: number }[];
 }
 interface Base {
   x: number;
@@ -123,7 +127,7 @@ export interface Director {
   readonly layers: { back: Item; props: Item; fx: Item; over: Item };
 }
 
-const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [] });
+const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [], sits: [] });
 const names = (o: Record<string, unknown>): string => Object.keys(o).join(' ');
 const orNone = (s: string): string => (s === '' ? '(none built yet)' : s);
 
@@ -170,6 +174,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Faces (stay until you change them): ${EXPRESSIONS.join(' ')}`,
     `Moves (several run one after another): ${ACTION_NAMES.join(' ')}`,
     `Walking: ${GAIT_NAMES.map((n) => `${n}:<slot>`).join(' ')} (slots: ${names(SLOT_X)}). The character walks there at ${GAIT_NAMES.map((n) => `${n} ${GAITS[n].speed} px/s`).join(', ')} and STAYS there; the next move starts when it arrives. Example: cat walk:right wave. It walks THROUGH others (it does not go around them), so pick a free slot.`,
+    `Sitting: sit-down lowers the character onto a block of bedding (0.5 s) and it stays there. A second sit-down, any move or a walk stands it up first (0.5 s), then the move starts. Faces, talk, props and effects do not stand it up. Example: bun@left sit-down talk`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
     `Ambience (a bed under the video until the next one): ambience:<name> or ambience:<name>:60 for 60% loudness, ambience:off to stop. Beds: ${AMBIENCE_NAMES.join(' ')}`,
@@ -231,6 +236,14 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
       const keyOf = (): string => ctx?.key ?? '*';
       /** Start time of a word that has no chain: the line start plus the "+seconds" of whoever was named last. */
       const tOf = (): number => beat.start + (off.get(keyOf()) ?? 0);
+
+      /** A sitting character stands up first (SIT_TIME) before a move or a walk. Returns when that move may start. */
+      const standFirst = (plan: Plan, t: number): number => {
+        const open = plan.sits[plan.sits.length - 1];
+        if (!open || open.end !== Infinity) return t;
+        open.end = Math.max(t, open.t + SIT_TIME);
+        return open.end + SIT_TIME;
+      };
 
       for (const raw of words) {
         const w = raw.toLowerCase();
@@ -407,7 +420,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             warn(beat.line, `"${w}" is not a place to walk to. Slots: ${names(SLOT_X)}. Example: ${gait}:right`);
             continue;
           }
-          let t = next.get(who) ?? start;
+          let t = standFirst(plan, next.get(who) ?? start);
           const last = plan.walks[plan.walks.length - 1];
           if (last && t < last.end) {
             warn(beat.line, `${who} is still walking from an earlier line, so "${w}" starts when it arrives (${(last.end - t).toFixed(1)} s later). Give the earlier walk more time or put this walk on a later line.`);
@@ -427,9 +440,20 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
           spoken.add(who);
         } else if (w === TALK) {
           plan.talks.push({ from: beat.start, start, end: Math.max(beat.end, start + 0.5) });
+        } else if (w === 'sit-down') {
+          const t = next.get(who) ?? start;
+          const open = plan.sits[plan.sits.length - 1];
+          if (open && open.end === Infinity) {
+            // a second sit-down = stand up
+            open.end = Math.max(t, open.t + SIT_TIME);
+            next.set(who, open.end + SIT_TIME);
+          } else {
+            plan.sits.push({ t, end: Infinity });
+            next.set(who, t + SIT_TIME);
+          }
         } else if (ACTION_NAMES.includes(w)) {
           const def = ACTIONS[w];
-          const t = next.get(who) ?? start;
+          const t = standFirst(plan, next.get(who) ?? start);
           next.set(who, t + def.dur);
           plan.acts.push({ t, end: t + def.dur, name: w });
           if (!silent) for (const s of def.sfx ?? []) sfx.push({ t: t + s.at, name: s.name });
@@ -591,6 +615,15 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
         state.lean = stand.dir * G.lean * stand.speed;
         state.squash = G.crouch * stand.speed;
       }
+      // Sitting: eased down and up. 0 = off, and then the state is not touched at all.
+      let sit = 0;
+      for (const sp of plan.sits) {
+        if (t < sp.t) break;
+        const down = clamp((t - sp.t) / SIT_TIME);
+        const up = t >= sp.end ? clamp((t - sp.end) / SIT_TIME) : 0;
+        sit = Math.max(sit, down * down * (3 - 2 * down) * (1 - up * up * (3 - 2 * up)));
+      }
+      if (sit > 0) state.sit = sit;
       const ctx: ActionCtx = { baseX: stand.x, side: stand.x < W / 2 ? 1 : -1 };
       let dx = 0;
       let dy = 0;

@@ -15,6 +15,7 @@ neutral happy laughing sad shocked angry smug scared thinking. `talk` = mouth mo
 ## Moves (after a character name in the Direction box)
 hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left enter-slide-right exit-slide-left exit-slide-right
 `walk:<slot>` `run:<slot>` `sneak:<slot>`: the character walks to the slot (front view), stays there, next move starts on arrival. It walks THROUGH others. Example `cat walk:right wave`.
+`sit-down` (R-004, S61): the character lowers in 0.5 s onto a flat bedding block (#D9C9A8), head at about half height, feet forward, and STAYS. A second `sit-down`, any move or a walk stands it up first (0.5 s). Faces and talk work while sitting. Example `bun@left sit-down`. Rig: `CharState.sit` 0..1 in critter.ts; plan in director.ts (`Plan.sits`).
 NOT built: hold/give/toss/drop/show/point (T3), turn/peek/back view (T10), crowd (T11), `@word` timing (T16).
 
 ## Positions
