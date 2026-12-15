@@ -5,7 +5,7 @@
  *
  * Script words (scene `stage`):  pig+hat   pig+hat:red   pig:grey+crown+glasses@right
  *   name [:palette] [+accessory[:color]]... [@slot]
- * Two things that cannot be worn together share a `slot` here (hat + crown, glasses + sunglasses, scarf + bow-tie, cape + backpack).
+ * Two things that cannot be worn together share a `slot` here (hat + crown + flat-cap, glasses + sunglasses, scarf + bow-tie + shawl, cape + backpack; `top` = the apron on the torso).
  *
  * Add one: write its `make` below, add it to ACCESSORY_KIT. It is then a script word and shows in the Studio help by itself.
  */
@@ -40,7 +40,7 @@ export interface AccBuild {
 export interface AccessoryDef {
   id: string;
   /** Things in the same slot cannot be worn together. */
-  slot: 'head' | 'face' | 'neck' | 'back';
+  slot: 'head' | 'face' | 'neck' | 'back' | 'top';
   /** Color names allowed after the colon. The FIRST one is the default. */
   colors: string[];
   make(o: { d: Dims; color: Tones; colorName: string }): AccBuild;
@@ -284,5 +284,68 @@ const backpack: AccessoryDef = {
   },
 };
 
+/* ---------- request-book attire (apron, shawl, flat-cap) ---------- */
+
+/** A square bib from the chest to the knees with two shoulder straps and a small front pocket. Fits the torso of every species (torso is the same everywhere). */
+const apron: AccessoryDef = {
+  id: 'apron',
+  slot: 'top',
+  colors: first('blue', 'red', 'green', 'yellow', 'white', 'black'),
+  make({ color }) {
+    const bib: Pt[] = [[-60, -168], [60, -168], [62, -40], [-62, -40]];
+    const pocket: Pt[] = [[-27, -92], [27, -92], [27, -58], [-27, -58]];
+    const strap = (s: -1 | 1): Item => poly3([[s * 52, -166], [s * 34, -166], [s * 24, -201], [s * 42, -201]], color, { r: 4, light: false, inset: 0.8 });
+    const item = g({}, [
+      strap(-1),
+      strap(1),
+      poly3(bib, color, { r: 12, light: true, inset: 0.9 }),
+      poly3(pocket, tones(color.light, { dark: color.base, light: '#ffffff' }), { r: 8, light: false, inset: 0.86 }),
+    ]);
+    return { parts: [{ at: 'chest', item }] };
+  },
+};
+
+/** A thick folded cloth band across the shoulders with a fringe of short threads along the front edge. */
+const shawl: AccessoryDef = {
+  id: 'shawl',
+  slot: 'neck',
+  colors: first('red', 'blue', 'white', 'black', 'green', 'yellow'),
+  make({ d, color }) {
+    const cy = d.chin + 22;
+    const bandD = 'M-96 -4Q-60 -26 0 -14Q60 -26 96 -4L92 34Q0 58 -92 34z';
+    const threads: string[] = [];
+    for (let x = -80; x <= 80; x += 16) threads.push(`M${x} ${34 + 12 * (1 - (x / 92) ** 2) - 2}v14`);
+    const item = g({ y: cy }, [
+      g({ clip: bandD }, [
+        shape(bandD, { fill: color.dark }),
+        shape(bandD, { fill: color.base, x: -2, y: -4 }),
+        shape('M-84 16Q0 40 84 16', { fill: null, stroke: { color: color.dark, width: 5 }, opacity: 0.6 }),
+        shape(organic(34, 7, d.seed + 91, 0.05), { x: -52, y: -6, fill: color.light, opacity: 0.9 }),
+      ]),
+      shape(threads.join(''), { fill: null, stroke: { color: color.dark, width: 5, cap: 'round' } }),
+    ]);
+    return { parts: [{ at: 'neck', item }] };
+  },
+};
+
+/** A soft round cap, flattened on top, with a short stiff brim at the front. Sits low over the brow. */
+const flatCap: AccessoryDef = {
+  id: 'flat-cap',
+  slot: 'head',
+  colors: first('black', 'blue', 'red', 'green', 'white', 'yellow'),
+  make({ d, color }) {
+    const k = d.rx / 150;
+    const w = d.rx * 0.88, h = d.ry * 0.5;
+    const dome: Pt[] = [[-w, 0], [w, 0], [w * 0.92, -h * 0.6], [w * 0.64, -h], [-w * 0.6, -h], [-w * 0.94, -h * 0.55]];
+    const brim = tones(color.dark, { dark: color.dark, light: color.base });
+    const item = g({ y: -d.ry * 0.52 }, [
+      poly3(dome, color, { r: 16 * k, light: true, inset: 0.88 }),
+      shape(organic(8 * k, 8 * k, d.seed + 92, 0.05), { y: -h + 8 * k, fill: color.dark }),
+      vol(0.6 * d.rx, 13 * k, brim, { y: 4, seed: d.seed + 93, light: false, wobble: 0.015 }),
+    ]);
+    return { parts: [{ at: 'head', item }] };
+  },
+};
+
 /** Order = the order in the Studio help. Add yours at the end. */
-export const ACCESSORY_KIT: AccessoryDef[] = [hat, crown, glasses, sunglasses, scarf, bowTie, cape, backpack];
+export const ACCESSORY_KIT: AccessoryDef[] = [hat, crown, glasses, sunglasses, scarf, bowTie, cape, backpack, apron, shawl, flatCap];

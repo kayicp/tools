@@ -31,7 +31,7 @@ const SIZES: Record<string, number> = { small: 0.85, normal: 1, big: 1.2 };
 const SIZE_MIN = 0.7;
 const SIZE_MAX = 1.3;
 /** Color keys that work now (value is #rrggbb). */
-const COLOR_KEYS = ['body', 'belly', 'inner', 'nose', 'cheeks', 'eyes', 'outfit-color'];
+const COLOR_KEYS = ['body', 'belly', 'inner', 'nose', 'cheeks', 'eyes', 'patches', 'outfit-color'];
 /** Number keys (a multiplier of the species; 1 = unchanged) and where they go. */
 const NUM_KEYS = { 'eye-size': 'eyeSize', 'eye-gap': 'eyeGap', 'eye-y': 'eyeY', 'mouth-y': 'mouthY', 'ear-size': 'earSize', 'ear-gap': 'earGap', 'tail-size': 'tailSize' } as const;
 const NUM_MIN = 0.7;
@@ -118,6 +118,9 @@ export function parseCharacter(line: string, warn: Warn, reserved: ReadonlySet<s
     } else if (key === 'cheeks') {
       const c = color(key, value);
       if (c) made.parts.cheeks = c;
+    } else if (key === 'patches') {
+      const c = color(key, value);
+      if (c) made.parts.patches = c;
     } else if (key === 'eyes') {
       const c = color(key, value);
       if (c) made.parts.eyes = tones(c);

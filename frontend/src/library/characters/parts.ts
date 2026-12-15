@@ -45,6 +45,8 @@ export interface Parts {
   cheeks?: string;
   /** Iris color. */
   eyes?: Tones;
+  /** Patch color #rrggbb: flat blobs on shoulders, one flank, one thigh. */
+  patches?: string;
 }
 
 // ---------------------------------------------------------------- ears
@@ -251,4 +253,20 @@ export function lashPath(side: Side, ex: number, ey: number): string {
     d += `M${px.toFixed(1)} ${py.toFixed(1)}L${(px + side * Math.cos(a) * 20).toFixed(1)} ${(py + Math.sin(a) * 20).toFixed(1)}`;
   }
   return d;
+}
+
+// ---------------------------------------------------------------- patches
+/** One flat irregular blob (dark edge, base, small light patch) centered at (x, y). */
+export function patchBlob(hex: string, x: number, y: number, rx: number, ry: number, seed: number): Item {
+  const t = tones(hex);
+  return g({ x, y }, [
+    shape(organic(rx, ry, seed, 0.14), { x: 3, y: 3, fill: t.dark }),
+    shape(organic(rx, ry, seed, 0.14), { fill: t.base }),
+    shape(organic(rx * 0.4, ry * 0.28, seed + 9, 0.1), { x: -rx * 0.3, y: -ry * 0.4, fill: t.light }),
+  ]);
+}
+
+/** The torso blobs: a small one on the right shoulder and a large one on the right flank, cut to the torso silhouette `torsoD`. The other patches (both upper arms, left foot) are added by critter.ts. Never on the face. */
+export function makePatches(hex: string, torsoD: string, seed: number): Item {
+  return g({ name: 'patches', y: -105, clip: torsoD }, [patchBlob(hex, 62, -72, 14, 11, seed + 120), patchBlob(hex, 68, 38, 20, 30, seed + 121)]);
 }

@@ -23,7 +23,7 @@ import { customVersion } from '../create';
 import { ACCESSORIES, CHARACTERS } from '../registry';
 
 /** name, :palette, +accessory:color (any number), @slot */
-const CHAR_WORD = /^([a-z0-9-]+)(?::([a-z0-9-]+))?((?:\+[a-z0-9-]+(?::[a-z0-9-]+)?)*)(?:@([a-z-]+))?$/;
+const CHAR_WORD = /^([a-z0-9-]+)(?::([a-z0-9-]+))?((?:\+[a-z0-9-]+(?::(?:#[0-9a-f]{6}|[a-z0-9-]+))?)*)(?:@([a-z-]+))?$/;
 const FOLLOW_WORD = /^cam:follow:([a-z0-9-]+)$/;
 /** Smallest distance between two character centers that still shows both (a character is about 220 px wide). */
 const MIN_GAP = 200;

@@ -276,3 +276,7 @@ place | flooded-tunnel | Low stone arch over black-green water with floating car
 place | the-shop | Grey slatted roller shutter over a window, a counter lip with a red coin slot, bare plank wall. Dawn only. | example: set:the-shop:dawn
 place | mill-gate | Tall iron gate with vertical bars, a small gate hut, a chalk board, a long lane running away. Moods dawn, morning. | example: set:mill-gate:dawn
 place | burrow-row | Four low doorways in a long earthen bank, a note on a nail over each, cold stoves outside. Evening only. | example: set:burrow-row:evening
+attire | apron | Square bib apron from chest to knees, two shoulder straps, small front pocket; any color name or #rrggbb. | example: pig+apron:#2E5FA3@left
+attire | shawl | Thick folded cloth band across the shoulders with a short fringe at the front; any color name or #rrggbb. | example: sheep+shawl:#8A8A82@right
+attire | flat-cap | Soft round flat-topped cap with a short stiff brim, sits low over the brow; any color name or #rrggbb. | example: rat+flat-cap:#4A4237@right
+character-option | patches | In a CHARACTER line: patches:#rrggbb adds flat irregular blobs of that color on arms, shoulder, flank and foot, never the face. | example: CHARACTER bun-3 = bun body:#F4EEDC patches:#8A5A2B

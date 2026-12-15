@@ -12,7 +12,7 @@
  */
 import { Item, clamp, circle, ellipse, g, lerp, organic, rect, shape, type Shape } from '../../engine';
 import { vol, type Tones } from '../style';
-import { EARS, EYE_STYLES, TAILS, hideNamed, lashPath, makeTeeth, makeWhiskers, pupilParts, type Parts } from './parts';
+import { EARS, EYE_STYLES, TAILS, hideNamed, lashPath, makePatches, patchBlob, makeTeeth, makeWhiskers, pupilParts, type Parts } from './parts';
 
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shocked' | 'angry' | 'smug' | 'scared' | 'thinking' | 'laughing';
 export const EXPRESSIONS: Expr[] = ['neutral', 'happy', 'laughing', 'sad', 'shocked', 'angry', 'smug', 'scared', 'thinking'];
@@ -270,11 +270,21 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
   ]);
 
   // ---- body ----
-  const arm = (side: -1 | 1): Item =>
-    g({ x: side * 88, y: -160 }, [vol(25, 56, L.body, { y: 48, seed: s0 + 40 + side, light: false })]);
+  const arm = (side: -1 | 1): Item => {
+    const armD = P.patches ? organic(25, 56, s0 + 40 + side, 0.04) : undefined;
+    const a = g({ x: side * 88, y: -160 }, [vol(25, 56, L.body, { y: 48, seed: s0 + 40 + side, light: false, ...(armD ? { d: armD } : {}) })]);
+    if (armD && P.patches) a.add(g({ y: 48, clip: armD }, [side === -1 ? patchBlob(P.patches, -2, -20, 17, 20, s0 + 122) : patchBlob(P.patches, 3, -26, 11, 9, s0 + 124)]));
+    return a;
+  };
   const armL = arm(-1);
   const armR = arm(1);
-  const foot = (side: -1 | 1): Item => vol(52, 27, L.body, { x: side * 54, y: FOOT_Y, seed: s0 + 50 + side, light: false });
+  const foot = (side: -1 | 1): Item => {
+    const mark = P.patches && side === -1; // patches: one medium blob on the left foot (thigh)
+    const footD = mark ? organic(52, 27, s0 + 50 + side, 0.04) : undefined;
+    const f = vol(52, 27, L.body, { x: side * 54, y: FOOT_Y, seed: s0 + 50 + side, light: false, ...(footD ? { d: footD } : {}) });
+    if (footD && P.patches) f.add(g({ clip: footD }, [patchBlob(P.patches, -8, -3, 26, 13, s0 + 123)]));
+    return f;
+  };
   const footL = foot(-1);
   const footR = foot(1);
   const tailKit = P.tail ? TAILS[P.tail] : undefined;
@@ -282,8 +292,9 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
   const tailWiggle = tailKit ? tailKit.wiggle : spec.tailWiggle;
   const torso = vol(96, 92, L.body, { y: -105, d: torsoD, seed: s0 + 3, light: false });
   const belly = shape(organic(56, 62, s0 + 4, 0.05), { x: 2, y: -92, fill: L.belly });
+  const patches = P.patches ? makePatches(P.patches, torsoD, s0) : undefined;
   const outfit = spec.makeOutfit(L, torsoD).set({ y: -105 });
-  const body = g({ name: 'body' }, [tail, footL, footR, torso, belly, outfit, armL, armR, head]);
+  const body = g({ name: 'body' }, [tail, footL, footR, torso, ...(patches ? [patches] : []), belly, outfit, armL, armR, head]);
   const shadow = shape(organic(135, 27, s0 + 5, 0.05), { y: 8, fill: '#2f7d1c', opacity: 0.4 });
   const baseOrder = [...body.children];
   const root = g({ name: spec.id }, [shadow, body]);
