@@ -30,6 +30,7 @@ import { ACTIONS, ACTION_NAMES, type ActionCtx, type Pose } from './actions';
 import { EXPRESSIONS, type CharState, type Character, type Expr } from './characters/critter';
 import { makeCrowd, CROWD_MAX, type Crowd, type CrowdCue } from './crowd';
 import { PROP_MOTIONS, PROP_MOTION_NAMES } from './propmotions';
+import { TAP_DUR, TAP_HITS, makeTap, type TapFx } from './tap';
 import { GAITS, GAIT_NAMES, footfalls, planWalk, standAt, type GaitName, type Walk } from './walking';
 import type { PropInstance } from './props';
 import {
@@ -62,6 +63,7 @@ const HOLD_TIME = 0.4;
 const HOLD_SCALE = 1.0;
 /** Held prop: how far above the middle of the torso its middle sits (character pixels), so it covers the chest and not the feet. */
 const HOLD_LIFT = -58;
+const TAP_RE = /^tap-twice:([a-z0-9-]+)$/;
 const HOLD_RE = /^hold:([a-z0-9-]+)(?:#(.+))?$/i;
 const MOODS: string[] = ['day', 'sunset', 'night', 'dawn', 'morning', 'dusk', 'evening', 'dark'];
 
@@ -163,6 +165,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
   let sets: { t: number; comp: Component }[] = [];
   let propRuns: PropRun[] = [];
   let fxRuns: FxRun[] = [];
+  let tapRuns: { t: number; inst: TapFx }[] = [];
   let transRuns: TransRun[] = [];
   let camCues: CamCue[] = [];
   let crowd: Crowd | null = null; // built the first time a script says `crowd:` (old scripts never pay for it)
@@ -175,6 +178,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     sets = [];
     propRuns = [];
     fxRuns = [];
+    tapRuns = [];
     transRuns = [];
     camCues = [];
     crowdCues = [];
@@ -195,6 +199,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Sitting: sit-down lowers the character onto a block of bedding (0.5 s) and it stays there. A second sit-down, any move or a walk stands it up first (0.5 s), then the move starts. Faces, talk, props and effects do not stand it up. Example: bun@left sit-down talk`,
     `Back view: turn-around spins the character to show its back (no face, only the back of the head, ears, clothes and tail) in 0.5 s and it stays that way. A second turn-around spins it back to the front (0.5 s). Faces and talk have no effect while the back shows. Example: bun@center turn-around`,
     `Holding: hold:<prop> makes the character lift that prop with both arms and press it to its chest (0.4 s). The prop travels with the body through every walk, hop and sit-down and the arms stay up. Then drop (or hold alone) lowers the arms (0.4 s) and the prop falls to the floor at its feet, where prop words work on it again. Example: bun@left hold:note-page, bun drop`,
+    `Tapping: tap-twice:<prop> sends a short pale paw in from the character's side to tap that prop twice (0.9 s); each tap throws a ring of thin lines and plays a knock (no sfx word needed). The prop must already be on stage: held (hold:<prop> by another character) or put there with prop:<id>. Example: bun@left hold:note-page, rat@right tap-twice:note-page`,
     `Crowd: crowd:idle (or crowd:6 for six) brings up to ${CROWD_MAX} small dim bunnies in two rows behind everyone; crowd:cheer makes them all bounce once with arms up; crowd:point@<slot> aims every arm at that place and keeps them aiming; the word crowd alone sends them away (0.5 s). Example: crowd:point@right, fx:confetti`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
@@ -490,6 +495,50 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             plan.sits.push({ t, end: Infinity });
             next.set(who, t + SIT_TIME);
           }
+        } else if (w === 'tap-twice' || w.startsWith('tap-twice:')) {
+          const tm = TAP_RE.exec(w);
+          let t = next.get(who) ?? start;
+          if (!tm) {
+            warn(beat.line, `"${w}" needs a prop: write tap-twice:<prop>, for example tap-twice:note-page.`);
+            continue;
+          }
+          const pid = tm[1];
+          let target: { x: number; y: number } | null = null;
+          // a prop held by another character right now (the middle of the chest), else the latest prop of that name on stage
+          for (const cid of ids) {
+            const hs = plans[cid].holds;
+            const h = hs[hs.length - 1];
+            if (cid !== who && h && h.id === pid && h.t <= t && t < h.end) {
+              t = Math.max(t, h.t + HOLD_TIME); // wait until the prop is all the way up
+              target = { x: standAt(plans[cid].walks, base[cid].x, t).x, y: GROUND_Y + (-105 + HOLD_LIFT) * Math.abs(base[cid].sx) };
+            }
+          }
+          if (!target) {
+            const run = [...propRuns].reverse().find((r) => r.key.startsWith(`prop:${pid}#`));
+            if (run) {
+              let dx = 0;
+              let dy = 0;
+              for (const mo2 of run.motions) {
+                if (mo2.t > t) continue;
+                const pp = PROP_MOTIONS[mo2.name].pose(t - mo2.t);
+                if (pp.dx !== undefined) dx = pp.dx;
+                if (pp.dy !== undefined) dy = pp.dy;
+              }
+              target = { x: run.x + dx, y: run.y + dy };
+            }
+          }
+          if (!target) {
+            warn(beat.line, `${who} has no "${pid}" to tap. Put it on stage first (prop:${pid}@<slot>) or let someone hold it (hold:${pid}).`);
+            continue;
+          }
+          const sxw = Math.abs(base[who].sx);
+          const cxw = standAt(plan.walks, base[who].x, t).x;
+          const side = target.x >= cxw ? 1 : -1;
+          const inst = makeTap(cxw + side * 88 * sxw, GROUND_Y - 140 * sxw, target.x, target.y, Math.max(0.6, sxw * 1.25));
+          layers.fx.add(inst.root);
+          tapRuns.push({ t, inst });
+          next.set(who, t + TAP_DUR);
+          if (!silent) for (const h of TAP_HITS) sfx.push({ t: t + h, name: 'knock' });
         } else if (w === 'drop' || w === 'hold' || w.startsWith('hold:')) {
           const t = next.get(who) ?? start;
           const open = plan.holds[plan.holds.length - 1];
@@ -636,6 +685,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
       r.inst.update?.(t);
     }
 
+    for (const tr of tapRuns) tr.inst.update(t - tr.t);
     for (const f of fxRuns) {
       const s = t - f.t;
       const on = s >= 0 && s < f.def.dur;
