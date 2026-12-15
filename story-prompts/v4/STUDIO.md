@@ -29,6 +29,7 @@ The Studio remembers things from row to row:
 - An enter move keeps the character HIDDEN until the move starts, even if an earlier row already named it. So use an enter move only in the row that first names the character, or after an exit move. Never on a character who is already standing there. Without an enter move, the character is simply there from its first row.
 - A CAMERA zoom or pan stays until `cam:reset`.
 - An AMBIENCE sound stays until `ambience:off`.
+- A MUSIC BED (`bgm:`) stays until `bgm:off`. A new `bgm:` replaces it. A JINGLE (`jingle:`) does not stay: it plays once.
 - A character keeps its place. Say the place (@left) only the FIRST time.
 - An EFFECT does NOT stay: it plays once and disappears.
 These do not carry from one script to another: each episode starts empty.
@@ -152,7 +153,7 @@ PROP RULES:
 | cave | dark rock, glowing crystals, a beam of light (always dark: a bit warmer at sunset, bluer at night) |
 There is no other place. night = dark blue mood. sunset = orange mood. Before the first set: the place is meadow (day).
 
-## 11. CAMERA, EFFECTS, TRANSITIONS, SOUNDS
+## 11. CAMERA, EFFECTS, TRANSITIONS, SOUNDS, MUSIC
 CAMERA: cam:push-in (zoom closer; twice = closer) | cam:pull-out | cam:pan-left | cam:pan-right (both also zoom in a little) | cam:follow:<character id> | cam:reset | cam:shake (quick rattle) | cam:punch (fast zoom hit, then back)
    push-in, pull-out, pan and follow STAY: use cam:reset after. Do not zoom with three characters.
 EFFECTS: fx:<name> or fx:<name>@<place>. Whole screen: confetti, coin-rain, speed-lines, flash (white), vignette (dark edges), rain, snow, fireworks. At one place (head height): sparkle, hearts, stars (dizzy circle), dust-puff (at the feet), smoke-puff (big cloud), impact-lines, shockwave-ring, bubbles, zzz (sleep), exclamation-pop (!), question-pop (?), spotlight (all dark except one round spot).
@@ -169,7 +170,32 @@ SOUNDS: sfx:<name>
    water: splash bubble drip gulp
    other: pop-high pop-low pop-double
 AMBIENCE (keeps playing; a new one replaces the old one): ambience:rain ambience:wind ambience:crickets ambience:birds | quieter: ambience:wind:50 | stop: ambience:off
-No music words exist. The human adds music by hand.
+MUSIC (the Studio makes it by itself. It sits under the voice and goes down by itself while someone speaks.)
+Two kinds:
+- `bgm:<name>` = a music BED. It loops. It starts in this row and STAYS until `bgm:off`. A new `bgm:` in a later row replaces it (it fades from one to the other), so there are never two beds at once. `bgm:<name>:60` = 60 percent loud. No number = the normal level. Write numbers from 20 to 100 only. `bgm:off` = stop.
+- `jingle:<name>` = a short sound of 1 to 4 seconds. It plays ONCE and does not stay. The bed goes down under it by itself.
+Names (LOOK UP, never remember; any other name does not exist):
+   beds: cozy (warm, safe, home) | curious (light, wondering, looking around) | hopeful (warm, going up) | bright (happy, quick) | sneaky (soft, tiptoe) | tense (waiting, danger is near) | sad (slow, low) | dread (almost no tune, one held low note: something is wrong)
+   jingles: win (a good thing happens) | fail (a plan goes wrong) | reveal (a secret shows) | twist (the story turns) | question (a puzzle appears) | sneak (someone creeps) | sad (a loss) | cozy (a warm ending)
+   A name works only in its own list. `cozy` and `sad` are in both: `bgm:sad` is a bed, `jingle:sad` is a short sound. `bgm:win` and `jingle:dread` do not exist.
+HOW TO USE MUSIC:
+- Each episode starts with NO music. Music does not carry from one script to another. At the end the music stops with the video: you do not need `bgm:off` there.
+- One bed for each place or mood. Start it in the row that has `set:`. Change it in the row where the mood really changes, and not more than once in 3 rows. A quiet scene can have no bed at all.
+- SILENCE IS A TOOL. `bgm:off` in the row BEFORE a reveal or a scare makes the moment bigger.
+- A jingle only on a real turn: a reveal, a win, a fail, a twist, the last row. At most 2 per episode. Never in two rows in a row. Never in the same row as an `sfx:`. No turn = no jingle.
+- A jingle plays UNDER the voice of its row. Put it on a row where the picture does the work.
+- Write music words BEFORE any `+seconds` in the row.
+- A mood that is not in the lists (playful, sleepy...) is a gap: use the nearest name and ask for the new one with a card, TYPE: music (section 14).
+Example rows (only the music is the point):
+```
+Dot found a letter that was not there yesterday. // set:room, bgm:cozy, mouse-1@left shocked enter-bounce, prop:letter@right pop, sfx:ding
+Dot knew every single thing in her house. // mouse-1 smug nod
+This one was new, and it had her name on it. // bgm:curious, mouse-1 thinking, prop:question-mark@left^400 pop
+Her paws shook as she picked it up. // bgm:off, prop:question-mark vanish, mouse-1 scared, sfx:heartbeat
+Inside was a small key that seemed to glow. // jingle:reveal, prop:key@right pop spin, fx:sparkle@right, mouse-1 shocked
+Bo burst in and grabbed for it. // bgm:tense, pig-1@right angry enter-slide-right, cam:shake
+```
+Row 1 starts a bed with the place. Row 3 changes the mood. Row 4 goes silent before the reveal. Row 5 plays the jingle on the reveal. Row 6 starts a new bed.
 
 ## 12. TRICKS (use these to show what the Studio has no word for)
 - Holding something: a small prop in front of the belly: `prop:letter@left^30*0.6` over a character at left. (It does not follow moves: the character must stand still.)
@@ -180,17 +206,18 @@ No music words exist. The human adds music by hand.
 - Sleeping: `fx:zzz@left, cat neutral`.
 - A crowd cheering: one character `cheer`, plus fx:confetti and sfx:tada.
 - Something appears by magic: `fx:smoke-puff@right, prop:chest@right +0.3 pop`.
+- A hit that lands hard: `bgm:off` in the row before, then `jingle:reveal` or `cam:punch` in the next row.
 
 ## 13. THE STUDIO CANNOT DO THESE (today)
-Turn around or show a side or back view. Sit, lie down, sleep in a bed. Truly hold, carry, throw or push things. Touch or hug. A crowd. More than 3 characters side by side. Humans. Vehicles. New places or new objects. New clothes. Text on screen except captions, sign, price-tag and number boards. Speech bubbles. Split screen.
+Turn around or show a side or back view. Sit, lie down, sleep in a bed. Truly hold, carry, throw or push things. Touch or hug. A crowd. More than 3 characters side by side. Humans. Vehicles. New places or new objects. New clothes. Text on screen except captions, sign, price-tag and number boards. Speech bubbles. Split screen. Songs with singing or words. Music that is not in the lists of section 11.
 If the story needs one of these, use a trick, and ASK for it (section 14).
 
 ## 14. HOW TO ASK FOR SOMETHING NEW
-A builder (another AI that writes the Studio's code) can add ALMOST ANYTHING: places, objects, clothes, animals, character options, faces, moves, abilities, effects, transitions, camera moves, sounds, text styles, new script words.
+A builder (another AI that writes the Studio's code) can add ALMOST ANYTHING: places, objects, clothes, animals, character options, faces, moves, abilities, effects, transitions, camera moves, sounds, music, text styles, new script words.
 So do not shrink the story. Ask. The builder knows NOTHING about your story and must not learn it. So a card never has names, plot, episode numbers or the word "because".
 Card form, exactly:
 REQUEST R-001
-TYPE: [place | prop | attire | animal | character-option | face | move | ability | effect | transition | camera | sound | other]
+TYPE: [place | prop | attire | animal | character-option | face | move | ability | effect | transition | camera | sound | music | other]
 ID: [new word, small letters and hyphens, plain: lantern, sit-down, night-train]
 NEED: [MUST = the moment cannot be understood without it | WANT = it would look much better]
 LOOKS: [what the viewer sees: shapes, colors with #rrggbb, size compared with a character. At most 50 words]
@@ -212,6 +239,7 @@ HOW TO WRITE A GOOD CARD (the builder cannot ask you questions, so the card must
 - effect: where (whole screen or one place), shapes and colors, how long it lasts.
 - camera and transition: what the frame does or what covers the screen, how long, and whether it stays or goes back.
 - sound: say it in plain words (for example: two short rising beeps, then a soft pop) and how long.
+- music: ID = a plain mood word (lullaby, chase). LOOKS = the mood, the tempo (slow, medium or fast), the instruments in plain words (soft bells, low hum), the length in seconds, and bed (loops) or jingle (plays once). Never ask for a song with words or for the name of a real song.
 
 ## 15. A FULL EXAMPLE THAT RUNS (made-up world; copy the METHOD, never the names or the story)
 Create box:
