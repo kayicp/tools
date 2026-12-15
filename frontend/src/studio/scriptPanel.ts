@@ -36,6 +36,16 @@ export interface ScriptHooks {
   error(msg: string): void;
 }
 
+/** A pasted block -> rows. Skips empty lines and ``` fence lines (copied from a chat code block). */
+export const parseBlock = (text: string): { at: number | null; text: string; dir: string }[] =>
+  text
+    .split(/\r?\n/)
+    .filter((l) => l.trim() && !/^\s*`{3,}/.test(l))
+    .map(parseTypedLine);
+
+const lineToText = (r: { at: number | null; text: string; dir: string }): string =>
+  `${r.at !== null ? `[${r.at}] ` : ''}${r.text}${r.dir ? ` // ${r.dir}` : ''}`;
+
 const seconds = (c: Channels): number => c[0].length / 48_000;
 const newRow = (text = '', at: number | null = null, dir = ''): Row => ({ id: crypto.randomUUID(), text, at, dir, clip: null });
 
@@ -72,6 +82,7 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       timer = 0;
+      syncText();
       save();
       hooks.changed();
     }, 350);
@@ -151,30 +162,32 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
       row.text = text.value;
       changed();
     };
-    const dir = el('input', {
-      type: 'text',
+    const dir = el('textarea', {
+      rows: 1,
       className: 'dir',
       placeholder: 'Direction: bun happy talk hop',
       title: 'Who does what on this line. See "Direction words" below the script.',
       value: row.dir,
     });
+    const grow = (): void => {
+      dir.style.height = 'auto';
+      dir.style.height = `${dir.scrollHeight}px`;
+    };
     dir.oninput = () => {
-      row.dir = dir.value;
+      row.dir = dir.value.replace(/\s*\n\s*/g, ' ');
+      grow();
       changed();
     };
+    dir.onkeydown = (e) => {
+      if (e.key === 'Enter') e.preventDefault(); // a direction is one line; paste handles many lines
+    };
+    queueMicrotask(grow);
     text.onkeydown = (e) => {
       if (e.key !== 'Enter' || e.isComposing) return;
       rows.splice(i + 1, 0, newRow());
       render();
       focusRow(i + 1);
       changed();
-    };
-    text.onpaste = (e) => {
-      const pasted = e.clipboardData?.getData('text') ?? '';
-      const lines = pasted.split(/\r?\n/).filter((l) => l.trim());
-      if (lines.length < 2) return;
-      e.preventDefault();
-      insertLines(i, lines.map(parseTypedLine));
     };
 
     const voice = el('button', {
@@ -245,6 +258,7 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     list.replaceChildren(...rows.map(rowView));
     lengthInput.value = length === null ? '' : String(length);
     showStarts(starts);
+    syncText();
   }
 
   const helpText = el('pre', { className: 'hint', textContent: '' });
@@ -267,10 +281,68 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
   };
   const helpBox = el('details', {}, [el('summary', { textContent: 'Direction words' }), helpCopy, helpText]);
 
+  /** Paste many lines anywhere in the script area (caption, direction or time box) or on the empty page: they become rows. */
+  const onPaste = (e: ClipboardEvent): void => {
+    const target = e.target as HTMLElement;
+    const inPanel = host.contains(target);
+    const plainPage = !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement);
+    if (target.id === 'scripttext' || (!inPanel && !plainPage)) return;
+    const parsed = parseBlock(e.clipboardData?.getData('text') ?? '');
+    if (parsed.length < 2) return;
+    e.preventDefault();
+    const rowEl = target.closest?.('.line');
+    const at = rowEl ? [...list.children].indexOf(rowEl) : rows.length - 1;
+    insertLines(at < 0 ? rows.length - 1 : at, parsed);
+  };
+  document.addEventListener('paste', onPaste);
+
+  const scriptText = el('textarea', { id: 'scripttext', rows: 8, spellcheck: false, placeholder: 'Paste the whole script here, then press "Replace script". One line per row: [time] caption // direction' });
+  const syncText = (): void => {
+    if (document.activeElement !== scriptText) scriptText.value = rows.map(lineToText).join('\n');
+  };
+  const textBox = el('details', {}, [
+    el('summary', { textContent: 'Script as text (paste a whole script / copy it out)' }),
+    scriptText,
+    el('div', { className: 'tools' }, [
+      el('button', {
+        className: 'small',
+        textContent: 'Replace script',
+        title: 'Rows are rebuilt from this text. Voice clips stay with the same row NUMBER.',
+        onclick: () => {
+          const parsed = parseBlock(scriptText.value);
+          if (parsed.length === 0) return;
+          const next = parsed.map((p, i) => {
+            const old = rows[i];
+            const row = newRow(p.text, p.at, p.dir);
+            if (old) {
+              row.id = old.id;
+              row.clip = old.clip;
+            }
+            return row;
+          });
+          rows.slice(next.length).forEach(dropClip);
+          rows = next;
+          render();
+          scriptText.blur();
+          syncText();
+          changed();
+        },
+      }),
+      el('button', {
+        className: 'small',
+        textContent: 'Copy script',
+        onclick: () => {
+          navigator.clipboard.writeText(rows.map(lineToText).join('\n')).catch(fail('Could not copy'));
+        },
+      }),
+    ]),
+  ]);
+
   host.append(
     el('h2', { textContent: 'Script' }),
-    el('p', { className: 'hint', textContent: 'One row per line. Enter = new row. You can paste many lines at once. Left box = start time; leave empty for automatic (grey number).' }),
+    el('p', { className: 'hint', textContent: 'One row per line. Enter = new row. Paste many lines at once anywhere here (or on the empty page). Left box = start time; leave empty for automatic (grey number).' }),
     list,
+    textBox,
     el('div', { className: 'tools' }, [
       el('button', {
         textContent: 'Add line',

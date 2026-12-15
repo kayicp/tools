@@ -31,6 +31,7 @@ app.innerHTML = `
 <aside id="panel">
   <h1>Motion Studio</h1>
   <label>Scene <select id="scene"></select></label>
+  <label>Video name (used for the file names) <input id="vname" type="text" placeholder="my-video" /></label>
   <div class="row"><button id="play">Play</button><span id="time">0.00 / 0.00</span></div>
   <input id="seek" type="range" min="0" max="1" value="0" step="1" />
   <label>Overlay
@@ -105,6 +106,11 @@ async function main(): Promise<void> {
     seek.value = String(Math.round(t * fpsOf()));
     $('time').textContent = `${t.toFixed(2)} / ${player.def.duration.toFixed(2)}`;
   };
+
+  const vname = $<HTMLInputElement>('vname');
+  /** File name base: the typed video name, else the scene id. Letters, digits, - and _ only. */
+  const fileBase = (): string => vname.value.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || player.def.id;
+  vname.addEventListener('input', () => storeSet('vname', vname.value).catch((e) => log(message(e))));
 
   const soundOptions = () => ({
     voice,
@@ -251,7 +257,7 @@ async function main(): Promise<void> {
     panel.flush();
     try {
       // No captions on the cover.
-      downloadBlob(await exportCover(player.def, player.time, null, beats), `${player.def.id}-cover.png`);
+      downloadBlob(await exportCover(player.def, player.time, null, beats), `${fileBase()}-cover.png`);
     } catch (e) {
       log(`Cover failed: ${message(e)}`);
     }
@@ -286,7 +292,7 @@ async function main(): Promise<void> {
           log(`${Math.round(p * 100)}%  ${m}${eta}`);
         },
       });
-      downloadBlob(res.blob, `${player.def.id}.mp4`);
+      downloadBlob(res.blob, `${fileBase()}.mp4`);
       log([`Done. Video codec: ${res.codec}. Audio: ${res.hasAudio ? 'yes' : 'no'}.`, ...res.warnings].join('\n'));
     } catch (e) {
       log(e instanceof DOMException && e.name === 'AbortError' ? 'Export cancelled. No file was saved.' : `Export failed: ${message(e)}`);
@@ -322,6 +328,11 @@ async function main(): Promise<void> {
     }
   } catch (e) {
     log(`Could not restore your Create text: ${message(e)}`);
+  }
+  try {
+    vname.value = (await storeGet<string>('vname')) ?? '';
+  } catch (e) {
+    log(`Could not restore the video name: ${message(e)}`);
   }
   try {
     await panel.restore();
