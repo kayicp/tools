@@ -57,6 +57,12 @@ const WALK_RE = /^(walk|run|sneak):([a-z-]+)$/;
 const SIT_TIME = 0.5;
 /** Seconds for a half spin to the back view and back (R-005). */
 const TURN_TIME = 0.5;
+/** Holding (R-001): seconds for the arms to rise or lower, and the size of a held prop (1 = its own size). */
+const HOLD_TIME = 0.4;
+const HOLD_SCALE = 1.0;
+/** Held prop: how far above the middle of the torso its middle sits (character pixels), so it covers the chest and not the feet. */
+const HOLD_LIFT = -58;
+const HOLD_RE = /^hold:([a-z0-9-]+)(?:#(.+))?$/i;
 const MOODS: string[] = ['day', 'sunset', 'night', 'dawn', 'morning', 'dusk', 'evening', 'dark'];
 
 interface Plan {
@@ -71,6 +77,8 @@ interface Plan {
   sits: { t: number; end: number }[];
   /** turn-around: from t the character spins to its back (TURN_TIME) and stays until `end`, then spins to the front (TURN_TIME). end = Infinity while it shows its back. */
   turns: { t: number; end: number }[];
+  /** hold:<prop> / drop: the prop sits on the chest from t until `end` (Infinity = still held). holder is in the character's holdSlot. */
+  holds: { t: number; end: number; id: string; label?: string; holder: Item; inst: PropInstance }[];
 }
 interface Base {
   x: number;
@@ -133,7 +141,7 @@ export interface Director {
   readonly layers: { back: Item; props: Item; fx: Item; over: Item };
 }
 
-const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [], sits: [], turns: [] });
+const emptyPlan = (): Plan => ({ exprs: [], acts: [], talks: [], presence: [], walks: [], sits: [], turns: [], holds: [] });
 const names = (o: Record<string, unknown>): string => Object.keys(o).join(' ');
 const orNone = (s: string): string => (s === '' ? '(none built yet)' : s);
 
@@ -173,6 +181,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     bgs = defaultBg ? [defaultBg] : [];
     // Item has no remove(): empty the layers directly.
     for (const l of Object.values(layers)) l.children.length = 0;
+    for (const id of ids) if (cast[id].holdSlot) cast[id].holdSlot.children.length = 0;
     if (defaultBg) layers.back.add(defaultBg.root);
   };
   reset();
@@ -185,6 +194,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Walking: ${GAIT_NAMES.map((n) => `${n}:<slot>`).join(' ')} (slots: ${names(SLOT_X)}). The character walks there at ${GAIT_NAMES.map((n) => `${n} ${GAITS[n].speed} px/s`).join(', ')} and STAYS there; the next move starts when it arrives. Example: cat walk:right wave. It walks THROUGH others (it does not go around them), so pick a free slot.`,
     `Sitting: sit-down lowers the character onto a block of bedding (0.5 s) and it stays there. A second sit-down, any move or a walk stands it up first (0.5 s), then the move starts. Faces, talk, props and effects do not stand it up. Example: bun@left sit-down talk`,
     `Back view: turn-around spins the character to show its back (no face, only the back of the head, ears, clothes and tail) in 0.5 s and it stays that way. A second turn-around spins it back to the front (0.5 s). Faces and talk have no effect while the back shows. Example: bun@center turn-around`,
+    `Holding: hold:<prop> makes the character lift that prop with both arms and press it to its chest (0.4 s). The prop travels with the body through every walk, hop and sit-down and the arms stay up. Then drop (or hold alone) lowers the arms (0.4 s) and the prop falls to the floor at its feet, where prop words work on it again. Example: bun@left hold:note-page, bun drop`,
     `Crowd: crowd:idle (or crowd:6 for six) brings up to ${CROWD_MAX} small dim bunnies in two rows behind everyone; crowd:cheer makes them all bounce once with arms up; crowd:point@<slot> aims every arm at that place and keeps them aiming; the word crowd alone sends them away (0.5 s). Example: crowd:point@right, fx:confetti`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
@@ -480,6 +490,52 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             plan.sits.push({ t, end: Infinity });
             next.set(who, t + SIT_TIME);
           }
+        } else if (w === 'drop' || w === 'hold' || w.startsWith('hold:')) {
+          const t = next.get(who) ?? start;
+          const open = plan.holds[plan.holds.length - 1];
+          /** Let go of the prop held now: it leaves the chest and falls to the floor where the character stands. */
+          const letGo = (at: number): void => {
+            if (!open || open.end !== Infinity) return;
+            open.end = at;
+            const dd = PROPS[open.id];
+            const size = HOLD_SCALE * Math.abs(base[who].sx); // same size in the world as it had on the chest
+            const x = standAt(plan.walks, base[who].x, at).x;
+            const y = GROUND_Y - PROP_HALF * size;
+            const inst = dd.make({ label: open.label, scale: size, seed: beat.line * 100 + propRuns.length });
+            const holder = g({ x, y, visible: false, important: true }, [inst.root]);
+            layers.props.add(holder);
+            inst.start?.(at);
+            propRuns.push({ key: `prop:${open.id}#${propRuns.length}`, holder, inst, x, y, appear: at, motions: [{ t: at, name: 'drop' }] });
+            if (!silent) for (const s of PROP_MOTIONS.drop.sfx ?? []) sfx.push({ t: at + s.at, name: s.name });
+          };
+          if (w === 'drop' || w === 'hold') {
+            if (!open || open.end !== Infinity) warn(beat.line, `${who} is not holding anything, so "${w}" does nothing. Start with hold:<prop>.`);
+            else {
+              letGo(t);
+              next.set(who, t + HOLD_TIME);
+            }
+            continue;
+          }
+          const m = HOLD_RE.exec(raw);
+          const def = m ? PROPS[m[1].toLowerCase()] : undefined;
+          const slotItem = cast[who].holdSlot;
+          if (!m || !def) {
+            unknownWord(beat.line, w, 'prop', PROPS);
+            continue;
+          }
+          if (!slotItem) {
+            warn(beat.line, `${who} cannot hold things.`);
+            continue;
+          }
+          letGo(t); // a second hold: the first prop falls
+          const label = m[2]?.replace(/_/g, ' ');
+          const inst = def.make({ label, scale: HOLD_SCALE, seed: beat.line * 100 + plan.holds.length });
+          const holder = g({ y: HOLD_LIFT, visible: false, important: true }, [inst.root]);
+          slotItem.add(holder);
+          inst.start?.(t);
+          plan.holds.push({ t, end: Infinity, id: m[1].toLowerCase(), label, holder, inst });
+          next.set(who, t + HOLD_TIME);
+          if (!silent) sfx.push({ t, name: 'pop' });
         } else if (w === 'turn-around') {
           const t = next.get(who) ?? start;
           const open = plan.turns[plan.turns.length - 1];
@@ -682,6 +738,20 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
         back = Math.max(back, spin * (1 - unspin));
       }
       if (back > 0) state.back = back;
+      // Holding: arms ease up and down over HOLD_TIME; the prop pops in with the arms and leaves the chest when let go.
+      let hold = 0;
+      for (const h of plan.holds) {
+        const up = clamp((t - h.t) / HOLD_TIME);
+        const down = t >= h.end ? clamp((t - h.end) / HOLD_TIME) : 0;
+        hold = Math.max(hold, up * up * (3 - 2 * up) * (1 - down * down * (3 - 2 * down)));
+        const on = t >= h.t && t < h.end;
+        h.holder.visible = on;
+        if (on) {
+          h.holder.scale = Math.max(0.001, up * up * (3 - 2 * up));
+          h.inst.update?.(t);
+        }
+      }
+      if (hold > 0) state.hold = hold;
       const ctx: ActionCtx = { baseX: stand.x, side: stand.x < W / 2 ? 1 : -1 };
       let dx = 0;
       let dy = 0;

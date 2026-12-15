@@ -283,3 +283,5 @@ character-option | patches | In a CHARACTER line: patches:#rrggbb adds flat irre
 ability | sit-down | Character lowers onto a flat bedding block, head at half height, and stays until a move, walk or second sit-down. | example: bun@left sit-down
 ability | crowd | Up to 12 small dim bunnies behind everyone: crowd:idle, crowd:cheer, crowd:point@slot; the word crowd alone sends them away. | example: crowd:point@right, fx:confetti
 ability | turn-around | Character spins in 0.5 s to show only its back (no face; back of head, ears, clothes, tail) and stays; a second turn-around spins it back to the front. | example: bun@center turn-around
+ability | hold | Character lifts a small prop with both arms and presses it to its chest (0.4 s); it travels with the body through walk, hop and sit-down. hold:<prop> starts it (text props: hold:year-card#2012); drop (or bare hold) lowers the arms and the prop falls to the floor at its feet. | example: bun-1@left hold:note-page, bun-1 drop
+prop-word | drop | The prop falls about 150 px to where it stands, one bounce, thud (works on any prop; a held prop uses it when let go). | example: prop:jar@center drop

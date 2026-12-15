@@ -126,8 +126,10 @@ export interface CharState {
   sit: number;
   /** Back view (R-005): 0 = front, 1 = back. The body squeezes flat at 0.5 and the faces swap there, so 0 to 1 over 0.5 s is a half spin. */
   back: number;
+  /** Holding a prop against the chest (R-001): 0 = arms down, 1 = both arms hug it. The director eases it over 0.4 s. */
+  hold: number;
 }
-const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0, back: 0 };
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0, back: 0, hold: 0 };
 
 /** Where an accessory part goes. head/face = inside the head group (turns and bobs with it), chest = on the torso under the arms, neck = over the chin (in front of the head), back = behind the whole body. */
 export type DressAt = 'head' | 'face' | 'chest' | 'neck' | 'back';
@@ -150,6 +152,8 @@ export interface Character {
   root: Item;
   apply(state: Partial<CharState>, t: number): void;
   /** Put a worn thing on (accessories.ts). build gets this character's sizes; update (optional) runs after every apply with the time. Optional so a Character built by hand without it still compiles. */
+  /** A group on the chest, under the arms, that travels with the body (hop, walk, sit, squash). The director puts a held prop in it (hold:<prop>). */
+  holdSlot?: Item;
   dress?(at: DressAt, part: Item, update?: (t: number) => void): void;
   /** Sizes for accessories. */
   dims?: Dims;
@@ -330,9 +334,10 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
     for (const c of it.children) findInner(c);
   };
   for (const e of ears) findInner(e.item);
+  const holdSlot = g({ name: 'hold', y: -105 });
   const faceDress: Item[] = [];
   const chestDress: Item[] = [];
-  const body = g({ name: 'body' }, [tail, footL, footR, torso, ...(patches ? [patches] : []), belly, outfit, ...(backClothes ? [backClothes] : []), armL, armR, head]);
+  const body = g({ name: 'body' }, [tail, footL, footR, torso, ...(patches ? [patches] : []), belly, outfit, ...(backClothes ? [backClothes] : []), holdSlot, armL, armR, head]);
   const shadow = shape(organic(135, 27, s0 + 5, 0.05), { y: 8, fill: '#2f7d1c', opacity: 0.4 });
   const baseOrder = [...body.children];
   // Sitting: the parts that squash down with the trunk, and the parts that drop with the head (neck pieces).
@@ -363,6 +368,7 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
     id: spec.id,
     root,
     dims,
+    holdSlot,
     dress(at, part, update) {
       if (at === 'head' || at === 'face') {
         head.add(part);
@@ -449,6 +455,20 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
       // sitting: arms hanging at the sides get short and rest on the lap; raised arms keep their length
       armL.scaleY = 1 - 0.6 * sit * (1 - liftL);
       armR.scaleY = 1 - 0.6 * sit * (1 - liftR);
+      // Holding a prop: both arms swing in over the chest to hug it (hands at the prop's sides, arms a bit shorter).
+      const hold = clamp(s.hold);
+      if (hold > 0) {
+        armL.rotation = lerp(armL.rotation, -36, hold);
+        armR.rotation = lerp(armR.rotation, 36, hold);
+        armL.x = lerp(armL.x, -88, hold);
+        armR.x = lerp(armR.x, 88, hold);
+        armL.y = lerp(armL.y, -160 + drop, hold);
+        armR.y = lerp(armR.y, -160 + drop, hold);
+        armL.scaleY = lerp(armL.scaleY, 0.74, hold);
+        armR.scaleY = lerp(armR.scaleY, 0.74, hold);
+      }
+      holdSlot.y = -105 * kt;
+      holdSlot.visible = !isBack;
       // a raised arm must draw in FRONT of the head
       for (const it of [eyeWL, eyeWR, browL, browR, blushL, blushR, muzzle, mouth, ...whiskers, ...faceDress, belly, outfit, ...chestDress]) it.visible = !isBack;
       if (backClothes) backClothes.visible = isBack;

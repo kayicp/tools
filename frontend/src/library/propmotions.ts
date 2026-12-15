@@ -150,6 +150,12 @@ export const PROP_MOTIONS: Record<string, PropMotion> = {
     dur: 0.2,
     pose: (p) => ({ rot: Math.sin((p / 0.2) * Math.PI * 2) * 6 * (1 - clamp(p / 0.2)) }),
   },
+  drop: {
+    // Falls about 150 px to where it stands and bounces once, 0.5 s (a prop let go of at belly height).
+    dur: 0.5,
+    pose: (p) => ({ dy: -150 * (1 - ease.outBounce(clamp(p / 0.5))) }),
+    sfx: [{ at: 0.18, name: 'thud' }],
+  },
   vanish: {
     dur: 0.35,
     pose: (p) => ({ scale: Math.max(0, 1 - ease.inBack(clamp(p / 0.35))) }),
