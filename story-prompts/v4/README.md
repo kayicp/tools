@@ -34,7 +34,7 @@ The only typing you do in steps 6 to 8 is the label `BUILT LIST:` (when you have
 ## In the Studio
 1. Paste the CREATE BOX (P6 Reply 1) into the Studio's Create panel and apply it. The characters now work as words (`mouse-1`, `pig-1`).
 2. Paste each final script (P8) into scene `stage`.
-3. Yellow warnings are normal for words a builder has not built yet (the PENDING WORDS list at the end of P8 names them). Other warnings: send them to the P8 chat with message W (FOLLOWUPS.md).
+3. Yellow warnings are normal for words a builder has not built yet (the PENDING WORDS list at the end of P8 names them). Music words (`bgm:`, `jingle:`) work only after the music engine is built; if the Studio warns about them, use message S in FOLLOWUPS.md. Other warnings: send them to the P8 chat with message W (FOLLOWUPS.md).
 After step 8 the chat stays open: use FOLLOWUPS.md (W = Studio warnings, D = voice length, M = music and comments, U = a builder finished things, S = render now with stand-ins).
 
 ## Builders (BUILDERS.md)
@@ -49,7 +49,7 @@ Yellow warnings that are expected until builders finish: words of cards that are
 ## Teaching blocks
 - P1: HOW TO FIND A FRESH IDEA. P2: HOW TO DO THIS JOB WELL (stingy scoring, adding, real fixes, the gate). P3: cliffhanger kinds, how a clue works, episode shape. P4: CRAFT LESSONS 1 to 7 plus a full WORKED EXAMPLE episode. P5: CALIBRATION (what a 1, 3, 5 looks like) and 5 tests for hidden problems.
 - STUDIO.md: the Studio in 15 sections and a full running example script.
-- P6: the law of words (look up, never remember), 6 traps, how to see a gap, a small worked example with cards. P7: 16 row rules, 5 director habits, a short example. P8: how to keep a stage note row by row, 13 checks, and a worked example with 9 planted problems.
+- P6: the law of words (look up, never remember), 6 traps, how to see a gap, a small worked example with cards. P7: 17 row rules, 5 director habits, a short example. P8: how to keep a stage note row by row, 14 checks, and a worked example with 9 planted problems.
 - The worked examples use made-up worlds (Dot the mouse and Bo the pig; Waffle the badger in P1 and P5). If DeepSeek copies them into your story, say so in the chat, or delete the example block.
 
 ## Not tested (honest)
@@ -60,3 +60,4 @@ Yellow warnings that are expected until builders finish: words of cards that are
 - P5 and P8 reprint EVERY episode or script. If DeepSeek cuts off often, ask for parts of 3.
 - Whether DeepSeek writes good request cards (generic, no story) is unknown. Read the REQUEST BOOK once before you give it to a builder: it must contain no names and no plot.
 - Whether builders keep the NEW THINGS list in STUDIO.md tidy is unknown. Look at the end of STUDIO.md after a build.
+- Music (S67, Claude C): the music names in STUDIO.md section 11 are the starter names of docs/MUSIC_STYLE.md, written BEFORE the engine exists. Nobody has heard them. If the engine's names differ from the manual, the manual is wrong: tell the maintainer. The music rules (one bed per place, silence before a reveal, at most 2 jingles per episode) are my taste, not tested: listen to a real export and say what is too much or too little.

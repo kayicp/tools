@@ -18,7 +18,7 @@ Episode [N] is [X] seconds long when read aloud. The target is 46 to 52 seconds.
 M: MUSIC, STRESSED WORDS AND PINNED COMMENTS FOR ONE EPISODE
 --------------------------------------------------------------
 For episode [N] print:
-MUSIC MOOD: 3 words.
+MUSIC: for each part of the episode, the `bgm:` name from the manual (section 11), and the row of each `jingle:`. Only names from the manual. If a mood has no name, say so in one line.
 EMPHASIS WORDS: up to 6 words to stress when speaking, with row numbers.
 PINNED COMMENT OPTIONS (each 150 characters or fewer, no spoilers, no begging, at most 1 emoji): A: a question that makes people guess the cliffhanger. B: a choice question. C: a teaser for episode [N+1]. RECOMMENDED: [letter] and one reason.
 
@@ -33,4 +33,4 @@ Use the PENDING WORDS list. For every row that uses a word of a card that is now
 --------------------------------------------------------------
 S: I WANT TO RENDER NOW, BEFORE THE BUILDERS FINISH
 --------------------------------------------------------------
-For every word of NEW WORDS and EXTRA NEW WORDS that is not in the NEW THINGS list of the manual (or in a BUILT LIST) yet, replace it with its stand-in (UNTIL THEN), in every episode. Never change a caption. Check each changed row again (props, slots, time, at most 3 props on stage). Print ONLY the episodes that changed, each whole, in one code block each, then one line per changed row that also names the real word, so I can swap back later.
+For every word of NEW WORDS and EXTRA NEW WORDS that is not in the NEW THINGS list of the manual (or in a BUILT LIST) yet, replace it with its stand-in (UNTIL THEN), in every episode. Never change a caption. Check each changed row again (props, slots, time, at most 3 props on stage). Print ONLY the episodes that changed, each whole, in one code block each, then one line per changed row that also names the real word, so I can swap back later. If the Studio warns that it does not know `bgm:` or `jingle:`, delete those words from every row and list the rows.

@@ -65,4 +65,4 @@ or built from shapes (up to 6): PROP <id> = shapes:<kind>@x,y,w,h#color;<kind>@x
 Example: PROP lantern = shapes:rounded-rect@0,10,70,100#ffd23f;rounded-rect@0,-50,50,16#5a3a1a;circle@0,-70,24,24#5a3a1a
 
 --------------------------------------------------------------
-NOT IN THE CREATE BLOCK (use a REQUEST card): a new species, new faces, moves, effects, sounds, cameras, transitions, abilities (holding, carrying, turning around, crowds, riding), and any trait that no word above covers.
+NOT IN THE CREATE BLOCK (use a REQUEST card): a new species, new faces, moves, effects, sounds, music (TYPE music), cameras, transitions, abilities (holding, carrying, turning around, crowds, riding), and any trait that no word above covers.
