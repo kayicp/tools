@@ -29,6 +29,7 @@ RQ props (S55, 19; looked at in stills; file props/paperwork.ts and props/yard.t
 ## Backgrounds (`set:<id>` or `set:<id>:day|sunset|night`; the places below also take dawn morning dusk evening dark, only the moods listed)
 meadow hilltop plain-color town-street shop-interior room market cave (each has all 3 moods; cave looks the same in all). Review scene `bg-sheet`.
 Places (request book RQ): burrow-door [day dusk night], stepping-stones [day dusk night], the-board [night dawn; default night], mill-floor [night only], the-counter [day only]. A place asked for a mood it lacks warns and uses its first mood. Code: backgrounds/place-kit.ts + one file each.
+More places (round 2): mill-wall-of-doors [sunset only], flooded-tunnel [dark morning; default dark; ripple line drifts, carrots bob], the-shop [dawn only], mill-gate [dawn morning], burrow-row [evening only].
 
 ## Camera, effects, transitions
 - `cam:` push-in pull-out pan-left pan-right follow:<character> reset shake punch

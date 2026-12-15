@@ -13,6 +13,11 @@ import { STEPPING_STONES_MOODS, makeSteppingStones } from './backgrounds/steppin
 import { THE_BOARD_MOODS, makeTheBoard } from './backgrounds/the-board';
 import { MILL_FLOOR_MOODS, makeMillFloor } from './backgrounds/mill-floor';
 import { THE_COUNTER_MOODS, makeTheCounter } from './backgrounds/the-counter';
+import { MILL_WALL_OF_DOORS_MOODS, makeMillWallOfDoors } from './backgrounds/mill-wall-of-doors';
+import { FLOODED_TUNNEL_MOODS, makeFloodedTunnel } from './backgrounds/flooded-tunnel';
+import { THE_SHOP_MOODS, makeTheShop } from './backgrounds/the-shop';
+import { MILL_GATE_MOODS, makeMillGate } from './backgrounds/mill-gate';
+import { BURROW_ROW_MOODS, makeBurrowRow } from './backgrounds/burrow-row';
 import { makeCave } from './backgrounds/cave';
 import { makeHilltop } from './backgrounds/hilltop';
 import { makeMarket } from './backgrounds/market';
@@ -126,6 +131,11 @@ export const BACKGROUNDS: Record<string, BackgroundDef> = byId<BackgroundDef>([
   { id: 'the-board', moods: THE_BOARD_MOODS, make: (o) => makeTheBoard(o) },
   { id: 'mill-floor', moods: MILL_FLOOR_MOODS, make: (o) => makeMillFloor(o) },
   { id: 'the-counter', moods: THE_COUNTER_MOODS, make: (o) => makeTheCounter(o) },
+  { id: 'mill-wall-of-doors', moods: MILL_WALL_OF_DOORS_MOODS, make: (o) => makeMillWallOfDoors(o) },
+  { id: 'flooded-tunnel', moods: FLOODED_TUNNEL_MOODS, make: (o) => makeFloodedTunnel(o) },
+  { id: 'the-shop', moods: THE_SHOP_MOODS, make: (o) => makeTheShop(o) },
+  { id: 'mill-gate', moods: MILL_GATE_MOODS, make: (o) => makeMillGate(o) },
+  { id: 'burrow-row', moods: BURROW_ROW_MOODS, make: (o) => makeBurrowRow(o) },
   // ADD HERE: backgrounds
 ]);
 

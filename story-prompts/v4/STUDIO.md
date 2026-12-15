@@ -263,3 +263,8 @@ place | stepping-stones | Wide flat stream with five grey stones crossing it, re
 place | the-board | Big cork sheet nailed to a warren wall under one warm hanging lamp. Moods night, dawn. | example: set:the-board:dawn
 place | mill-floor | Long dim grey shed with two running belts, three lamps, a roster board and drifting flour dust. Night only. | example: set:mill-floor:night
 place | the-counter | Thick plank counter with a dented red tin and brush on it, a small stool behind, shelves of tins. Day only. | example: set:the-counter:day
+place | mill-wall-of-doors | Long grey mill wall covered in small blue doors, each hung on one red nail, one bare nail high up. Sunset only. | example: set:mill-wall-of-doors:sunset
+place | flooded-tunnel | Low stone arch over black-green water with floating carrots and a bright ripple line drifting sideways. Moods dark, morning. | example: set:flooded-tunnel:morning
+place | the-shop | Grey slatted roller shutter over a window, a counter lip with a red coin slot, bare plank wall. Dawn only. | example: set:the-shop:dawn
+place | mill-gate | Tall iron gate with vertical bars, a small gate hut, a chalk board, a long lane running away. Moods dawn, morning. | example: set:mill-gate:dawn
+place | burrow-row | Four low doorways in a long earthen bank, a note on a nail over each, cold stoves outside. Evening only. | example: set:burrow-row:evening
