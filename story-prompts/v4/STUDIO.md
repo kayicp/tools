@@ -258,6 +258,14 @@ prop | carrot | Orange carrot with three green tops and two ridge lines. | examp
 prop-word | ring | The prop swings and chimes like a bell, then slows to still over 2 seconds. | example: prop:shift-bell@far-right^400 ring
 prop-word | tilt | The prop tips forward as if pouring, then rights itself. | example: prop:bucket@far-left tilt
 prop-word | jab | The prop pokes forward and back once, quickly. | example: prop:brush@left^400 jab
+prop-word | drive | The prop is knocked in with two knocks, ends a little lower (use on nail). | example: prop:nail@far-right^400 drive
+prop-word | pull | The prop slides up and out in 0.4 seconds and stays out (use on nail). | example: prop:nail@far-right^400 pull
+prop-word | press | The prop drops, presses, and lifts again, 0.5 seconds (use on rubber-stamp). | example: prop:rubber-stamp@right^400 press
+prop-word | swing | The prop swings on its top hinges for half a second, then hangs still (use on blue-door). | example: prop:blue-door@far-right swing
+prop-word | slosh | The prop sloshes side to side for 0.3 seconds (use on paint-pot, bucket). | example: prop:paint-pot@far-right slosh
+prop-word | tip-over | The prop tips onto its side in 0.4 seconds and stays tipped; coins clink (use on coin-tin). | example: prop:coin-tin@left^30*0.6 tip-over
+prop-word | roll | The prop rolls over once and ends a bit to the right (use on carrot). | example: prop:carrot@center roll
+prop-word | wobble | One small wobble, like a heavy thing settling (use on purse, any prop). | example: prop:purse@far-right wobble
 place | burrow-door | Earth bank with a low arch, blue plank door with one nail, mud step, carrot crate. Moods day, dusk, night. | example: set:burrow-door:dusk
 place | stepping-stones | Wide flat stream with five grey stones crossing it, reeds on both banks, dark hedge far away. Moods day, dusk, night. | example: set:stepping-stones:dusk
 place | the-board | Big cork sheet nailed to a warren wall under one warm hanging lamp. Moods night, dawn. | example: set:the-board:dawn

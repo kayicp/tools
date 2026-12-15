@@ -84,6 +84,72 @@ export const PROP_MOTIONS: Record<string, PropMotion> = {
     },
     sfx: [{ at: 0.15, name: 'whoosh' }],
   },
+  drive: {
+    // A nail (or peg) is knocked in: shakes 0.3 s, then stays driven in (22 px lower).
+    dur: 0.3,
+    pose: (p) => {
+      const k = clamp(p / 0.3);
+      return { dy: 22 * ease.outCubic(k) + Math.sin(p * 90) * 4 * (1 - k) };
+    },
+    sfx: [{ at: 0.05, name: 'knock' }, { at: 0.2, name: 'knock' }],
+  },
+  pull: {
+    // Slides out 0.4 s and stays out (70 px higher).
+    dur: 0.4,
+    pose: (p) => ({ dy: -70 * ease.inOutCubic(clamp(p / 0.4)) }),
+    sfx: [{ at: 0, name: 'creak' }],
+  },
+  press: {
+    // A stamp: drops 0.2 s, presses 0.1 s, lifts 0.2 s.
+    dur: 0.5,
+    pose: (p) => {
+      const down = p < 0.2 ? ease.inCubic(p / 0.2) : p < 0.3 ? 1 : 1 - ease.outCubic(clamp((p - 0.3) / 0.2));
+      return { dy: 60 * down, scale: 1 - 0.04 * (p >= 0.2 && p < 0.3 ? 1 : 0) };
+    },
+    sfx: [{ at: 0.2, name: 'smack' }],
+  },
+  swing: {
+    // A hung door swings on its top hinges for 0.5 s, then hangs still. Pivot is about 70 px above the center.
+    dur: 0.5,
+    pose: (p) => {
+      const r = 22 * Math.sin(p * 14) * (1 - clamp(p / 0.5));
+      const a = (r * Math.PI) / 180;
+      return { rot: r, dx: -70 * Math.sin(a), dy: 70 * (Math.cos(a) - 1) };
+    },
+    sfx: [{ at: 0, name: 'creak' }],
+  },
+  slosh: {
+    // Liquid sloshes side to side for 0.3 s.
+    dur: 0.3,
+    pose: (p) => {
+      const e = env(p, 0.3, 0.06);
+      return { dx: Math.sin(p * 42) * 14 * e, rot: Math.sin(p * 42 + 1) * 7 * e };
+    },
+    sfx: [{ at: 0.05, name: 'splash' }],
+  },
+  'tip-over': {
+    // Tips over in 0.4 s, empties, and stays on its side.
+    dur: 0.4,
+    pose: (p) => {
+      const k = ease.inOutCubic(clamp(p / 0.4));
+      return { rot: 100 * k, dx: 20 * k, dy: 14 * k };
+    },
+    sfx: [{ at: 0.3, name: 'coin' }],
+  },
+  roll: {
+    // Rolls over once in 0.8 s and stays 110 px to the right.
+    dur: 0.8,
+    pose: (p) => {
+      const k = ease.inOutCubic(clamp(p / 0.8));
+      return { rot: 360 * k, dx: 110 * k };
+    },
+    sfx: [{ at: 0, name: 'swoosh' }],
+  },
+  wobble: {
+    // One small wobble, 0.2 s (a heavy thing settling).
+    dur: 0.2,
+    pose: (p) => ({ rot: Math.sin((p / 0.2) * Math.PI * 2) * 6 * (1 - clamp(p / 0.2)) }),
+  },
   vanish: {
     dur: 0.35,
     pose: (p) => ({ scale: Math.max(0, 1 - ease.inBack(clamp(p / 0.35))) }),
