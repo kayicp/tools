@@ -28,6 +28,7 @@
 import { AIR_Y, AMBIENCE_NAMES, ENV_FPS, GROUND_Y, SFX_NAMES, SLOT_X, W, clamp, g, loudnessEnvelope, type AmbCue, type Beat, type Component, type Item, type SfxCue, type VoiceClip } from '../engine';
 import { ACTIONS, ACTION_NAMES, type ActionCtx, type Pose } from './actions';
 import { EXPRESSIONS, type CharState, type Character, type Expr } from './characters/critter';
+import { makeCrowd, CROWD_MAX, type Crowd, type CrowdCue } from './crowd';
 import { PROP_MOTIONS, PROP_MOTION_NAMES } from './propmotions';
 import { GAITS, GAIT_NAMES, footfalls, planWalk, standAt, type GaitName, type Walk } from './walking';
 import type { PropInstance } from './props';
@@ -50,6 +51,7 @@ const SET_RE = /^set:([a-z0-9-]+)(?::([a-z]+))?$/;
 const CAM_RE = /^cam:([a-z0-9-]+)(?::([a-z0-9-]+))?$/;
 const TRANS_RE = /^trans:([a-z0-9-]+)$/;
 const OFFSET_RE = /^\+(\d+(?:\.\d+)?)$/;
+const CROWD_RE = /^crowd(?::([a-z0-9]+))?(?:@([a-z-]+))?$/;
 const WALK_RE = /^(walk|run|sneak):([a-z-]+)$/;
 /** Seconds to sit down and to stand up (R-004). */
 const SIT_TIME = 0.5;
@@ -151,6 +153,8 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
   let fxRuns: FxRun[] = [];
   let transRuns: TransRun[] = [];
   let camCues: CamCue[] = [];
+  let crowd: Crowd | null = null; // built the first time a script says `crowd:` (old scripts never pay for it)
+  let crowdCues: CrowdCue[] = [];
   const reset = (): void => {
     plans = {};
     for (const id of ids) plans[id] = emptyPlan();
@@ -161,6 +165,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     fxRuns = [];
     transRuns = [];
     camCues = [];
+    crowdCues = [];
     bgs = defaultBg ? [defaultBg] : [];
     // Item has no remove(): empty the layers directly.
     for (const l of Object.values(layers)) l.children.length = 0;
@@ -175,6 +180,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Moves (several run one after another): ${ACTION_NAMES.join(' ')}`,
     `Walking: ${GAIT_NAMES.map((n) => `${n}:<slot>`).join(' ')} (slots: ${names(SLOT_X)}). The character walks there at ${GAIT_NAMES.map((n) => `${n} ${GAITS[n].speed} px/s`).join(', ')} and STAYS there; the next move starts when it arrives. Example: cat walk:right wave. It walks THROUGH others (it does not go around them), so pick a free slot.`,
     `Sitting: sit-down lowers the character onto a block of bedding (0.5 s) and it stays there. A second sit-down, any move or a walk stands it up first (0.5 s), then the move starts. Faces, talk, props and effects do not stand it up. Example: bun@left sit-down talk`,
+    `Crowd: crowd:idle (or crowd:6 for six) brings up to ${CROWD_MAX} small dim bunnies in two rows behind everyone; crowd:cheer makes them all bounce once with arms up; crowd:point@<slot> aims every arm at that place and keeps them aiming; the word crowd alone sends them away (0.5 s). Example: crowd:point@right, fx:confetti`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
     `Ambience (a bed under the video until the next one): ambience:<name> or ambience:<name>:60 for 60% loudness, ambience:off to stop. Beds: ${AMBIENCE_NAMES.join(' ')}`,
@@ -261,6 +267,24 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
         // ---- a character
         if (ids.includes(w)) {
           ctx = { kind: 'char', key: w };
+          continue;
+        }
+
+        // ---- the crowd
+        if (w === 'crowd' || w.startsWith('crowd:') || w.startsWith('crowd@')) {
+          const m = CROWD_RE.exec(w);
+          const sub = m?.[1];
+          const slotWord = m?.[2];
+          const cuet = tOf();
+          if (!m) warn(beat.line, `"${w}" is not a crowd word. Use crowd:idle, crowd:6, crowd:cheer, crowd:point@right, or just crowd to send them away.`);
+          else if (sub === undefined) crowdCues.push({ t: cuet, kind: 'clear' });
+          else if (sub === 'idle') crowdCues.push({ t: cuet, kind: 'idle' });
+          else if (sub === 'cheer') crowdCues.push({ t: cuet, kind: 'cheer' });
+          else if (sub === 'point') {
+            if (slotWord && !Object.hasOwn(SLOT_X, slotWord)) warn(beat.line, `"${slotWord}" is not a slot. Slots: ${names(SLOT_X)}. The crowd points at center.`);
+            crowdCues.push({ t: cuet, kind: 'point', x: SLOT_X[(slotWord && Object.hasOwn(SLOT_X, slotWord) ? slotWord : 'center') as keyof typeof SLOT_X] });
+          } else if (/^\d+$/.test(sub) && Number(sub) >= 1 && Number(sub) <= CROWD_MAX) crowdCues.push({ t: cuet, kind: 'idle', n: Number(sub) });
+          else warn(beat.line, `"${w}": the crowd knows idle, a number 1 to ${CROWD_MAX}, cheer, point@<slot>, or nothing (send them away).`);
           continue;
         }
 
@@ -482,6 +506,14 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     for (const r of propRuns) r.motions.sort((a, b) => a.t - b.t);
     sets.sort((a, b) => a.t - b.t);
     camCues.sort((a, b) => a.t - b.t);
+    crowdCues.sort((a, b) => a.t - b.t);
+    if (crowdCues.length > 0) {
+      crowd ??= makeCrowd();
+      layers.back.add(crowd.root); // after the backgrounds, so it draws over them and behind the characters
+      const kids = layers.back.children;
+      kids.splice(kids.indexOf(crowd.root), 1);
+      kids.push(crowd.root);
+    }
     sfx.sort((a, b) => a.t - b.t);
     ambience.sort((a, b) => a.t - b.t);
     return warnings;
@@ -499,6 +531,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
   };
 
   function applyStage(t: number): void {
+    if (crowd && crowdCues.length > 0) crowd.update(t, crowdCues);
     // Background: the newest set: that has started. Only that one is visible and updated.
     let active: Component | null = defaultBg;
     for (const s of sets) {

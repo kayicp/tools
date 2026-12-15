@@ -16,7 +16,8 @@ neutral happy laughing sad shocked angry smug scared thinking. `talk` = mouth mo
 hop jump wave nod shake-head shrug cheer panic spin fall-over enter-bounce enter-slide-left enter-slide-right exit-slide-left exit-slide-right
 `walk:<slot>` `run:<slot>` `sneak:<slot>`: the character walks to the slot (front view), stays there, next move starts on arrival. It walks THROUGH others. Example `cat walk:right wave`.
 `sit-down` (R-004, S61): the character lowers in 0.5 s onto a flat bedding block (#D9C9A8), head at about half height, feet forward, and STAYS. A second `sit-down`, any move or a walk stands it up first (0.5 s). Faces and talk work while sitting. Example `bun@left sit-down`. Rig: `CharState.sit` 0..1 in critter.ts; plan in director.ts (`Plan.sits`).
-NOT built: hold/give/toss/drop/show/point (T3), turn/peek/back view (T10), crowd (T11), `@word` timing (T16).
+`crowd:idle` (or `crowd:6` for six, max 12) (R-003, S62): small dim bunnies (grey, tan, brown) in two loose rows behind the characters; sway and ear twitch. `crowd:cheer` = all bounce once with arms up (0.8 s). `crowd:point@right` = every arm aims at that slot and stays aimed. `crowd` alone = they vanish in 0.5 s. Not characters: about 22 shapes each, built only when a script says `crowd`. Code: src/library/crowd.ts + director.ts. Example `crowd:point@right, fx:confetti`.
+NOT built: hold/give/toss/drop/show/point (T3), turn/peek/back view (T10), `@word` timing (T16).
 
 ## Positions
 `far-left` 240, `left` 320, `center` 490, `right` 660, `far-right` 740. No `-air` slots: lift with `^<pixels>` (`prop:balloon@center^300`). Characters closer than 200 px overlap and warn: two = `@left`+`@right`; three = `@far-left` `@center` `@far-right`.

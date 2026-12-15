@@ -281,3 +281,4 @@ attire | shawl | Thick folded cloth band across the shoulders with a short fring
 attire | flat-cap | Soft round flat-topped cap with a short stiff brim, sits low over the brow; any color name or #rrggbb. | example: rat+flat-cap:#4A4237@right
 character-option | patches | In a CHARACTER line: patches:#rrggbb adds flat irregular blobs of that color on arms, shoulder, flank and foot, never the face. | example: CHARACTER bun-3 = bun body:#F4EEDC patches:#8A5A2B
 ability | sit-down | Character lowers onto a flat bedding block, head at half height, and stays until a move, walk or second sit-down. | example: bun@left sit-down
+ability | crowd | Up to 12 small dim bunnies behind everyone: crowd:idle, crowd:cheer, crowd:point@slot; the word crowd alone sends them away. | example: crowd:point@right, fx:confetti
