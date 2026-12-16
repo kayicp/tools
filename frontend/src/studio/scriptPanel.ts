@@ -1,4 +1,4 @@
-/** The script editor: one row per line = caption text + optional voice clip + optional start time. */
+/** The script editor. The big text box IS the editor: one line = [time] caption // direction. Under it, one small row per line for timing and voice. */
 import { decodeAudio, parseCaptions, parseTypedLine, type Channels, type ScriptLine, type VoiceClip } from '../engine';
 import { storeDelete, storeGet, storeSet } from './store';
 
@@ -67,6 +67,8 @@ const pickFiles = (accept: string, multiple: boolean, onFiles: (files: File[]) =
 
 export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): ScriptPanel {
   let rows: Row[] = [newRow()];
+  /** Rows that a text edit cut off the end (kept so their voice clips come back if the lines come back). By row number. */
+  const spare = new Map<number, Row>();
   let length: number | null = null;
   let starts: (number | null)[] = [];
   let timer = 0;
@@ -77,7 +79,6 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     const data: Saved = { length, rows: rows.map((r) => ({ id: r.id, text: r.text, at: r.at, dir: r.dir, clipName: r.clip?.name ?? null })) };
     storeSet('script', data).catch(fail('Could not save the script'));
   };
-  /** Save and rebuild shortly after the last keystroke. */
   const changed = (): void => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -95,16 +96,6 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     hooks.changed();
   };
 
-  const list = el('div', { id: 'rows' });
-  const lengthInput = el('input', { type: 'number', min: '1', step: '0.5', placeholder: 'auto', id: 'length' });
-  lengthInput.oninput = () => {
-    const v = Number(lengthInput.value);
-    length = v >= 1 ? v : null;
-    changed();
-  };
-
-  const focusRow = (i: number): void => list.querySelectorAll<HTMLInputElement>('.text')[i]?.focus();
-
   const setClip = async (row: Row, file: File): Promise<void> => {
     const channels = await decodeAudio(file);
     row.clip = { name: file.name, channels };
@@ -115,81 +106,53 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     storeDelete(`clip:${row.id}`).catch(fail('Could not remove the clip'));
   };
 
-  /** Clips fill lines without voice, in file-name order (1, 2, 10). Extra clips add lines. */
-  const addClips = async (files: File[]): Promise<void> => {
-    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    let i = 0;
-    for (const file of files) {
-      while (i < rows.length && rows[i].clip) i++;
-      const row = rows[i] ?? newRow();
-      try {
-        await setClip(row, file);
-      } catch (e) {
-        fail(`Could not read ${file.name}`)(e);
-        continue;
+  const list = el('div', { id: 'rows' });
+  const lengthInput = el('input', { type: 'number', min: '1', step: '0.5', placeholder: 'auto', id: 'length' });
+  lengthInput.oninput = () => {
+    const v = Number(lengthInput.value);
+    length = v >= 1 ? v : null;
+    changed();
+  };
+
+  const scriptText = el('textarea', {
+    id: 'scripttext',
+    rows: 16,
+    spellcheck: false,
+    placeholder: 'Paste the whole script here.\nOne line per row:  caption // direction\nOptional start time first:  [3.5] caption // direction',
+  });
+  const syncText = (): void => {
+    if (document.activeElement !== scriptText) scriptText.value = rows.map(lineToText).join('\n');
+  };
+
+  /** The text box -> rows. A line keeps its voice clip by line NUMBER. Cut-off clips wait in `spare`. */
+  const readText = (): void => {
+    const parsed = parseBlock(scriptText.value);
+    const next = parsed.map((p, i) => {
+      const old = rows[i] ?? spare.get(i);
+      spare.delete(i);
+      const row = newRow(p.text, p.at, p.dir);
+      if (old) {
+        row.id = old.id;
+        row.clip = old.clip;
       }
-      if (i >= rows.length) rows.push(row);
-    }
-    render();
+      return row;
+    });
+    rows.slice(next.length).forEach((r, k) => {
+      if (r.clip) spare.set(next.length + k, r);
+    });
+    rows = next.length ? next : [newRow()];
+    renderList();
     changed();
   };
-
-  /** Replace an empty row, or insert after it, with several lines. */
-  const insertLines = (i: number, parsed: { at: number | null; text: string; dir: string }[]): void => {
-    const empty = rows[i] && !rows[i].text && !rows[i].dir && !rows[i].clip && rows[i].at === null;
-    const fresh = parsed.map((p) => newRow(p.text, p.at, p.dir));
-    rows.splice(empty ? i : i + 1, empty ? 1 : 0, ...fresh);
-    render();
-    changed();
-  };
-
-  const importFile = async (file: File): Promise<void> => {
-    const source = await file.text();
-    const parsed = /\.(srt|json)$/i.test(file.name)
-      ? parseCaptions(file.name, source, 0).cues.map((c) => ({ at: c.start, text: c.text, dir: '' }))
-      : source.split(/\r?\n/).filter((l) => l.trim()).map(parseTypedLine);
-    insertLines(rows.length - 1, parsed);
-  };
+  scriptText.oninput = readText;
+  scriptText.onblur = syncText;
 
   const rowView = (row: Row, i: number): HTMLElement => {
-    const time = el('input', { type: 'number', min: '0', step: '0.1', className: 'at', title: 'Start time (seconds). Empty = automatic', value: row.at === null ? '' : String(row.at) });
+    const time = el('input', { type: 'number', min: '0', step: '0.1', className: 'at', title: 'Start time (seconds). Empty = automatic (grey number)', value: row.at === null ? '' : String(row.at) });
     time.oninput = () => {
       row.at = time.value === '' ? null : Math.max(0, Number(time.value));
       changed();
     };
-    const text = el('input', { type: 'text', className: 'text', placeholder: 'Caption text', value: row.text });
-    text.oninput = () => {
-      row.text = text.value;
-      changed();
-    };
-    const dir = el('textarea', {
-      rows: 1,
-      className: 'dir',
-      placeholder: 'Direction: bun happy talk hop',
-      title: 'Who does what on this line. See "Direction words" below the script.',
-      value: row.dir,
-    });
-    const grow = (): void => {
-      dir.style.height = 'auto';
-      dir.style.height = `${dir.scrollHeight}px`;
-    };
-    dir.oninput = () => {
-      row.dir = dir.value.replace(/\s*\n\s*/g, ' ');
-      grow();
-      changed();
-    };
-    dir.onkeydown = (e) => {
-      if (e.key === 'Enter') e.preventDefault(); // a direction is one line; paste handles many lines
-    };
-    queueMicrotask(grow);
-    text.onkeydown = (e) => {
-      if (e.key !== 'Enter' || e.isComposing) return;
-      rows.splice(i + 1, 0, newRow());
-      render();
-      focusRow(i + 1);
-      changed();
-    };
-
     const voice = el('button', {
       className: 'small',
       textContent: row.clip ? `${row.clip.name} (${seconds(row.clip.channels).toFixed(1)}s)` : '+ voice',
@@ -199,7 +162,7 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
           if (!f) return;
           setClip(row, f)
             .then(() => {
-              render();
+              renderList();
               changed();
             })
             .catch(fail(`Could not read ${f.name}`));
@@ -213,7 +176,7 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
           textContent: 'no voice',
           onclick: () => {
             dropClip(row);
-            render();
+            renderList();
             changed();
           },
         }),
@@ -231,19 +194,11 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
           changed();
         },
       }),
-      el('button', {
-        className: 'small',
-        textContent: 'delete',
-        onclick: () => {
-          dropClip(row);
-          rows.splice(i, 1);
-          if (rows.length === 0) rows.push(newRow());
-          render();
-          changed();
-        },
-      }),
     );
-    return el('div', { className: 'line' }, [el('div', { className: 'main' }, [time, text]), dir, tools]);
+    return el('div', { className: 'line' }, [
+      el('div', { className: 'main' }, [el('span', { className: 'num', textContent: String(i + 1) }), time, el('span', { className: 'cap', textContent: row.text || '(empty)', title: row.text })]),
+      tools,
+    ]);
   };
 
   const showStarts = (next: (number | null)[]): void => {
@@ -254,12 +209,59 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
     });
   };
 
-  function render(): void {
+  function renderList(): void {
     list.replaceChildren(...rows.map(rowView));
-    lengthInput.value = length === null ? '' : String(length);
     showStarts(starts);
+  }
+  function render(): void {
+    renderList();
+    lengthInput.value = length === null ? '' : String(length);
     syncText();
   }
+
+  /** Clips fill lines without voice, in file-name order (1, 2, 10). */
+  const addClips = async (files: File[]): Promise<void> => {
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    let i = 0;
+    let left = 0;
+    for (const file of files) {
+      while (i < rows.length && rows[i].clip) i++;
+      const row = rows[i];
+      if (!row) {
+        left++;
+        continue;
+      }
+      try {
+        await setClip(row, file);
+      } catch (e) {
+        fail(`Could not read ${file.name}`)(e);
+      }
+    }
+    if (left) hooks.error(`${left} voice clip(s) had no line to go with. Add the lines to the script first.`);
+    renderList();
+    changed();
+  };
+
+  const importFile = async (file: File): Promise<void> => {
+    const source = await file.text();
+    const parsed = /\.(srt|json)$/i.test(file.name)
+      ? parseCaptions(file.name, source, 0).cues.map((c) => ({ at: c.start, text: c.text, dir: '' }))
+      : parseBlock(source);
+    scriptText.value = [scriptText.value.trim(), ...parsed.map(lineToText)].filter(Boolean).join('\n');
+    readText();
+  };
+
+  /** Paste on the empty page (not inside any box): the lines go to the end of the script. */
+  document.addEventListener('paste', (e) => {
+    const t = e.target as HTMLElement;
+    if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
+    const pasted = e.clipboardData?.getData('text') ?? '';
+    if (!pasted.trim()) return;
+    e.preventDefault();
+    scriptText.value = [scriptText.value.trim(), pasted.trim()].filter(Boolean).join('\n');
+    readText();
+    syncText();
+  });
 
   const helpText = el('pre', { className: 'hint', textContent: '' });
   /** One click puts the label line and the whole list on the clipboard, to paste into an outside chat (the story prompts read the label). */
@@ -281,53 +283,11 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
   };
   const helpBox = el('details', {}, [el('summary', { textContent: 'Direction words' }), helpCopy, helpText]);
 
-  /** Paste many lines anywhere in the script area (caption, direction or time box) or on the empty page: they become rows. */
-  const onPaste = (e: ClipboardEvent): void => {
-    const target = e.target as HTMLElement;
-    const inPanel = host.contains(target);
-    const plainPage = !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement);
-    if (target.id === 'scripttext' || (!inPanel && !plainPage)) return;
-    const parsed = parseBlock(e.clipboardData?.getData('text') ?? '');
-    if (parsed.length < 2) return;
-    e.preventDefault();
-    const rowEl = target.closest?.('.line');
-    const at = rowEl ? [...list.children].indexOf(rowEl) : rows.length - 1;
-    insertLines(at < 0 ? rows.length - 1 : at, parsed);
-  };
-  document.addEventListener('paste', onPaste);
-
-  const scriptText = el('textarea', { id: 'scripttext', rows: 8, spellcheck: false, placeholder: 'Paste the whole script here, then press "Replace script". One line per row: [time] caption // direction' });
-  const syncText = (): void => {
-    if (document.activeElement !== scriptText) scriptText.value = rows.map(lineToText).join('\n');
-  };
-  const textBox = el('details', {}, [
-    el('summary', { textContent: 'Script as text (paste a whole script / copy it out)' }),
+  host.append(
+    el('h2', { textContent: 'Script' }),
+    el('p', { className: 'hint', textContent: 'Paste the script below (one line = caption // what happens). Rows under it are for start time and voice.' }),
     scriptText,
     el('div', { className: 'tools' }, [
-      el('button', {
-        className: 'small',
-        textContent: 'Replace script',
-        title: 'Rows are rebuilt from this text. Voice clips stay with the same row NUMBER.',
-        onclick: () => {
-          const parsed = parseBlock(scriptText.value);
-          if (parsed.length === 0) return;
-          const next = parsed.map((p, i) => {
-            const old = rows[i];
-            const row = newRow(p.text, p.at, p.dir);
-            if (old) {
-              row.id = old.id;
-              row.clip = old.clip;
-            }
-            return row;
-          });
-          rows.slice(next.length).forEach(dropClip);
-          rows = next;
-          render();
-          scriptText.blur();
-          syncText();
-          changed();
-        },
-      }),
       el('button', {
         className: 'small',
         textContent: 'Copy script',
@@ -335,26 +295,9 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
           navigator.clipboard.writeText(rows.map(lineToText).join('\n')).catch(fail('Could not copy'));
         },
       }),
-    ]),
-  ]);
-
-  host.append(
-    el('h2', { textContent: 'Script' }),
-    el('p', { className: 'hint', textContent: 'One row per line. Enter = new row. Paste many lines at once anywhere here (or on the empty page). Left box = start time; leave empty for automatic (grey number).' }),
-    list,
-    textBox,
-    el('div', { className: 'tools' }, [
+      el('button', { className: 'small', textContent: 'Add voice clips', title: 'Pick many clips: they fill the lines in file-name order', onclick: () => pickFiles('audio/*', true, (f) => void addClips(f)) }),
       el('button', {
-        textContent: 'Add line',
-        onclick: () => {
-          rows.push(newRow());
-          render();
-          focusRow(rows.length - 1);
-          changed();
-        },
-      }),
-      el('button', { textContent: 'Add voice clips', onclick: () => pickFiles('audio/*', true, (f) => void addClips(f)) }),
-      el('button', {
+        className: 'small',
         textContent: 'Import text/srt',
         onclick: () =>
           pickFiles('.txt,.srt,.json', false, ([f]) => {
@@ -362,10 +305,13 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
           }),
       }),
       el('button', {
+        className: 'small',
         textContent: 'Clear all',
         onclick: () => {
           if (!confirm('Delete every line and voice clip?')) return;
           rows.forEach(dropClip);
+          spare.forEach(dropClip);
+          spare.clear();
           rows = [newRow()];
           length = null;
           render();
@@ -373,6 +319,7 @@ export function createScriptPanel(host: HTMLElement, hooks: ScriptHooks): Script
         },
       }),
     ]),
+    list,
     el('label', { textContent: 'Video length in seconds (empty = automatic)' }, [lengthInput]),
     helpBox,
   );

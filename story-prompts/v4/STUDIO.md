@@ -136,7 +136,8 @@ PROP RULES:
 - Never have two of the same prop on stage: the first copy can no longer be removed.
 - A prop is drawn IN FRONT of characters. A floor prop at a character's place or next to it covers them.
   Character at left -> floor prop at right or far-right. Character at right -> prop at left or far-left.
-  Character at center -> prop at far-left or far-right. Or lift it above the heads with ^400.
+  Character at center -> prop at far-left or far-right. NEVER lift an ordinary thing into the air just to avoid a character: use the free place or the other side.
+- ORDINARY THINGS STAND ON THE FLOOR (no ^, or ^0): crate, bucket, jar, book, chest, table, pot, sign, key, hammer, nail, pen. When a character holds one: ^30*0.6 at that character's place. A crate or a bucket floating in the air is WRONG. Only things that fly, float, hang or fall (balloon, bird, lamp, magic item, a falling object), or a THOUGHT, MEMORY or WISH above a head, get ^200 or more.
 - Heights: ^0 floor, ^200 head height (a prop here covers the face of a character at the same place), ^400 above the head. Never more than ^450, or the prop touches TikTok's top bar. A bigger prop reaches it sooner: with *1.2 never more than ^400, with *1.5 never more than ^350. Never a negative number.
 - Number boards and signs are wide: at most two, one at left and one at right.
 
@@ -264,12 +265,12 @@ Something on the other side knocked three times. // mouse-1 shocked, prop:door s
 
 ## NEW THINGS (builders add here; these words exist too)
 (Builders: add ONE line per new thing, exactly in this form, and delete the line "(nothing yet)": `TYPE | word to write | what the viewer sees or hears, max 20 words | example: one direction using it`)
-prop | note-page | Cream folded paper page, six ruled lines, a thick red bar, a nail hole; sways gently. | example: prop:note-page@right^400 float
-prop | red-total | A thick brush-painted red number that paints itself left to right, then drips. #TEXT, up to 3 characters. | example: prop:red-total@right^400#2
+prop | note-page | Cream folded paper page, six ruled lines, a thick red bar, a nail hole; sways gently. | example: prop:note-page@far-right float
+prop | red-total | A thick brush-painted red number that paints itself left to right, then drips. #TEXT, up to 3 characters. | example: prop:red-total@far-right#2
 prop | paint-pot | Dented tin pot full of red paint with smears down the side; a drip runs every 2 seconds. | example: prop:paint-pot@far-right float
-prop | brush | Wooden brush hovering tip down, its fat pointed tip loaded with red. | example: prop:brush@far-left^400 spin
-prop | nail | One iron nail with a flat round head and a slightly bent point. | example: prop:nail@far-right^400
-prop | hammer | Small iron hammer held end up; it swings down twice after it appears. | example: prop:hammer@left^400 bounce
+prop | brush | Wooden brush hovering tip down, its fat pointed tip loaded with red. | example: prop:brush@far-left spin
+prop | nail | One iron nail with a flat round head and a slightly bent point. | example: prop:nail@far-right
+prop | hammer | Small iron hammer held end up; it swings down twice after it appears. | example: prop:hammer@left bounce
 prop | year-card | Small cream card with a heavy four-digit number (#TEXT); holds 2 seconds, then fades out. | example: prop:year-card@far-left^400#2012
 prop | blue-door | Small blue plank door with iron hinges, a brass hook and three chalk marks. | example: prop:blue-door@far-right
 prop | rubber-stamp | Wooden stamp with a red inked face and one short word (#TEXT, default PAID). | example: prop:rubber-stamp@right^400

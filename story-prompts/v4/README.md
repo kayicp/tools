@@ -33,7 +33,7 @@ The only typing you do in steps 6 to 8 is the label `BUILT LIST:` (when you have
 
 ## In the Studio
 1. Paste the CREATE BOX (P6 Reply 1) into the Studio's Create panel and apply it. The characters now work as words (`mouse-1`, `pig-1`).
-2. Paste each final script (P8) into scene `stage`.
+2. For each episode: type a Video name (it names the files), then paste the final script (P8) into the big Script box. P8's last reply ends with a STUDIO COPY-PASTE LIST that has the CREATE BOX and these steps.
 3. Yellow warnings are normal for words a builder has not built yet (the PENDING WORDS list at the end of P8 names them). Music words (`bgm:`, `jingle:`) work only after the music engine is built; if the Studio warns about them, use message S in FOLLOWUPS.md. Other warnings: send them to the P8 chat with message W (FOLLOWUPS.md).
 After step 8 the chat stays open: use FOLLOWUPS.md (W = Studio warnings, D = voice length, M = music and comments, U = a builder finished things, S = render now with stand-ins).
 

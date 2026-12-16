@@ -39,3 +39,6 @@ hr { width: 100%; border: 0; border-top: 1px solid #4a3a2c; }
 #createtext, #scripttext { width: 100%; font: inherit; font-size: 13px; padding: 6px; border-radius: 6px; border: 1px solid #4a3a2c; background: #15110d; color: var(--fg); resize: vertical; }
 .line textarea.dir { width: 100%; resize: none; overflow: hidden; padding: 6px; border-radius: 6px; border: 1px solid #6b5a2e; background: #15110d; color: #ffe9a8; font: inherit; font-size: 13px; line-height: 1.3; }
 #panel input[type="text"] { width: 100%; }
+#scripttext { min-height: 260px; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.4; white-space: pre-wrap; }
+.line .num { opacity: 0.5; font-size: 12px; min-width: 18px; text-align: right; }
+.line .cap { flex: 1; min-width: 0; font-size: 13px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
