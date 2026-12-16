@@ -29,7 +29,7 @@ The Studio remembers things from row to row:
 - An enter move keeps the character HIDDEN until the move starts, even if an earlier row already named it. So use an enter move only in the row that first names the character, or after an exit move. Never on a character who is already standing there. Without an enter move, the character is simply there from its first row.
 - A CAMERA zoom or pan stays until `cam:reset`.
 - An AMBIENCE sound stays until `ambience:off`.
-- A MUSIC BED (`bgm:`) stays until `bgm:off`. A new `bgm:` replaces it. A JINGLE (`jingle:`) does not stay: it plays once.
+- MUSIC NEVER STOPS. A MUSIC BED (`bgm:`) stays until a later `bgm:` replaces it (there is no `bgm:off`). A JINGLE (`jingle:`) does not stay: it plays once.
 - A character keeps its place. Say the place (@left) only the FIRST time.
 - An EFFECT does NOT stay: it plays once and disappears.
 These do not carry from one script to another: each episode starts empty.
@@ -173,16 +173,17 @@ SOUNDS: sfx:<name>
 AMBIENCE (keeps playing; a new one replaces the old one): ambience:rain ambience:wind ambience:crickets ambience:birds | quieter: ambience:wind:50 | stop: ambience:off
 MUSIC (the Studio makes it by itself. It sits under the voice and goes down by itself while someone speaks.)
 Two kinds:
-- `bgm:<name>` = a music BED. It loops. It starts in this row and STAYS until `bgm:off`. A new `bgm:` in a later row replaces it (it fades from one to the other), so there are never two beds at once. `bgm:<name>:60` = 60 percent loud. No number = the normal level. Write numbers from 20 to 100 only. `bgm:off` = stop.
+- `bgm:<name>` = a music BED. It loops. It STAYS until a later `bgm:` replaces it (it fades from one to the other), so there are never two beds at once. MUSIC NEVER STOPS: there is no `bgm:off`, and with no `bgm:` word the Studio plays `cozy`. `bgm:<name>:60` = 60 percent loud. No number = the normal level. Write numbers from 20 to 100 only.
 - `jingle:<name>` = a short sound of 1 to 4 seconds. It plays ONCE and does not stay. The bed goes down under it by itself.
 Names (LOOK UP, never remember; any other name does not exist):
    beds: cozy (warm, safe, home) | curious (light, wondering, looking around) | hopeful (warm, going up) | bright (happy, quick) | sneaky (soft, tiptoe) | tense (waiting, danger is near) | sad (slow, low) | dread (almost no tune, one held low note: something is wrong)
    jingles: win (a good thing happens) | fail (a plan goes wrong) | reveal (a secret shows) | twist (the story turns) | question (a puzzle appears) | sneak (someone creeps) | sad (a loss) | cozy (a warm ending)
+PICK TABLE for beds (what is the scene about? take the FIRST line that fits): safe, home, kind, quiet -> cozy | looking around, finding something, asking -> curious | a plan, a hope, things get better -> hopeful | party, win, fun, fast -> bright | sneaking, a secret, a trick -> sneaky | waiting, a threat is near -> tense | a loss, goodbye, alone -> sad | something is wrong, scary -> dread | nothing fits -> cozy
    A name works only in its own list. `cozy` and `sad` are in both: `bgm:sad` is a bed, `jingle:sad` is a short sound. `bgm:win` and `jingle:dread` do not exist.
 HOW TO USE MUSIC:
-- Each episode starts with NO music. Music does not carry from one script to another. At the end the music stops with the video: you do not need `bgm:off` there.
-- One bed for each place or mood. Start it in the row that has `set:`. Change it in the row where the mood really changes, and not more than once in 3 rows. A quiet scene can have no bed at all.
-- SILENCE IS A TOOL. `bgm:off` in the row BEFORE a reveal or a scare makes the moment bigger.
+- Music never stops, so every episode has a bed from its first row: write ONE `bgm:` in row 1. Music does not carry from one script to another.
+- Pick the bed with the PICK TABLE. One bed for each place or mood. Change it in the row where the mood really changes, and not more than once in 3 rows. A calm scene still gets a bed: `cozy`, or `bgm:cozy:30` for very quiet.
+- For a big moment, change to `dread` or `tense` in the row BEFORE it, then play a `jingle:` on the moment itself.
 - A jingle only on a real turn: a reveal, a win, a fail, a twist, the last row. At most 2 per episode. Never in two rows in a row. Never in the same row as an `sfx:`. No turn = no jingle.
 - A jingle plays UNDER the voice of its row. Put it on a row where the picture does the work.
 - A `+seconds` before a music word delays it, like a sound (`+2 jingle:reveal` lands 2 seconds into the row). Without it, music starts with the row. The same bed again does not restart it: it only changes the loudness. `jingle:<name>:60` is a quieter jingle.
@@ -192,11 +193,11 @@ Example rows (only the music is the point):
 Dot found a letter that was not there yesterday. // set:room, bgm:cozy, mouse-1@left shocked enter-bounce, prop:letter@right pop, sfx:ding
 Dot knew every single thing in her house. // mouse-1 smug nod
 This one was new, and it had her name on it. // bgm:curious, mouse-1 thinking, prop:question-mark@left^400 pop
-Her paws shook as she picked it up. // bgm:off, prop:question-mark vanish, mouse-1 scared, sfx:heartbeat
+Her paws shook as she picked it up. // bgm:dread, prop:question-mark vanish, mouse-1 scared, sfx:heartbeat
 Inside was a small key that seemed to glow. // jingle:reveal, prop:key@right pop spin, fx:sparkle@right, mouse-1 shocked
 Bo burst in and grabbed for it. // bgm:tense, pig-1@right angry enter-slide-right, cam:shake
 ```
-Row 1 starts a bed with the place. Row 3 changes the mood. Row 4 goes silent before the reveal. Row 5 plays the jingle on the reveal. Row 6 starts a new bed.
+Row 1 starts a bed with the place. Row 3 changes the mood. Row 4 goes dark before the reveal. Row 5 plays the jingle on the reveal (the bed keeps playing under it). Row 6 changes the bed.
 
 ## 12. TRICKS (use these to show what the Studio has no word for)
 - Holding something: a small prop in front of the belly: `prop:letter@left^30*0.6` over a character at left. (It does not follow moves: the character must stand still.)
@@ -207,7 +208,7 @@ Row 1 starts a bed with the place. Row 3 changes the mood. Row 4 goes silent bef
 - Sleeping: `fx:zzz@left, cat neutral`.
 - A crowd cheering: one character `cheer`, plus fx:confetti and sfx:tada.
 - Something appears by magic: `fx:smoke-puff@right, prop:chest@right +0.3 pop`.
-- A hit that lands hard: `bgm:off` in the row before, then `jingle:reveal` or `cam:punch` in the next row.
+- A hit that lands hard: `bgm:dread` or `bgm:tense` in the row before, then `jingle:reveal` or `cam:punch` in the next row.
 
 ## 13. THE STUDIO CANNOT DO THESE (today)
 Turn around or show a side or back view. Sit, lie down, sleep in a bed. Truly hold, carry, throw or push things. Touch or hug. A crowd. More than 3 characters side by side. Humans. Vehicles. New places or new objects. New clothes. Text on screen except captions, sign, price-tag and number boards. Speech bubbles. Split screen. Songs with singing or words. Music that is not in the lists of section 11.

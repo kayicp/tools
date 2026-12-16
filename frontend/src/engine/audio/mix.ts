@@ -25,7 +25,7 @@ export interface MixInput {
   sfx?: SfxCue[];
   /** Ambience beds. Each runs from its cue until the next cue ('off' = silence), looping. They duck under the voice. */
   ambience?: AmbCue[];
-  /** Music beds (`bgm:`). Each runs from its cue until the next cue ('off' = fade out), looping. They duck under the voice and under jingles. */
+  /** Music beds (`bgm:`). Each runs from its cue until the next cue, looping; a new one cross-fades. Music never stops. They duck under the voice (about 13 dB) and under jingles. */
   bgm?: BgmCue[];
   /** Jingles (`jingle:`): short one-shots. Loudness follows sfxGain. */
   jingles?: JingleCue[];
@@ -77,7 +77,7 @@ export function mixAudio(m: MixInput): [Float32Array, Float32Array] | null {
   const amb = [...(m.ambience ?? [])].sort((a, b) => a.t - b.t);
   const bgm = [...(m.bgm ?? [])].sort((a, b) => a.t - b.t);
   const jingles = m.jingles ?? [];
-  if (voice.length === 0 && !music && sfx.length === 0 && jingles.length === 0 && !amb.some((c) => c.name !== 'off') && !bgm.some((c) => c.name !== 'off')) return null;
+  if (voice.length === 0 && !music && sfx.length === 0 && jingles.length === 0 && !amb.some((c) => c.name !== 'off') && bgm.length === 0) return null;
 
   const n = Math.round(m.duration * MIX_RATE);
   const out: [Float32Array, Float32Array] = [new Float32Array(n), new Float32Array(n)];
@@ -148,32 +148,22 @@ export function mixAudio(m: MixInput): [Float32Array, Float32Array] | null {
     }
   }
 
-  // Music beds (bgm:). Cues with the same bed one after another are ONE bed (the loop keeps going, only the loudness changes).
-  // A different bed fades in while the old one fades out. 'off' fades out.
+  // Music beds (bgm:). Music never stops. Cues with the same bed one after another are ONE bed (the loop keeps going, only the loudness
+  // changes). A different bed fades in (1 s) while the old one fades out. The last bed fades out at the very end of the video.
   const bgmXf = Math.round(MIX_RATE * 1);
   const bgmRamp = Math.round(MIX_RATE * 0.4);
   const bgmBase = m.musicGain ?? 0.25;
-  const segs: { name: Exclude<BgmCue['name'], 'off'>; start: number; keys: { at: number; gain: number }[] }[] = [];
-  const stops: (number | null)[] = [];
+  const segs: { name: BgmCue['name']; start: number; keys: { at: number; gain: number }[] }[] = [];
   for (const cue of bgm) {
     const at = Math.max(0, Math.round(cue.t * MIX_RATE));
     const last = segs[segs.length - 1];
-    if (cue.name === 'off') {
-      if (last && stops[segs.length - 1] === null) stops[segs.length - 1] = at;
-      continue;
-    }
-    if (last && last.name === cue.name && stops[segs.length - 1] === null) {
-      last.keys.push({ at, gain: cue.gain ?? 1 });
-      continue;
-    }
-    if (last && stops[segs.length - 1] === null) stops[segs.length - 1] = at;
-    segs.push({ name: cue.name, start: at, keys: [{ at, gain: cue.gain ?? 1 }] });
-    stops.push(null);
+    if (last && last.name === cue.name) last.keys.push({ at, gain: cue.gain ?? 1 });
+    else segs.push({ name: cue.name, start: at, keys: [{ at, gain: cue.gain ?? 1 }] });
   }
   segs.forEach((seg, k) => {
     const bed = synthBgm(seg.name, MIX_RATE);
-    const stop = stops[k];
-    const end = stop === null ? n : Math.min(n, stop + bgmXf);
+    const next = segs[k + 1];
+    const end = next ? Math.min(n, next.start + bgmXf) : n;
     out.forEach((o, c) => {
       const src = bed[c] ?? bed[0];
       let ki = 0;
@@ -188,9 +178,9 @@ export function mixAudio(m: MixInput): [Float32Array, Float32Array] | null {
           rampStart = seg.keys[ki].at;
         }
         const gainNow = ki === 0 ? to : from + (to - from) * Math.min(1, (i - rampStart) / bgmRamp);
-        const fadeIn = Math.min(1, (i - seg.start) / bgmXf);
-        const fadeOut = stop === null ? Math.min(1, (n - i) / (MIX_RATE * 1.2)) : Math.min(1, (end - i) / bgmXf);
-        const duck = (env ? 1 - 0.65 * env[i] : 1) * (jEnv ? 1 - 0.55 * jEnv[i] : 1);
+        const fadeIn = Math.min(1, (i - seg.start) / (k === 0 ? MIX_RATE * 0.4 : bgmXf));
+        const fadeOut = next ? Math.min(1, (end - i) / bgmXf) : Math.min(1, (n - i) / (MIX_RATE * 1.2));
+        const duck = (env ? 1 - 0.78 * env[i] : 1) * (jEnv ? 1 - 0.5 * jEnv[i] : 1);
         o[i] += src[(i - seg.start) % src.length] * bgmBase * gainNow * fadeIn * fadeOut * duck;
       }
     });
