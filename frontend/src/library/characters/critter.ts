@@ -128,8 +128,14 @@ export interface CharState {
   back: number;
   /** Holding a prop against the chest (R-001): 0 = arms down, 1 = both arms hug it. The director eases it over 0.4 s. */
   hold: number;
+  /** Carrying a prop overhead (lift:): 0 = arms down, 1 = both arms stretched up, the prop above the head. Eased by the director over 0.4 s. */
+  lift: number;
 }
-const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0, back: 0, hold: 0 };
+/** Overhead carry: arm angle (180 = straight up, more = leaning inward), how much the short arms stretch (a normal cartoon move), and where the prop's slot sits (character pixels, 0 = feet). */
+export const LIFT_ARM = 196;
+export const LIFT_STRETCH = 2.1;
+export const LIFT_SLOT_Y = -430;
+const DEFAULT_STATE: CharState = { expr: 'neutral', blendTo: null, blend: 0, lookX: 0, lookY: 0, talk: 0, talkLevel: -1, lean: 0, squash: 0, hop: 0, armL: 0, armR: 0, blink: -1, walk: 0, walkAmt: 0, sit: 0, back: 0, hold: 0, lift: 0 };
 
 /** Where an accessory part goes. head/face = inside the head group (turns and bobs with it), chest = on the torso under the arms, neck = over the chin (in front of the head), back = behind the whole body. */
 export type DressAt = 'head' | 'face' | 'chest' | 'neck' | 'back';
@@ -467,7 +473,19 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
         armL.scaleY = lerp(armL.scaleY, 0.74, hold);
         armR.scaleY = lerp(armR.scaleY, 0.74, hold);
       }
-      holdSlot.y = -105 * kt;
+      // Carrying a prop overhead: both arms go up and a little inward and stretch, the prop rides above the head.
+      const lift = clamp(s.lift);
+      if (lift > 0) {
+        armL.rotation = lerp(armL.rotation, LIFT_ARM, lift);
+        armR.rotation = lerp(armR.rotation, -LIFT_ARM, lift);
+        armL.x = lerp(armL.x, -(88 + reach), lift);
+        armR.x = lerp(armR.x, 88 + reach, lift);
+        armL.y = lerp(armL.y, -175 + drop, lift);
+        armR.y = lerp(armR.y, -175 + drop, lift);
+        armL.scaleY = lerp(armL.scaleY, LIFT_STRETCH, lift);
+        armR.scaleY = lerp(armR.scaleY, LIFT_STRETCH, lift);
+      }
+      holdSlot.y = lerp(-105 * kt, LIFT_SLOT_Y + drop, lift);
       holdSlot.visible = !isBack;
       // a raised arm must draw in FRONT of the head
       for (const it of [eyeWL, eyeWR, browL, browR, blushL, blushR, muzzle, mouth, ...whiskers, ...faceDress, belly, outfit, ...chestDress]) it.visible = !isBack;
@@ -480,7 +498,7 @@ export function makeCritter(spec: CritterSpec, seed = 0, over?: Partial<Look>, p
         order = baseOrder.filter((it) => it !== tail);
         order.splice(order.indexOf(armL), 0, tail); // the tail shows in front of the back of the body
       }
-      const front = order.filter((it) => (it === armL && s.armL > 50) || (it === armR && s.armR > 50) || ((it === armL || it === armR) && sit > 0.3) || ((it === footL || it === footR) && sit > 0.3));
+      const front = order.filter((it) => (it === armL && (s.armL > 50 || lift > 0.3)) || (it === armR && (s.armR > 50 || lift > 0.3)) || ((it === armL || it === armR) && sit > 0.3) || ((it === footL || it === footR) && sit > 0.3));
       body.children.length = 0;
       body.children.push(...order.filter((it) => !front.includes(it)), ...front);
 

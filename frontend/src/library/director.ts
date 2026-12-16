@@ -64,8 +64,11 @@ const HOLD_TIME = 0.4;
 const HOLD_SCALE = 1.0;
 /** Held prop: how far above the middle of the torso its middle sits (character pixels), so it covers the chest and not the feet. */
 const HOLD_LIFT = -58;
+/** Overhead carry (lift:): size of the prop, and how far above the slot its middle sits (character pixels). */
+const LIFT_SCALE = 1.3;
+const LIFT_PROP_Y = -50;
 const TAP_RE = /^tap-twice:([a-z0-9-]+)$/;
-const HOLD_RE = /^hold:([a-z0-9-]+)(?:#(.+))?$/i;
+const HOLD_RE = /^(hold|lift):([a-z0-9-]+)(?:#(.+))?$/i;
 const MOODS: string[] = ['day', 'sunset', 'night', 'dawn', 'morning', 'dusk', 'evening', 'dark'];
 
 interface Plan {
@@ -81,7 +84,7 @@ interface Plan {
   /** turn-around: from t the character spins to its back (TURN_TIME) and stays until `end`, then spins to the front (TURN_TIME). end = Infinity while it shows its back. */
   turns: { t: number; end: number }[];
   /** hold:<prop> / drop: the prop sits on the chest from t until `end` (Infinity = still held). holder is in the character's holdSlot. */
-  holds: { t: number; end: number; id: string; label?: string; holder: Item; inst: PropInstance }[];
+  holds: { t: number; end: number; id: string; label?: string; up?: boolean; holder: Item; inst: PropInstance }[];
 }
 interface Base {
   x: number;
@@ -208,6 +211,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Sitting: sit-down lowers the character onto a block of bedding (0.5 s) and it stays there. A second sit-down, any move or a walk stands it up first (0.5 s), then the move starts. Faces, talk, props and effects do not stand it up. Example: bun@left sit-down talk`,
     `Back view: turn-around spins the character to show its back (no face, only the back of the head, ears, clothes and tail) in 0.5 s and it stays that way. A second turn-around spins it back to the front (0.5 s). Faces and talk have no effect while the back shows. Example: bun@center turn-around`,
     `Holding: hold:<prop> makes the character lift that prop with both arms and press it to its chest (0.4 s). The prop travels with the body through every walk, hop and sit-down and the arms stay up. Then drop (or hold alone) lowers the arms (0.4 s) and the prop falls to the floor at its feet, where prop words work on it again. Example: bun@left hold:note-page, bun drop`,
+    `Carrying overhead: lift:<prop> makes the character raise that prop above its head with both arms stretched up (0.5 s), like carrying a crate or a bucket on the head. The prop travels with the body. Use it for BIG things (crate, bucket, chest, table, sign); use hold:<prop> for small things (page, pen, key, jar, letter). drop lowers it and it falls to the floor. Never put an ordinary prop above a head with ^ instead. Example: bun@left lift:crate, bun drop`,
     `Tapping: tap-twice:<prop> sends a short pale paw in from the character's side to tap that prop twice (0.9 s); each tap throws a ring of thin lines and plays a knock (no sfx word needed). The prop must already be on stage: held (hold:<prop> by another character) or put there with prop:<id>. Example: bun@left hold:note-page, rat@right tap-twice:note-page`,
     `Crowd: crowd:idle (or crowd:6 for six) brings up to ${CROWD_MAX} small dim bunnies in two rows behind everyone; crowd:cheer makes them all bounce once with arms up; crowd:point@<slot> aims every arm at that place and keeps them aiming; the word crowd alone sends them away (0.5 s). Example: crowd:point@right, fx:confetti`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
@@ -566,7 +570,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
           tapRuns.push({ t, inst });
           next.set(who, t + TAP_DUR);
           if (!silent) for (const h of TAP_HITS) sfx.push({ t: t + h, name: 'knock' });
-        } else if (w === 'drop' || w === 'hold' || w.startsWith('hold:')) {
+        } else if (w === 'drop' || w === 'hold' || w.startsWith('hold:') || w.startsWith('lift:')) {
           const t = next.get(who) ?? start;
           const open = plan.holds[plan.holds.length - 1];
           /** Let go of the prop held now: it leaves the chest and falls to the floor where the character stands. */
@@ -574,15 +578,15 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             if (!open || open.end !== Infinity) return;
             open.end = at;
             const dd = PROPS[open.id];
-            const size = HOLD_SCALE * Math.abs(base[who].sx); // same size in the world as it had on the chest
+            const size = (open.up ? LIFT_SCALE : HOLD_SCALE) * Math.abs(base[who].sx); // same size in the world as it had on the chest
             const x = standAt(plan.walks, base[who].x, at).x;
             const y = GROUND_Y - PROP_HALF * size;
             const inst = dd.make({ label: open.label, scale: size, seed: beat.line * 100 + propRuns.length });
             const holder = g({ x, y, visible: false, important: true }, [inst.root]);
             layers.props.add(holder);
             inst.start?.(at);
-            propRuns.push({ key: `prop:${open.id}#${propRuns.length}`, holder, inst, x, y, appear: at, motions: [{ t: at, name: 'drop' }] });
-            if (!silent) for (const s of PROP_MOTIONS.drop.sfx ?? []) sfx.push({ t: at + s.at, name: s.name });
+            propRuns.push({ key: `prop:${open.id}#${propRuns.length}`, holder, inst, x, y, appear: at, motions: [{ t: at, name: open.up ? '_dropHigh' : 'drop' }] });
+            if (!silent) for (const s of PROP_MOTIONS[open.up ? '_dropHigh' : 'drop'].sfx ?? []) sfx.push({ t: at + s.at, name: s.name });
           };
           if (w === 'drop' || w === 'hold') {
             if (!open || open.end !== Infinity) warn(beat.line, `${who} is not holding anything, so "${w}" does nothing. Start with hold:<prop>.`);
@@ -593,7 +597,8 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             continue;
           }
           const m = HOLD_RE.exec(raw);
-          const def = m ? PROPS[m[1].toLowerCase()] : undefined;
+          const def = m ? PROPS[m[2].toLowerCase()] : undefined;
+          const up = m?.[1].toLowerCase() === 'lift';
           const slotItem = cast[who].holdSlot;
           if (!m || !def) {
             unknownWord(beat.line, w, 'prop', PROPS);
@@ -604,12 +609,12 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
             continue;
           }
           letGo(t); // a second hold: the first prop falls
-          const label = m[2]?.replace(/_/g, ' ');
-          const inst = def.make({ label, scale: HOLD_SCALE, seed: beat.line * 100 + plan.holds.length });
-          const holder = g({ y: HOLD_LIFT, visible: false, important: true }, [inst.root]);
+          const label = m[3]?.replace(/_/g, ' ');
+          const inst = def.make({ label, scale: up ? LIFT_SCALE : HOLD_SCALE, seed: beat.line * 100 + plan.holds.length });
+          const holder = g({ y: up ? LIFT_PROP_Y : HOLD_LIFT, visible: false, important: true }, [inst.root]);
           slotItem.add(holder);
           inst.start?.(t);
-          plan.holds.push({ t, end: Infinity, id: m[1].toLowerCase(), label, holder, inst });
+          plan.holds.push({ t, end: Infinity, id: m[2].toLowerCase(), label, up, holder, inst });
           next.set(who, t + HOLD_TIME);
           if (!silent) sfx.push({ t, name: 'pop' });
         } else if (w === 'turn-around') {
@@ -822,10 +827,13 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
       if (back > 0) state.back = back;
       // Holding: arms ease up and down over HOLD_TIME; the prop pops in with the arms and leaves the chest when let go.
       let hold = 0;
+      let lift = 0;
       for (const h of plan.holds) {
         const up = clamp((t - h.t) / HOLD_TIME);
         const down = t >= h.end ? clamp((t - h.end) / HOLD_TIME) : 0;
-        hold = Math.max(hold, up * up * (3 - 2 * up) * (1 - down * down * (3 - 2 * down)));
+        const amount = up * up * (3 - 2 * up) * (1 - down * down * (3 - 2 * down));
+        if (h.up) lift = Math.max(lift, amount);
+        else hold = Math.max(hold, amount);
         const on = t >= h.t && t < h.end;
         h.holder.visible = on;
         if (on) {
@@ -834,6 +842,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
         }
       }
       if (hold > 0) state.hold = hold;
+      if (lift > 0) state.lift = lift;
       const ctx: ActionCtx = { baseX: stand.x, side: stand.x < W / 2 ? 1 : -1 };
       let dx = 0;
       let dy = 0;

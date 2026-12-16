@@ -156,6 +156,12 @@ export const PROP_MOTIONS: Record<string, PropMotion> = {
     pose: (p) => ({ dy: -150 * (1 - ease.outBounce(clamp(p / 0.5))) }),
     sfx: [{ at: 0.18, name: 'thud' }],
   },
+  _dropHigh: {
+    // A prop let go of from overhead (after lift:): falls about 330 px and bounces once, 0.65 s. Not a word for writers (the name starts with _).
+    dur: 0.65,
+    pose: (p) => ({ dy: -330 * (1 - ease.outBounce(clamp(p / 0.65))) }),
+    sfx: [{ at: 0.3, name: 'thud' }],
+  },
   vanish: {
     dur: 0.35,
     pose: (p) => ({ scale: Math.max(0, 1 - ease.inBack(clamp(p / 0.35))) }),
@@ -163,4 +169,4 @@ export const PROP_MOTIONS: Record<string, PropMotion> = {
   },
 };
 
-export const PROP_MOTION_NAMES: string[] = Object.keys(PROP_MOTIONS);
+export const PROP_MOTION_NAMES: string[] = Object.keys(PROP_MOTIONS).filter((k) => !k.startsWith('_'));

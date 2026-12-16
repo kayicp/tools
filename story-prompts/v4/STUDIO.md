@@ -137,7 +137,8 @@ PROP RULES:
 - A prop is drawn IN FRONT of characters. A floor prop at a character's place or next to it covers them.
   Character at left -> floor prop at right or far-right. Character at right -> prop at left or far-left.
   Character at center -> prop at far-left or far-right. NEVER lift an ordinary thing into the air just to avoid a character: use the free place or the other side.
-- ORDINARY THINGS STAND ON THE FLOOR (no ^, or ^0): crate, bucket, jar, book, chest, table, pot, sign, key, hammer, nail, pen. When a character holds one: ^30*0.6 at that character's place. A crate or a bucket floating in the air is WRONG. Only things that fly, float, hang or fall (balloon, bird, lamp, magic item, a falling object), or a THOUGHT, MEMORY or WISH above a head, get ^200 or more.
+- ORDINARY THINGS STAND ON THE FLOOR (no ^, or ^0): crate, bucket, jar, book, chest, table, pot, sign, key, hammer, nail, pen. A crate or a bucket floating in the air is WRONG.
+- A CHARACTER CARRIES THINGS WITH WORDS, NOT WITH ^: `hold:<prop>` = a SMALL thing pressed to the chest (pen, key, jar, letter, page, coin-tin, purse). `lift:<prop>` = a BIG thing raised overhead with both arms (crate, bucket, chest, box, sign, ladder, table). Both follow the character when it walks. `drop` puts it down on the floor. Example: `bun@left lift:crate, bun walk:center`, then later `bun drop`. Honest note: a lifted thing looks like it rides on the head with the arms up. Never leave a prop floating over a head to mean "carrying". Only ONE thing held at a time per character. Only things that fly, float, hang or fall (balloon, bird, lamp, magic item, a falling object), or a THOUGHT, MEMORY or WISH above a head, get ^200 or more.
 - Heights: ^0 floor, ^200 head height (a prop here covers the face of a character at the same place), ^400 above the head. Never more than ^450, or the prop touches TikTok's top bar. A bigger prop reaches it sooner: with *1.2 never more than ^400, with *1.5 never more than ^350. Never a negative number.
 - Number boards and signs are wide: at most two, one at left and one at right.
 
@@ -200,9 +201,9 @@ Bo burst in and grabbed for it. // bgm:tense, pig-1@right angry enter-slide-righ
 Row 1 starts a bed with the place. Row 3 changes the mood. Row 4 goes dark before the reveal. Row 5 plays the jingle on the reveal (the bed keeps playing under it). Row 6 changes the bed.
 
 ## 12. TRICKS (use these to show what the Studio has no word for)
-- Holding something: a small prop in front of the belly: `prop:letter@left^30*0.6` over a character at left. (It does not follow moves: the character must stand still.)
+- Holding something small: `bun@left hold:letter`. Carrying something big: `bun@left lift:crate`. Put it down: `bun drop`. (Old trick `prop:letter@left^30*0.6` does not follow moves: use hold: instead.)
 - A thought, memory or wish: a prop above the head: `prop:coin@left^400`, then `prop:coin vanish`.
-- "He gave it to her": `prop:gift vanish`, then `prop:gift@right^30*0.6` by the other one.
+- "He gave it to her": `bun drop` (it falls at his feet), then `prop:gift vanish`, and the other one `rat hold:gift`.
 - Time passes: `trans:fade, set:room:night`.
 - A flashback or a dream: `trans:iris, set:plain-color:sunset`, and later `trans:iris, set:...` back.
 - Sleeping: `fx:zzz@left, cat neutral`.
@@ -211,7 +212,7 @@ Row 1 starts a bed with the place. Row 3 changes the mood. Row 4 goes dark befor
 - A hit that lands hard: `bgm:dread` or `bgm:tense` in the row before, then `jingle:reveal` or `cam:punch` in the next row.
 
 ## 13. THE STUDIO CANNOT DO THESE (today)
-Turn around or show a side or back view. Sit, lie down, sleep in a bed. Truly hold, carry, throw or push things. Touch or hug. A crowd. More than 3 characters side by side. Humans. Vehicles. New places or new objects. New clothes. Text on screen except captions, sign, price-tag and number boards. Speech bubbles. Split screen. Songs with singing or words. Music that is not in the lists of section 11.
+Turn around or show a side or back view. Sit, lie down, sleep in a bed. Throw or push things (holding is possible: hold: and lift:, section 9). Touch or hug. A crowd. More than 3 characters side by side. Humans. Vehicles. New places or new objects. New clothes. Text on screen except captions, sign, price-tag and number boards. Speech bubbles. Split screen. Songs with singing or words. Music that is not in the lists of section 11.
 If the story needs one of these, use a trick, and ASK for it (section 14).
 
 ## 14. HOW TO ASK FOR SOMETHING NEW
@@ -314,5 +315,6 @@ ability | sit-down | Character lowers onto a flat bedding block, head at half he
 ability | crowd | Up to 12 small dim bunnies behind everyone: crowd:idle, crowd:cheer, crowd:point@slot; the word crowd alone sends them away. | example: crowd:point@right, fx:confetti
 ability | turn-around | Character spins in 0.5 s to show only its back (no face; back of head, ears, clothes, tail) and stays; a second turn-around spins it back to the front. | example: bun@center turn-around
 ability | hold | Character lifts a small prop with both arms and presses it to its chest (0.4 s); it travels with the body through walk, hop and sit-down. hold:<prop> starts it (text props: hold:year-card#2012); drop (or bare hold) lowers the arms and the prop falls to the floor at its feet. | example: bun-1@left hold:note-page, bun-1 drop
+ability | lift | Character raises a BIG prop overhead with both arms stretched up (0.5 s); it rides above the head and follows walk, hop. lift:<prop> starts it; drop lowers it and it falls about 330 px to the floor, thud. Small things use hold:. | example: bun@left lift:crate, bun drop
 prop-word | drop | The prop falls about 150 px to where it stands, one bounce, thud (works on any prop; a held prop uses it when let go). | example: prop:jar@center drop
 ability | tap-twice | A short pale paw comes in from the character's side and taps the named prop twice (0.9 s), each tap throwing a ring of thin lines and a knock sound (do not also write sfx:knock). The prop must already be on stage: held by another character or placed with prop:<id>. | example: rat-1@right tap-twice:note-page
