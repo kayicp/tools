@@ -12,6 +12,7 @@ export * from './captionfile';
 export * from './script';
 export * from './audio/sfx';
 export * from './audio/ambience';
+export * from './audio/music';
 export * from './audio/mix';
 export * from './audio/envelope';
 export * from './audio/load';

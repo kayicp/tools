@@ -6,6 +6,7 @@
  *   moves   hop wave ...           see actions.ts; several run in order, one after the other
  *   sounds  moves bring their own; add more with sfx:coin ; add the word "silent" to mute the move sounds on that line
  *   ambience:rain  ambience:wind:60  ambience:off   a looping bed under the video from this line on (60 = percent loudness; a new bed replaces the old one)
+ *   bgm:cozy  bgm:cozy:60  bgm:off   a looping MUSIC bed from this line on (see engine/audio/music.ts); jingle:win  a short one-shot music sting
  * Several characters on one line: "bun happy talk, rat smug".
  * Timing:   +0.8 = the words after it start 0.8 s into the line (per character or prop: "bun +1 wave, rat shrug").
  * Things on stage (lists come from registry.ts, so new things need no change here):
@@ -25,7 +26,7 @@
  *   update(t) { director.apply(t); Object.assign(camera, director.camera(t)); camera.apply(); }
  * The director owns each character's apply() call and root transform (x, y, scale, rotation, visible).
  */
-import { AIR_Y, AMBIENCE_NAMES, ENV_FPS, GROUND_Y, SFX_NAMES, SLOT_X, W, clamp, g, loudnessEnvelope, type AmbCue, type Beat, type Component, type Item, type SfxCue, type VoiceClip } from '../engine';
+import { AIR_Y, AMBIENCE_NAMES, BGM_NAMES, ENV_FPS, GROUND_Y, JINGLE_NAMES, SFX_NAMES, SLOT_X, W, clamp, g, loudnessEnvelope, type AmbCue, type Beat, type BgmCue, type Component, type Item, type JingleCue, type SfxCue, type VoiceClip } from '../engine';
 import { ACTIONS, ACTION_NAMES, type ActionCtx, type Pose } from './actions';
 import { EXPRESSIONS, type CharState, type Character, type Expr } from './characters/critter';
 import { makeCrowd, CROWD_MAX, type Crowd, type CrowdCue } from './crowd';
@@ -137,6 +138,10 @@ export interface Director {
   readonly sfx: SfxCue[];
   /** Ambience beds for the current beats (scene seconds). */
   readonly ambience: AmbCue[];
+  /** Music beds (bgm:) for the current beats (scene seconds). */
+  readonly bgm: BgmCue[];
+  /** Jingles (jingle:) for the current beats (scene seconds). */
+  readonly jingles: JingleCue[];
   /** Text for the Studio: which words work in this scene. */
   readonly help: string;
   /** Put these in the scene: back = backgrounds (first, below characters), props and fx = above characters, over = transitions (above the camera world). */
@@ -160,6 +165,8 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
   let plans: Record<string, Plan> = {};
   let sfx: SfxCue[] = [];
   let ambience: AmbCue[] = [];
+  let bgm: BgmCue[] = [];
+  let jingles: JingleCue[] = [];
   let voices: { at: number; env: Float32Array }[] = [];
   let bgs: Component[] = [];
   let sets: { t: number; comp: Component }[] = [];
@@ -175,6 +182,8 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     for (const id of ids) plans[id] = emptyPlan();
     sfx = [];
     ambience = [];
+    bgm = [];
+    jingles = [];
     sets = [];
     propRuns = [];
     fxRuns = [];
@@ -203,6 +212,7 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     `Crowd: crowd:idle (or crowd:6 for six) brings up to ${CROWD_MAX} small dim bunnies in two rows behind everyone; crowd:cheer makes them all bounce once with arms up; crowd:point@<slot> aims every arm at that place and keeps them aiming; the word crowd alone sends them away (0.5 s). Example: crowd:point@right, fx:confetti`,
     `talk = the mouth moves during the whole line (it follows the voice clip's loudness when the line has one).`,
     `Sounds: moves play their own. Add one with sfx:name (${SFX_NAMES.join(' ')}). The word "silent" mutes the move sounds on that line.`,
+    `Music (the Studio makes it; it goes down by itself under a voice): bgm:<name> starts a looping bed that STAYS until the next bgm: or bgm:off (bgm:<name>:60 = 60% loud; the same bed again only changes the loudness). jingle:<name> plays a short sting ONCE and the bed goes down under it. Beds: ${BGM_NAMES.join(' ')}. Jingles: ${JINGLE_NAMES.join(' ')}. Example: bgm:cozy ... jingle:reveal ... bgm:off`,
     `Ambience (a bed under the video until the next one): ambience:<name> or ambience:<name>:60 for 60% loudness, ambience:off to stop. Beds: ${AMBIENCE_NAMES.join(' ')}`,
     'Timing: +0.8 starts the words after it 0.8 seconds into the line, for the character or prop named before it. Example: bun +1 wave, rat smug',
     `Props: prop:<id>@<slot> puts one on stage. Props: ${names(PROPS)}`,
@@ -322,6 +332,22 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
           const name = m ? (m[1] === 'off' ? 'off' : AMBIENCE_NAMES.find((n) => n === m[1])) : undefined;
           if (m && name) ambience.push({ t: tOf(), name, gain: m[2] ? clamp(Number(m[2]) / 100, 0, 1) : undefined });
           else warn(beat.line, `"${w}" is not an ambience. Use ambience:<name> or ambience:<name>:60 or ambience:off. Beds: ${AMBIENCE_NAMES.join(' ')}`);
+          continue;
+        }
+
+        // ---- music
+        if (w.startsWith('bgm:')) {
+          const m = /^bgm:([a-z-]+)(?::(\d{1,3}))?$/.exec(w);
+          const name = m ? (m[1] === 'off' ? 'off' : BGM_NAMES.find((n) => n === m[1])) : undefined;
+          if (m && name) bgm.push({ t: tOf(), name, gain: m[2] && name !== 'off' ? clamp(Number(m[2]) / 100, 0, 1) : undefined });
+          else warn(beat.line, `"${w}" is not a music bed. Use bgm:<name> or bgm:<name>:60 or bgm:off. Beds: ${BGM_NAMES.join(' ')}`);
+          continue;
+        }
+        if (w.startsWith('jingle:')) {
+          const m = /^jingle:([a-z-]+)(?::(\d{1,3}))?$/.exec(w);
+          const name = m ? JINGLE_NAMES.find((n) => n === m[1]) : undefined;
+          if (m && name) jingles.push({ t: tOf(), name, gain: m[2] ? clamp(Number(m[2]) / 100, 0, 1) : undefined });
+          else warn(beat.line, `"${w}" is not a jingle. Use jingle:<name> or jingle:<name>:60. Jingles: ${JINGLE_NAMES.join(' ')}`);
           continue;
         }
 
@@ -637,6 +663,8 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     }
     sfx.sort((a, b) => a.t - b.t);
     ambience.sort((a, b) => a.t - b.t);
+    bgm.sort((a, b) => a.t - b.t);
+    jingles.sort((a, b) => a.t - b.t);
     return warnings;
   }
 
@@ -841,6 +869,12 @@ export function makeDirector(cast: Record<string, Character>, opts: DirectorOpts
     },
     get ambience() {
       return ambience;
+    },
+    get bgm() {
+      return bgm;
+    },
+    get jingles() {
+      return jingles;
     },
     get help() {
       return help;

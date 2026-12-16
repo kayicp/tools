@@ -218,6 +218,12 @@ export const stage = defineScene({
       get ambience() {
         return director.ambience;
       },
+      get bgm() {
+        return director.bgm;
+      },
+      get jingles() {
+        return director.jingles;
+      },
       get directionHelp() {
         const rest = director.help
           .split('\n')

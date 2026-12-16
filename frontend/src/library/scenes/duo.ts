@@ -45,6 +45,12 @@ export const duo = defineScene({
       get ambience() {
         return director.ambience;
       },
+      get bgm() {
+        return director.bgm;
+      },
+      get jingles() {
+        return director.jingles;
+      },
       get directionHelp() {
         return director.help;
       },

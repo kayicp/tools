@@ -1,4 +1,5 @@
 import type { AmbCue } from './audio/ambience';
+import type { BgmCue, JingleCue } from './audio/music';
 import type { VoiceClip } from './audio/mix';
 import type { SfxCue } from './audio/sfx';
 import { CanvasPool, type Item } from './item';
@@ -25,6 +26,10 @@ export interface SceneInstance {
   sfx?: SfxCue[];
   /** Ambience beds (rain, wind...), in scene seconds. A bed runs until the next cue. May be a getter like sfx. */
   ambience?: AmbCue[];
+  /** Music beds (`bgm:`), in scene seconds. A bed runs until the next cue. May be a getter like sfx. */
+  bgm?: BgmCue[];
+  /** Jingles (`jingle:`), one-shots, in scene seconds. May be a getter like sfx. */
+  jingles?: JingleCue[];
   /**
    * Optional. The Studio and the exporter call this with the script's directions (before reading sfx and before drawing).
    * Returns plain-language warnings. See library/director.ts. Scenes without it ignore directions.

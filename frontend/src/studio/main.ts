@@ -168,7 +168,7 @@ async function main(): Promise<void> {
     player.inst.setVoice?.(voice);
     panel.setHelp(player.inst.directionHelp ?? 'This scene ignores directions. Pick "Bun and Rat" to use them.');
     try {
-      player.setSound(mixToBuffer({ ...soundOptions(), duration: plan.duration, sfx: player.inst.sfx, ambience: player.inst.ambience }));
+      player.setSound(mixToBuffer({ ...soundOptions(), duration: plan.duration, sfx: player.inst.sfx, ambience: player.inst.ambience, bgm: player.inst.bgm, jingles: player.inst.jingles }));
     } catch (e) {
       player.setSound(null);
       notes.push(`Sound failed: ${message(e)}`);

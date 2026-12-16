@@ -47,6 +47,12 @@ More places (round 2): mill-wall-of-doors [sunset only], flooded-tunnel [dark mo
 Kit 2 (41): slide-up slide-down squeak honk rimshot fail win bonk splat smack crash slam knock creak tick tock alarm camera-click zip blip laser power-up power-down typing notify bubble drip gulp pop-high pop-low pop-double magic-up magic-down bell step-soft step-hard step-grass whoosh-low whoosh-fast whoosh-up whoosh-down.
 Beds: `ambience:rain` `ambience:wind` `ambience:crickets` `ambience:birds`, `:60` = percent loudness, `ambience:off` stops. A bed runs until the next ambience word.
 
+## Music (`bgm:<name>` a looping bed, `jingle:<name>` a short sting; code: src/engine/audio/music.ts; style numbers: docs/MUSIC_STYLE.md; scene `music-sheet` plays all)
+Beds (8, each a loop of 16 to 19 s, C major or C minor, 100 to 117 bpm): `cozy` `curious` `hopeful` `bright` `sneaky` `tense` `sad` `dread`. `bgm:cozy:60` = 60 percent loud. `bgm:off` fades out (1 s). A new bed cross-fades (1 s). The SAME bed again only changes the loudness (the loop does not restart). It stays until `bgm:off` or another bed.
+Jingles (8, 1.9 to 4 s): `win` `fail` `reveal` `twist` `question` `sneak` `sad` `cozy`. Plays once. `jingle:win:50` = 50 percent. The bed goes down about 7 dB under it.
+Beds go down about 8 dB under the voice. Loudness: the Studio's "Music volume" slider sets the beds (and an uploaded music file); "Effects volume" sets the jingles. A name works only in its own list (`bgm:win` and `jingle:dread` do not exist: the Studio warns).
+Add a bed: one entry in `BEDS` in music.ts (chords per bar, a few 16-character patterns); a jingle: one entry in `JINGLES`; the name is then in the Studio's "Direction words" automatically. Also add the name and one plain line to story-prompts/v4/STUDIO.md (Claude C's area).
+
 ## Aliases
 (none yet; RQ step 0 found no alias: none of the 19 prop ids existed. `door` stays; `blue-door` is a separate prop.)
 
