@@ -185,7 +185,7 @@ HOW TO USE MUSIC:
 - SILENCE IS A TOOL. `bgm:off` in the row BEFORE a reveal or a scare makes the moment bigger.
 - A jingle only on a real turn: a reveal, a win, a fail, a twist, the last row. At most 2 per episode. Never in two rows in a row. Never in the same row as an `sfx:`. No turn = no jingle.
 - A jingle plays UNDER the voice of its row. Put it on a row where the picture does the work.
-- Write music words BEFORE any `+seconds` in the row.
+- A `+seconds` before a music word delays it, like a sound (`+2 jingle:reveal` lands 2 seconds into the row). Without it, music starts with the row. The same bed again does not restart it: it only changes the loudness. `jingle:<name>:60` is a quieter jingle.
 - A mood that is not in the lists (playful, sleepy...) is a gap: use the nearest name and ask for the new one with a card, TYPE: music (section 14).
 Example rows (only the music is the point):
 ```
