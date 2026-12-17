@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "series": {
+    "title": "Crumbs & Clues",
+    "slug": "crumbs-and-clues",
+    "logline": "A small-town baker bunny and her rat friend solve sweet little mysteries.",
+    "handle": "@example",
+    "captionStyle": "bouncy_pop",
+    "themeColors": { "primary": "bubblegum_pink", "accent": "sky_blue" }
+  },
+  "cast": [
+    {
+      "id": "mimi",
+      "displayName": "Mimi",
+      "species": "bunny",
+      "colors": { "main": "snow_white", "belly": "cream", "accent": "bubblegum_pink" },
+      "accessories": { "head": "bow_red" },
+      "traits": ["curious", "brave", "proud baker"],
+      "speechTag": "Mimi"
+    },
+    {
+      "id": "bruno",
+      "displayName": "Bruno",
+      "species": "rat",
+      "colors": { "main": "silver", "belly": "cream", "accent": "leaf_green" },
+      "accessories": { "neck": "scarf_red" },
+      "traits": ["calm", "loyal", "clumsy"],
+      "speechTag": "Bruno"
+    },
+    {
+      "id": "juno",
+      "displayName": "Juno",
+      "species": "rat",
+      "colors": { "main": "caramel", "belly": "cream", "accent": "mint" },
+      "accessories": { "face": "glasses_round" },
+      "traits": ["shy", "hungry", "secretive"],
+      "speechTag": "Juno"
+    }
+  ],
+  "locations": [
+    { "id": "main_street", "backdrop": "street", "label": "Maple Street" },
+    { "id": "bakery", "backdrop": "bakery_inside", "label": "Mimi's Bakery" },
+    { "id": "town_park", "backdrop": "park", "label": "Town Park" }
+  ]
+}

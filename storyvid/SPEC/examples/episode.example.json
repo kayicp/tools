@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "episode": {
+    "number": 1,
+    "title": "The Missing Pie",
+    "recap": "",
+    "coverLine": "L12",
+    "endCard": { "show": true, "nextTeaser": "Why did Juno do it?" }
+  },
+  "voiceover": [
+    { "id": "L1", "speaker": "narrator", "text": "Someone stole Mimi's pie!" },
+    { "id": "L2", "speaker": "mimi", "text": "My pie! It was right here on the window!" },
+    { "id": "L3", "speaker": "narrator", "text": "Mimi is the best baker on Maple Street, and this pie was for the big contest." },
+    { "id": "L4", "speaker": "bruno", "text": "Don't panic, Mimi. We will find the thief together." },
+    { "id": "L5", "speaker": "narrator", "text": "They looked in the bakery, but found only crumbs." },
+    { "id": "L6", "speaker": "mimi", "text": "Crumbs! A trail of crumbs!" },
+    { "id": "L7", "speaker": "narrator", "text": "The trail led out the door, across the street, and into the park." },
+    { "id": "L8", "speaker": "bruno", "text": "Wait. Do you hear that?" },
+    { "id": "L9", "speaker": "narrator", "text": "Something was munching behind the big oak tree." },
+    { "id": "L10", "speaker": "mimi", "text": "Whoever you are, give back my pie!" },
+    { "id": "L11", "speaker": "narrator", "text": "Slowly, a tiny shadow stepped out into the moonlight." },
+    { "id": "L12", "speaker": "narrator", "text": "And it was holding the last bite of pie." },
+    { "id": "L13", "speaker": "mimi", "text": "You?!" }
+  ],
+  "scenes": [
+    {
+      "id": "S1", "from": "L1", "to": "L3", "location": "main_street", "timeOfDay": "day",
+      "music": { "track": "street_bouncy", "volume": 2 },
+      "actors": [
+        { "character": "mimi", "slot": "center", "facing": "right", "expression": "happy", "enter": "hop_in_left" }
+      ],
+      "camera": { "move": "slow_zoom_in", "target": "mimi", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L1", "word": "stole" }, "type": "expression", "character": "mimi", "value": "sad" },
+        { "at": { "line": "L1", "word": "pie" }, "type": "camera", "move": "punch_in", "target": "mimi", "intensity": 2 },
+        { "at": { "line": "L2", "word": "my" }, "type": "emote", "character": "mimi", "name": "exclaim" },
+        { "at": { "line": "L2", "word": "window" }, "type": "sfx", "name": "gasp" },
+        { "at": { "line": "L3", "word": "baker" }, "type": "expression", "character": "mimi", "value": "happy" }
+      ],
+      "onScreenText": [
+        { "at": { "line": "L1", "edge": "start" }, "text": "THE PIE IS GONE!", "style": "title", "durationMs": 1500 }
+      ],
+      "transitionOut": "slide_left"
+    },
+    {
+      "id": "S2", "from": "L4", "to": "L6", "location": "bakery", "timeOfDay": "day",
+      "actors": [
+        { "character": "mimi", "slot": "center_left", "facing": "right", "expression": "sad" },
+        { "character": "bruno", "slot": "right", "facing": "left", "expression": "determined", "enter": "walk_in_right" }
+      ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L4", "word": "find" }, "type": "action", "character": "bruno", "name": "nod" },
+        { "at": { "line": "L5", "word": "bakery" }, "type": "camera", "move": "pan_right", "target": "scene", "intensity": 1 },
+        { "at": { "line": "L6", "word": "trail" }, "type": "emote", "character": "mimi", "name": "idea_bulb" },
+        { "at": { "line": "L6", "word": "crumbs", "occurrence": 2 }, "type": "sfx", "name": "ding" }
+      ],
+      "transitionOut": "whip_pan"
+    },
+    {
+      "id": "S3", "from": "L7", "to": "L7", "location": "main_street", "timeOfDay": "sunset",
+      "actors": [
+        { "character": "mimi", "slot": "center_left", "facing": "right", "expression": "excited", "enter": "walk_in_left" },
+        { "character": "bruno", "slot": "left", "facing": "right", "expression": "happy", "enter": "walk_in_left" }
+      ],
+      "camera": { "move": "follow", "target": "mimi", "intensity": 2 },
+      "events": [
+        { "at": { "line": "L7", "word": "led" }, "type": "sfx", "name": "whoosh_short" },
+        { "at": { "line": "L7", "word": "park" }, "type": "camera", "move": "whip_right", "target": "scene", "intensity": 2 }
+      ],
+      "transitionOut": "zoom_through"
+    },
+    {
+      "id": "S4", "from": "L8", "to": "L10", "location": "town_park", "timeOfDay": "night",
+      "music": { "track": "sneaky_tension", "volume": 2 },
+      "actors": [
+        { "character": "mimi", "slot": "center_left", "facing": "right", "expression": "determined" },
+        { "character": "bruno", "slot": "left", "facing": "right", "expression": "confused" }
+      ],
+      "camera": { "move": "slow_zoom_in", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L8", "word": "hear" }, "type": "expression", "character": "bruno", "value": "surprised" },
+        { "at": { "line": "L9", "word": "munching" }, "type": "sfx", "name": "munch" },
+        { "at": { "line": "L10", "word": "give" }, "type": "action", "character": "mimi", "name": "point" },
+        { "at": { "line": "L10", "word": "pie" }, "type": "camera", "move": "shake_small", "target": "scene", "intensity": 1 }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S5", "from": "L11", "to": "L13", "location": "town_park", "timeOfDay": "night",
+      "actors": [
+        { "character": "mimi", "slot": "center_left", "facing": "right", "expression": "scared" },
+        { "character": "bruno", "slot": "left", "facing": "right", "expression": "scared" },
+        { "character": "juno", "slot": "right", "facing": "left", "expression": "shy", "enter": "peek_up" }
+      ],
+      "props": [ { "name": "pie", "slot": "center_right", "enter": "pop_in" } ],
+      "camera": { "move": "slow_zoom_in", "target": "juno", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L11", "word": "shadow" }, "type": "screen", "name": "spotlight", "target": "juno" },
+        { "at": { "line": "L12", "word": "last" }, "type": "sfx", "name": "sting_reveal" },
+        { "at": { "line": "L13", "word": "you" }, "type": "camera", "move": "punch_in", "target": "mimi", "intensity": 3 },
+        { "at": { "line": "L13", "word": "you" }, "type": "expression", "character": "mimi", "value": "surprised" }
+      ]
+    }
+  ],
+  "emphasis": [
+    { "line": "L12", "word": "last", "style": "yellow_big" },
+    { "line": "L13", "word": "you", "style": "shake_word" }
+  ]
+}

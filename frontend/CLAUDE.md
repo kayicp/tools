@@ -1,3 +1,0 @@
-Read `docs/HANDOFF.md` first (short), then take ONE task from `docs/TASKS.md` or ONE request from the human in chat (long notes: `docs/TASK_NOTES.md`; how to add a character, prop, background, move, effect, camera, transition or sound: `docs/HOW_TO_ADD.md`). Read `ENGINE.md` and `docs/STYLE_GUIDE.md` when you touch the engine or art. This project is a motion studio: it knows nothing about any story. Build generic, reusable things with plain ids. The users are the human and Claudes; the human asks for what is needed directly.
-
-The ICP template (src/App.tsx, vite.config.ts, ../backend) is unrelated. Do not edit it. Ignore the root AGENTS.md ICP skills section for this work.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>storyvid palette swatches (aiai draft)</title>
+<style>
+body{font-family:sans-serif;background:#fff8ec;margin:20px;color:#333}
+h1{font-size:20px} p{max-width:760px}
+.grid{display:flex;flex-wrap:wrap;gap:14px}
+.card{background:#fff;border-radius:12px;padding:10px;width:150px;box-shadow:0 1px 3px #0003}
+.card b{display:block;margin-top:6px;font-size:13px}
+.row{display:flex;gap:4px;margin-top:6px}
+.row span{flex:1;height:22px;border-radius:4px;font-size:9px;display:flex;align-items:flex-end;justify-content:center;color:#000a}
+</style></head><body>
+<h1>Palette swatches (DRAFT, aiai)</h1>
+<p>Each card: the three-tone gloss shape (base + shadow lower-right + highlight upper-left, outline in a darker tone),
+then four strips: base, shadow, highlight, outline. Tell aiai which colors look wrong, by name,
+e.g. "mint shadow too green", "cream looks dirty".</p>
+<div class="grid" id="g"></div>
+<script>
+const P={cream:["#FFF1D0","#D1BFA5","#FFF7E5","#8C7F6C"],snow_white:["#FBF8F4","#CECBC7","#FDFCF9","#8A8885"],
+sunset_orange:["#FF8A3D","#D14925","#FFC194","#8C2D14"],honey_yellow:["#FFC93C","#D17B25","#FFE194","#8C5013"],
+leaf_green:["#5CBF4A","#339D3F","#A9E296","#1E6927"],mint:["#8FE3C0","#6BBAA7","#C1F2D7","#437D6F"],
+sky_blue:["#5BC0F0","#3F8AC5","#A3EFF8","#255A84"],ocean_blue:["#2F7FD6","#1C54AF","#87CEED","#0E3676"],
+lavender:["#B9A3F0","#927CC5","#E0CCF8","#5F4F84"],grape_purple:["#8A4FC9","#6C37A5","#CD9AE7","#46206F"],
+bubblegum_pink:["#FF8FB8","#D1699B","#FFC1D3","#8C4165"],rose_red:["#E5484D","#BC3049","#F39A98","#7E1B2D"],
+cocoa_brown:["#7A4A2E","#642C20","#C39B80","#431B13"],caramel:["#C98B4B","#A55634","#E7C197","#6F371E"],
+charcoal:["#4A4A58","#3B3B48","#A5A4B4","#272730"],silver:["#B8BEC8","#959AA4","#DCE0E6","#63676E"]};
+const g=document.getElementById('g');let n=0;
+for(const [name,[b,s,h,o]] of Object.entries(P)){
+ n++;
+ g.insertAdjacentHTML('beforeend',`<div class="card">
+ <svg viewBox="0 0 130 130" width="130" height="130">
+  <defs><clipPath id="c${n}"><rect x="10" y="10" width="110" height="110" rx="34"/></clipPath></defs>
+  <rect x="10" y="10" width="110" height="110" rx="34" fill="${b}"/>
+  <g clip-path="url(#c${n})"><ellipse cx="100" cy="108" rx="62" ry="52" fill="${s}"/></g>
+  <ellipse cx="42" cy="38" rx="19" ry="10" fill="${h}" transform="rotate(-30 42 38)"/>
+  <rect x="10" y="10" width="110" height="110" rx="34" fill="none" stroke="${o}" stroke-width="4"/>
+ </svg><b>${name}</b>
+ <div class="row"><span style="background:${b}">b</span><span style="background:${s}">s</span><span style="background:${h}">h</span><span style="background:${o}">o</span></div></div>`);
+}
+</script></body></html>
