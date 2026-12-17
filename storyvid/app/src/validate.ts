@@ -99,7 +99,7 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
         if (["follow", "push_to_face"].includes(ev.move) && ev.target === "scene") errors.push(`${we}: "${ev.move}" needs "target" set to a cast id.`);
       }
       if (ev.type === "screen") {
-        if (ev.target !== undefined) inScene(`${we}.target`, ev.target);
+        if (ev.target !== undefined && ev.target !== "scene") inScene(`${we}.target`, ev.target);
         else if (ev.name === "spotlight") errors.push(`${we}: "spotlight" needs "target" set to a cast id.`);
       }
       if (ev.type === "prop" && ev.op === "show" && !ev.slot) errors.push(`${we}: a prop with "op":"show" needs a "slot".`);

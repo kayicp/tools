@@ -9,7 +9,11 @@ import { webpackOverride } from "./webpack";
 import { estimate } from "../src/timing";
 import type { Props } from "../src/Episode";
 
-const { series, episode, audio: audioPath, out, preview, bench } = load();
+const { needs, series, episode, audio: audioPath, out, preview, bench } = load();
+if (needs.length && !preview && !bench) {
+  console.log("Not rendering the final video: the things on the BUILD LIST above would be placeholders.\nTo watch it anyway, run the same command with --preview.");
+  process.exit(3);
+}
 fs.mkdirSync(out, { recursive: true });
 const browserExecutable = process.env.STORYVID_BROWSER || null;
 const chromeMode = (process.env.STORYVID_CHROME_MODE || "headless-shell") as ChromeMode;

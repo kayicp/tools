@@ -20,3 +20,11 @@ export const PALETTE: Record<ColorName, Tone> = {
 };
 export const tone = (c: ColorName): Tone => PALETTE[c] ?? PALETTE.cream; // unknown name -> cream, never crash
 export const INK = PALETTE.charcoal.outline;
+
+/** WCAG relative luminance of "#RRGGBB" (0 = black, 1 = white). Used to keep faces readable on dark fur. */
+export const luminance = (hex: string): number => {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const isDark = (t: Tone): boolean => luminance(t.base) < 0.18;

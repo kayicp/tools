@@ -40,22 +40,31 @@ export const softTone = (t: Tone): Tone => {
   return { ...t, shadow: mixHex(t.base, t.shadow, 1 - 0.5 * k), outline: mixHex(t.base, t.outline, 1 - 0.3 * k) };
 };
 
-/** Three-tone rule: base fill, shadow (lower-right, clipped), highlight (upper-left, clipped), outline in a dark tone of the same color. */
-export const Shaded = ({ shape, tone: tone0, sw = 5, shadow = true, light = true }:
+/** Candy layering (Pet Society-like, original art):
+ *  1. shadow shape BEHIND: the same shape grown outward and nudged down-right, so it shows as a darker rim
+ *  2. base shape in the middle (no dark outline)
+ *  3. smaller highlight shape IN FRONT (upper-left, clipped inside the base)
+ *  `sw` is kept only so old calls compile; it is ignored. */
+export const Shaded = ({ shape, tone: tone0, shadow = true, light = true }:
   { shape: ShapeSpec; tone: Tone; sw?: number; shadow?: boolean; light?: boolean }): React.ReactElement => {
   const tone = softTone(tone0);
   const [x, y, w, h] = box(shape);
+  const m = Math.min(w, h);
+  // pale colors (white, cream, ...) get a thicker, darker rim so they stay readable on any background
+  const k = Math.max(0, Math.min(1, (lum(tone0.base) - 0.55) / 0.4));   // 0 = dark color, 1 = very pale
+  const d = Math.max(2.5, Math.min(8, m * 0.07)) * (1 + 0.45 * k);      // rim thickness
+  const rim = mixHex(tone0.shadow, tone0.outline, 0.6 * k);
   const id = "c" + hash(JSON.stringify(shape));
+  const hl = { cx: x + 0.3 * w, cy: y + 0.24 * h };
   return (
     <g>
-      <clipPath id={id}><El s={shape} /></clipPath>
+      {shadow && <g transform={`translate(${d * 0.3} ${d * 0.9})`}><El s={shape} fill={rim} stroke={rim} sw={2 * d} /></g>}
       <El s={shape} fill={tone.base} />
-      <g clipPath={`url(#${id})`}>
-        {shadow && <ellipse cx={x + 0.88 * w} cy={y + 0.97 * h} rx={0.62 * w} ry={0.47 * h} fill={tone.shadow} />}
-        {light && <ellipse cx={x + 0.3 * w} cy={y + 0.22 * h} rx={0.19 * w} ry={0.11 * h} fill={tone.highlight}
-                           transform={`rotate(-30 ${x + 0.3 * w} ${y + 0.22 * h})`} />}
-      </g>
-      <El s={shape} stroke={tone.outline} sw={sw} />
+      {light && <>
+        <clipPath id={id}><El s={shape} /></clipPath>
+        <g clipPath={`url(#${id})`}>
+          <ellipse cx={hl.cx} cy={hl.cy} rx={0.2 * w} ry={0.105 * h} fill={tone.highlight} transform={`rotate(-30 ${hl.cx} ${hl.cy})`} />
+        </g></>}
     </g>
   );
 };

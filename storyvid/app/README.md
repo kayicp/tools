@@ -10,10 +10,14 @@ npm run bench        # speed test on kiki's example -> out/benchmark.txt
 npm run prompts      # builds ../prompts/dist/ (the prompts you paste into WAM)
 npm run contact-sheet  # one PNG per drawn animal -> out/contact/<species>.png
 
-# check an episode's JSON
+# check an episode: copy ONE whole reply from the p08 chat (it has the series JSON and one episode JSON), then
+npm run check -- --clip              # add --ep 3 if the clipboard holds several episodes
+npm run check -- --stdin             # no clipboard tool: paste into the terminal, Enter, Ctrl+D
+# or with files (fixtures, or JSON you saved yourself)
 npm run check -- --series ../SPEC/examples/series.example.json --episode ../SPEC/examples/episode.example.json
 
-# quick small video (540x960). Drop --preview for the 1080x1920 final.
+# quick small video (540x960). Drop --preview for the 1080x1920 final. render takes the same --clip / --stdin / --series --episode options.
+npm run render -- --clip --preview
 npm run render -- --series ../SPEC/examples/series.example.json --episode ../SPEC/examples/episode.example.json --preview
 ```
 

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { INK, tone } from "../palette";
+import { Shaded, ell } from "../shade";
 import type { Expression, MouthMode } from "../types";
 
 type EyeKind = "dot" | "arc_up" | "wide" | "big_wide" | "half" | "heart" | "squint" | "lids" | "sparkle";
@@ -58,7 +59,7 @@ const Eye = ({ k, x, y, look = [0, 0], side }: { k: EyeKind; x: number; y: numbe
     case "heart": {
       const h = `M ${x} ${y + 19} C ${x - 36} ${y - 5} ${x - 17} ${y - 31} ${x} ${y - 11} C ${x + 17} ${y - 31} ${x + 36} ${y - 5} ${x} ${y + 19} Z`;
       const t = tone("rose_red");
-      return <g><path d={h} fill={t.base} stroke={t.outline} strokeWidth={3} strokeLinejoin="round" /><ellipse cx={x - 10} cy={y - 10} rx={5} ry={4} fill="#fff" opacity={0.9} /></g>;
+      return <Shaded shape={{ k: "path", d: h, box: [x - 27, y - 22, 54, 41] }} tone={t} />;
     }
     case "arc_up": return <path d={`M ${x - 21} ${y + 8} Q ${x} ${y - 22} ${x + 21} ${y + 8}`} {...line} />;
     case "lids": return <path d={`M ${x - 19} ${y} Q ${x} ${y + 13} ${x + 19} ${y}`} {...line} />;
@@ -68,26 +69,42 @@ const Eye = ({ k, x, y, look = [0, 0], side }: { k: EyeKind; x: number; y: numbe
   }
 };
 
-const Brow = ({ x, y, a }: { x: number; y: number; a: number }) =>
-  <line x1={x - 17} y1={y} x2={x + 17} y2={y} {...line} strokeWidth={6} transform={`rotate(${a} ${x} ${y})`} />;
+const Brow = ({ x, y, a, c = INK }: { x: number; y: number; a: number; c?: string }) =>
+  <line x1={x - 17} y1={y} x2={x + 17} y2={y} {...line} stroke={c} strokeWidth={6} transform={`rotate(${a} ${x} ${y})`} />;
 
 const Teeth = ({ x, y }: { x: number; y: number }) =>
-  <g><rect x={x - 7} y={y} width={14} height={11} rx={3} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} /><line x1={x} y1={y} x2={x} y2={y + 11} stroke={INK} strokeWidth={2} /></g>;
+  <g>{[-10.5, 0.5].map((dx) => <g key={dx}>
+    <rect x={x + dx} y={y + 1.8} width={10} height={11} rx={3} fill="#CFC3D6" />
+    <rect x={x + dx} y={y} width={10} height={11} rx={3} fill="#FFFFFF" /></g>)}</g>;
 
-const Mouth = ({ kind, mood, x, y }: { kind: ClosedMouth | OpenMouth; mood: Mood; x: number; y: number }) => {
+// where buck teeth start for each mouth shape, relative to the mouth anchor
+const buckY = (kind: ClosedMouth | OpenMouth, mood: Mood): number => {
+  if (kind === "open_small") return mood === "neu" ? -2 : 1;
+  if (kind === "open_wide") return mood === "neg" ? -1 : mood === "neu" ? -5 : 2;
+  return kind === "grin" ? 9 : kind === "tiny" ? 3 : 4;
+};
+
+const Mouth = ({ kind, mood, x, y, buck }: { kind: ClosedMouth | OpenMouth; mood: Mood; x: number; y: number; buck?: boolean }) => {
+  const shape = <MouthShape kind={kind} mood={mood} x={x} y={y} noTeeth={buck} />;
+  if (!buck) return shape;
+  const teeth = <Teeth x={x} y={y + buckY(kind, mood)} />;
+  return kind === "open_small" || kind === "open_wide" ? <g>{shape}{teeth}</g> : <g>{teeth}{shape}</g>;
+};
+
+const MouthShape = ({ kind, mood, x, y, noTeeth }: { kind: ClosedMouth | OpenMouth; mood: Mood; x: number; y: number; noTeeth?: boolean }) => {
   const w = (a: number, d: number) => <path d={`M ${x - a} ${y - 1} Q ${x - a / 2} ${y + d} ${x} ${y + 1} Q ${x + a / 2} ${y + d} ${x + a} ${y - 1}`} {...line} strokeWidth={5} />;
   switch (kind) {
     case "tiny": return <g>{w(10, 9)}</g>;
-    case "smile": return <g><Teeth x={x} y={y + 2} />{w(14, 13)}</g>;
+    case "smile": return <g>{!noTeeth && <Teeth x={x} y={y + 2} />}{w(14, 13)}</g>;
     case "smile_wide": return <g>{w(21, 19)}</g>;
-    case "grin": return <g><Teeth x={x} y={y + 4} /><path d={`M ${x - 24} ${y - 5} Q ${x} ${y + 25} ${x + 24} ${y - 5}`} {...line} strokeWidth={5} /></g>;
+    case "grin": return <g>{!noTeeth && <Teeth x={x} y={y + 4} />}<path d={`M ${x - 24} ${y - 5} Q ${x} ${y + 25} ${x + 24} ${y - 5}`} {...line} strokeWidth={5} /></g>;
     case "frown": return <g><path d={`M ${x - 13} ${y + 8} Q ${x - 6} ${y - 4} ${x} ${y + 3} Q ${x + 6} ${y - 4} ${x + 13} ${y + 8}`} {...line} strokeWidth={5} /></g>;
     case "flat": return <g><line x1={x - 10} y1={y + 3} x2={x + 10} y2={y + 3} {...line} strokeWidth={5} /></g>;
     case "wobbly": return <g><path d={`M ${x - 15} ${y + 4} L ${x - 7} ${y - 2} L ${x} ${y + 5} L ${x + 7} ${y - 2} L ${x + 15} ${y + 4}`} {...line} strokeWidth={4.5} /></g>;
     case "smirk": return <g><path d={`M ${x - 10} ${y + 3} Q ${x + 3} ${y + 11} ${x + 16} ${y - 4}`} {...line} strokeWidth={5} /></g>;
     case "open_small": {
       const t = tone("bubblegum_pink");
-      return <g><ellipse cx={x} cy={y + 10} rx={11} ry={mood === "neu" ? 13 : 10} fill={MOUTH_DARK} stroke={INK} strokeWidth={3.5} /><ellipse cx={x} cy={y + 16} rx={6.5} ry={4} fill={t.base} /></g>;
+      return <g><ellipse cx={x} cy={y + 10} rx={11} ry={mood === "neu" ? 13 : 10} fill={MOUTH_DARK} stroke={INK} strokeWidth={3.5} /><Shaded shape={ell(x, y + 16, 6.5, 4)} tone={t} shadow={false} /></g>;
     }
     case "open_wide": {
       const t = tone("bubblegum_pink");
@@ -97,14 +114,14 @@ const Mouth = ({ kind, mood, x, y }: { kind: ClosedMouth | OpenMouth; mood: Mood
         ? `M ${x - 15} ${y + 12} A 15 18 0 1 0 ${x + 15} ${y + 12} A 15 18 0 1 0 ${x - 15} ${y + 12} Z`
         : `M ${x - 23} ${y - 2} Q ${x} ${y + 6} ${x + 23} ${y - 2} Q ${x + 22} ${y + 28} ${x} ${y + 30} Q ${x - 22} ${y + 28} ${x - 23} ${y - 2} Z`;
       return <g><path d={d} fill={MOUTH_DARK} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-        <ellipse cx={x} cy={mood === "neg" ? y + 20 : y + 22} rx={11} ry={6} fill={t.base} /></g>;
+        <Shaded shape={ell(x, mood === "neg" ? y + 20 : y + 22, 11, 6)} tone={t} shadow={false} /></g>;
     }
   }
 };
 
 export type FaceAnchors = { eyeL: [number, number]; eyeR: [number, number]; mouth: [number, number]; blushL: [number, number]; blushR: [number, number] };
 
-export const Face = ({ expression, blink, mouth, a }: { expression: Expression; blink: boolean; mouth: MouthMode; a: FaceAnchors }): React.ReactElement => {
+export const Face = ({ expression, blink, mouth, a, furDark = false, buck = false }: { expression: Expression; blink: boolean; mouth: MouthMode; a: FaceAnchors; furDark?: boolean; buck?: boolean }): React.ReactElement => {
   const s = SPECS[expression] ?? SPECS.neutral;
   const openable: EyeKind[] = ["dot", "wide", "big_wide", "half", "heart", "sparkle"];
   const eye: EyeKind = blink && openable.includes(s.eye) ? "lids" : s.eye;
@@ -114,17 +131,21 @@ export const Face = ({ expression, blink, mouth, a }: { expression: Expression; 
     <g>
       {(s.blush ?? 0.35) > 0 && <g opacity={0.5 * (s.blush ?? 0.35) + 0.3}>
         <ellipse cx={a.blushL[0]} cy={a.blushL[1]} rx={23} ry={14} fill={blush} />
-        <ellipse cx={a.blushR[0]} cy={a.blushR[1]} rx={19} ry={13} fill={blush} /></g>}
+        <ellipse cx={a.blushR[0]} cy={a.blushR[1]} rx={19} ry={13} fill={blush} />
+        <ellipse cx={a.blushL[0] - 8} cy={a.blushL[1] - 5} rx={7} ry={3} fill="#fff" opacity={0.8} />
+        <ellipse cx={a.blushR[0] - 7} cy={a.blushR[1] - 5} rx={6} ry={3} fill="#fff" opacity={0.8} /></g>}
       {s.tears === "cry" && [a.eyeL, a.eyeR].map((p, i) => {
         const t = tone("sky_blue");
-        return <ellipse key={i} cx={p[0] + (i ? 6 : -6)} cy={p[1] + 40} rx={8} ry={22} fill={t.base} stroke={t.outline} strokeWidth={3} />;
+        return <Shaded key={i} shape={ell(p[0] + (i ? 6 : -6), p[1] + 40, 8, 22)} tone={t} />;
       })}
       {s.tears === "joy" && [a.eyeL, a.eyeR].map((p, i) =>
-        <circle key={i} cx={p[0] + (i ? 26 : -26)} cy={p[1] + 12} r={6} fill={tone("sky_blue").base} stroke={tone("sky_blue").outline} strokeWidth={2.5} />)}
+        <Shaded key={i} shape={ell(p[0] + (i ? 26 : -26), p[1] + 12, 6, 6)} tone={tone("sky_blue")} />)}
+      {furDark && [a.eyeL, a.eyeR].map((p, i) =>
+        <ellipse key={`halo${i}`} cx={p[0]} cy={p[1]} rx={31} ry={35} fill={tone("cream").base} opacity={0.92} />)}
       <Eye k={eye} x={a.eyeL[0]} y={a.eyeL[1]} look={s.look} side="L" />
       <Eye k={eye} x={a.eyeR[0]} y={a.eyeR[1]} look={s.look} side="R" />
-      {s.brows && <g><Brow x={a.eyeL[0]} y={a.eyeL[1] - 44 + s.brows.dyl} a={s.brows.l} /><Brow x={a.eyeR[0]} y={a.eyeR[1] - 44 + s.brows.dyr} a={s.brows.r} /></g>}
-      <Mouth kind={kind} mood={s.mood} x={a.mouth[0]} y={a.mouth[1]} />
+      {s.brows && <g><Brow c={furDark ? tone("cream").base : INK} x={a.eyeL[0]} y={a.eyeL[1] - 44 + s.brows.dyl} a={s.brows.l} /><Brow c={furDark ? tone("cream").base : INK} x={a.eyeR[0]} y={a.eyeR[1] - 44 + s.brows.dyr} a={s.brows.r} /></g>}
+      <Mouth kind={kind} mood={s.mood} x={a.mouth[0]} y={a.mouth[1]} buck={buck} />
     </g>
   );
 };

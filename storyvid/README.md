@@ -9,23 +9,23 @@ creator premise -> WAM chats (SPEC/04) -> series.json + episode JSON + voiceover
 creator records voiceover (one audio file per episode)
 series.json + episode.json + audio file -> APP (Remotion) -> mp4 + cover frame
 ```
-The project stores NO story data. Story text lives in the WAM chats; the creator keeps
-the JSON and audio wherever they like and passes the paths to the app.
+The project stores NO story data. Story text lives in the WAM chats; the creator copies one p08 reply
+(series JSON + one episode JSON) to the clipboard and the app reads it (`--clip`). The audio file is passed by path.
 
-## Team (3 Claude chats; isolated; the creator relays between them)
-- **kiki**  leader. Owns `SPEC/` and `prompts/`.
-- **pipi**  app engineer. Owns `app/`.
-- **aiai**  art + audio + QA. Owns `assets/`.
+## Working on it
+One Claude agent does everything. The creator opens a chat and says:
+"Read /home/t430/Projects/tools/storyvid/START.md and continue."
+`START.md` = how to work. `STATE.md` = the board (queue, what is done, what the creator must do).
+(Older docs mention kiki / pipi / aiai: those are now just three hats of the one agent.)
 
 ## Folder map
 ```
 storyvid/
-  README.md
-  SPEC/      contracts and decisions (kiki edits; everyone reads). examples/ = 2 test fixtures
-  COMMS/     async messages between agents (protocol in SPEC/00)
-  prompts/   WAM prompts: src/ (kiki writes) and dist/ (generated, what the creator pastes)
-  app/       Remotion app (pipi)
-  assets/    TSX art kit, palette, sfx, music (aiai)
+  START.md   STATE.md   README.md
+  SPEC/      contracts and decisions. examples/ = 2 test fixtures
+  prompts/   WAM prompts: src/ (written by hand) and dist/ (generated, what the creator pastes)
+  app/       Remotion app
+  assets/    TSX art kit, palette, sfx, music
 ```
 
 ## Do not touch
@@ -33,8 +33,3 @@ storyvid/
 `../README.md` belong to an unrelated Internet Computer template in the parent folder. Its
 AGENTS.md instructions do not apply here. Never modify them.
 Deleting anything from this project: move it to `../trashbin/` instead.
-
-## Start here
-The creator opens a chat and says: "You are <kiki|pipi|aiai>. Read
-/home/t430/Projects/tools/storyvid/START.md and continue." `START.md` explains everything
-(boot order, work loop, messages, size limits). `STATE.md` is the board.

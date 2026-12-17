@@ -3,6 +3,7 @@ import { Character, PALETTE } from "../../assets/src";
 import type { CharacterProps } from "../../assets/src";
 import { estimate, anchorTime, FPS } from "./timing";
 import type { EpisodeT, SeriesT } from "./schema";
+import { KAWAII } from "./fonts";
 
 export type Props = { series: SeriesT; episode: EpisodeT; audio?: { file: string; seconds: number } };
 const SKY = { day: "#87cdee", sunset: "#f5a873", night: "#2f3a66", rainy: "#8c9bab" } as Record<string, string>;
@@ -43,7 +44,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio }) => {
   const end = episode.episode.endCard.show && t >= tl.total - 1.5;
   const stage = layout(scene.actors);
   return (
-    <AbsoluteFill style={{ background: SKY[scene.timeOfDay], fontFamily: "sans-serif" }}>
+    <AbsoluteFill style={{ background: SKY[scene.timeOfDay], fontFamily: KAWAII }}>
       {audio && <Html5Audio src={staticFile(audio.file)} />}
       <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 1180, bottom: 0, background: "#69b34c" }} />
@@ -75,13 +76,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio }) => {
       {!end && (
         <div style={{ position: "absolute", left: 130, right: 300, top: 450, display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
           {caption.map(w => (
-            <span key={w.index} style={{ fontSize: 68, fontWeight: 800, color: w.index === word.index ? "#f4c542" : "#fff", WebkitTextStroke: "3px #333", paintOrder: "stroke fill" }}>{w.text}</span>
+            <span key={w.index} style={{ fontSize: 68, fontWeight: 700, color: w.index === word.index ? "#f4c542" : "#fff", WebkitTextStroke: "3px #333", paintOrder: "stroke fill" }}>{w.text}</span>
           ))}
         </div>
       )}
       {end && (
         <div style={{ position: "absolute", left: 120, right: 120, top: 330, padding: 40, borderRadius: 40, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", textAlign: "center" }}>
-          <div style={{ fontSize: 70, fontWeight: 800 }}>Part {episode.episode.number + 1}</div>
+          <div style={{ fontSize: 70, fontWeight: 700 }}>Part {episode.episode.number + 1}</div>
           <div style={{ fontSize: 42 }}>{series.series.title}</div>
           <div style={{ fontSize: 42 }}>{episode.episode.endCard.nextTeaser}</div>
         </div>

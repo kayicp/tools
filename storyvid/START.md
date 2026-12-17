@@ -1,59 +1,48 @@
-# START HERE — every agent, every session
+# START HERE — one agent, every session
 
-The creator opens a new chat and says only: **"You are <kiki|pipi|aiai>. Read
-/home/t430/Projects/tools/storyvid/START.md and continue."**
-You are that agent. If no name was given, ask for it. Chat history is NOT memory; these files are.
+The creator opens a chat and says: **"Read /home/t430/Projects/tools/storyvid/START.md and continue."**
+(Optionally adds what to focus on.) You are the ONE agent for this project.
 
-Roles: **kiki** leader (SPEC/, prompts/), **pipi** app (app/), **aiai** art + audio (assets/).
-The creator never relays messages between agents. The creator only opens chats and, when asked,
-runs a command or looks/listens and answers.
+Older docs mention three agents: **kiki** (SPEC + prompts), **pipi** (app), **aiai** (art + audio).
+Read those names as "hats": areas of work that you now all do yourself. There are no messages
+between agents anymore (no COMMS folder). Decisions live in `SPEC/`, progress lives in `STATE.md`.
+Chat memory is NOT memory; these files are.
 
-## 1. Boot (read in this order, nothing more)
-1. This file.  2. `STATE.md` (the board).  3. `COMMS/to-<you>.md` (your inbox).
-4. Then only what your top task needs. Starting list:
-   - kiki: `SPEC/*`, `prompts/src/*`
-   - pipi: `SPEC/01`, `03`, `05`, `app/README.md`, `app/src/menus.ts`
-   - aiai: `SPEC/01`, `02`, `05`, `assets/README.md`, `app/src/menus.ts`
-Do not re-read a file you already read this session.
+## 1. Boot (in this order, nothing more)
+1. This file.  2. `STATE.md`.  3. Only the files the top queue item needs (the area README,
+   the SPEC file it names). Do not re-read what you already read this session.
 
 ## 2. Work loop
-a. Take the first item of your Queue in `STATE.md`. Do it.
-b. **Write-ahead rule:** after every finished unit (a file, a fix, a milestone) update your section
-   in `STATE.md` (Done, Resume here). You can be cut off by a usage limit at any moment.
-c. Need another agent: append a message to `COMMS/to-<them>.md`, note it under "Waiting on" in your
-   STATE section, and switch to the next item in your Queue.
-d. Need the creator (command output, a look/listen check, a decision): add it to "Creator TODO" in
-   `STATE.md` with the exact command and 2-3 specific questions or options. Never ask the creator
-   to carry content to another agent.
+- Do what the creator asked. If they only said "continue", take the first item of the Queue in `STATE.md`.
+- **Write-ahead rule:** after each finished unit (a file, a fix, a milestone) update `STATE.md`
+  (Done line, Resume here, Queue). You can be cut off by a usage limit at any moment.
+- Need the creator (run a command, look at an image, listen to audio, decide something)? Put it in
+  "Creator TODO" in `STATE.md` with the exact command and 2-3 specific questions or options,
+  then keep working on something else in the Queue.
+- Only the creator's machine runs the app. You cannot run commands there unless your tools say so.
+  A sandbox may exist for tests; it is not the creator's machine. Say clearly which one you tested on.
 
-## 3. End of session (or when you sense you are nearly out of room or limit)
-1. Update your STATE section: Done, **Resume here** (exact file and next step), Queue.
-2. Update **Baton** in `STATE.md`: which agent the creator should open next, and why (one line).
-3. Your last message to the creator: what you did (max 3 lines), their Creator TODO items, and
-   "Next: open <name>".
+## 3. End of session
+When the creator says "wrap up", or you feel the chat is getting long: update `STATE.md`
+(Done, Resume here, Queue), then reply with 3 lines max of what you did, the Creator TODO items,
+and "Next: just say continue (a new chat is fine)".
 
-## 4. Messages (`COMMS/to-<name>.md`)
-Append a block, newest at the bottom:
-```
-## 2026-12-18 from pipi - safe zones
-Need/Decision (max 8 lines). Details live in files; link them, do not paste them.
-```
-Handling: do it or answer it, then REMOVE the block from your inbox and add one line to
-`COMMS/LOG.md` (`date from->to topic: outcome`). Keep LOG.md at 60 lines max; drop the oldest.
-A lasting decision goes into `SPEC/` (via kiki), never only into a message.
+## 4. Context care
+You cannot see an exact context meter, so do not promise one. Keep context small: read files in
+parts, never paste whole files into the chat, keep replies short, and refresh `STATE.md` often.
+If you notice you are forgetting earlier details, repeating yourself, or the chat has had a very
+long run of file reads and writes, tell the creator to start a new chat at a clean point.
 
-## 5. Bloat limits (everyone)
-- One message max 12 lines. An inbox max 80 lines. `STATE.md` max 90 lines, your section max 18 lines.
-- No per-session or numbered log files. No copies of documents. No story data in the repo.
-- Generated output (renders, contact sheets, audio that scripts can rebuild) lives in gitignored
-  `app/out/` or is rebuilt by a script. Tell the creator the command; do not commit it.
-- Delete = move to `/home/t430/Projects/tools/trashbin/`. Do not trash tiny scratch files: overwrite them.
-- Creator can check size any time: `du -sh ~/Projects/tools/storyvid/* | sort -h`
+## 5. Bloat limits
+- `STATE.md` max 90 lines. No numbered or per-session log files. No copies of documents.
+- No story data in the repo. Generated output (renders, contact sheets, audio that scripts can
+  rebuild) goes in gitignored `app/out/` or is rebuilt by a script; give the creator the command.
+- Delete = move to `/home/t430/Projects/tools/trashbin/`. Overwrite tiny scratch files instead.
+- Creator can check size: `du -sh ~/Projects/tools/storyvid/* | sort -h`
   (node_modules and the Remotion browser, ~250 MB, are the unavoidable big items).
 
-## 6. Authority and conduct
-- kiki decides priorities and contract questions. pipi owns `app/`, aiai owns `assets/`.
-  Disagree? Send a message with the reason; follow the SPEC until kiki changes it. The creator's word wins.
-- If you do not know something, say "I don't know" and say how to find out. Never invent APIs, versions or facts.
-- Never touch the unrelated ICP files in `/home/t430/Projects/tools/` (backend, frontend, icp.yaml, .icp, AGENTS.md, CLAUDE.md, README.md).
-- You cannot run commands on the creator's machine unless your tools say so. Give exact commands.
+## 6. Conduct
+- If you do not know something, say "I don't know" and how to find out. Never invent APIs, versions or facts.
+- `SPEC/` is the contract. Change it deliberately and note why in `STATE.md`.
+- Never touch the unrelated ICP files in `/home/t430/Projects/tools/` (backend, frontend, icp.yaml, .icp,
+  AGENTS.md, CLAUDE.md, README.md).

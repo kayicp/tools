@@ -16,8 +16,10 @@ export const Series = z.strictObject({
   cast: z.array(z.strictObject({
     id, displayName: z.string(), species: e(M.SPECIES),
     colors: z.strictObject({ main: color, belly: color.default("cream"), accent: color.default("sky_blue") }),
-    accessories: z.strictObject(Object.fromEntries(
-      Object.entries(M.ACCESSORIES).map(([k, v]) => [k, e(v).optional()]))).default({}),
+    accessories: z.strictObject({
+      ...Object.fromEntries(Object.entries(M.ACCESSORIES).map(([k, v]) => [k, e(v).optional()])),
+      held: z.string().min(1).optional(), // anything the character carries; free name, unbuilt ones go on the BUILD LIST
+    }).default({}),
     traits: z.array(z.string()).default([]), speechTag: z.string().optional(),
   })).min(2).max(6),
   locations: z.array(z.strictObject({ id, backdrop: e(M.BACKDROPS), label: z.string().default("") })).min(1),

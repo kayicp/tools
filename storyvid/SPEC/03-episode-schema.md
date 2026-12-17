@@ -9,7 +9,8 @@ Principles
    coordinates, pixels, seconds, hex colors.
 2. Timing is anchored to voiceover **line ids and quoted words**. The app resolves real
    times from the recorded audio. Re-recording never requires editing the JSON.
-3. Unknown menu names and unknown fields are validation errors with a "did you mean".
+3. Unknown menu names and unknown fields are validation errors with a "did you mean". Exception:
+   `new:snake_case_name` is a request to build that thing (see SPEC/04 and `app/src/needs.ts`).
 4. Defaults everywhere so a minimal JSON still renders.
 5. The app stores no story data. The creator pastes or selects files each time.
 
@@ -40,6 +41,7 @@ voiceover; `posting` block removed (posting kit is plain text from WAM step P10)
       "species": "cat",                  // SPECIES
       "colors": { "main": "sunset_orange", "belly": "cream", "accent": "sky_blue" },
       "accessories": { "head": "baker_hat", "neck": "scarf_red" },   // slot -> ACCESSORIES[slot]. Max 1 per slot
+      // accessories may also have "held": "carrot" = something this character always carries (free name, drawn in the right hand)
       "traits": ["curious", "brave"],    // story use only, not rendered
       "speechTag": "Mimi"
     }

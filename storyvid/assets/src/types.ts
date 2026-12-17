@@ -18,7 +18,7 @@ export type Pose = {
 export type CharacterProps = {
   species: Species;
   colors: { main: ColorName; belly: ColorName; accent: ColorName };
-  accessories: Partial<Record<Slot, string>>;
+  accessories: Partial<Record<Slot, string>> & { held?: string };
   expression: Expression;
   mouth?: MouthMode;
   blink?: boolean;
