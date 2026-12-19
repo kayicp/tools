@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "series": {
+    "title": "Burrow Mysteries",
+    "slug": "burrow-mysteries",
+    "logline": "A baker bunny and her rat friends solve small mysteries in a cozy burrow village.",
+    "handle": "@example",
+    "captionStyle": "bouncy_pop",
+    "themeColors": { "primary": "bubblegum_pink", "accent": "sky_blue" }
+  },
+  "cast": [
+    { "id": "mimi", "displayName": "Mimi", "species": "bunny", "colors": { "main": "snow_white", "belly": "cream", "accent": "bubblegum_pink" }, "accessories": { "head": "bow_red", "body": "apron" }, "traits": ["curious", "kind", "proud baker"], "speechTag": "Mimi" },
+    { "id": "bruno", "displayName": "Bruno", "species": "rat", "colors": { "main": "silver", "belly": "cream", "accent": "leaf_green" }, "accessories": { "neck": "scarf_red" }, "traits": ["calm", "sleepy", "loyal"], "speechTag": "Bruno" },
+    { "id": "juno", "displayName": "Juno", "species": "rat", "colors": { "main": "caramel", "belly": "cream", "accent": "mint" }, "accessories": { "face": "glasses_round", "back": "backpack" }, "traits": ["sneaky", "shy", "secretive"], "speechTag": "Juno" }
+  ],
+  "locations": [
+    { "id": "village", "backdrop": "burrow_village", "label": "Burrow Village" },
+    { "id": "bakery", "backdrop": "bakery_inside", "label": "Mimi's Bakery" }
+  ]
+}

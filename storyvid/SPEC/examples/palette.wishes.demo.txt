@@ -1,0 +1,31 @@
+TEST FIXTURE for wishes (made for series.world.example.json + episode.world.example.json). It is what p07 turn 2 would write when some things were skipped as wishes,
+plus a bible block with a WISHES line (as p01/p02 would write it). Wishes are saved to a throw-away file here so the real wishlist stays clean.
+Run from storyvid/app:
+  STORYVID_WISHLIST=/tmp/wish-test.json npm run season -- --file ../SPEC/examples/series.world.example.json --file ../SPEC/examples/episode.world.example.json --file ../SPEC/examples/palette.wishes.demo.txt --save-wishes
+Expect, at the end of the report (never run, hand-computed):
+  WISHES (nice to have, NOT built: ...)
+  - prop crystal_ball -> drawn as gem
+  - ? tin_whistle -> drawn as none
+  - backdrop volcano -> drawn as forest_path
+  - species axolotl -> drawn as bunny
+  then "WISHLIST: saved palette (2), bible (2) (file: /tmp/wish-test.json)" and a ranked list of the 4 (all "wished 1x", order: axolotl, crystal_ball, tin_whistle, volcano).
+  There must be NO "PROBLEMS IN THE WISHES" section. Run the same command again: "nothing new to save; already saved before: palette (2), bible (2)".
+  Then: STORYVID_WISHLIST=/tmp/wish-test.json npm run wishes   prints the same ranked list. Delete /tmp/wish-test.json afterwards.
+
+=== HANDOFF START: BIBLE-2 ===
+TITLE: demo
+WISHES: volcano=forest_path, axolotl=bunny
+ASSUMPTIONS: none
+=== HANDOFF END ===
+=== HANDOFF START: PALETTE ===
+props: key, gift_box, gem, new:wind_chimes
+emotes: exclaim, idea_bulb, sweat_drop, question
+actions: shiver
+sfx: gasp, sting_cliffhanger, door_open
+music: home_cozy, sneaky_tension
+camera_moves: slow_zoom_in, punch_in
+screen_effects: night_tint
+transitions: fade_black, time_skip
+wishes: crystal_ball=gem, tin_whistle=none
+over_budget: none
+=== HANDOFF END ===

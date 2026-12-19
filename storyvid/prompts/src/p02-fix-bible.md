@@ -9,6 +9,8 @@ RULES FOR THIS CHAT
 - Write in American English.
 - Keep what already works. Change only what fails a check below.
 - Do not add new main characters. Do not change the premise.
+- New things (names starting with new:) are counted against a budget. Do not add or remove any, except what Step 2 tells you (a misspelling, or a missing new:). Keep any "OVER BUDGET:" sentence in ASSUMPTIONS.
+- Keep the WISHES line exactly as it is (it lists things the story wanted but replaced by a menu name). Never turn a wish into a new: name.
 - Output only what the OUTPUT FORMAT asks. No introduction, no ending remarks.
 
 INPUT
@@ -17,7 +19,7 @@ At the bottom, under "MY BIBLE", I paste a bible between "=== HANDOFF START: BIB
 WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
 - Cute animal characters with big faces. 2 to 4 main characters. At most 3 on screen at once.
 - 2 to 4 places. Each place is a simple cartoon background.
-- Any place, prop, creature or action the story needs is allowed. Never weaken an idea because it seems hard to draw.
+- Any place, prop, creature or action the story truly needs is allowed. Never weaken the twist, the finale or the visual signature because it seems hard to draw.
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 - Each episode is about 60 seconds: about 105 to 140 spoken words, 5 to 12 short scenes.
@@ -28,7 +30,7 @@ MENUS (names for species, colors, accessories and backdrops. A species, accessor
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read MY BIBLE once. Do not rewrite anything yet.
 Step 2. Menu check. For every species, color, accessory and backdrop in the bible: is it spelled exactly like the MENUS? If it is a misspelling, fix it. If it starts with new:, keep it. If it is a different thing that is not in the menus, put new: in front of it (colors: use the closest menu color). Every MAIN color must be in MAIN_COLORS (belly and accent may use COLORS); if a main color is not, replace it with the closest MAIN_COLORS name.
-Step 3. Character check. Does each main character have WANT, FLAW, CATCHPHRASE (max 6 words) and RUNNING GAG? Are the characters different from each other in personality and in look? If two are too similar, change the weaker one (a different flaw, a different catchphrase, different colors).
+Step 3. Character check. Does each main character have WANT, FLAW, CATCHPHRASE (max 6 words), RUNNING GAG and VOICE (how they talk, max 8 words; add one if missing)? Do two voices sound alike? Change the weaker one. Is each WORLD RULE breakable (a broken rule can start an episode)? Rewrite a rule that is only a description. Are the characters different from each other in personality and in look? If two are too similar, change the weaker one (a different flaw, a different catchphrase, different colors).
 Step 4. Hook check. For each of the 8 episodes: is the hook something strange, funny or scary that is already happening in the first 2 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
 Step 5. Cliffhanger check. Does each of the 8 episodes end on a question or a danger that makes people want the next one? Rewrite weak ones. Episode 8 must answer the big question of the season and open a new one.
 Step 6. Arc check. Does something change in every episode? Does the story move forward from episode to episode (no two episodes with the same what-changes)? Fix repeats.
@@ -37,7 +39,7 @@ Step 8. Run the CHECKLIST. Fix what is wrong.
 Step 9. Write the answer in the OUTPUT FORMAT.
 
 CHECKLIST (check every item before you answer)
-[ ] 2 to 4 main characters, each with WANT, FLAW, CATCHPHRASE, RUNNING GAG.
+[ ] 2 to 4 main characters, each with WANT, FLAW, CATCHPHRASE, RUNNING GAG, VOICE. No two voices are alike.
 [ ] Every species, accessory and backdrop is spelled exactly like the MENUS or starts with new:. Every color is from the MENUS. Every main color is in MAIN_COLORS.
 [ ] Character ids are lowercase letters, digits or underscore only (example: mimi, big_tom).
 [ ] 2 to 4 places. Each place has an id (lowercase, underscore) and a backdrop from the menu or new:name.
@@ -62,7 +64,7 @@ WORLD RULES:
 - <rule>
 CAST:
 1) id: <id> | name: <Name> | species: <menu> | main: <color> | belly: <color> | accent: <color> | accessories: <slot=name, or none>
-   WANT: <...>  FLAW: <...>  CATCHPHRASE: "<...>"  RUNNING GAG: <...>
+   WANT: <...>  FLAW: <...>  CATCHPHRASE: "<...>"  RUNNING GAG: <...>  VOICE: <...>
 2) ...
 RELATIONSHIPS:
 - <name> and <name>: <one line>
@@ -78,6 +80,7 @@ Ep6: ...
 Ep7: ...
 Ep8: ...
 EPISODE FORMULA: Hook (0-2 s) / Escalation (2-40 s) / Twist (40-52 s) / Cliffhanger (52-60 s)
+WISHES: <the same line as in MY BIBLE, or none>
 ASSUMPTIONS: <what the bible already said it assumed, plus new ones, max 3 lines, or "none">
 === HANDOFF END ===
 CHANGES: <max 5 short lines: what you fixed and why, or "none needed">

@@ -4,6 +4,7 @@ import type { ColorName } from "../types";
 import { Shaded, ell, rrect } from "../shade";
 import type { SpeciesDef } from "./species";
 import { IMPLEMENTED_ACCESSORIES } from "../implemented";
+import { HeldArt } from "../held";
 export { IMPLEMENTED_ACCESSORIES };
 
 // v0 accessories (all other menu names render nothing). Add more here; list them in IMPLEMENTED_ACCESSORIES.
@@ -41,6 +42,8 @@ export const HeldItem = ({ name }: { name?: string }): React.ReactElement | null
     {[[-14, -35], [14, 35], [0, 0]].map(([x, a]) => <g key={x} transform={`rotate(${a} ${x} -68)`}><Shaded shape={ell(x, -70, 10, 24)} tone={tone("leaf_green")} /></g>)}
     <Shaded shape={{ k: "path", d: CARROT, box: [-24, -52, 48, 110] }} tone={tone("sunset_orange")} />
   </g>;
+  const art = HeldArt({ name });
+  if (art) return art;
   // no art yet: placeholder block (the BUILD LIST names what it should be)
   return <g transform="translate(276 352) rotate(20)"><Shaded shape={rrect(-28, -34, 56, 68, 16)} tone={tone("lavender")} /></g>;
 };

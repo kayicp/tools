@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "series": {
+    "title": "Crumbs & Clues",
+    "slug": "crumbs-and-clues",
+    "logline": "A small-town baker bunny and her rat friend solve sweet little mysteries.",
+    "handle": "@example",
+    "captionStyle": "bouncy_pop",
+    "themeColors": { "primary": "bubblegum_pink", "accent": "sky_blue" }
+  },
+  "cast": [
+    { "id": "mimi", "displayName": "Mimi", "species": "bunny", "colors": { "main": "snow_white", "belly": "cream", "accent": "bubblegum_pink" }, "accessories": { "head": "bow_red" }, "traits": ["curious", "brave", "proud baker"], "speechTag": "Mimi" },
+    { "id": "bruno", "displayName": "Bruno", "species": "rat", "colors": { "main": "silver", "belly": "cream", "accent": "leaf_green" }, "accessories": { "neck": "scarf_red" }, "traits": ["calm", "loyal", "clumsy"], "speechTag": "Bruno" },
+    { "id": "juno", "displayName": "Juno", "species": "rat", "colors": { "main": "caramel", "belly": "cream", "accent": "mint" }, "accessories": { "face": "glasses_round" }, "traits": ["shy", "hungry", "secretive"], "speechTag": "Juno" }
+  ],
+  "locations": [
+    { "id": "village", "backdrop": "burrow_village", "label": "Burrow Village" }
+  ]
+}
+
+{
+  "schemaVersion": "1.0",
+  "episode": {
+    "number": 1,
+    "title": "World Demo",
+    "recap": "",
+    "coverLine": "L7",
+    "endCard": { "show": true, "nextTeaser": "Why did Juno drop in?" }
+  },
+  "voiceover": [
+    { "id": "L1", "speaker": "narrator", "text": "Morning in the burrow village." },
+    { "id": "L2", "speaker": "mimi", "text": "Time to open the bakery!" },
+    { "id": "L3", "speaker": "narrator", "text": "Bruno came out of his house." },
+    { "id": "L4", "speaker": "bruno", "text": "Wait for me!" },
+    { "id": "L5", "speaker": "narrator", "text": "Then something dropped from the sky." },
+    { "id": "L6", "speaker": "juno", "text": "Surprise!" },
+    { "id": "L7", "speaker": "mimi", "text": "Where did you come from?" },
+    { "id": "L8", "speaker": "narrator", "text": "And with a puff, Juno was gone." }
+  ],
+  "scenes": [
+    {
+      "id": "S1", "from": "L1", "to": "L2", "location": "village", "timeOfDay": "day",
+      "actors": [ { "character": "mimi", "at": "flower_cart", "facing": "right", "expression": "happy" } ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L1", "edge": "start" }, "type": "expression", "character": "mimi", "value": "excited" },
+        { "at": { "line": "L2", "word": "time" }, "type": "move", "character": "mimi", "to": "well", "how": "walk" }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S2", "from": "L3", "to": "L4", "location": "village", "timeOfDay": "day",
+      "actors": [ { "character": "mimi", "facing": "right", "expression": "neutral" } ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L3", "word": "came" }, "type": "enter", "character": "bruno", "from": "house_door", "to": "flower_cart" }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S3", "from": "L5", "to": "L6", "location": "village", "timeOfDay": "day",
+      "actors": [
+        { "character": "mimi", "expression": "surprised" },
+        { "character": "bruno", "expression": "surprised" }
+      ],
+      "camera": { "move": "slow_zoom_in", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L5", "word": "dropped" }, "type": "enter", "character": "juno", "from": "drop", "to": "house_door" }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S4", "from": "L7", "to": "L8", "location": "village", "timeOfDay": "day",
+      "actors": [
+        { "character": "mimi", "expression": "confused" },
+        { "character": "bruno", "expression": "confused" },
+        { "character": "juno", "expression": "shy" }
+      ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L8", "word": "puff" }, "type": "move", "character": "juno", "to": "poof" }
+      ],
+      "transitionOut": "cut"
+    }
+  ]
+}

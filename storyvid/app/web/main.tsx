@@ -1,0 +1,165 @@
+// The storyvid page (SPEC/03 G). Runs in the browser. The story lives ONLY in this tab's memory: nothing is saved anywhere.
+import * as React from "react";
+import { createRoot } from "react-dom/client";
+import { Player } from "@remotion/player";
+import { Episode } from "../src/Episode";
+import { checkPasted, fixText, warningsText } from "../src/check";
+import { estimate, FPS } from "../src/timing";
+import type { Clip } from "../src/timing";
+import { Voice } from "./Voice";
+import { Prompts, Gallery, Season } from "./Extras";
+
+type Result = ReturnType<typeof checkPasted>;
+const safeCheck = (text: string, ep?: number): Result => {
+  try { return checkPasted(text, ep); }
+  catch (e) { return { buildList: "", warnings: [], errors: [`Something unexpected broke while checking: ${(e as Error).message}`], series: undefined, episode: undefined }; }
+};
+
+const DARK: Record<string, string> = { "#fff": "#241e1a", "#e6f7e1": "#1f3a24", "#ffe9e6": "#4a2420", "#fff4d6": "#4a3d1a", "#eef3ff": "#1f2a4a" };
+const box = (bg: string, border: string): React.CSSProperties => ({ background: DARK[bg] ?? bg, border: `2px solid ${border}`, borderRadius: 14, padding: "12px 16px", margin: "14px 0" });
+const pre: React.CSSProperties = { whiteSpace: "pre-wrap", margin: "8px 0", fontFamily: "ui-monospace, monospace", fontSize: 14, lineHeight: 1.45 };
+const btn: React.CSSProperties = { font: "inherit", padding: "8px 14px", borderRadius: 10, border: "2px solid #6b5646", background: "#2b2420", color: "inherit", cursor: "pointer", marginRight: 8 };
+
+const Copy: React.FC<{ text: string; label: string }> = ({ text, label }) => {
+  const [done, setDone] = React.useState(false);
+  const click = () => navigator.clipboard.writeText(text).then(
+    () => { setDone(true); setTimeout(() => setDone(false), 1500); },
+    () => alert("The browser would not let me copy. Select the text above with the mouse and press Ctrl+C."));
+  return <button style={btn} onClick={click}>{done ? "Copied!" : label}</button>;
+};
+
+// Render + download (SPEC/03 G). The server (scripts/app.ts) runs the same renderer as `npm run render` in a temp folder; we poll its progress.
+type JobInfo = { status: "running" | "done" | "failed"; progress: number; log: string[]; files: string[] };
+const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boolean; hasClips: boolean }> = ({ series, episode, hasNeeds, hasClips }) => {
+  const [job, setJob] = React.useState<{ id: string } & JobInfo>();
+  const [err, setErr] = React.useState("");
+  const id = job?.id, status = job?.status;
+  React.useEffect(() => {
+    if (!id || status !== "running") return;
+    const t = setInterval(async () => {
+      try {
+        const r = await fetch(`/api/job/${id}`);
+        if (r.ok) setJob({ id, ...(await r.json() as JobInfo) });
+        else if (r.status === 404) { setJob(undefined); setErr("The render was lost (did you restart npm run app?). Start it again."); }
+      } catch { /* the server may be busy: try again on the next tick */ }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [id, status]);
+  const start = async (preview: boolean) => {
+    setErr("");
+    try {
+      const r = await fetch("/api/render", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ series, episode, preview }) });
+      const j = await r.json() as { id?: string; error?: string };
+      if (!r.ok || !j.id) { setErr(j.error ?? "The render could not start."); return; }
+      setJob({ id: j.id, status: "running", progress: 0, log: [], files: [] });
+    } catch (e) { setErr(`Could not reach the page's server: ${(e as Error).message}. Is npm run app still running?`); }
+  };
+  const running = status === "running";
+  const last = job?.log[job.log.length - 1] ?? "";
+  return (
+    <div style={{ ...box("#fff", "#6b5646"), width: 336, marginTop: 16 }}>
+      <div style={{ fontWeight: 700, marginBottom: 8 }}>Make the video</div>
+      <button style={{ ...btn, opacity: running ? 0.5 : 1 }} disabled={running} onClick={() => start(true)}>Small preview (fast)</button>
+      <button style={{ ...btn, opacity: running || hasNeeds ? 0.5 : 1 }} disabled={running || hasNeeds} onClick={() => start(false)}>Final 1080p</button>
+      {hasNeeds && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>Final is locked while the BUILD LIST has items (they would be placeholders). The small preview works.</div>}
+      {hasClips && <div style={{ color: "#e0b84a", fontSize: 14, marginTop: 8 }}>Your recorded clips are not in the rendered video yet (only the estimated timing is).</div>}
+      {err && <div style={{ color: "#ff9d8f", fontSize: 14, marginTop: 8 }}>{err}</div>}
+      {job && (
+        <div style={{ marginTop: 10, fontSize: 14 }}>
+          {running && (
+            <>
+              <div style={{ height: 10, borderRadius: 5, background: "#3a2f28", overflow: "hidden" }}><div style={{ width: `${job.progress}%`, height: "100%", background: "#f4c542" }} /></div>
+              <div style={{ color: "#b9a595", marginTop: 6 }}>{job.progress > 0 ? `${job.progress}%` : "Preparing (the first render downloads a browser: needs internet)"}</div>
+            </>
+          )}
+          {status === "failed" && <div style={{ ...pre, color: "#ff9d8f" }}>The render failed. Copy this to Claude:{"\n"}{job.log.slice(-8).join("\n")}</div>}
+          {status === "done" && (
+            <div>Done. Download:
+              {job.files.map(f => <div key={f}><a style={{ color: "#f4c542" }} href={`/api/file/${job.id}/${f}`} download>{f}</a></div>)}
+              <div style={{ color: "#b9a595", marginTop: 6 }}>These files live in a temp folder until the next render or until you stop npm run app. Save them now.</div>
+            </div>
+          )}
+          {running && last && <div style={{ color: "#8f7d6e", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{last}</div>}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const App: React.FC = () => {
+  const [text, setText] = React.useState("");
+  const [epText, setEpText] = React.useState("");
+  const [note, setNote] = React.useState("");
+  const [clips, setClips] = React.useState<Clip[]>([]);
+  const ep = /^[1-9]\d*$/.test(epText.trim()) ? Number(epText) : undefined;
+  const res = React.useMemo(() => (text.trim() ? safeCheck(text, ep) : undefined), [text, ep]);
+  const props = React.useMemo(() => (res?.series && res.episode ? { series: res.series, episode: res.episode, clips } : undefined), [res, clips]);
+  const frames = props ? Math.max(1, Math.ceil(estimate(props.episode, clips.length ? Object.fromEntries(clips.map(c => [c.id, c.seconds])) : undefined).total * FPS)) : 0;
+  const paste = async () => {
+    try { setText(await navigator.clipboard.readText()); setNote(""); }
+    catch { setNote("The browser would not let me read the clipboard. Click in the box and press Ctrl+V instead."); }
+  };
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 1fr) 380px", gap: 28, padding: 24, maxWidth: 1100, margin: "0 auto" }}>
+      <div>
+        <h1 style={{ margin: "0 0 4px" }}>storyvid</h1>
+        <div style={{ color: "#b9a595", marginBottom: 14 }}>Paste a whole p08 reply. Nothing you paste is saved anywhere: closing this tab forgets it.</div>
+        <textarea value={text} onChange={e => setText(e.target.value)} rows={10} placeholder="Paste the reply here (Ctrl+V)"
+          style={{ width: "100%", boxSizing: "border-box", font: "14px ui-monospace, monospace", padding: 10, borderRadius: 12, border: "2px solid #6b5646", background: "#241e1a", color: "inherit" }} />
+        <div style={{ marginTop: 8 }}>
+          <button style={btn} onClick={paste}>Paste from clipboard</button>
+          <button style={btn} onClick={() => { setText(""); setNote(""); }}>Clear</button>
+          <label style={{ marginLeft: 6 }}>Episode number (only if you pasted several):{" "}
+            <input value={epText} onChange={e => setEpText(e.target.value)} size={3} style={{ font: "inherit", background: "#241e1a", color: "inherit", border: "2px solid #6b5646", borderRadius: 8 }} /></label>
+        </div>
+        {note && <div style={box("#fff4d6", "#e0b84a")}>{note}</div>}
+
+        {!res && <div style={box("#fff", "#e5d3c4")}>Waiting for a story.</div>}
+        {res && res.errors.length === 0 && <div style={box("#e6f7e1", "#7cc36a")}>OK: no errors.</div>}
+        {res && res.errors.length > 0 && (
+          <div style={box("#ffe9e6", "#e0786a")}>
+            <b>Problems found.</b> Copy this to the WAM chat that wrote the JSON:
+            <div style={pre}>{fixText(res.errors)}</div>
+            <Copy text={fixText(res.errors)} label="Copy fix request for the WAM" />
+          </div>
+        )}
+        {res && res.warnings.length > 0 && (
+          <div style={box("#fff4d6", "#e0b84a")}><div style={pre}>{warningsText(res.warnings)}</div></div>
+        )}
+        {props && <Voice lines={props.episode.voiceover.map(l => ({ id: l.id, text: l.text }))} clips={clips} onClips={setClips} />}
+        {res && res.buildList && (
+          <div style={box("#eef3ff", "#8aa4e0")}>
+            <div style={pre}>{res.buildList}</div>
+            <Copy text={res.buildList} label="Copy build list" />
+          </div>
+        )}
+      </div>
+
+      <div>
+        <div style={{ fontWeight: 700, marginBottom: 8 }}>Preview</div>
+        {props ? (
+          <>
+            <Player key={`${frames}-${clips.length}`} component={Episode} inputProps={props} durationInFrames={frames} fps={FPS}
+              compositionWidth={1080} compositionHeight={1920} controls loop style={{ width: 360, height: 640, borderRadius: 12, overflow: "hidden" }} />
+            <div style={{ color: "#b9a595", marginTop: 8, fontSize: 14 }}>{clips.length ? "Timing follows your recorded clips." : "Timing is estimated (no voiceover yet)."} Use the bar to scrub.</div>
+            <RenderPanel series={props.series} episode={props.episode} hasNeeds={!!res?.buildList} hasClips={clips.length > 0} />
+          </>
+        ) : (
+          <div style={{ width: 360, height: 640, borderRadius: 12, background: "#2b2420", display: "grid", placeItems: "center", color: "#b9a595", textAlign: "center", padding: 20, boxSizing: "border-box" }}>
+            The preview appears here once the story has no problems.
+          </div>
+        )}
+      </div>
+
+      <div style={{ gridColumn: "1 / -1" }}>
+        <Season />
+        <Prompts />
+        <Gallery />
+      </div>
+    </div>
+  );
+};
+
+document.body.style.cssText = "margin:0;background:#171310;color:#f1e6dc;color-scheme:dark;font:16px system-ui,sans-serif";
+createRoot(document.getElementById("root")!).render(<App />);

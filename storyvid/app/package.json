@@ -4,15 +4,19 @@
   "type": "module",
   "scripts": {
     "check": "tsx scripts/check.ts",
+    "season": "tsx scripts/season.ts",
+    "wishes": "tsx scripts/wishes.ts",
     "render": "tsx scripts/render.ts",
     "bench": "tsx scripts/render.ts --bench",
     "prompts": "tsx scripts/build-prompts.ts",
     "contact-sheet": "tsx scripts/contact-sheet.ts",
+    "app": "tsx scripts/app.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",
     "@remotion/google-fonts": "4.0.550",
+    "@remotion/player": "4.0.550",
     "@remotion/renderer": "4.0.550",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -22,6 +26,7 @@
   "devDependencies": {
     "@types/node": "22.19.1",
     "@types/react": "19.2.7",
+    "esbuild": "0.28.1",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   }

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0",
+  "episode": {
+    "number": 2,
+    "title": "The Letter on the Counter",
+    "recap": "",
+    "coverLine": "L11",
+    "endCard": { "show": true, "nextTeaser": "Who sent the letter?" }
+  },
+  "voiceover": [
+    { "id": "L1", "speaker": "narrator", "text": "The morning sun warmed Burrow Village, and Mimi hurried to her bakery." },
+    { "id": "L2", "speaker": "mimi", "text": "Bruno, help me carry the flour! Today is a big baking day." },
+    { "id": "L3", "speaker": "bruno", "text": "Sure, Mimi. I will bring the sacks inside." },
+    { "id": "L4", "speaker": "narrator", "text": "Inside, the oven was already glowing." },
+    { "id": "L5", "speaker": "mimi", "text": "Perfect! The fire is just right for my special pie." },
+    { "id": "L6", "speaker": "bruno", "text": "That smells amazing. Can I taste it now?" },
+    { "id": "L7", "speaker": "mimi", "text": "Not yet! It needs one more minute.", "pause": 1.5 },
+    { "id": "L8", "speaker": "bruno", "text": "I can wait. I think. Maybe." },
+    { "id": "L9", "speaker": "narrator", "text": "Then the kitchen door creaked open.", "pause": 1.5 },
+    { "id": "L10", "speaker": "mimi", "text": "Who is there?" },
+    { "id": "L11", "speaker": "bruno", "text": "Mimi, look! Someone left a letter on the counter." },
+    { "id": "L12", "speaker": "mimi", "text": "A letter! It says our next pie is for the whole village." },
+    { "id": "L13", "speaker": "narrator", "text": "What a surprise for a sleepy village morning." }
+  ],
+  "scenes": [
+    {
+      "id": "S1", "from": "L1", "to": "L3", "location": "village", "timeOfDay": "day",
+      "music": { "track": "home_cozy", "volume": 2 },
+      "actors": [
+        { "character": "mimi", "at": "tree_bench", "expression": "happy" },
+        { "character": "bruno", "at": "flower_cart", "expression": "happy" }
+      ],
+      "camera": { "move": "slow_zoom_in", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L1", "edge": "start" }, "type": "expression", "character": "mimi", "value": "excited" },
+        { "at": { "line": "L1", "word": "hurried" }, "type": "move", "character": "mimi", "to": "well", "how": "run" },
+        { "at": { "line": "L2", "word": "help" }, "type": "move", "character": "bruno", "to": "well", "how": "walk" },
+        { "at": { "line": "L3", "word": "sure" }, "type": "move", "character": "mimi", "to": "bakery_door", "how": "walk" },
+        { "at": { "line": "L3", "word": "mimi" }, "type": "move", "character": "bruno", "to": "bakery_door", "how": "walk" }
+      ],
+      "onScreenText": [
+        { "at": { "line": "L1", "edge": "start" }, "text": "BAKING DAY", "style": "title", "durationMs": 1500 }
+      ],
+      "transitionOut": "fade_black"
+    },
+    {
+      "id": "S2", "from": "L4", "to": "L5", "location": "bakery", "timeOfDay": "day",
+      "actors": [],
+      "props": [ { "name": "letter", "at": "counter" } ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L4", "edge": "start" }, "type": "sfx", "name": "door_open" },
+        { "at": { "line": "L4", "edge": "start" }, "type": "enter", "character": "mimi", "from": "street_door", "to": "oven" },
+        { "at": { "line": "L4", "word": "oven" }, "type": "enter", "character": "bruno", "from": "street_door", "to": "flour_sacks" },
+        { "at": { "line": "L5", "word": "perfect" }, "type": "expression", "character": "mimi", "value": "happy" },
+        { "at": { "line": "L5", "word": "pie" }, "type": "emote", "character": "mimi", "name": "sparkle" }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S3", "from": "L6", "to": "L7", "location": "bakery", "timeOfDay": "day",
+      "actors": [
+        { "character": "mimi", "expression": "happy" },
+        { "character": "bruno", "expression": "excited" }
+      ],
+      "camera": { "move": "slow_zoom_in", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L6", "word": "smells" }, "type": "move", "character": "bruno", "to": "counter", "how": "walk" },
+        { "at": { "line": "L6", "word": "taste" }, "type": "emote", "character": "bruno", "name": "star_eyes" },
+        { "at": { "line": "L7", "word": "needs" }, "type": "sfx", "name": "sizzle" },
+        { "at": { "line": "L7", "edge": "end", "offsetMs": 500 }, "type": "expression", "character": "bruno", "value": "sad" },
+        { "at": { "line": "L7", "edge": "end", "offsetMs": 600 }, "type": "emote", "character": "bruno", "name": "dots", "durationMs": 1000 }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S4", "from": "L8", "to": "L9", "location": "bakery", "timeOfDay": "day",
+      "actors": [
+        { "character": "mimi", "expression": "determined" },
+        { "character": "bruno", "expression": "sad" }
+      ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L8", "word": "wait" }, "type": "expression", "character": "bruno", "value": "sleepy" },
+        { "at": { "line": "L9", "word": "creaked" }, "type": "sfx", "name": "door_open" },
+        { "at": { "line": "L9", "edge": "end", "offsetMs": 300 }, "type": "expression", "character": "mimi", "value": "surprised" },
+        { "at": { "line": "L9", "edge": "end", "offsetMs": 400 }, "type": "emote", "character": "mimi", "name": "exclaim", "durationMs": 1000 }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S5", "from": "L10", "to": "L13", "location": "bakery", "timeOfDay": "day",
+      "actors": [
+        { "character": "mimi", "expression": "surprised" },
+        { "character": "bruno", "expression": "sleepy" }
+      ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L10", "word": "who" }, "type": "expression", "character": "mimi", "value": "scared" },
+        { "at": { "line": "L10", "word": "there" }, "type": "sfx", "name": "gasp" },
+        { "at": { "line": "L11", "word": "look" }, "type": "expression", "character": "bruno", "value": "surprised" },
+        { "at": { "line": "L11", "word": "letter" }, "type": "pick_up", "character": "bruno", "item": "letter" },
+        { "at": { "line": "L12", "word": "letter" }, "type": "give", "character": "bruno", "to": "mimi", "item": "letter" },
+        { "at": { "line": "L12", "word": "whole" }, "type": "emote", "character": "mimi", "name": "heart" },
+        { "at": { "line": "L13", "edge": "start" }, "type": "expression", "character": "mimi", "value": "happy" },
+        { "at": { "line": "L13", "word": "surprise" }, "type": "sfx", "name": "sting_cliffhanger" }
+      ]
+    }
+  ],
+  "emphasis": [
+    { "line": "L12", "word": "village", "style": "yellow_big" }
+  ]
+}

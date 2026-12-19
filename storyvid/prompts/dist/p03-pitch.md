@@ -31,7 +31,7 @@ STEPS (do them in order, silently, then write the answer)
 Step 1. Read MY BIBLE. Write down for yourself: the characters, their flaws, the places.
 Step 2. Pick 4 different central mysteries or problems for the season. They must be truly different from each other. Examples of difference: a missing thing vs a secret visitor vs a rule that is breaking vs a contest.
 Step 3. For each one, pick an ENGINE: one sentence for what repeats every episode.
-Step 4. For each one, write the pitch (see OUTPUT FORMAT). Use each main character's FLAW at least once.
+Step 4. For each one, write the pitch (see OUTPUT FORMAT). Use each main character's FLAW at least once. Add SOUND OFF: one thing the viewer would SEE and understand with no words at all (a look, a prop, a chase, a recurring gag). It must be different in every pitch.
 Step 5. Run the CHECKLIST. Fix what is wrong.
 Step 6. Write the answer in the OUTPUT FORMAT.
 
@@ -40,9 +40,10 @@ CHECKLIST (check every item before you answer)
 [ ] No two pitches have the same central mystery or the same engine.
 [ ] Every pitch uses only characters and places from MY BIBLE, spelled exactly the same.
 [ ] Every EP1 HOOK is something already happening in the first 2 seconds (not people talking about it).
-[ ] Every FINALE TWIST is a surprise that changes how we see the whole season.
+[ ] Every SOUND OFF is something we can SEE (not "they talk about it") and is different in every pitch.
+[ ] Every FINALE TWIST is a surprise that changes how we see the whole season AND has a CLUE that is shown earlier (fair, not a cheat).
 [ ] Nothing needs real brands, real people or long text on screen.
-[ ] The PITCHES block is under 700 words (the carried copy of the bible does not count).
+[ ] The PITCHES block is under 760 words (the carried copy of the bible does not count).
 [ ] The carried BIBLE-2 block is an exact copy.
 
 IF UNSURE
@@ -55,7 +56,8 @@ MYSTERY: <1 sentence>
 ENGINE: <1 sentence>
 PITCH: <3 sentences, max 60 words: what the season is about and how it feels>
 EP1 HOOK: <1 sentence: what is already happening in second 1>
-FINALE TWIST: <1 sentence>
+SOUND OFF: <1 sentence: what the viewer would still understand with no words>
+FINALE TWIST: <1 sentence, then "CLUE: <what the viewer sees earlier that points to it>">
 WHY PEOPLE KEEP WATCHING: <1 sentence>
 PITCH B
 ...

@@ -48,8 +48,8 @@ export const Character = (props: CharacterProps): React.ReactElement => {
             <FaceAccessory name={accessories.face} def={def} />
             <HeadAccessory name={accessories.head} def={def} />
           </g>
-          <g transform={rot(p.armLRot, SHOULDER_L)}>{hand(145)}</g>
-          <g transform={rot(p.armRRot, SHOULDER_R)}><HeldItem name={accessories.held} />{hand(255)}</g>
+          <g transform={`translate(${p.handLDx ?? 0} ${p.handLDy ?? 0})`}><g transform={rot(p.armLRot, SHOULDER_L)}>{hand(145)}</g></g>
+          <g transform={`translate(${p.handRDx ?? 0} ${p.handRDy ?? 0})`}><g transform={rot(p.armRRot, SHOULDER_R)}><HeldItem name={accessories.held} />{hand(255)}</g></g>
         </g>
       </g>
     </svg>

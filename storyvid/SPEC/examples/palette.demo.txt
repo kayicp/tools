@@ -1,0 +1,16 @@
+TEST FIXTURE for the season check (made for series.world.example.json + episode.world.example.json). It is what p07 turn 2 would write.
+It leaves out magic_chime on purpose: the episode uses it, so the check must list it under "NOT IN THE PALETTE".
+Run from storyvid/app:
+  npm run season -- --file ../SPEC/examples/series.world.example.json --file ../SPEC/examples/episode.world.example.json --file ../SPEC/examples/palette.demo.txt
+
+=== HANDOFF START: PALETTE ===
+props: key, gift_box, new:wind_chimes
+emotes: exclaim, idea_bulb, sweat_drop, question
+actions: shiver
+sfx: gasp, sting_cliffhanger, door_open
+music: home_cozy, sneaky_tension
+camera_moves: slow_zoom_in, punch_in
+screen_effects: night_tint
+transitions: fade_black, time_skip
+over_budget: none
+=== HANDOFF END ===

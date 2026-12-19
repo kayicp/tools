@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "episode": {
+    "number": 1,
+    "title": "The Mystery Key",
+    "recap": "",
+    "coverLine": "L9",
+    "endCard": { "show": true, "nextTeaser": "What is inside the box?" }
+  },
+  "voiceover": [
+    { "id": "L1", "speaker": "narrator", "text": "On a sunny morning, Mimi found a tiny golden key lying by the old well." },
+    { "id": "L2", "speaker": "mimi", "text": "A key! Who could have lost something so shiny?", "pause": 1 },
+    { "id": "L3", "speaker": "narrator", "text": "Just then, Bruno came out of his house, still yawning." },
+    { "id": "L4", "speaker": "bruno", "text": "Ooh, what do you have there, Mimi? Let me see!" },
+    { "id": "L5", "speaker": "narrator", "text": "Mimi was proud of her find, so she handed him the key." },
+    { "id": "L6", "speaker": "bruno", "text": "It looks very, very old. I think it opens something special." },
+    { "id": "L7", "speaker": "narrator", "text": "Later that evening, the two friends met by the old well to solve the mystery." },
+    { "id": "L8", "speaker": "narrator", "text": "Suddenly, a sneaky little rat walked into the village from the right." },
+    { "id": "L9", "speaker": "juno", "text": "That key is mine! It opens my secret treasure box!", "pause": 1.5 },
+    { "id": "L10", "speaker": "narrator", "text": "Juno slid her backpack off, and pulled out a glowing little box." },
+    { "id": "L11", "speaker": "mimi", "text": "A glowing box? What is inside?" },
+    { "id": "L12", "speaker": "narrator", "text": "The box began to rattle, and the lid slowly creaked open." }
+  ],
+  "scenes": [
+    {
+      "id": "S1", "from": "L1", "to": "L2", "location": "village", "timeOfDay": "day",
+      "music": { "track": "home_cozy", "volume": 2 },
+      "actors": [ { "character": "mimi", "at": "flower_cart", "expression": "happy" } ],
+      "props": [ { "name": "key", "at": "well" } ],
+      "camera": { "move": "slow_zoom_in", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L1", "edge": "start" }, "type": "expression", "character": "mimi", "value": "excited" },
+        { "at": { "line": "L1", "word": "found" }, "type": "move", "character": "mimi", "to": "well", "how": "walk" },
+        { "at": { "line": "L1", "word": "lying" }, "type": "pick_up", "character": "mimi", "item": "key" },
+        { "at": { "line": "L2", "word": "key" }, "type": "emote", "character": "mimi", "name": "exclaim" },
+        { "at": { "line": "L2", "edge": "end", "offsetMs": 400 }, "type": "expression", "character": "mimi", "value": "love" }
+      ],
+      "onScreenText": [
+        { "at": { "line": "L1", "edge": "start" }, "text": "THE MYSTERY KEY", "style": "title", "durationMs": 1500 }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S2", "from": "L3", "to": "L5", "location": "village", "timeOfDay": "day",
+      "actors": [ { "character": "mimi", "expression": "happy" } ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L3", "word": "came" }, "type": "enter", "character": "bruno", "from": "house_door", "to": "flower_cart" },
+        { "at": { "line": "L3", "word": "yawning" }, "type": "expression", "character": "bruno", "value": "sleepy" },
+        { "at": { "line": "L4", "word": "ooh" }, "type": "expression", "character": "bruno", "value": "excited" },
+        { "at": { "line": "L5", "word": "handed" }, "type": "give", "character": "mimi", "to": "bruno", "item": "key" }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S3", "from": "L6", "to": "L6", "location": "village", "timeOfDay": "day",
+      "actors": [ { "character": "mimi", "expression": "happy" }, { "character": "bruno", "expression": "excited" } ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L6", "word": "old" }, "type": "expression", "character": "bruno", "value": "determined" },
+        { "at": { "line": "L6", "word": "special" }, "type": "emote", "character": "bruno", "name": "idea_bulb" }
+      ],
+      "transitionOut": "time_skip"
+    },
+    {
+      "id": "S4", "from": "L7", "to": "L9", "location": "village", "timeOfDay": "sunset",
+      "music": { "track": "sneaky_tension", "volume": 2 },
+      "actors": [
+        { "character": "mimi", "at": "well", "expression": "determined" },
+        { "character": "bruno", "at": "flower_cart", "expression": "determined" }
+      ],
+      "camera": { "move": "slow_zoom_in", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L8", "word": "sneaky" }, "type": "enter", "character": "juno", "from": "right", "to": "house_door" },
+        { "at": { "line": "L8", "word": "rat" }, "type": "expression", "character": "mimi", "value": "surprised" },
+        { "at": { "line": "L8", "word": "rat" }, "type": "sfx", "name": "gasp" },
+        { "at": { "line": "L9", "word": "mine" }, "type": "expression", "character": "juno", "value": "mischievous" },
+        { "at": { "line": "L9", "edge": "end", "offsetMs": 500 }, "type": "emote", "character": "bruno", "name": "sweat_drop", "durationMs": 1000 }
+      ],
+      "transitionOut": "cut"
+    },
+    {
+      "id": "S5", "from": "L10", "to": "L12", "location": "village", "timeOfDay": "sunset",
+      "actors": [
+        { "character": "mimi", "expression": "surprised" },
+        { "character": "bruno", "expression": "surprised" },
+        { "character": "juno", "expression": "mischievous" }
+      ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L10", "word": "pulled" }, "type": "reveal", "character": "juno", "item": "gift_box", "from": "bag" },
+        { "at": { "line": "L10", "word": "glowing" }, "type": "sfx", "name": "magic_chime" },
+        { "at": { "line": "L11", "word": "inside" }, "type": "emote", "character": "mimi", "name": "question" },
+        { "at": { "line": "L12", "word": "rattle" }, "type": "camera", "move": "punch_in", "target": "scene", "intensity": 3 },
+        { "at": { "line": "L12", "word": "creaked" }, "type": "sfx", "name": "sting_cliffhanger" }
+      ]
+    }
+  ],
+  "emphasis": [
+    { "line": "L9", "word": "mine", "style": "red_big" },
+    { "line": "L12", "word": "rattle", "style": "shake_word" }
+  ]
+}

@@ -18,7 +18,7 @@
 - Validation: Zod (or equivalent) schema; errors written in plain English with the exact
   fix, formatted so the creator can paste them straight back to WAM.
 
-## Voiceover sync (decided)
+## Voiceover sync (v1.0, SUPERSEDED by v1.1 below where they differ)
 - One audio file per episode.
 - Local speech-to-text with word timestamps (Whisper) aligns the recorded audio to the
   script. The script text is the display truth; Whisper supplies timing only.
@@ -26,6 +26,19 @@
   can re-record without touching the JSON.
 - Manual nudge timeline in the app for when alignment is off.
 - Fallback if Whisper is too slow/unreliable on this machine: tap-along sync tool (OPEN, pipi to report).
+
+## Voiceover sync v1.1 (decided 2026-12-18, creator chose per-line)
+- Creator records on a PHONE (the T430 has no microphone). No recorder in the page; the page only takes uploaded files.
+- Internal model = one clip per voiceover line. Line start/end are exact (clip lengths); the app owns the pause between lines (default 0.15 s).
+- Upload mode A (recommended): ONE long phone recording with a clear pause (about 1.5 s) between lines. The page splits at the silences in the browser (Web Audio, no Whisper), shows a waveform with cut markers,
+  assigns clips to lines in order when the counts match, and lets the creator drag / merge / split a cut when they do not. Head/tail silence trimmed with a small pad.
+- Upload mode B: one file per line, matched by file name order or by hand.
+- Word timing inside a line is ESTIMATED (syllable-like weights + extra time after punctuation), anchored to the exact line start/end. Optional later: tiny Whisper on each short clip (OPEN, not measured on the T430).
+- Scenes/events still anchor to line ids and quoted words. Re-recording = replace one clip; no JSON change.
+- Audio lives in tab memory (and a temp folder while rendering); never saved in the project. Phone audio formats (m4a/aac, 3gp, ogg...) are UNTESTED: first real file decides.
+- Recording settings (kiki recommendation 2026-12-18): format WAV (fallback MP3 at the highest bitrate offered, 128 kbps or more), mono is fine, mode STANDARD (no meeting/auto-gain, no interview/noise-removal: both change the quiet gaps the splitter reads).
+  Quiet room, phone still on a surface about 15-20 cm from the mouth, 2 s of room silence at the start (the page measures the noise floor from it), about 1.5 s pause between lines, re-read a line after a flub (the creator deletes the bad clip in the page).
+- Captions: keep the word-highlight (karaoke) look as the default; chunk-only is the fallback via `series.captionStyle` if estimated highlights feel off. Decided after the creator previews it.
 
 ## Art (decided)
 - Programmatic SVG kit: layered, parametric (species + named palette colors + accessory slots).

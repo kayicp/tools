@@ -68,3 +68,15 @@ export const Shaded = ({ shape, tone: tone0, shadow = true, light = true }:
     </g>
   );
 };
+
+/** A stroked line in candy layers (glyphs, stems, handles do not suit filled shapes): rim behind, base, thin highlight along the upper-left. */
+export const Ink = ({ d, tone, w }: { d: string; tone: Tone; w: number }): React.ReactElement => {
+  const t = softTone(tone), rim = Math.max(3, w * 0.14);
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke={t.shadow} strokeWidth={w + 2 * rim} transform={`translate(${rim * 0.3} ${rim * 0.9})`} />
+      <path d={d} stroke={t.base} strokeWidth={w} />
+      <path d={d} stroke={t.highlight} strokeWidth={w * 0.26} transform={`translate(${-w * 0.14} ${-w * 0.14})`} opacity={0.9} />
+    </g>
+  );
+};

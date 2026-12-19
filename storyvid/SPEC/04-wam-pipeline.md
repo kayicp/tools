@@ -57,11 +57,23 @@ engine/repeatability, cliffhanger power, visual with sound off, finale surprise)
 The story never bends to the app, and story prompts are never rerun for app reasons. We build it.
 - Reason: the app and the agent never know the whole series, so "is it worth building?" cannot be judged; rerunning story chats costs more than building.
 - Story prompts (P1-P7) do not limit props, actions or places to what is drawable.
-- Look/JSON choices (P1, P2, P4, P8) use a menu name when it fits, otherwise `new:snake_case_name`.
+- Look/JSON choices (P1, P2, P4, P8) use a menu name when it fits, otherwise `new:snake_case_name` (refined 2026-12-19: only a CRITICAL thing, see "Critical only" below; the rest become wishes).
 - The app (`app/src/needs.ts`) validates with placeholders, prints a BUILD LIST (new names + menu names not built yet),
   allows `--preview`, and refuses the final render until the list is empty.
 - To build an item: add the name to `menus.ts` if new, implement it, mark it built in `needs.ts` / `implemented.ts`.
   The creator's existing JSON then renders unchanged (`new:x` resolves to `x`).
+
+### Season palette + adaptive new-thing budget (creator idea, 2026-12-19; refines the decision above, does not reverse it)
+Problem: a new thing only showed up when ONE episode JSON was checked (p08), so the BUILD LIST grew episode by episode and the creator went back and forth.
+- **Palette first.** p07 turn 2 ends with a `PALETTE` block (props, emotes, actions, sfx, music, camera_moves, screen_effects, transitions, over_budget): the whole season's shopping list, written when all 8 scripts exist and before any p08 episode. Series-level needs (species, accessories, held items, backdrops) are already known from the series JSON (p04).
+- `npm run season -- --clip` (or the page's "Season check") turns series JSON + PALETTE (+ any episode JSON in the same paste) into ONE BUILD LIST for the season. Build while recording voice; p08 then rarely finds anything new.
+- p08 receives the palette in its paste: it copies palette names exactly, and may add at most ONE new: name per episode that the palette lacks. The season check lists such strays as "NOT IN THE PALETTE".
+- **Budget.** `app/src/budget.ts` gives the max number of `new:` names per season in 6 groups (places, cast looks, props, motions, faces/effects, sounds). The caps depend on a stage (open / growing / mature) computed from how much is already built (library score), so they shrink by themselves as the library grows. The numbers are written into p01 (places, cast) and p07 (the rest) by `npm run prompts` (`{{NEW_BUDGET_CAST}}`, `{{NEW_BUDGET_PALETTE}}`): re-run it before each season.
+- The budget never blocks the story: the WAM may exceed it if it says why (`OVER BUDGET:` in ASSUMPTIONS, `over_budget:` in the palette). The app only reports OVER BUDGET and gives a paste to ask the WAM to swap some for menu names. The creator decides.
+- Menu names that are not drawn yet are NOT budgeted (they are on the BUILD LIST as backlog); only `new:` names make the menu bigger.
+- **Critical only, the rest are wishes (creator idea 2026-12-19).** The budget text lists REASONS that let a `new:` name through, and the list shrinks with the stage (`WHEN` in budget.ts): open = A twist/finale/cliffhanger needs it, B visual signature, C used in 3+ episodes, D a joke or clue is clearly weaker; growing = A, B, C; mature = A, B. A passes always (over the cap needs a reason). Anything else is a **WISH**: the WAM draws the closest menu name (written in its normal palette line, so it is built and counted) and records `wanted_name=menu_name` on the bible's `WISHES:` line (places, cast looks; p01, kept by p02) or the palette's `wishes:` line (p07). Nothing is lost and nothing is blocked.
+- **What happens to wishes.** The season check lists them (and flags: stand-in missing from the palette, a wish that is also `new:`, a wish name already in a menu, unreadable pairs). Creator options: (1) accept the stand-in (edit any script line that names the wished thing: the creator records the voice anyway), (2) grant it this season (palette: `new:name` instead of the stand-in, delete the wish), (3) `--save-wishes` keeps it in `app/wishlist.json` (names only, no story text; set STORYVID_WISHLIST=<file> for tests). `npm run wishes` ranks them: a thing wished in 2+ lists is built next, in the idle time of the art queue; when it enters a menu the library score rises, the caps shrink and that wish is gone for good. So the library grows in the order of real demand, and the budget stays honest.
+- p08 follows the palette: copy its names; for `wanted=stand_in` use the stand-in and never write `new:wanted`; a `new:` outside the palette only if THIS episode's twist or cliffhanger breaks without it (max 1).
 
 ## Continuity between episodes
 P5-P7 each keep all 8 episodes in one chat, so the WAM sees the earlier episode when it writes the next one.

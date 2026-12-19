@@ -1,6 +1,9 @@
 import { z } from "zod";
 import * as M from "./menus";
 import { Series, Episode, type SeriesT, type EpisodeT } from "./schema";
+import { AREAS } from "../../assets/src/backdrops/spots";
+import { continuity } from "./continuity";
+import { trackThings } from "./things";
 
 const fmt = (p: PropertyKey[]) => p.reduce<string>((s, k) => typeof k === "number" ? `${s}[${k}]` : s ? `${s}.${String(k)}` : String(k), "") || "(top level)";
 function dist(a: string, b: string): number {
@@ -19,7 +22,7 @@ function suggest(x: unknown, xs: readonly unknown[]) {
   const best = inside ?? c.sort((a, b) => dist(x, a) - dist(x, b))[0];
   return best && (inside || dist(x, best) <= Math.max(2, x.length / 3)) ? ` Did you mean "${best}"?` : "";
 }
-const LABELS: [string, readonly string[]][] = [["sfx", M.SFX], ["expression", M.EXPRESSIONS], ["action", M.ACTIONS], ["emote", M.EMOTES], ["prop", M.PROPS], ["camera move", M.CAMERA_MOVES], ["screen effect", M.SCREEN_EFFECTS], ["transition", M.TRANSITIONS], ["music", M.MUSIC], ["backdrop", M.BACKDROPS], ["species", M.SPECIES], ["color", M.COLORS], ["slot", M.SLOTS], ["enter", M.ENTER], ["prop enter", M.PROP_ENTER]];
+const LABELS: [string, readonly string[]][] = [["sfx", M.SFX], ["expression", M.EXPRESSIONS], ["action", M.ACTIONS], ["emote", M.EMOTES], ["prop", M.PROPS], ["camera move", M.CAMERA_MOVES], ["screen effect", M.SCREEN_EFFECTS], ["transition", M.TRANSITIONS], ["music", M.MUSIC], ["backdrop", M.BACKDROPS], ["species", M.SPECIES], ["color", M.COLORS], ["slot", M.SLOTS], ["enter", M.ENTER], ["prop enter", M.PROP_ENTER], ["how", M.MOVE_HOW], ["reveal from", M.REVEAL_FROM]];
 const label = (xs: readonly unknown[]) => { const l = LABELS.find(([, v]) => v.join() === xs.join()); return l ? ` ${l[0]}` : ""; };
 function zodErrors(file: string, err: z.ZodError, raw: unknown): string[] {
   return err.issues.map(i => {
@@ -29,7 +32,7 @@ function zodErrors(file: string, err: z.ZodError, raw: unknown): string[] {
       ? `${where}: this field is missing. Allowed: ${i.values.join(", ")}.`
       : `${where}: ${JSON.stringify(got)} is not allowed. Allowed${label(i.values)}: ${i.values.join(", ")}.${suggest(got, i.values)}`;
     if (i.code === "unrecognized_keys") return `${where}: remove or rename unknown field(s): ${i.keys.join(", ")}.`;
-    if (i.code === "invalid_union" && i.path.at(-1) === "type") return `${where}: ${JSON.stringify(got)} is not an event type. Allowed: expression, action, emote, sfx, camera, screen, prop, music.`;
+    if (i.code === "invalid_union" && i.path.at(-1) === "type") return `${where}: ${JSON.stringify(got)} is not an event type. Allowed: expression, action, emote, sfx, camera, screen, prop, music, move, enter, pick_up, put_down, give, reveal.`;
     if (got === undefined) return `${where}: this field is missing. Add it.`;
     return `${where}: ${i.message} (you wrote ${JSON.stringify(got)}).`;
   });
@@ -77,8 +80,22 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
       }
     }
     sc.actors.forEach((x, j) => ref(`${w}.actors[${j}].character`, x.character, cast, "cast id"));
+    const back = series.locations.find(l => l.id === sc.location)?.backdrop ?? "";
+    const spots = AREAS[back]?.spots ?? [], spotIds = spots.map(s => s.name);
+    sc.actors.forEach((x, j) => {
+      if (x.at === undefined) return;
+      if (!spots.length) warnings.push(`${w}.actors[${j}].at: the backdrop "${back}" has no named spots yet, so "at" is ignored and the slot is used.`);
+      else ref(`${w}.actors[${j}].at`, x.at, spotIds, "spot of this backdrop");
+    });
+    sc.props.forEach((x, j) => {
+      if (!x.slot && !x.at) errors.push(`${w}.props[${j}]: needs "slot", or "at" (a spot of the area) in world mode.`);
+      if (x.at && !spots.length) warnings.push(`${w}.props[${j}].at: the backdrop "${back}" has no named spots yet, so "at" is ignored.`);
+    });
     if (["follow", "push_to_face"].includes(sc.camera.move) && sc.camera.target === "scene") errors.push(`${w}.camera: "${sc.camera.move}" needs "target" set to a cast id.`);
-    const here = sc.actors.map(x => x.character);
+    // On screen = listed in actors, or walks in through an `enter` event of this scene.
+    const here = [...sc.actors.map(x => x.character), ...sc.events.flatMap(ev => (ev.type === "enter" ? [ev.character] : []))];
+    const talkers = new Set(ep.voiceover.slice(Math.max(a, 0), b + 1).map(l => l.speaker));
+    talkers.forEach(t => { if (cast.includes(t) && !here.includes(t)) warnings.push(`${w}: ${t} speaks in this scene but is not on screen. Add them to the scene's actors or give them an enter event.`); });
     const inScene = (where: string, x: string) => {
       if (!cast.includes(x)) ref(where, x, cast, "cast id");
       else if (!here.includes(x)) errors.push(`${where}: "${x}" is not on screen in this scene. Add them to ${w}.actors or use one of: ${here.join(", ") || "(nobody is on screen)"}.`);
@@ -94,6 +111,7 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
       const we = `${w}.events[${j}]`;
       anchor(we, ev.at);
       if ("character" in ev) inScene(`${we}.character`, ev.character);
+      if (ev.type === "give") inScene(`${we}.to`, ev.to);
       if (ev.type === "camera") {
         if (ev.target !== "scene") inScene(`${we}.target`, ev.target);
         if (["follow", "push_to_face"].includes(ev.move) && ev.target === "scene") errors.push(`${we}: "${ev.move}" needs "target" set to a cast id.`);
@@ -103,6 +121,12 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
         else if (ev.name === "spotlight") errors.push(`${we}: "spotlight" needs "target" set to a cast id.`);
       }
       if (ev.type === "prop" && ev.op === "show" && !ev.slot) errors.push(`${we}: a prop with "op":"show" needs a "slot".`);
+      if ((ev.type === "move" || ev.type === "enter") && !spots.length) warnings.push(`${we}: the backdrop "${back}" has no named spots yet, so this ${ev.type} event is ignored.`);
+      else if (ev.type === "move") ref(`${we}.to`, ev.to, [...spotIds, "exit_left", "exit_right", ...M.MAGIC_OUT], "spot of this backdrop, exit_left/exit_right, or a magic exit");
+      else if (ev.type === "enter") {
+        ref(`${we}.from`, ev.from, [...spots.filter(s => s.kind !== "ground").map(s => s.name), "left", "right", ...M.MAGIC_IN], "door/window spot of this backdrop, screen edge (left/right), or a magic entrance");
+        ref(`${we}.to`, ev.to, spotIds, "spot of this backdrop");
+      }
     });
     sc.onScreenText.forEach((t, j) => anchor(`${w}.onScreenText[${j}]`, t.at));
     const n = ep.voiceover.slice(a, b + 1).reduce((t, l) => t + words(l.text).length, 0);
@@ -114,10 +138,42 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
   if (ep.episode.coverLine !== undefined) ref("episode.coverLine", ep.episode.coverLine, lines, "voiceover line id");
   const total = ep.voiceover.reduce((t, l) => t + words(l.text).length, 0);
   if (total < 100 || total > 160) warnings.push(`voiceover: ${total} words. Aim for 110-150 (about 60 s).`);
+  // Silence + show-don't-tell audit. Warnings only: prompts p05-p08 ask for these, a script that skips them still plays.
+  const pauses = ep.voiceover.filter(l => l.pause !== undefined);
+  const silence = pauses.reduce((t, l) => t + (l.pause ?? 0), 0);
+  if (pauses.length < 2) warnings.push(`voiceover: ${pauses.length} silent beat(s) (lines with "pause"). A good episode has 2 to 4: a reaction after the twist, after a joke, before a surprise.`);
+  else if (pauses.length > 4) warnings.push(`voiceover: ${pauses.length} lines have a pause. More than 4 makes the video feel slow.`);
+  if (silence > 10) warnings.push(`voiceover: ${silence} s of pauses in total. Keep it to about 10 s.`);
+  ep.scenes.forEach((sc, i) => {
+    const last = ep.voiceover[lines.indexOf(sc.to)];
+    if (last?.pause !== undefined && !sc.events.some(ev => "edge" in ev.at && ev.at.edge === "end" && ev.at.line === last.id && (ev.at.offsetMs ?? 0) > 0))
+      warnings.push(`scenes[${i}]: ${last.id} is followed by ${last.pause} s of silence but nothing happens in it. Add a reaction (expression, emote or action) at {"line":"${last.id}","edge":"end","offsetMs":400}.`);
+    sc.events.forEach((ev, j) => {
+      const at = ev.at;
+      if (!("edge" in at) || at.edge !== "end") return;
+      const off = at.offsetMs ?? 0, room = (ep.voiceover.find(l => l.id === at.line)?.pause ?? 0) * 1000;
+      if (off > room + 150) warnings.push(`scenes[${i}].events[${j}]: waits ${off} ms after ${at.line} ends, but the silence after ${at.line} is ${room ? `only ${room} ms` : "0 (it has no pause)"}, so it lands after the next line has started. Lower offsetMs or give ${at.line} a longer pause.`);
+    });
+  });
+  const nar = ep.voiceover.filter(l => l.speaker === "narrator").length;
+  if (nar * 2 > ep.voiceover.length) warnings.push(`voiceover: ${nar} of ${ep.voiceover.length} lines are the narrator. Aim for at least half spoken by characters: let them say it and let the picture show the rest.`);
+  let run = 0;
+  ep.voiceover.forEach(l => { run = l.speaker === "narrator" ? run + 1 : 0; if (run === 4) warnings.push(`voiceover: the narrator speaks 4 lines in a row, ending at ${l.id}. Break it up with a character line or a pause.`); });
   const first = ep.voiceover[0], sc0 = ep.scenes[0];
   const early = [...sc0.events, ...sc0.onScreenText].some(x => x.at.line === first.id && (("word" in x.at && (findWord(first.text, x.at.word)[(x.at.occurrence ?? 1) - 1] ?? 99) < 5) || ("edge" in x.at && x.at.edge === "start")));
   if (!early) warnings.push("scenes[0]: nothing happens in the first 2 seconds (weak hook). Add an event on the first words of the first line.");
   if (!ep.episode.endCard.nextTeaser && ep.episode.number < 8) warnings.push("episode.endCard.nextTeaser is empty. Add a cliffhanger teaser.");
   if (ep.scenes.length > 12 || ep.scenes.length < 5) warnings.push(`scenes: there are ${ep.scenes.length}. Aim for 5 to 12.`);
+  // Cross-scene continuity (pop-ins, vanishings, teleports, time of day). Story order of an anchor = line index, then word position.
+  const order = (at: { line: string; word?: string; occurrence?: number; edge?: string; offsetMs?: number }) => {
+    const li = lines.indexOf(at.line), text = ep.voiceover[li]?.text ?? "";
+    const wi = at.word !== undefined ? (findWord(text, at.word)[(at.occurrence ?? 1) - 1] ?? 0) : at.edge === "end" ? 999 : 0;
+    return li * 1000 + wi + (at.offsetMs ?? 0) / 1000;
+  };
+  const cont = continuity(series, ep, order, b => (AREAS[b]?.spots.length ?? 0) > 0, (b, n) => AREAS[b]?.spots.find(s => s.name === n)?.kind);
+  errors.push(...cont.errors); warnings.push(...cont.warnings);
+  // Things (objects) and the pick_up / put_down / give / reveal conventions.
+  const th = trackThings(series, ep, order, AREAS);
+  errors.push(...th.errors); warnings.push(...th.warnings);
   return { errors, warnings, series, episode: ep };
 }

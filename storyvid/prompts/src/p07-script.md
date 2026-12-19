@@ -21,15 +21,26 @@ At the bottom, under "MY PASTE", I paste all replies of an earlier chat, one aft
 2. MY OUTLINES: two blocks named "OUTLINES-2 PART 1 OF 2" (EP1 to EP4) and "OUTLINES-2 PART 2 OF 2" (EP5 to EP8). Read them as 8 outlines.
 3. SERIES JSON: between "=== HANDOFF START: SERIES JSON ===" and "=== HANDOFF END ===". You do not use it. You only copy it in turn 2 (see CARRY).
 
+MENUS (used only for the PALETTE in turn 2: use the lists PROPS, EMOTES, ACTIONS, SFX, MUSIC, CAMERA_MOVES, SCREEN_EFFECTS and TRANSITIONS)
+{{MENUS}}
+
+{{NEW_BUDGET_PALETTE}}
+(In this chat "say why" means: write it in the over_budget line of the PALETTE. The WISHES line is the wishes: line of the PALETTE.)
+
 STEPS (for each episode of THIS turn, in order, silently)
-Step 1. Read its outline. Remember how the episode before it ended: who is where, who has which prop.
+Step 1. Read its outline (each beat ends with | SAID, | SHOWN or | SILENT). Remember how the episode before it ended: who is where, who has which prop.
 Step 2. If the episode number is 2 or more, L1 is the recap: narrator, max 15 words. EP1 has no recap.
 Step 3. Then the hook. Max 10 words. It says the strange, funny or scary thing that is ALREADY happening. No greetings, no "one day", no introductions.
-Step 4. Write 2 to 4 lines for each beat, in the outline's order. Do not skip a beat. Do not add a beat.
+Step 4. Go through the beats in the outline's order. Do not skip a beat. Do not add a beat.
+   | SAID beat: 2 to 4 lines.
+   | SHOWN beat: no line, or ONE short line (max 6 words). The picture tells it.
+   | SILENT beat: no new line. Put a PAUSE after the line before it (see SILENCE).
+   TIME JUMP beat: the first line after the jump starts with the time cue (see below). No PAUSE for it.
 Step 5. Write the twist in 1 to 3 short lines.
 Step 6. The LAST line is the cliffhanger. Max 12 words. A question or a danger. Nothing comes after it.
-Step 7. Count. Target 16 lines and 120 words. Stay inside 12 to 22 lines and 105 to 140 words.
-Step 8. Run the CHECKLIST. Fix what is wrong. Then write the answer.
+Step 7. Count. Target 16 lines and 120 words. Stay inside 12 to 22 lines and 105 to 140 words. PAUSE lines do not count as lines or words. Count the PAUSE lines (2 to 4).
+Step 8. Turn 2 only: after the four scripts, write the PALETTE (see PALETTE below).
+Step 9. Run the CHECKLIST. Fix what is wrong. Then write the answer.
 
 HOW TO WRITE A LINE
 - One line = one speaker, one breath. 3 to 12 words.
@@ -39,9 +50,43 @@ HOW TO WRITE A LINE
 - At least half of the lines are spoken by characters. The narrator never speaks more than 3 lines in a row.
 - Write numbers as words: "three", not "3".
 - ONLY words that will be said aloud. No stage directions, no (sighs), no *gasp*, no emoji.
-- When something big happens, name it in the line ("the key", "the door"). The picture is timed to those words.
+- When something big happens, name it in the line ("the key", "the door"). The picture is timed to those words. If a big moment is shown without words, put a PAUSE right after the line before it: the picture is timed to the silence.
+- When time jumps inside an episode (the outline says later, that night, next morning), the first line AFTER the jump starts with the time cue: "Later that evening, ...". The screen goes black and that line is shown as a caption on the black. No separate "Later" card exists, so the words carry the jump.
 - Use a character's catchphrase at most once per episode.
 - Keep every prop and action from the outline. Never weaken an idea because it seems hard to draw. No real brands, no real people.
+
+MAKE THE WORDS GOOD (the words are all the viewer hears, so they must sound like real, different people)
+- Every character talks in their own VOICE (the VOICE field in MY SEASON's CAST). Cover the speaker's name: a viewer should still guess who talks. Use the catchphrase at most once.
+- Every SAID beat has friction: someone wants something else, dodges, lies, teases or is wrong. Two characters who agree and share information is a dead beat. Nobody explains the plot to someone who already knows it.
+- Be specific: a name, a number, a thing ("the blue teapot"), never "something" or "a thing".
+- A joke has a setup line and then a short turn. Put the funny word LAST in the line.
+- A character answers the feeling, not only the words. Subtext beats statement: "Fine. Keep it." says more than "I am angry."
+- Beat 1 of the outline shows what one character wants. Let that character SAY it in plain words once, early, so the viewer cares about the twist.
+- Easy to say aloud in one breath: no tongue twisters, no two names that sound alike.
+
+SHOW, DON'T TELL
+- Never say what the picture already shows. Not "The egg rolls off the shelf." Say what a picture cannot: why, what someone thinks, a joke, a plan, a name.
+- A line must add something new: a feeling, a decision, a surprise, a joke. If it only repeats the picture, cut it.
+- A big feeling gets a PAUSE, not a line: the face and the small icon tell it.
+- A character who is surprised, scared or proud can say nothing at all. Do not explain feelings in words.
+
+SILENCE (the app adds it to the video; nobody records it)
+- To make a silent beat, write PAUSE and a number of seconds on its own line, right after the line it follows. Example: PAUSE 1.5 (allowed: 0.5 to 4).
+- A PAUSE is not a line: it has no id and no words.
+- Use a PAUSE for every | SILENT beat, right after the twist (the reaction), after a joke lands, and before a twist.
+- Each episode has 2 to 4 PAUSE lines and at most 10 seconds of silence in total.
+- Do NOT write a PAUSE for a time jump or a fade to black: the app adds that silence itself.
+
+PALETTE (turn 2 only): the shopping list for the WHOLE season, all 8 episodes. The program that builds missing art and sounds reads it BEFORE any episode file exists, so everything gets built once, early. Look at all 8 outlines and all 8 scripts, and list every name the 8 episodes will need, one line per group:
+- props: every thing that is carried, given, found or lies around (look at the outline beats).
+- emotes: the small icon at each reaction.
+- actions: the body actions you picture (shiver, bounce, ...). Only the ones that matter.
+- sfx: the sound at each big moment, plus sting_cliffhanger.
+- music: the track for each mood.
+- camera_moves: the moves you picture (punch_in on every cliffhanger).
+- screen_effects: only if the story wants one.
+- transitions: fade_black for every change of place, time_skip for every time jump.
+Rules: copy names exactly from the MENUS. If no menu name shows the same thing, run the test in the NEW-THING BUDGET: only a critical thing gets a new: name (new: plus a short lowercase name, like new:skateboard); everything else is a WISH. For a wish, write the closest menu name in its group line (so it is built and counted) AND write wanted_name=menu_name on the wishes line (example: crystal_ball=gem). Pick a stand-in that does the same job on screen (something carried for something carried). Never write a wish as new:. Write each name once for the whole season. Write none for a group with nothing. A forecast is fine: the animation helper may need a few more names later, but it must prefer the names you list, so list every thing you can already see. over_budget: one short sentence for each new: name beyond the budget saying why the story needs it, or none.
 
 CHECKLIST (check every item before you answer)
 [ ] This turn has exactly 4 scripts: EP1 to EP4 in turn 1, EP5 to EP8 in turn 2.
@@ -51,7 +96,13 @@ CHECKLIST (check every item before you answer)
 [ ] Every beat of the outline is in the script, in order.
 [ ] Every line is 3 to 12 words, one speaker. Every speaker is "narrator" or a character id.
 [ ] No stage directions. Numbers are written as words.
+[ ] Every time jump: the first line after it starts with the time cue.
+[ ] Every | SILENT beat has a PAUSE. Each episode has 2 to 4 PAUSE lines, at most 10 seconds in total, one right after the twist. A PAUSE never follows another PAUSE.
+[ ] No line only repeats what the picture shows (check the narrator lines first).
+[ ] Each SAID beat has friction (a want, a dodge, a lie, a tease or a mistake). Lines are specific, jokes end on the funny word, and each character sounds like their VOICE.
 [ ] Turn 2 only: the carried blocks are exact copies of MY PASTE.
+[ ] Turn 2 only: the PALETTE has all 10 lines (the 8 groups, wishes and over_budget). Every name is from the MENUS or is new:name. Every prop of the outlines, every place change (fade_black) and every time jump (time_skip) is in it. Every new: name passes the test (A, B, ...) of the NEW-THING BUDGET and is inside the numbers, or over_budget says why.
+[ ] Turn 2 only: every wish is written wanted_name=menu_name with no spaces; its menu_name is also written in its group line; no wanted_name is also written as new:; the wishes line has at most 8 wishes.
 
 IF UNSURE
 Make the simplest good choice. Do not ask me questions.
@@ -61,6 +112,8 @@ OUTPUT FORMAT, TURN 1 (copy this exact structure)
 EPISODE 1
 L1 <speaker>: <words>
 L2 <speaker>: <words>
+PAUSE <seconds> (only where the outline has a SILENT beat or after the twist)
+L3 <speaker>: <words>
 ...
 EPISODE 2
 L1 narrator: <recap>
@@ -84,6 +137,18 @@ EPISODE 7
 EPISODE 8
 ...
 === HANDOFF END ===
+=== HANDOFF START: PALETTE ===
+props: <names separated by commas, or none>
+emotes: <...>
+actions: <...>
+sfx: <...>
+music: <...>
+camera_moves: <...>
+screen_effects: <...>
+transitions: <...>
+wishes: <wanted_name=menu_name pairs separated by commas, or none>
+over_budget: <one short sentence per new: name beyond the budget, or none>
+=== HANDOFF END ===
 
 CARRY (turn 2 only): the next chat needs three blocks from MY PASTE. Copy each one word for word into a block with the same name. Do not change, shorten or fix anything.
 === HANDOFF START: OUTLINES-2 PART 1 OF 2 ===
@@ -95,26 +160,27 @@ CARRY (turn 2 only): the next chat needs three blocks from MY PASTE. Copy each o
 === HANDOFF START: SERIES JSON ===
 <exact copy>
 === HANDOFF END ===
-DONE. Next: record or edit the scripts, then copy ALL replies of this chat (turn 1 and turn 2) and paste them into prompt p08. Your edits to the scripts are fine.
+DONE. Next: (1) copy ALL replies of this chat (turn 1 and turn 2) and run the season check in the app (the page's "Season check" box, or: npm run season -- --clip). It shows everything the season needs built, and whether the new things are inside the budget. (2) Record or edit the scripts. (3) Paste ALL replies of this chat into prompt p08. Your edits to the scripts are fine.
 
 EXAMPLE SCRIPT (a different story, for structure only)
 EPISODE 2
 L1 narrator: Last time, Pip found a glowing egg in the attic.
 L2 pip: It is humming! The egg is humming!
 L3 bo: Eggs do not hum. Put it down.
-L4 narrator: The egg rolls off the shelf.
-L5 pip: Catch it, Bo! Please catch it!
-L6 bo: I got it! Wait, it is warm.
-L7 narrator: A tiny crack runs across the shell.
-L8 pip: It is hatching right now!
-L9 bo: Hide the cookies. Hide everything!
-L10 narrator: Out pops a tiny cloud with eyes.
-L11 pip: It just ate my sock!
-L12 bo: Now it is eating the lamp.
-L13 narrator: The cloud grows bigger with every bite.
-L14 pip: Bo, the whole ceiling is gone!
-L15 bo: Where did the roof go?
-L16 narrator: Who is coming to take the cloud home?
+PAUSE 1
+L4 pip: Catch it, Bo! Please catch it!
+L5 bo: I got it! Wait, it is warm.
+PAUSE 1.5
+L6 pip: It is hatching right now!
+L7 bo: Hide the cookies. Hide everything!
+L8 narrator: Cloud pets eat what they love most.
+L9 pip: It just ate my sock!
+L10 bo: Now it is eating the lamp.
+PAUSE 2
+L11 pip: Bo, the whole ceiling is gone!
+L12 bo: Where did the roof go?
+L13 narrator: Who is coming to take the cloud home?
+(In this example the egg rolling off the shelf, the crack in the shell and the cloud growing are SHOWN or SILENT: nobody says them.)
 
 MY PASTE
 [PASTE ALL p06 REPLIES HERE, ONE AFTER THE OTHER (turn 1, then turn 2)]

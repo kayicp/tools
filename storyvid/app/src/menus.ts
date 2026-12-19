@@ -11,7 +11,7 @@ export const ACCESSORIES = {
   back: m("backpack wings cape_flow"),
 };
 export const BACKDROPS = m(`street bakery_inside cafe_inside shop_inside home_living home_bedroom
-  park pond forest_path beach rooftop market`);
+  park pond forest_path beach rooftop market burrow_village`);
 export const TIME_OF_DAY = m("day sunset night rainy");
 export const SLOTS = m("far_left left center_left center center_right right far_right");
 export const EXPRESSIONS = m(`neutral happy laugh excited sad cry angry scared surprised shy smug
@@ -29,7 +29,7 @@ export const CAMERA_MOVES = m(`static slow_zoom_in slow_zoom_out punch_in punch_
 export const SCREEN_EFFECTS = m(`vignette flash_white flash_red desaturate memory_sepia night_tint sunset_tint rain snow
   sparkles confetti hearts_float speed_lines shock_lines dizzy_swirl spotlight letterbox`);
 export const TRANSITIONS = m(`cut pop_wipe slide_left slide_right slide_up whip_pan zoom_through fade_black
-  fade_white star_wipe flip_card`);
+  fade_white star_wipe flip_card time_skip`);
 export const SFX = m(`pop boing whoosh_short whoosh_long ding sparkle magic_chime thud squeak gasp
   record_scratch tada fail_trombone giggle_tinkle sneak_step door_open door_knock bell_shop cash_register
   splash crunch munch sizzle bubble wind rain_loop footstep_soft hop slip crash_small crash_big drum_roll
@@ -40,3 +40,9 @@ export const MUSIC = m(`home_cozy street_bouncy shop_quirky adventure_map sneaky
 export const CAPTION_STYLES = m("bouncy_pop highlight_word karaoke_color");
 export const EMPHASIS_STYLES = m("red_big yellow_big shake_word wobble");
 export const TEXT_STYLES = m("title aside sfx_comic chapter");
+export const MOVE_HOW = m("walk run hop sneak"); // SPEC/03 E: how a character travels in a move event
+// Light cheats a viewer understands (SPEC/03 F "conventions"): pick_up, put_down, give, reveal. A reveal's `from` = what the item comes out of.
+export const REVEAL_FROM = m("bag pocket");
+// Sudden (magical) appearances/disappearances are explicit entrances/exits with a visible effect, not a validator bypass.
+export const MAGIC_IN = m("poof drop dig");        // enter event `from`: smoke puff / falls from above / pops out of the ground, at the `to` spot
+export const MAGIC_OUT = m("poof zoom_up dig");    // move event `to`: smoke puff / shoots up out of frame / burrows into the ground, where they stand

@@ -60,3 +60,16 @@ bell_shop, cash_register, splash, crunch, munch, sizzle, bubble, wind, rain_loop
 footstep_soft, hop, slip, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat,
 alarm_ring, camera_click, zip, plop, boom_soft, buzz_wrong, ding_right.
 (aiai may add names; any addition must be reported to kiki so the WAM menu is updated.)
+
+## Environment art rules (from creator's Pet Society reference images, 2026-12-17; study only, never copy their art)
+Creator rejected backdrop v0 (burrow_village): "too plain", houses read as background mountains, "ugly and lazy". Every backdrop must pass these:
+- DEPTH: 4+ layers that overlap (sky, far skyline, mid buildings, near ground) PLUS a foreground framing element at an edge (big round tree, building corner, fence).
+- READABLE ARCHITECTURE: a building is a box + roof + door + windows + sign, in a color that CONTRASTS with hills and sky (warm walls vs green/blue). Never a blob in the same color as the terrain.
+- ROOFS: thick overhang, visible tile rows (scalloped lines), a darker underside. WINDOWS: cream thick frames, arched tops, round windows with cross bars, curtains or shutters. Awnings with stripes. Signs on rounded shapes with a simple icon.
+- FOLIAGE: clusters of circles, mid green, with lighter dots/dabs (polka-dot highlight). Treelines = rows of round trees, darker behind, lighter in front.
+- GROUND: rounded cobblestones or planks, soft light patches, flowers, crates, lamp posts, signposts, water with ripple highlights. Small props everywhere: the place looks lived in.
+- SKY: vertical gradient (lighter at the horizon) with soft clouds. COLOR: saturated, warm vs cool contrast, 3-4 accent colors per scene (burgundy, purple-blue, orange, green).
+- Lighting: darker same-hue edges and soft top-light, not flat fills. Interiors: striped wallpaper, furniture, window with a view.
+- Inhabited: characters appear in windows, doorways, balconies, boats. Good for story beats.
+- Vertical frame (1080x1920): feet at y=1250, characters ~560 px tall, so tall buildings/trees fill the area above and the path/foreground fills the area below.
+- Process: aiai/Claude renders each backdrop in its own sandbox and LOOKS at it before the creator does; creator sends a screenshot PNG for feedback.

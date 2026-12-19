@@ -28,15 +28,22 @@ WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 
+HOW THE STORY IS TOLD (a good cartoon shows more than it says)
+- Every beat ends with a tag: | SAID (words carry it: a plan, a joke, a secret, a thought nobody can see), | SHOWN (the picture carries it: an action, a prop; at most one short line) or | SILENT (no words for 1 to 3 seconds: a reaction face, a look, a small icon, a breath).
+- If we can SEE it, nobody says it. Words only add what a picture cannot.
+- A jump in time is its own beat, marked TIME JUMP in the action.
+
 STEPS (do them in order, silently, then write the answer)
 Step 1. Turn 1 only: read MY SEASON, then MY OUTLINES once. Do not rewrite anything yet.
 Step 2. Arc check. Does each episode match its line in the SEASON ARC (hook, change, cliffhanger)? If not, fix the outline.
 Step 3. Hook check. Is every HOOK something strange, funny or scary that is already happening in the first 2 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
 Step 4. Beat check. Does every episode have 4 to 6 beats? Is every beat something we can SEE (a place id, character ids, one action)? Does something new happen in every beat? Fix beats that only talk or repeat the previous beat.
+Step 4b. Telling check. Does every beat have a tag (| SAID, | SHOWN or | SILENT)? Does each episode have at least 2 SILENT beats, one right after the TWIST? Are there 3 SAID beats in a row? Is something SAID that the picture already shows? If MY SEASON has a VISUAL SIGNATURE, does every episode show it in a SHOWN or SILENT beat? Fix it: change the tag, or turn a talking beat into a SHOWN or SILENT one. Add a missing tag in the simplest way. Keep the tags when you rewrite a beat.
 Step 5. Continuity check. For episode N and N+1: where do the characters end up at the end of N? Does N+1 start there, or does it show how they got somewhere else? A prop (key, map, gem...) must not appear from nowhere or vanish without a reason. Fix breaks.
 Step 6. Recap check. Is each RECAP (EP2 to EP8) a true, short summary of what happened at the end of the episode before it? Fix wrong ones. EP1 has no RECAP.
 Step 7. Cliffhanger check. Is every CLIFFHANGER max 12 words and a question or a danger? Does EP(N+1) answer or build on the EP(N) cliffhanger? Fix weak ones. EP8 answers the big question of the season and opens a new one.
 Step 8. Variety check. No two TWISTs may be alike. Each main character's FLAW and RUNNING GAG appears in at least 2 episodes. Fix repeats.
+Step 8b. Craft check. Does beat 1 show what one character wants, and does something block it by beat 3? Is each beat bigger or funnier than the one before, or does it just repeat? Does the TWIST make things worse before they get better? Is every "clue" from MY SEASON's SEASON ARC shown in its episode (in a SHOWN or SILENT beat, unexplained)? Does a running gag come back with a small change each time? Fix only what fails.
 Step 9. Screen check. Do any beats need more than 3 characters on screen, real brands, real people or long text? Fix only that.
 Step 10. Run the CHECKLIST. Fix what is wrong.
 Step 11. Write the answer for THIS turn in the OUTPUT FORMAT. Turn 2: use exactly what you decided in turn 1 for EP5 to EP8, and keep the CHANGES list for both turns.
@@ -46,11 +53,13 @@ CHECKLIST (check every item before you answer)
 [ ] Every HOOK is already happening in the first 2 seconds.
 [ ] Every episode has 4 to 6 beats. Each beat has a place id, character ids and one visible action.
 [ ] No beat has more than 3 characters on screen.
+[ ] Every beat ends with | SAID, | SHOWN or | SILENT. Each episode has at least 2 SILENT beats, one right after the TWIST. No 3 SAID beats in a row.
 [ ] Every character id and place id is spelled exactly like MY SEASON.
 [ ] Every CLIFFHANGER is max 12 words. Every RECAP is max 15 words. EP1 has no RECAP.
 [ ] Each episode starts where the one before left off (or shows how it moved).
+[ ] In every episode beat 1 shows a want and by beat 3 something blocks it; beats escalate; every "clue" of the SEASON ARC is shown.
 [ ] No two TWISTs are alike. EP8 answers the big question and opens a new one.
-[ ] This turn's outlines are under 450 words (the CHANGES list and the carried blocks do not count).
+[ ] This turn's outlines are under 520 words (the CHANGES list and the carried blocks do not count).
 [ ] Turn 2 only: the carried SEASON and SERIES JSON blocks are exact copies of MY PASTE.
 
 IF SOMETHING IS MISSING
@@ -61,7 +70,7 @@ OUTPUT FORMAT, TURN 1 (copy this exact structure; replace the angle brackets)
 EP1
 HOOK: <what we see in second 1>
 BEATS:
-1) <place id>: <character id(s)> <one visible action>
+1) <place id>: <character id(s)> <one visible action> | SAID or SHOWN or SILENT
 2) ...
 (4 to 6 beats)
 TWIST: <1 sentence>

@@ -3,13 +3,13 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
-import { validate } from "../src/validate";
-import { takeNeeds, buildList } from "../src/needs";
+import { buildList } from "../src/needs";
+import { checkStory, warningsText, fixText } from "../src/check";
 import { pick } from "../src/extract";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // npm runs scripts from app/, so resolve the creator's paths from where they typed the command.
-const here = (p: string) => path.resolve(process.env.INIT_CWD ?? process.cwd(), p);
+export const here = (p: string) => path.resolve(process.env.INIT_CWD ?? process.cwd(), p);
 const die = (msg: string): never => { console.log(msg); process.exit(2); };
 
 const HELP = `I need ONE reply from your episode-JSON chat (p08). Copy that whole reply, then run:
@@ -22,7 +22,7 @@ const CLIPBOARD_TOOLS: [string, string[]][] = [
   ["xclip", ["-selection", "clipboard", "-o"]],
   ["xsel", ["--clipboard", "--output"]],
 ];
-function clipboardText(): string | undefined {
+export function clipboardText(): string | undefined {
   for (const [cmd, args] of CLIPBOARD_TOOLS) {
     const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     if (!r.error && r.status === 0) return r.stdout;
@@ -75,12 +75,11 @@ export function load() {
   };
   const s = read(a.series ? here(a.series) : path.join(ex, "series.example.json"), "series");
   const e = read(a.episode ? here(a.episode) : path.join(ex, "episode.example.json"), "episode");
-  const t = takeNeeds(s, e);
-  const r = bad.length ? { errors: bad, warnings: [] as string[] } : validate(t.series, t.episode);
+  const { t, r } = checkStory(s, e, bad);
   if (t.needs.length) console.log(buildList(t.needs));
-  if (r.warnings.length) console.log("WARNINGS (it will still render):\n" + r.warnings.map((w, i) => `${i + 1}. ${w}`).join("\n") + "\n");
+  if (r.warnings.length) console.log(warningsText(r.warnings));
   if (r.errors.length) {
-    console.log("FIX THESE PROBLEMS IN YOUR JSON. WRITE THIS EPISODE'S WHOLE JSON AGAIN, WITH THE PROBLEMS FIXED:\n" + r.errors.map((x, i) => `${i + 1}. ${x}`).join("\n"));
+    console.log(fixText(r.errors));
     process.exit(1);
   }
   const audio = a.audio ? here(a.audio) : undefined;

@@ -1,80 +1,52 @@
-# STATE — the board (single agent; max 90 lines)
+# STATE — the board (single agent; max 90 lines). Full old log: ../trashbin/STATE.full-2026-12-18.md (items 0..0ah, read only if a detail is missing)
 
-## Creator TODO
-1. DONE 2026-12-17: install + typecheck + prompts all pass (npm warns: 3 moderate vulns, esbuild install script; harmless so far).
-2. Copy the whole p08 reply (series + episode blocks), run `cd ~/Projects/tools/storyvid/app && npm run check -- --clip`, paste the output to me.
-   The "Example" reply is fine for this: BUILD LIST is printed BEFORE validation (load.ts), so anchor-word errors do not hide it.
-   Expect: BUILD LIST + anchor errors (ignore those). Real story words are only needed to test a fully clean `check` and later renders.
-   Seen in the earlier run: p08 left a trailing comma (extract.ts tolerates it); p04 invented a "held" slot (prompt fixed).
-   STILL WAITING (2026-12-17 session 2): no output received yet. Queue item 1 stays blocked until you paste it.
-3. Decided: relay rule (SPEC/04). Each prompt has one paste slot `MY PASTE` = all replies of the chat before it; last replies carry what later chats need.
-   Chat AIs cannot touch the project files by design: story text travels by clipboard (--clip) only. No p09 needed for the build list (app does it).
-4. Tell me if p01-p03 replies are long enough to need "continue" parts too (I assumed they are not).
-5. Bunny feedback received earlier: dark-fur contrast done; looks AI-made, revisit with flat style later.
-6. Look-check the new candy-layer bunny (nose + pale rim were fixed after your feedback): `cd ~/Projects/tools/storyvid/app && npm run typecheck`, then a preview render.
-   Questions: (a) rim thickness ok? (b) highlight blob ok or crescent? (c) pale cream readable now?
-7. Look-check rat v4 (smaller ears, buck teeth) + shading pass on bunny and rat (noses, inner ears, blush, tears, heart eyes, tongue, glasses):
-   `cd ~/Projects/tools/storyvid/app && npm run typecheck`, then a preview render.
-   Questions: (a) reads as a rat now? (b) teeth ok while talking? (c) any part still looks flat?
-8. Run `cd ~/Projects/tools/storyvid/app && npm run prompts` to build prompts/dist/p10-posting.md. Then, when you have a story, try p10 in your WAM.
-   Questions: (a) are caption/pinned comment good TikTok text to you? (b) is the 12-word caption limit too tight? (c) want the cover text in ALL CAPS?
+## Creator TODO (one batch; everything written since the last PASSED typecheck is unverified: see "Resume here")
+RESULT 2026-12-19: typecheck, prompts, season demo, `npm run app` page checks (hands, silence, bakery look, render panel, art gallery) all done: "look good". Skip those. Still open: nothing from before.
+NEW this session (wishes, blind-written, never compiled). From storyvid/app, paste ALL output of each:
+ 1. `npm run typecheck`   (new: src/wishes.ts, scripts/wishlist-io.ts, scripts/wishes.ts; edited: season.ts, budget.ts, scripts/season.ts, package.json "wishes"). Any error = tell me the text.
+ 2. `npm run prompts`, then open ../prompts/dist/p07-script.md: the NEW-THING BUDGET must list reasons A, B, C, D ("A new: name is allowed ONLY if...") and the PALETTE format must have a `wishes:` line. p01 must have a `WISHES:` line in its OUTPUT FORMAT. No "unknown marker".
+ 3. Old demo must be UNCHANGED (no WISHES section): `npm run season -- --file ../SPEC/examples/series.world.example.json --file ../SPEC/examples/episode.world.example.json --file ../SPEC/examples/palette.demo.txt`
+ 4. New demo: the command and the expected output are in the header of ../SPEC/examples/palette.wishes.demo.txt (it uses STORYVID_WISHLIST=/tmp/wish-test.json so your real list stays clean; run it twice, then `npm run wishes`). Tell me any line that differs.
+Questions I could not answer from the files: does Remotion's Player play blob: audio inside <Sequence> (needed later for voice); render speed with the sunset/night colour filter on the T430; does `tsx` resolve when app.ts spawns it.
+
+## Decided (creator; details in SPEC)
+- Story first: build whatever the story needs. WAM never writes coordinates; the app ENFORCES continuity (SPEC/03 F): no pop-in/teleport/vanish; magic entrances (poof|drop|dig) and exits (poof|zoom_up|dig) are explicit.
+- Things: pick_up/put_down/give/reveal conventions (things.ts). Area change = walk to a door/edge, fade_black, enter in the next area (doors are NOT paired by name). time_skip = fade, 0.5 s black, first line after it carries the time cue as a caption (NO card).
+- Silence (2026-12-18): voiceover `pause` field, SAID/SHOWN/SILENT beat tags (p05/p06), PAUSE lines (p07), reaction event inside the silence (p08), SOUND OFF (p03) -> VISUAL SIGNATURE (p04) -> used in every episode.
+- p04 backdrop = option A: story first, p08 "old way" covers backdrops without spots. Spots exist for burrow_village and bakery_inside (p08 SPOTS block is generated from spots.ts).
+- SEASON PALETTE + BUDGET (creator idea 2026-12-19, SPEC/04): p07 turn 2 ends with a PALETTE block so the BUILD LIST is known BEFORE p08; p08 copies palette names, at most ONE extra new: per episode. Adaptive budget (budget.ts): max new: names per season in 6 groups, stage open/growing/mature from the library score. Over budget is reported, never an error. Thresholds and caps are MY GUESSES (OPEN_BELOW 100, GROWING_BELOW 170, CAPS, STAGE_OVERRIDE): tune after the first real season.
+- CRITICAL ONLY + WISHES (creator idea 2026-12-19, SPEC/04): reasons that let a new: name pass shrink with the stage (WHEN in budget.ts: open A-D, growing A-C, mature A-B; A = twist/finale/cliffhanger needs it, always allowed). Everything else = WISH: closest menu name is drawn, `wanted=menu_name` goes on bible `WISHES:` (p01, kept by p02) or palette `wishes:` (p07). Season check lists/flags wishes; `--save-wishes` keeps them in app/wishlist.json; `npm run wishes` ranks them; wished in 2+ lists = build next. p08 uses the stand-in, never new:wanted.
+- Engineer's call 2026-12-19: episode.bakery.example.json is a TEST fixture only, NOT a second few-shot in p08. Page renders go to an OS temp folder; API only answers 127.0.0.1/localhost and JSON POSTs. Voice clips are NOT in page renders yet.
+- Voice ON HOLD until the video is done: per-line clips, phone realme 10 (WAV, STANDARD mode, quiet room, 15-20 cm, 2 s silence at start, ~1.5 s between lines). Needs ONE real phone recording to learn the format.
+- Art approved, do NOT redraw: bunny + rat (candy layering, rim shadow), burrow_village strip. Facing polish, rain, shadow tone = deferred by creator.
+- Craft rules (2026-12-19, engineer's call): general screenwriting craft only (voice, friction, specificity, escalation, planted clues). I do NOT know what performs best on TikTok; no retention claims. Rules are checkable lines because a weak WAM follows those best.
+- Old story = test fixture only. Creator holds p01-p08 (no new story yet; p01 dry run waits until a real story starts). Since p01, p02, p04, p07, p08 changed, re-run `npm run prompts` and use the NEW p01..p08 for the first real season (older chats have no palette/wishes).
+
 ## Queue (top = next)
-1. [app] verify Creator TODO 2 output. If `check` fails oddly on the Example reply (rat, no art yet), fix examples or validator.
-2. [spec] WAM prompts: p01-p03 untouched (single reply). p04-p08 rewritten 2026-12-17 (parts, split p07/p08), untested in a WAM.
-   p10-posting DONE 2026-12-17 (8 turns, same paste as p08; needs `npm run prompts`, TODO 8). No prompt work left until WAM tests give feedback.
-3. [art] DONE 2026-12-17: rat (candy style, same rig). Waiting for creator look-check (TODO 7) before any other species.
-4. [audio] bring the music generator into `assets/audio/tools/`; deliver `street_bouncy` + `home_cozy`
-   + `music.manifest.json`; creator listen check: does the loop click? bouncy or sleepy? cozy pet game feel?
-   (soundfonts: default-GM.sf2, FluidR3_GM.sf2, TimGM6mb.sf2 in /usr/share/sounds/sf2/; fluidsynth can be used)
-5. [app] M1: Whisper on the T430 (speed + compatibility, model tiny/base). If bad: tap-along sync fallback.
-   Needs the creator to run a test command.
-6. [art/audio] remaining ~30 SFX; backdrop `street` first, then others; props; emotes.
-7. [app] remaining camera moves, actions, emotes, transitions, screen effects, caption styles;
-   music/sfx mixing + ducking.
+1. Creator verification batch above, then fix what it shows.
+2. [art] More backdrops (carrot_stand, backroom, paper_tower): only when a story needs them; add to menus.ts BACKDROPS, strip in assets/src/backdrops/, register in index.tsx + spots.ts + implemented.ts.
+3. [app] Voice clips in page renders (audio upload to the render job). Do after the creator has recorded ONE real clip.
+4. [art] Remaining actions (only `idle` counts as built in needs.ts: check what Episode.tsx really draws), speed_lines, screen effects, caption styles (`captionStyle` not used by the renderer yet), rain, shadow tone by time of day. When `npm run wishes` has a "BUILD NEXT" entry, build that first.
+5. [audio] Music generator into assets/audio/tools/ (street_bouncy + home_cozy + music.manifest.json; creator listen check). ~30 more SFX; when one is made add it to IMPLEMENTED_SFX (implemented.ts). Mixing + ducking.
+6. [app] M1 Whisper on the T430 (speed/compat unknown; fallback = tap-along sync). Then voice with per-line clips.
+7. Warning when an event happens >1 screen from the speaker within 1.6 s (framing.ts; not calibrated).
+8. [app] After the first real season: tune budget.ts thresholds/caps and the WHEN reasons; optionally make the page's main check also compare an episode's new things with the palette (today only the Season check does).
 
 ## Resume here
-Session 2 (2026-12-17): wrote prompts/src/p10-posting.md + SPEC/04 rows. Not built or tested (dist needs `npm run prompts`). Next unblocked: Queue 4 (audio, music generator location unknown: ask creator) or Queue 5 (needs creator command).
-Rig is now Rayman-style (Character.tsx): floating hands + feet, no arms/legs, smaller raised body, tails moved. Creator to typecheck + look. Raised-hand poses will need tuning when actions are built.
-`held` cause: schema has no way for a character to hold/carry anything (props only sit in scene slots), so the WAM invented a field. p04 bans it now; p08 copies series JSON verbatim.
-Creator picked real support; DONE (not yet typechecked): accessories.held in schema, needs.ts, HeldItem in accessories.tsx (carrot drawn, others placeholder; add new art there AND to the list in needs.ts),
-p04 src + SPEC/03 updated (dist needs `npm run prompts`). Hands now smaller, overlapping the body. Next: creator typecheck + check --clip, then backdrop burrow_village alone for a style check.
-Creator approved the look incl. the rim shadow (do NOT switch to inner crescent). Mockups must include ALL parts (arms were missed once).
-Episode 1 build list received. Proposed order: 1) 4 backdrops 2) carrot, scroll, sun_hat 3) entrances, transitions, camera moves
-4) episode actions, emotes, speed_lines 5) sfx + music. Its `species: rat` line looks stale (rat is in implemented.ts); re-run check to confirm.
-Episode JSON still has 3 `held` accessory errors (creator to fix). New art must be added to menus.ts / `built` lists in app/src/needs.ts.
-Done 2026-12-17 (latest): rat v4 + shading pass. Creator direction: species = bunny base + silhouette changes; Pet Society-like highlight/base/shadow on EVERY visual
-(backdrops, props, emotes too). Exceptions that looked bad shaded: blush (highlight only), dark-fur eye halos (flat), teeth (thin lower shadow only).
-Checked only as a rough sandbox SVG mockup; NOT typechecked or rendered from the real code. Waiting on TODO 7.
-STYLE CHANGE done 2026-12-17: bunny now uses candy layering (shadow shape behind, base, highlight in front, no outlines) via `Shaded` in
-assets/src/shade.tsx; same look for ALL future art. Rat built 2026-12-17 (species.tsx RAT, implemented.ts). Creator look-checks pending (TODO 6, 7).
-Next after look-check: backdrops (4 new:), props carrot+scroll, then actions/camera/transitions.
-BUILD LIST received 2026-12-17 (Example-text reply; `check` prints line ids only, no story text). Needs: 4 backdrops, props carrot+scroll,
-actions paint_number/nose_twitch/ears_stiff/sign_scroll/stack_pages, sfx creak, rat species, sun_hat, ~25 known-but-unbuilt items.
-`check` also errors on the old `held` accessory slot (3x): creator must delete those lines before any render. Next: [art] rat, then creator look-check.
-Video render is NOT next: rat art and the new: props/backdrops/actions do not exist yet.
-Last done (2026-12-17): kawaii caption font. `app/src/fonts.ts` loads Fredoka via @remotion/google-fonts (change the import to try
-Baloo2 / Sniglet / Chewy / MochiyPopOne); Episode.tsx uses it for everything (weights 500-700). `captionStyle` is still not used by the renderer.
-Then: creator ran install + typecheck + prompts OK. Not run or looked at yet: `check --clip` on a real reply, a preview render.
-Earlier today: un-merged p07/p08 -> `p07-script.md` + `p08-episode-json.md`; p04/p05/p06 answer in parts ("continue");
-relay rule: p03, p05, p06, p07 end with CARRY blocks, every prompt has one `MY PASTE` slot;
-every p08 reply repeats the series JSON; app reads one reply from `--clip` / `--stdin` (no stored story files, `--ep` optional);
-SPEC/04 + READMEs updated; old merged prompt moved to trashbin.
+2026-12-19 (session 3): built CRITICAL ONLY + WISHES. New: app/src/wishes.ts (parse `a=b` pairs, wishlist merge/dedupe by hash, ranked text), scripts/wishlist-io.ts (STORYVID_WISHLIST override), scripts/wishes.ts (`npm run wishes`), season.ts (`wishBatchesOf`, paletteOf reads `wishes:`, report has PROBLEMS IN THE WISHES / WISHES, bible-only text mode), scripts/season.ts (`--save-wishes`), budget.ts (WHEN reasons per stage + wish rule in budgetPrompt; fix text mentions wishes), prompts p01 p02 p07 p08 edited, SPEC/04, SPEC/examples/palette.wishes.demo.txt (hand-computed expectations). NOTHING compiled or run this session (file tools only).
+Known risks: a weak WAM may write wishes with spaces or prose (parser says "cannot read"); the script may name the wished thing while the picture shows the stand-in (report warns; creator edits the line or grants the wish); bible wishes are only seen if the creator also runs the check on the p02 reply (`npm run season -- --clip --save-wishes` on it); palette parser still expects `group: a, b, c`; p07 turn 2 grew again.
+Where things live: app/src = timing.ts, world.ts, camera.ts, continuity.ts, things.ts, framing.ts, validate.ts, needs.ts (BUILD LIST), budget.ts, wishes.ts, season.ts, extract.ts, Episode.tsx (renderer); assets/src = characters/, backdrops/ (VillageStrip, BakeryStrip, spots.ts), items.tsx, held.tsx, emotes.tsx, implemented.ts; prompts/src p01-p08, p10 (`npm run prompts` -> prompts/dist); app/web = main.tsx (page), Extras.tsx (season check, prompts, gallery), Voice.tsx; app/scripts = app.ts (server), render.ts, load.ts, check.ts, season.ts, wishes.ts, wishlist-io.ts.
 
 ## Done (short)
-- SPEC 00-05 + two test fixtures; schema v1.0 (quoted-word anchors).
-- App (Remotion, React+TS): validator, JSON -> MP4 with audio mux, prompt builder, contact sheet,
-  auto-spacing; T430 bench: 1080p renders at 2.0x realtime, 540p 1.3x. Chrome 243 MB on disk.
-- Art: palette, bunny v0 (16 expressions, 5 accessories), pure-function TSX components (react only).
-- Audio: make_sfx.py + 10 SFX. Music generator exists but is not in the repo yet.
-- Prompts: p01-bible, p02-fix-bible, p03-pitch, p04-pick (2 turns), p05-outline (2), p06-fix-outline (2),
-  p07-script (2), p08-episode-json (8). All untested in a WAM since the 2026-12-17 rewrite.
-- Safe zones (third-party numbers): text/faces in x 120..960, y 240..1260; avoid x>780 below y 840.
-- Species order: bunny, rat, then look-check. Machine: i5-3320M, 11 GB, fluidsynth + ffmpeg present.
+- SPEC 00-05 + fixtures (series/episode.example = old slot format; *.world.example + episode.bakery.example = world mode; palette.demo.txt, palette.wishes.demo.txt); schema v1.0 + world model + camera + continuity + things + framing; validator with did-you-mean errors.
+- App: Remotion render (1080p 2.0x realtime on the T430), prompt builder, contact sheet, frontend: paste/check/build list/scrubbable preview, render + download MP4, prompt copy buttons + art gallery, season check + budget + wishes, timing engine for per-line clips, voice.ts + Voice.tsx (written, untested).
+- Art: bunny + rat, 16 expressions, 5 accessories, 12 emotes, 18 item icons, held art (carrot, watering_can, magnifier, scroll), burrow_village + bakery_inside with time-of-day looks.
+- Audio: make_sfx.py + 10 SFX. Prompts: p01-p08 + p10 (p10 waits until posting time). Craft rules in p01-p07 (checked visually by the creator on the page; WAM-untested).
+- Safe zones: text/faces in x 120..960, y 240..1260; avoid x>780 below y 840. Machine: i5-3320M, 11 GB, fluidsynth + ffmpeg.
 
-## Notes not yet in SPEC
-- Music: ORIGINAL, cozy pet-social-game feel (tinkly, bouncy, loopable); never copy existing melodies.
-  Deliver as OGG/MP3 via ffmpeg to keep the repo small. 3 listen-check questions per milestone.
-- Components must be pure functions of props (Remotion renders frames out of order): no hooks, timers, random.
-- Whisper on an Ivy Bridge CPU: speed/compatibility UNKNOWN; test before committing.
-- `--stdin` reads /dev/stdin; a terminal may cut very long single lines (about 4000 characters). UNVERIFIED on the T430: if
-  it happens, use `--clip`.
+## Notes
+- Components are pure functions of props (Remotion renders frames out of order): no hooks, timers, random.
+- Music: ORIGINAL, cozy pet-social-game feel, loopable; deliver OGG/MP3 via ffmpeg. Never copy existing melodies.
+- `--stdin` may cut very long single lines (~4000 chars) on a terminal; use `--clip` if so (unverified).
+- npm warns of 3 moderate vulns + esbuild install script: harmless so far.
+- app/wishlist.json (when it exists) holds only wished NAMES + counts, no story text; keep it in git.

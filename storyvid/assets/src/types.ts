@@ -14,6 +14,8 @@ export type Pose = {
   armLRot?: number; armRRot?: number; legLRot?: number; legRRot?: number;
   tailRot?: number; earLRot?: number; earRRot?: number;
   squashX?: number; squashY?: number;
+  /** hand offsets in the rig's 400x500 units (+x = toward the way the character faces, +y = down); the held item moves with the right hand */
+  handLDx?: number; handLDy?: number; handRDx?: number; handRDy?: number;
 };
 export type CharacterProps = {
   species: Species;

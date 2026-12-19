@@ -43,3 +43,12 @@ export function pick(text: string, kind: "series" | "episode", ep?: number): { v
   }
   return last.error ? { error: `The ${kind === "series" ? "series JSON" : `episode ${last.num ?? ""} JSON`}: ${last.error}` } : { value: last.value };
 }
+
+/** Every JSON of this kind in the text (for the season check). Broken ones are skipped. Series: only the last copy. Episodes: the last copy of each number. */
+export function allOf(text: string, kind: "series" | "episode"): unknown[] {
+  const ok = hits(text).filter(h => h.kind === kind && h.value !== undefined);
+  if (kind === "series") return ok.slice(-1).map(h => h.value);
+  const byNum = new Map<string, unknown>();
+  ok.forEach((h, i) => byNum.set(h.num === undefined ? `x${i}` : String(h.num), h.value));
+  return [...byNum.values()];
+}
