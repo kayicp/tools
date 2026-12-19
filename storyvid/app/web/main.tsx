@@ -7,7 +7,7 @@ import { checkPasted, fixText, warningsText } from "../src/check";
 import { estimate, FPS } from "../src/timing";
 import type { Clip } from "../src/timing";
 import { Voice } from "./Voice";
-import { Prompts, Gallery, Season } from "./Extras";
+import { Prompts, Gallery, Season, Sounds } from "./Extras";
 
 type Result = ReturnType<typeof checkPasted>;
 const safeCheck = (text: string, ep?: number): Result => {
@@ -155,6 +155,7 @@ const App: React.FC = () => {
       <div style={{ gridColumn: "1 / -1" }}>
         <Season />
         <Prompts />
+        <Sounds />
         <Gallery />
       </div>
     </div>

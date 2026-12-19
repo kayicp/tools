@@ -10,6 +10,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { build } from "esbuild";
 import { root } from "./load";
+import { AUDIO_DIR } from "./mix-audio";
 
 async function bundle(): Promise<string> {
   const r = await build({
@@ -93,6 +94,29 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: str
     if (!b.series || !b.episode) return json(res, 400, { error: "series and episode are required." });
     const job = startJob(b.series, b.episode, b.preview === true);
     return json(res, 200, { id: job.id });
+  }
+  // Sounds page: list the .wav files that exist and stream them (with Range, so the player's seek bar works). Names are whitelisted by the regex: no path tricks.
+  if (url === "/api/sound" && req.method === "GET") {
+    const names = (kind: string) => {
+      const d = path.join(AUDIO_DIR, kind);
+      return fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^[a-z0-9_]+\.wav$/.test(f) && fs.statSync(path.join(d, f)).size > 1000).map(f => f.slice(0, -4)).sort() : [];
+    };
+    return json(res, 200, { sfx: names("sfx"), music: names("music") });
+  }
+  const snd = /^\/api\/sound\/(sfx|music)\/([a-z0-9_]+)\.wav$/.exec(url);
+  if (snd && req.method === "GET") {
+    const file = path.join(AUDIO_DIR, snd[1], snd[2] + ".wav");
+    if (!fs.existsSync(file)) return json(res, 404, { error: "No such sound." });
+    const size = fs.statSync(file).size, rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+    let start = 0, end = size - 1;
+    if (rg && (rg[1] || rg[2])) {
+      if (rg[1]) { start = Number(rg[1]); if (rg[2]) end = Math.min(end, Number(rg[2])); }
+      else start = Math.max(0, size - Number(rg[2]));
+    }
+    if (start > end || start >= size) { res.writeHead(416, { "content-range": `bytes */${size}` }); res.end(); return; }
+    res.writeHead(rg ? 206 : 200, { "content-type": "audio/wav", "accept-ranges": "bytes", "content-length": end - start + 1, "cache-control": "no-store", ...(rg ? { "content-range": `bytes ${start}-${end}/${size}` } : {}) });
+    fs.createReadStream(file, { start, end }).pipe(res);
+    return;
   }
   const m = /^\/api\/job\/([\w-]+)$/.exec(url);
   if (m && req.method === "GET") {

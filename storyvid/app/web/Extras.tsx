@@ -88,6 +88,38 @@ export const Prompts: React.FC = () => {
   );
 };
 
+// ---- sounds: listen to every sound effect and music loop that exists (the server lists assets/audio and streams the files) ----
+export const Sounds: React.FC = () => {
+  const [list, setList] = React.useState<{ sfx: string[]; music: string[] }>();
+  const [err, setErr] = React.useState("");
+  const load = async () => {
+    setErr("");
+    try { setList(await (await fetch("/api/sound")).json()); }
+    catch (e) { setErr(`Could not reach the page's server: ${(e as Error).message}`); }
+  };
+  const row = (kind: "sfx" | "music", n: string) => (
+    <div key={kind + n} style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0" }}>
+      <span style={{ width: 190, fontFamily: "ui-monospace, monospace", fontSize: 14 }}>{n}</span>
+      <audio controls preload="none" src={`/api/sound/${kind}/${n}.wav`} style={{ height: 32 }} />
+    </div>);
+  return (
+    <div style={frame}>
+      <b>Sounds</b>
+      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Listen to the sound effects and the music loops that exist. If the list is empty or short, run <code>npm run audio</code> in the terminal first. Music plays under the voice at 7 to 20 percent of full volume, so judge it quietly.</div>
+      <button style={btn} onClick={load}>{list ? "Reload list" : "Load sounds"}</button>
+      {err && <div style={{ color: "#ff9d8f", fontSize: 14, marginTop: 8 }}>{err}</div>}
+      {list && (
+        <div>
+          <div style={{ margin: "12px 0 4px" }}>Music ({list.music.length})</div>
+          {list.music.map(n => row("music", n))}
+          <div style={{ margin: "12px 0 4px" }}>Sound effects ({list.sfx.length})</div>
+          {list.sfx.map(n => row("sfx", n))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ---- art gallery: backdrops (with their spots marked), items, emotes, the character sheet ----
 const TIMES = ["day", "sunset", "night", "rainy"] as const;
 const TILE_W = 180, SCALE = TILE_W / 1080; // a 1080x1920 screen drawn at 180x320

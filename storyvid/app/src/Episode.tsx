@@ -10,6 +10,8 @@ import { buildWorld, sample, sampleThings, speakerAt } from "./world";
 import type { SceneWorld, Timing, ThingPose } from "./world";
 import { buildCameras, camX } from "./camera";
 import type { CamPath } from "./camera";
+import { actionFx, cameraFx, screenFx, NO_FX } from "./effects";
+import type { Fx } from "./effects";
 
 export type Props = { series: SeriesT; episode: EpisodeT; audio?: { file: string; seconds: number }; clips?: Clip[] };
 const SKY = { day: "#87cdee", sunset: "#f5a873", night: "#2f3a66", rainy: "#8c9bab" } as Record<string, string>;
@@ -94,7 +96,23 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // The scene is the latest one that has started: a pause between two scenes belongs to the scene before it (it used to fall back to the LAST scene = the black flash before a time_skip).
   const scene = [...episode.scenes].reverse().find(s => t >= tl.lines[s.from].start) ?? episode.scenes[0];
   const s0 = tl.lines[scene.from].start, s1 = tl.lines[scene.to].end;
-  const zoom = scene.camera.move === "slow_zoom_in" ? interpolate(t, [s0, s1], [1, 1.08], { extrapolateRight: "clamp" }) : 1;
+  // How long an event with durationMs / durationLines lasts (undefined = not given; each effect then has its own default).
+  const durOf = (o: { at: { line: string }; durationMs?: number; durationLines?: number }, T0: number): number | undefined => {
+    if (o.durationMs) return o.durationMs / 1000;
+    if (!o.durationLines) return undefined;
+    const i = episode.voiceover.findIndex(l => l.id === o.at.line);
+    const last = episode.voiceover[Math.max(0, Math.min(i + o.durationLines - 1, episode.voiceover.length - 1))];
+    return Math.max(0.8, tl.lines[last.id].end - T0);
+  };
+  const zoomBase = scene.camera.move === "slow_zoom_in" ? interpolate(t, [s0, s1], [1, 1.08], { extrapolateRight: "clamp" })
+    : scene.camera.move === "slow_zoom_out" ? interpolate(t, [s0, s1], [1.08, 1], { extrapolateRight: "clamp" }) : 1;
+  // Camera events (effects.ts); a scene-level move such as punch_in counts as an event at the scene start.
+  const cf = cameraFx([
+    { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
+    ...scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), intensity: e.intensity }]; }),
+  ], t);
+  const zoom = zoomBase * cf.zoom;
+  const sf = screenFx(scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0) }]; }), t);
   const loc = series.locations.find(l => l.id === scene.location)!;
   const expr: Record<string, string> = Object.fromEntries(scene.actors.map(a => [a.character, a.expression]));
   for (const e of scene.events) {
@@ -131,6 +149,16 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const hh = world ? 560 : stage.height;
     emotes.push({ key: i, name: e.name, p: (t - T0) / dur, x: Math.min(980, Math.max(100, sx - dir * 165)), y: GROUND - hh * 0.96 + 10 });
   });
+  // Action events (effects.ts): the latest action that has started wins; "idle" ends the one before it.
+  const fxOf = (id: string): Fx => {
+    let best: { T0: number; name: string } | undefined;
+    for (const e of scene.events) {
+      if (e.type !== "action" || e.character !== id) continue;
+      const T0 = anchorTime(episode, tl, e.at);
+      if (T0 <= t && (!best || T0 >= best.T0)) best = { T0, name: e.name };
+    }
+    return best ? actionFx(best.name, t - best.T0) : NO_FX;
+  };
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
   // A reach (0.4 s before a pick_up / put_down / give / reveal snaps): the character turns to and leans toward what they reach for.
   // k: 0 -> 1 over the 0.4 s before the snap (eased), then back to 0 over 0.3 s (the hand returns with the item). ext = how far the hand stretches forward (px), down = how far it drops (px).
@@ -175,7 +203,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const [rate, amp, lean] = GAIT[p.how] ?? GAIT.idle;
     const step = Math.sin(f * rate + i * 1.3), bounce = Math.abs(step) * amp;
     const rc = reach.get(p.character);
-    const dir = rc ? rc.dir : p.facing === "left" ? -1 : 1;
+    const afx = fxOf(p.character);
+    const dir = rc ? rc.dir : afx.face ?? (p.facing === "left" ? -1 : 1);
     const breathe = Math.sin(f / 14 + i * 2) * 0.015, bob = talking ? Math.sin(f / 3) : 0;
     const shadowW = w * 0.7 * Math.max(0, shade) * (1 - bounce / 200);
     // Hands (viewBox units of the rig, forward = +x): swing while travelling, a small gesture while talking, a slow float when idle, a reach toward an item.
@@ -184,22 +213,24 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (still) { rdy += Math.sin(f / 14 + i * 2) * HAND.idle; ldy += Math.sin(f / 14 + i * 2 + 1) * HAND.idle; }
     if (still && talking) { rdx += HAND.talkOut; rdy -= HAND.talkUp * Math.abs(Math.sin(f / 9)); ldy -= HAND.talkUpL * Math.abs(Math.sin(f / 9 + 1)); }
     if (rc) { rdx += rc.ext * rc.k / U; rdy += rc.down * rc.k / U; }
+    rdx += afx.rdx; rdy += afx.rdy; ldx += afx.ldx; ldy += afx.ldy;
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
-    const th = (step * lean * dir + (rc ? dir * rc.k * 12 : 0)) * Math.PI / 180;
+    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir, lift = dy - bounce + afx.dy;
+    const th = lean2 * Math.PI / 180;
     const vx = dir * sc * (255 + rdx - 200) * U, vy = (402 + rdy) * U * sc * sy - feet * sc * sy;
     hands.set(p.character, {
-      x: sx + (rc ? dir * rc.k * 24 : 0) + vx * Math.cos(th) - vy * Math.sin(th),
-      y: GROUND + dy - bounce + vx * Math.sin(th) + vy * Math.cos(th),
+      x: sx + shift + vx * Math.cos(th) - vy * Math.sin(th),
+      y: GROUND + lift + vx * Math.sin(th) + vy * Math.cos(th),
     });
     const body = (
       <div style={{ position: "absolute", left: sx - w / 2, top: GROUND - feet + 0, width: w, height: h, opacity: op,
         transformOrigin: `50% ${feet}px`,
-        transform: `translate(${rc ? dir * rc.k * 24 : 0}px, ${dy - bounce}px) rotate(${step * lean * dir + (rc ? dir * rc.k * 12 : 0)}deg) scale(${dir * sc}, ${sc * sy})`, zIndex: talking ? 1 : 0 }}>
+        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${dir * sc * afx.sx}, ${sc * sy * afx.sy})`, zIndex: talking ? 1 : 0 }}>
         <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={c.accessories as CharacterProps["accessories"]}
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto"}
           blink={(f + i * 37) % 105 < 4}
-          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3, earLRot: bob * 4, earRRot: bob * -4, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy }} />
+          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head, earLRot: bob * 4, earRRot: bob * -4, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy }} />
       </div>
     );
     return {
@@ -227,7 +258,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           <Html5Audio src={c.src} />
         </Sequence>
       ))}
-      <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
+      <AbsoluteFill style={{ transform: `translate(${cf.ox}px, ${cf.oy}px) rotate(${cf.rot}deg) scale(${zoom})`, transformOrigin: "50% 800px", filter: sf.filter || undefined }}>
         {IMPLEMENTED_BACKDROPS.includes(loc.backdrop)
           ? <Backdrop name={loc.backdrop} timeOfDay={scene.timeOfDay as "day" | "sunset" | "night" | "rainy"} frame={f} camX={cam} />
           : <div style={{ position: "absolute", left: 0, right: 0, top: 1180, bottom: 0, background: "#69b34c" }} />}
@@ -268,14 +299,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           const breathe = Math.sin(f / 14 + i * 2) * 0.015;
           const bob = talking ? Math.sin(f / 3) : 0;
           const h = stage.height, w = h * 0.8, feet = h * 0.96;
+          const afx = fxOf(a.character), sgn = afx.face ? (afx.face === -1 ? -1 : 1) : left ? -1 : 1;
           return (
             <div key={a.character} style={{ position: "absolute", left: x - w / 2, top: GROUND - feet, width: w, height: h,
-              transformOrigin: `50% ${feet}px`, transform: `scale(${pop * (left ? -1 : 1)}, ${pop})`, zIndex: talking ? 1 : 0 }}>
+              transformOrigin: `50% ${feet}px`, transform: `translate(${afx.dx * sgn}px, ${afx.dy}px) rotate(${afx.rot * sgn}deg) scale(${pop * sgn * afx.sx}, ${pop * afx.sy})`, zIndex: talking ? 1 : 0 }}>
               <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={c.accessories as CharacterProps["accessories"]}
                 expression={expr[a.character] as CharacterProps["expression"]}
                 mouth={talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto"}
                 blink={(f + i * 37) % 105 < 4}
-                pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3, earLRot: bob * 4, earRRot: bob * -4 }} />
+                pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head, earLRot: bob * 4, earRRot: bob * -4, handRDx: afx.rdx, handRDy: afx.rdy, handLDx: afx.ldx, handLDy: afx.ldy }} />
             </div>
           );
         })}
@@ -283,15 +315,40 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         {scene.props.filter(p => p.slot).map((p, i) => (
           <div key={i} style={{ position: "absolute", left: X[p.slot!] - 90, top: 1280, width: 180, padding: "30px 0", borderRadius: 30, background: PALETTE.cream.base, textAlign: "center", fontSize: 32 }}>{nice(p.name)}</div>
         ))}
+        {sf.layers.map(l => <div key={l.key} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: l.background, opacity: l.opacity, zIndex: 50, pointerEvents: "none" }} />)}
+        {sf.bars > 0 && (
+          <>
+            <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 200 * sf.bars, background: "#000", zIndex: 60 }} />
+            <div style={{ position: "absolute", left: 0, top: 1920 - 200 * sf.bars, width: 1080, height: 200 * sf.bars, background: "#000", zIndex: 60 }} />
+          </>
+        )}
         {fade > 0 && <AbsoluteFill style={{ background: "#000", opacity: fade, zIndex: 100 }} />}
       </AbsoluteFill>
       {!end && t <= tl.lines[line.id].end + 0.3 && (
         <div style={{ position: "absolute", left: 130, right: 300, top: 450, display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
-          {caption.map(w => (
-            <span key={w.index} style={{ fontSize: 68, fontWeight: 700, color: w.index === word.index ? "#f4c542" : "#fff", WebkitTextStroke: "3px #333", paintOrder: "stroke fill" }}>{w.text}</span>
-          ))}
+          {caption.map(w => {
+            // emphasis (episode.emphasis): the word is bigger / coloured / shaking while it is the one on screen
+            const nw = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
+            const occ = tl.words.filter(x => x.line === w.line && x.index <= w.index && nw(x.text) === nw(w.text)).length;
+            const em = episode.emphasis.find(e => e.line === w.line && nw(e.word) === nw(w.text) && (e.occurrence ?? 1) === occ);
+            const big = em && (em.style === "red_big" || em.style === "yellow_big");
+            const color = em?.style === "red_big" ? "#ff4d4d" : em?.style === "yellow_big" ? "#ffd23f" : w.index === word.index ? "#f4c542" : "#fff";
+            const move = em?.style === "shake_word" ? `translate(${Math.sin(f * 1.7) * 5}px, ${Math.cos(f * 2.3) * 4}px)` : em?.style === "wobble" ? `rotate(${Math.sin(f / 3) * 6}deg)` : undefined;
+            return <span key={w.index} style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, display: "inline-block", WebkitTextStroke: "3px #333", paintOrder: "stroke fill" }}>{w.text}</span>;
+          })}
         </div>
       )}
+      {!end && scene.onScreenText.map((o, i) => {
+        // On-screen text (title / chapter / aside / sfx_comic). Pops in over 0.2 s, fades out over 0.25 s; default length 2.2 s.
+        const T0 = anchorTime(episode, tl, o.at), len = durOf(o, T0) ?? 2.2;
+        if (t < T0 || t >= T0 + len) return null;
+        const a = clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25));
+        const base: React.CSSProperties = { position: "absolute", left: 120, right: 120, textAlign: "center", opacity: op, transform: `scale(${0.85 + 0.15 * a})`, zIndex: 20 };
+        if (o.style === "chapter") return <div key={i} style={{ ...base, top: 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
+        if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;
+        if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 700, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
+        return <div key={i} style={{ ...base, top: 320 }}><span style={{ fontSize: 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "4px #333", paintOrder: "stroke fill" }}>{o.text}</span></div>; // title
+      })}
       {end && (
         <div style={{ position: "absolute", left: 120, right: 120, top: 330, padding: 40, borderRadius: 40, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", textAlign: "center" }}>
           <div style={{ fontSize: 70, fontWeight: 700 }}>Part {episode.episode.number + 1}</div>

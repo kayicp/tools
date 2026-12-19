@@ -7,6 +7,8 @@ import { renderMedia, renderStill, selectComposition, ensureBrowser, type Chrome
 import { load, root } from "./load";
 import { webpackOverride } from "./webpack";
 import { estimate } from "../src/timing";
+import { mixPlan, planText } from "../src/mix";
+import { mixInto } from "./mix-audio";
 import type { Props } from "../src/Episode";
 
 const { needs, series, episode, audio: audioPath, out, preview, bench } = load();
@@ -50,16 +52,23 @@ const inputProps: Props = { series, episode, audio };
 const composition = await selectComposition({ serveUrl, id: "Episode", inputProps, browserExecutable, chromeMode });
 const base = `${series.series.slug}-ep${String(episode.episode.number).padStart(2, "0")}`;
 
-async function run(label: string, scale: number, frames?: number) {
+async function run(label: string, scale: number, frames?: number, sound = false) {
   const file = path.join(out, `${base}-${label}.mp4`);
+  const raw = sound ? path.join(out, `${base}-${label}.silent.mp4`) : file; // the picture first, the sound is mixed in afterwards (scripts/mix-audio.ts); deleted when done
   const n = frames ? Math.min(frames, composition.durationInFrames) : composition.durationInFrames;
   const t0 = Date.now();
   let shown = -10;
   await renderMedia({
-    serveUrl, composition, inputProps, codec: "h264", outputLocation: file, scale, concurrency, browserExecutable, chromeMode,
+    serveUrl, composition, inputProps, codec: "h264", outputLocation: raw, scale, concurrency, browserExecutable, chromeMode,
     frameRange: [0, n - 1],
     onProgress: ({ progress }) => { const p = Math.floor(progress * 100); if (p >= shown + 10) { shown = p; console.log(`  ${label}: ${p}%`); } },
   });
+  if (sound) {
+    const plan = mixPlan(episode, audio);
+    console.log(`Sound: ${planText(plan)}. Mixing...`);
+    for (const note of mixInto(raw, file, plan, n / composition.fps)) console.log(note);
+    fs.rmSync(raw, { force: true });
+  }
   const wall = (Date.now() - t0) / 1000, video = n / composition.fps;
   return { label, file, wall, video, ratio: wall / video };
 }
@@ -74,7 +83,7 @@ if (bench) {
   fs.writeFileSync(path.join(out, "benchmark.txt"), report + "\n");
   console.log("\n" + report + `\n\nSaved to ${path.join(out, "benchmark.txt")}`);
 } else {
-  const r = await run(preview ? "preview" : "final", preview ? 0.5 : 1);
+  const r = await run(preview ? "preview" : "final", preview ? 0.5 : 1, undefined, true);
   const cover = episode.episode.coverLine;
   if (cover) {
     const frame = Math.min(composition.durationInFrames - 1, Math.ceil(estimate(episode, audio?.seconds).lines[cover].start * composition.fps));

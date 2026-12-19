@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "episode": {
+    "number": 1,
+    "title": "Sound Test",
+    "recap": "",
+    "coverLine": "L2",
+    "endCard": { "show": true, "nextTeaser": "More sounds soon" }
+  },
+  "voiceover": [
+    { "id": "L1", "speaker": "narrator", "text": "Today we test every sound." },
+    { "id": "L2", "speaker": "mimi", "text": "Hello! Watch me jump.", "pause": 1 },
+    { "id": "L3", "speaker": "bruno", "text": "Now I shiver, then I faint." },
+    { "id": "L4", "speaker": "mimi", "text": "Lights out. Night is coming.", "pause": 1 },
+    { "id": "L5", "speaker": "bruno", "text": "What is that noise?" },
+    { "id": "L6", "speaker": "narrator", "text": "To be continued." }
+  ],
+  "scenes": [
+    {
+      "id": "S1", "from": "L1", "to": "L6", "location": "village", "timeOfDay": "day",
+      "music": { "track": "home_cozy", "volume": 2 },
+      "actors": [
+        { "character": "mimi", "at": "flower_cart", "expression": "happy" },
+        { "character": "bruno", "at": "well", "expression": "neutral" }
+      ],
+      "camera": { "move": "static", "target": "scene", "intensity": 1 },
+      "events": [
+        { "at": { "line": "L1", "edge": "start", "offsetMs": 300 }, "type": "sfx", "name": "ding" },
+        { "at": { "line": "L2", "word": "hello" }, "type": "action", "character": "mimi", "name": "wave" },
+        { "at": { "line": "L2", "word": "hello" }, "type": "sfx", "name": "pop" },
+        { "at": { "line": "L2", "word": "jump" }, "type": "action", "character": "mimi", "name": "jump" },
+        { "at": { "line": "L2", "word": "jump" }, "type": "sfx", "name": "boing" },
+        { "at": { "line": "L3", "word": "shiver" }, "type": "action", "character": "bruno", "name": "shiver" },
+        { "at": { "line": "L3", "word": "faint" }, "type": "action", "character": "bruno", "name": "faint" },
+        { "at": { "line": "L3", "word": "faint" }, "type": "sfx", "name": "thud" },
+        { "at": { "line": "L4", "word": "lights" }, "type": "screen", "name": "night_tint" },
+        { "at": { "line": "L4", "word": "lights" }, "type": "music", "track": "sneaky_tension", "volume": 2 },
+        { "at": { "line": "L4", "word": "out" }, "type": "camera", "move": "shake_big", "target": "scene", "intensity": 2 },
+        { "at": { "line": "L4", "word": "out" }, "type": "sfx", "name": "boom_soft" },
+        { "at": { "line": "L5", "word": "what" }, "type": "action", "character": "bruno", "name": "idle" },
+        { "at": { "line": "L5", "word": "what" }, "type": "action", "character": "mimi", "name": "shake_head" },
+        { "at": { "line": "L5", "word": "noise" }, "type": "screen", "name": "flash_white" },
+        { "at": { "line": "L5", "word": "noise" }, "type": "sfx", "name": "door_knock" },
+        { "at": { "line": "L6", "edge": "start" }, "type": "music", "track": "cliffhanger_drone", "volume": 3 },
+        { "at": { "line": "L6", "word": "continued" }, "type": "camera", "move": "punch_in", "target": "scene", "intensity": 3 },
+        { "at": { "line": "L6", "word": "continued" }, "type": "sfx", "name": "sting_cliffhanger" }
+      ],
+      "onScreenText": [
+        { "at": { "line": "L1", "edge": "start" }, "text": "SOUND TEST", "style": "title", "durationMs": 1500 }
+      ]
+    }
+  ],
+  "emphasis": [
+    { "line": "L2", "word": "jump", "style": "red_big" },
+    { "line": "L3", "word": "faint", "style": "shake_word" }
+  ]
+}

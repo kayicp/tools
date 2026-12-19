@@ -21,8 +21,14 @@ export const IMPLEMENTED_EMOTES: string[] = [...EMOTE_NAMES];
 export const ITEM_NAMES = ["pie", "cake", "bread", "cookie", "key", "letter", "map", "gift_box", "balloon", "umbrella", "flower", "coin", "gem", "phone", "flashlight", "basket", "trophy", "sign_question"] as const;
 export const IMPLEMENTED_ITEMS: string[] = [...ITEM_NAMES];
 
-// Sound effects that exist as files in assets/audio/sfx/ (made by assets/audio/tools/make_sfx.py). Add a name here when its .wav exists.
-export const IMPLEMENTED_SFX: string[] = ["boing", "buzz_wrong", "ding", "ding_right", "pop", "sparkle", "squeak", "tada", "thud", "whoosh_short"];
+// Sound effects that exist as files in assets/audio/sfx/ (made by assets/audio/tools/make_sfx.py). Add a name here when its .wav exists. `npm run audio-check` tells you if a file is missing.
+export const IMPLEMENTED_SFX: string[] = ["boing", "buzz_wrong", "ding", "ding_right", "pop", "sparkle", "squeak", "tada", "thud", "whoosh_short",
+  "whoosh_long", "gasp", "magic_chime", "record_scratch", "fail_trombone", "giggle_tinkle", "sneak_step", "door_open", "door_knock", "bell_shop", "cash_register",
+  "splash", "crunch", "munch", "sizzle", "bubble", "wind", "rain_loop", "footstep_soft", "hop", "slip", "crash_small", "crash_big", "drum_roll", "cymbal_hit",
+  "heartbeat", "alarm_ring", "camera_click", "zip", "plop", "boom_soft", "sting_reveal", "sting_fail_funny", "sting_cliffhanger", "sting_endcard"];
+
+// Music tracks that exist as loops in assets/audio/music/ (made by assets/audio/tools/make_music.py). "silence" needs no file.
+export const IMPLEMENTED_MUSIC: string[] = ["silence", "home_cozy", "street_bouncy", "sneaky_tension", "shop_quirky", "adventure_map", "sad_soft", "triumph", "cliffhanger_drone"];
 
 // Held-slot items (series JSON accessories.held): carrot is drawn in characters/accessories.tsx, the rest in held.tsx.
 export const IMPLEMENTED_HELD: string[] = ["carrot", "watering_can", "magnifier", "scroll"];

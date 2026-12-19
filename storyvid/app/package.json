@@ -6,6 +6,8 @@
     "check": "tsx scripts/check.ts",
     "season": "tsx scripts/season.ts",
     "wishes": "tsx scripts/wishes.ts",
+    "audio": "python3 ../assets/audio/tools/make_sfx.py && python3 ../assets/audio/tools/make_music.py",
+    "audio-check": "tsx scripts/audio-check.ts",
     "render": "tsx scripts/render.ts",
     "bench": "tsx scripts/render.ts --bench",
     "prompts": "tsx scripts/build-prompts.ts",

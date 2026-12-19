@@ -3,7 +3,8 @@
 // Runs on the raw JSON BEFORE validation and returns copies with placeholders, so schema.ts stays strict.
 // After a thing is added to menus.ts, "new:skateboard" resolves to "skateboard": the old JSON works unchanged.
 import * as M from "./menus";
-import { IMPLEMENTED_SPECIES, IMPLEMENTED_ACCESSORIES, IMPLEMENTED_BACKDROPS, IMPLEMENTED_EMOTES, IMPLEMENTED_ITEMS, IMPLEMENTED_HELD, IMPLEMENTED_SFX } from "../../assets/src/implemented";
+import { IMPLEMENTED_SPECIES, IMPLEMENTED_ACCESSORIES, IMPLEMENTED_BACKDROPS, IMPLEMENTED_EMOTES, IMPLEMENTED_ITEMS, IMPLEMENTED_HELD, IMPLEMENTED_SFX, IMPLEMENTED_MUSIC } from "../../assets/src/implemented";
+import { IMPLEMENTED_ACTIONS, IMPLEMENTED_CAMERA, IMPLEMENTED_SCREEN } from "./effects";
 
 type Kind = { menu: readonly string[]; built: readonly string[]; stand: string; own?: boolean }; // own: an unknown name gets its OWN placeholder "new_<name>" (not the shared stand-in), so two different new things stay two things
 const k = (menu: readonly string[], stand: string, built: readonly string[] = [], own = false): Kind => ({ menu, stand, built, own });
@@ -12,13 +13,13 @@ const KINDS = {
   species: k(M.SPECIES, "bunny", IMPLEMENTED_SPECIES),
   backdrop: k(M.BACKDROPS, "street", IMPLEMENTED_BACKDROPS),
   prop: k(M.PROPS, "sign_question", IMPLEMENTED_ITEMS, true),
-  action: k(M.ACTIONS, "idle", ["idle"]),
+  action: k(M.ACTIONS, "idle", IMPLEMENTED_ACTIONS), // drawn by Episode.tsx through effects.ts
   emote: k(M.EMOTES, "question", IMPLEMENTED_EMOTES),
   expression: k(M.EXPRESSIONS, "neutral", M.EXPRESSIONS),
   sfx: k(M.SFX, "pop", IMPLEMENTED_SFX),
-  music: k(M.MUSIC, "silence", ["silence"]),
-  "screen effect": k(M.SCREEN_EFFECTS, "vignette"),
-  "camera move": k(M.CAMERA_MOVES, "static", ["static", "slow_zoom_in"]),
+  music: k(M.MUSIC, "silence", IMPLEMENTED_MUSIC),
+  "screen effect": k(M.SCREEN_EFFECTS, "vignette", IMPLEMENTED_SCREEN),
+  "camera move": k(M.CAMERA_MOVES, "static", IMPLEMENTED_CAMERA),
   entrance: k(M.ENTER, "none", ["none"]),
   "prop entrance": k(M.PROP_ENTER, "none", ["none"]),
   transition: k(M.TRANSITIONS, "cut", ["cut", "fade_black", "time_skip"]), // Episode.tsx draws both fades (dark())
