@@ -2,9 +2,11 @@
 // a cliffhanger punch_in and reactions, so these come before more art). All pure functions of time: Remotion renders frames out of order.
 // needs.ts reads the IMPLEMENTED_* lists, so the BUILD LIST only shows what is still missing.
 
-export const IMPLEMENTED_ACTIONS = ["idle", "bounce", "hop", "jump", "spin", "nod", "shake_head", "wave", "point", "shiver", "tremble", "dance", "fall_over", "faint", "look_left", "look_right", "lean_in", "back_away"];
-export const IMPLEMENTED_CAMERA = ["static", "slow_zoom_in", "slow_zoom_out", "punch_in", "punch_out", "shake_small", "shake_big", "dutch_tilt"];
-export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox"];
+export const IMPLEMENTED_ACTIONS = ["idle", "bounce", "hop", "jump", "spin", "nod", "shake_head", "wave", "point", "shiver", "tremble", "dance", "fall_over", "faint", "look_left", "look_right", "lean_in", "back_away",
+  "walk_out_left", "walk_out_right", "run_across_left", "run_across_right",
+  "droop", "somersault", "float_up", "slam_down", "jolt_back", "dragged_back", "lifted_up"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
+export const IMPLEMENTED_CAMERA = ["static", "slow_zoom_in", "slow_zoom_out", "punch_in", "punch_out", "shake_small", "shake_big", "dutch_tilt", "pan_left", "pan_right", "pan_up", "pan_down", "whip_left", "whip_right", "follow", "push_to_face"];
+export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox", "rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
 
 const c01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => { const c = c01(v); return c * c * (3 - 2 * c); };
@@ -38,6 +40,21 @@ export function actionFx(name: string, age: number): Fx {
     case "look_right": return fx({ face: 1 });
     case "lean_in": { const L = 2.2; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.4); return fx({ rot: 9 * e, dx: 22 * e }); }
     case "back_away": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.25, 0.35); return fx({ rot: -7 * e, dx: -45 * e }); }
+    // ---- body motions added 2026-12-20 (drawn blind; each is a body pose of ONE character: an action NEVER moves a prop or another character). General names: the catalog (catalog.ts) says what each looks like ----
+    // droop: the body dips and goes slack for one beat (drained, deflated, a bad feeling), then swings back
+    case "droop": { const L = 1.2; if (age > L) return NO_FX; const dip = age < 0.5 ? Math.sin(P * age / 0.5) : 0; return fx({ dy: 16 * dip, sy: 1 - 0.04 * dip, rot: 4 * Math.sin(age * 9) * (1 - age / L), ldy: 6 * dip, rdy: 6 * dip }); }
+    // somersault: the CHARACTER turns over once in the air and lands with a small bounce (it never flips an object)
+    case "somersault": { const L = 1; if (age > L) return NO_FX; const p = age / L, f = c01(p / 0.75), land = p > 0.75 ? Math.sin(P * (p - 0.75) / 0.25) : 0; return fx({ rot: -360 * ease(f), dy: -90 * Math.sin(P * f) - 10 * land, sy: 1 - 0.06 * land, sx: 1 + 0.05 * land }); }
+    // float_up: drifts up off the ground, slow, arms loose; stays up until another action ("idle") replaces it
+    case "float_up": { const k = ease(age / 1.8), sw = Math.sin(age * 2.2); return fx({ dy: -150 * k + 6 * sw * k, rot: 3 * sw * k, rdy: -16 * k + 4 * sw * k, ldy: -16 * k - 4 * sw * k, rdx: 6 * k, ldx: -6 * k }); }
+    // slam_down: wind-up (hand high, leaning back), a fast slam down with a lean forward, a beat of holding, then back
+    case "slam_down": { const L = 1.2; if (age > L) return NO_FX; const w = ease(age / 0.35), s = age > 0.35 ? ease((age - 0.35) / 0.12) : 0, r = ease((age - 0.7) / 0.4), up = w * (1 - s), down = s * (1 - r); return fx({ rdy: -60 * up + 34 * down, rot: -6 * up + 10 * down, dy: 10 * down, sy: 1 - 0.04 * down }); }
+    // jolt_back: a hard jerk backwards (yanked, shocked by a pull) that shakes and settles
+    case "jolt_back": { const L = 1.4; if (age > L) return NO_FX; const j = ease(age / 0.07), rel = ease((age - 0.12) / 0.9), e = j * (1 - rel); return fx({ dx: -34 * e + 3 * Math.sin(age * 60) * e, rot: -8 * e, sy: 1 + 0.03 * e }); }
+    // dragged_back: slides backwards flat on the belly, paws out, face down, then scrambles back to where it was (about 3 s)
+    case "dragged_back": { const L = 3; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.5); return fx({ rot: 90 * e, dy: -60 * e, dx: -170 * Math.sin(P * age / L), rdx: 25 * e, ldx: 25 * e }); }
+    // lifted_up: yanked up by one arm, feet off the ground, dangling, then dropped (about 3 s)
+    case "lifted_up": { const L = 3; if (age > L) return NO_FX; const e = ease(age / 0.18) * (1 - ease((age - 2.4) / 0.5)); return fx({ dy: -150 * e + 6 * Math.sin(age * 7) * e, rdy: -55 * e, ldy: 12 * e, rot: 5 * Math.sin(age * 5) * e }); }
     default: return NO_FX;
   }
 }
@@ -45,10 +62,10 @@ export function actionFx(name: string, age: number): Fx {
 // ---------- camera ----------
 /** One camera event: `t0` = when it starts (s), `dur` = how long it holds (s; undefined = until the scene ends), intensity 1..3. */
 export type CamEv = { move: string; t0: number; dur?: number; intensity: number };
-export type CamFx = { zoom: number; ox: number; oy: number; rot: number };
+export type CamFx = { zoom: number; ox: number; oy: number; rot: number; blur: number };
 
 export function cameraFx(evs: CamEv[], t: number): CamFx {
-  let zoom = 1, ox = 0, oy = 0, rot = 0;
+  let zoom = 1, ox = 0, oy = 0, rot = 0, blur = 0;
   for (const e of evs) {
     if (t < e.t0) continue;
     const age = t - e.t0, i = e.intensity;
@@ -64,19 +81,32 @@ export function cameraFx(evs: CamEv[], t: number): CamFx {
         break;
       }
       case "dutch_tilt": rot += 2.5 * i * ease(age / 0.3) * hold; zoom *= 1 + 0.02 * i * ease(age / 0.3) * hold; break; // a little zoom so the corners never show
+      // Pans slide the whole picture (the camera moves the other way); the zoom grows with the slide (2 * shift / screen) so the edge of the backdrop never shows. pan_left = the view moves left, the picture slides right.
+      case "pan_left": case "pan_right": { const s = (e.move === "pan_left" ? 1 : -1) * 40 * i * ease(age / 0.9) * hold; ox += s; zoom *= 1 + 2 * Math.abs(s) / 1080; break; }
+      case "pan_up": case "pan_down": { const s = (e.move === "pan_up" ? 1 : -1) * 40 * i * ease(age / 0.9) * hold; oy += s; zoom *= 1 + 2 * Math.abs(s) / 1920; break; }
+      // A whip is a fast there-and-back slide (0.4 s) with a matching zoom and a short picture blur (cf.blur px, Episode.tsx puts it in the picture filter).
+      case "whip_left": case "whip_right": {
+        if (age >= 0.4) break;
+        const w = Math.sin(P * age / 0.4), s = (e.move === "whip_left" ? 1 : -1) * 90 * i * w; ox += s; zoom *= 1 + 2 * Math.abs(s) / 1080; blur = Math.max(blur, 10 * w); break;
+      }
+      case "follow": zoom *= 1 + 0.05 * ease(age / 0.5) * hold; break; // the camera engine (camera.ts) already follows the speaker in world scenes; this just leans in a little
+      case "push_to_face": zoom *= 1 + 0.18 * i * ease(age / 0.6) * hold; break;
     }
   }
-  return { zoom, ox, oy, rot };
+  return { zoom, ox, oy, rot, blur };
 }
 
 // ---------- screen effects ----------
 export type ScreenEv = { name: string; t0: number; dur?: number };
 export type Layer = { key: string; background: string; opacity: number };
-const FLASH_LEN: Record<string, number> = { flash_white: 0.35, flash_red: 0.45 };
+/** A particle effect drawn by fxlayers.tsx: `age` seconds since it started, `len` its length (Infinity = until the scene ends), `k` 0..1 fade in/out. */
+export type Part = { key: string; name: string; age: number; len: number; k: number };
+const FLASH_LEN: Record<string, number> = { flash_white: 0.35, flash_red: 0.45, confetti: 2.8, sparkles: 2.2, hearts_float: 2.8, speed_lines: 1.6, shock_lines: 0.7, dizzy_swirl: 2.2 }; // default lengths; rain, snow, vignette etc. last until the scene ends
+const PARTS = ["rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
 
-/** `filter` goes on the picture, `layers` on top of it (below the fade to black), `bars` 0..1 = letterbox bars. */
-export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: Layer[]; bars: number } {
-  const layers: Layer[] = [], filters: string[] = [];
+/** `filter` goes on the picture, `layers` on top of it (below the fade to black), `bars` 0..1 = letterbox bars, `parts` = moving particles on top of the layers. */
+export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: Layer[]; bars: number; parts: Part[] } {
+  const layers: Layer[] = [], filters: string[] = [], parts: Part[] = [];
   let bars = 0;
   for (const e of evs) {
     if (t < e.t0) continue;
@@ -84,6 +114,7 @@ export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: 
     if (age >= len) continue;
     const k = Math.min(ease(age / 0.3), len === Infinity ? 1 : ease((len - age) / 0.3));
     const key = `${e.name}@${e.t0}`;
+    if (PARTS.includes(e.name)) { parts.push({ key, name: e.name, age, len, k }); continue; }
     switch (e.name) {
       case "flash_white": layers.push({ key, background: "#ffffff", opacity: 0.9 * (1 - age / len) }); break;
       case "flash_red": layers.push({ key, background: "#ff2d2d", opacity: 0.55 * (1 - age / len) }); break;
@@ -96,5 +127,5 @@ export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: 
       case "letterbox": bars = Math.max(bars, k); break;
     }
   }
-  return { filter: filters.join(" "), layers, bars };
+  return { filter: filters.join(" "), layers, bars, parts };
 }

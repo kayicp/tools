@@ -6,8 +6,7 @@ export type Word = { text: string; start: number; end: number; line: string; ind
 /** One recorded voiceover line (SPEC/01 v1.1). `seconds` = length of the trimmed clip; `src` = a URL the player/renderer can play. */
 export type Clip = { id: string; src: string; seconds: number };
 
-const GAP = 0.15;   // pause between lines, owned by the app
-const UNIT = 0.2;   // seconds per "weight unit" when a line has no clip (about 150 words per minute)
+import { UNIT, GAP, GAP_AFTER_QUESTION } from "./pace"; // breath between lines + seconds per "weight unit" (about 120 words per minute): see pace.ts for why
 export const DARK_BEAT = 0.9; // minimum silence after the last line of a scene that fades through black: the fade starts AFTER the line ends, never over its last words
 
 /** Rough syllable count (English). Only used to spread words inside a line, so "close" is good enough. */
@@ -53,7 +52,7 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
       u += pause[index];
     });
     lines[l.id] = { start, end: t + dur };
-    t += dur + GAP + Math.max(l.pause ?? 0, darkEnd.has(l.id) ? DARK_BEAT : 0); // GAP + the story's silent beat
+    t += dur + (/\?["')\]\u201d\u2019]*$/.test(l.text.trim()) ? GAP_AFTER_QUESTION : GAP) + Math.max(l.pause ?? 0, darkEnd.has(l.id) ? DARK_BEAT : 0); // the breath + the story's silent beat
   }
   let speech = t;
   if (stretchTo) {
@@ -62,6 +61,7 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
     for (const l of Object.values(lines)) { l.start *= k; l.end *= k; }
     speech = stretchTo;
   } else if (clips) speech = t - GAP;
+  // (a text estimate keeps the last breath: it is the beat before the end card)
   return { words: all, lines, speech, total: speech + (ep.episode.endCard.show ? 1.5 : 0) };
 }
 

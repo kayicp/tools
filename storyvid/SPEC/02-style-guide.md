@@ -44,22 +44,17 @@ Goal is "same feel", not a copy. Everything must be original.
 - For TikTok we need more energy than the game's calm loops: keep the same instruments and
   harmony but use brisker tempo (100–126 BPM) and clear 4/8-bar phrases.
 
-## Music deliverables for aiai
-Loopable beds (60–90 s, seamless loop, stereo 44.1 kHz), at least:
-`home_cozy`, `street_bouncy`, `shop_quirky`, `adventure_map`, `sneaky_tension`,
-`sad_soft`, `triumph`, `cliffhanger_drone`.
-Stingers (1–4 s): `sting_reveal`, `sting_fail_funny`, `sting_cliffhanger`, `sting_endcard`.
-Normalize beds to the same perceived loudness (target about -20 LUFS integrated; the app
-ducks under the voiceover). Provide `assets/audio/music.manifest.json` with
-name, file, bpm, key, duration, loopStartMs, loopEndMs, mood tags.
+## Sound design (decided 2026-12-19; supersedes the old procedural sound plan)
+- HOW IT IS MADE: every tune and most effects are ORIGINAL notes (written in `assets/audio/tools/make_music.py` / `make_sfx.py`) played by real instruments of a General MIDI soundfont through fluidsynth (`midi.py`). Only noise-like effects (whooshes, splash, wind, rain, sizzle, crunch, munch, gasp, record scratch) are made from filtered noise. NO saturation or echo tricks (they made a "buzz"). Needs `fluidsynth` + a `.sf2` (FluidR3_GM). Wavs are rebuilt with `npm run audio`, never committed.
+- NAMING RULE: a sound name says HOW IT SOUNDS or FEELS, never where it belongs (`bell_double_bright`, not `bell_shop`; `cozy_slow`, not `home_cozy`). WAM reads only the names, so a place-name makes it use the sound only there; a sound-name lets it pick by the feeling of the moment in any scene. When adding a sound: name its sound (instrument + shape: `trombone_wah_down`, `ding_rising_pair`) and for tracks its feeling (`tender_sad`). Never name a story event, place or character.
 
-## SFX (aiai builds all; names are the menu WAM may use)
-pop, boing, whoosh_short, whoosh_long, ding, sparkle, magic_chime, thud, squeak, gasp,
-record_scratch, tada, fail_trombone, giggle_tinkle, sneak_step, door_open, door_knock,
-bell_shop, cash_register, splash, crunch, munch, sizzle, bubble, wind, rain_loop,
-footstep_soft, hop, slip, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat,
-alarm_ring, camera_click, zip, plop, boom_soft, buzz_wrong, ding_right.
-(aiai may add names; any addition must be reported to kiki so the WAM menu is updated.)
+## Music (8 loops, `assets/audio/music/`)
+`cozy_slow` (music box, nylon guitar), `bouncy_happy` (marimba), `quirky_playful` (xylophone, glockenspiel), `hopeful_march` (flute, harp), `sneaky_creeping` (pizzicato, clarinet), `tender_sad` (music box, harp, cello), `triumphant_bright` (glockenspiel, flute, timpani), `uneasy_drone` (tremolo strings, celesta), plus `silence` (no file).
+
+## SFX (45, `assets/audio/sfx/`; these are the names WAM may use, from app/src/menus.ts)
+pop, boing, ding, sparkle, shimmer_chime, thud, squeak, tada, ding_rising_pair (right answer), dull_low_pair (wrong answer), trombone_wah_down (funny fail), giggle_tinkle, tiptoe_steps, door_knock, door_open, bell_double_bright, cash_register, bubble, footstep_soft, blip_up, slide_and_thud, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat, phone_ring, click_snap, zip, plop, boom_soft, whoosh_short, whoosh_long, gasp, record_scratch, crunch, munch, splash, sizzle, wind, rain_loop.
+Stings (1-3 s): `sting_rising_bright` (reveal, win), `sting_sliding_down` (funny fail), `sting_dark_hit` (cliffhanger, every episode's last line), `sting_cheerful_close` (end card).
+Adding a sound: write it in make_sfx.py, then add its name to `menus.ts` SFX and `implemented.ts` IMPLEMENTED_SFX, run `npm run audio` and `npm run audio-check`.
 
 ## Environment art rules (from creator's Pet Society reference images, 2026-12-17; study only, never copy their art)
 Creator rejected backdrop v0 (burrow_village): "too plain", houses read as background mountains, "ugly and lazy". Every backdrop must pass these:
@@ -73,3 +68,4 @@ Creator rejected backdrop v0 (burrow_village): "too plain", houses read as backg
 - Inhabited: characters appear in windows, doorways, balconies, boats. Good for story beats.
 - Vertical frame (1080x1920): feet at y=1250, characters ~560 px tall, so tall buildings/trees fill the area above and the path/foreground fills the area below.
 - Process: aiai/Claude renders each backdrop in its own sandbox and LOOKS at it before the creator does; creator sends a screenshot PNG for feedback.
+- STRUCTURE (2026-12-20, corrected same day): every NEW backdrop is built with `assets/src/backdrops/style.ts` `kit()`, which is the HOUSE RECIPE read from the approved VillageStrip/BakeryStrip code: NO outlines; each shape = offset darker copy (down-right) + base + light top strip (round shapes: a lighter offset blob); warm 4-tone RAMPS (wood, leaf, orange, purple, red, teal, pink...); thick cream arched frames, scalloped roofs, striped awnings, flower boxes, bunting, cobble ellipses, perspective floors, dense small props. The first kit (dark outline on every shape, named 16-colour palette) was WRONG: it made a different style, which is why market/tower looked off. VillageStrip and BakeryStrip stay as they are. Before showing new art: render it AND compare with the code/renders of the approved strips, not only by eye. A new strip that does not use kit() is a style bug.

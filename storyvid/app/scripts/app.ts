@@ -2,6 +2,7 @@
 // The page is rebuilt on every browser refresh, so code changes show up without restarting this command.
 // Renders: the page posts the checked story, a child process runs scripts/render.ts in an OS temp folder, the page polls progress and downloads the files.
 // Nothing story-shaped is written into the project; the temp folders are deleted when the next render starts and when this command stops.
+// A render still running when this command stops is stopped too (it runs in its own process group, so Chrome and ffmpeg go with it).
 import http from "node:http";
 import path from "node:path";
 import os from "node:os";
@@ -11,6 +12,9 @@ import { randomUUID } from "node:crypto";
 import { build } from "esbuild";
 import { root } from "./load";
 import { AUDIO_DIR } from "./mix-audio";
+import { clampDb } from "../src/mix";
+import { wavSeconds } from "./clips";
+import { saveSeason } from "./season-io";
 
 async function bundle(): Promise<string> {
   const r = await build({
@@ -29,21 +33,42 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
 <body><div id="root"></div><script src="/app.js"></script></body></html>`;
 
 // ---- render jobs (one at a time: the T430 is slow) ----
-type Job = { id: string; dir: string; out: string; status: "running" | "done" | "failed"; progress: number; log: string[]; files: string[] };
+type Job = { id: string; dir: string; out: string; status: "running" | "done" | "failed"; progress: number; log: string[]; files: string[]; pid?: number };
 const jobs = new Map<string, Job>();
-const cleanup = () => { for (const j of jobs.values()) fs.rmSync(j.dir, { recursive: true, force: true }); jobs.clear(); };
+const cleanup = () => {
+  for (const j of jobs.values()) {
+    // a render that is still running: stop the whole process group (tsx, node, Chrome, ffmpeg), not only the first process
+    if (j.status === "running" && j.pid) { try { process.kill(-j.pid, "SIGTERM"); } catch { /* already gone */ } }
+    fs.rmSync(j.dir, { recursive: true, force: true });
+  }
+  jobs.clear();
+};
 process.on("exit", cleanup);
+// Voice clips uploaded by the page wait here (one folder per upload) until a render takes them. Only the newest upload is kept.
+const uploads = path.join(os.tmpdir(), `storyvid-clips-${process.pid}`);
+process.on("exit", () => fs.rmSync(uploads, { recursive: true, force: true }));
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => process.exit(0));
 
-function startJob(series: unknown, episode: unknown, preview: boolean): Job {
+function startJob(series: unknown, episode: unknown, preview: boolean, levels?: { sfxDb?: unknown; musicDb?: unknown }, clipsId?: string): Job {
   cleanup(); // only called when nothing is running: drop the previous render's temp folder
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "storyvid-job-"));
   const sf = path.join(dir, "in-series.json"), ef = path.join(dir, "in-episode.json"), out = path.join(dir, "out");
   fs.writeFileSync(sf, JSON.stringify(series)); fs.writeFileSync(ef, JSON.stringify(episode));
+  // the uploaded voice clips move into the job folder (deleted with it)
+  let clipsArg: string[] = [];
+  const upDir = clipsId ? path.join(uploads, clipsId) : undefined;
+  if (upDir && fs.existsSync(upDir)) {
+    const dst = path.join(dir, "clips");
+    try { fs.renameSync(upDir, dst); } catch { fs.cpSync(upDir, dst, { recursive: true }); fs.rmSync(upDir, { recursive: true, force: true }); }
+    clipsArg = ["--clips", dst];
+  }
   const job: Job = { id: randomUUID(), dir, out, status: "running", progress: 0, log: [], files: [] };
   jobs.set(job.id, job);
   // `tsx` is on PATH because npm adds node_modules/.bin when it runs `npm run app`.
-  const child = spawn("tsx", ["scripts/render.ts", "--series", sf, "--episode", ef, "--out", out, ...(preview ? ["--preview"] : [])], { cwd: root });
+  const env = levels ? { ...process.env, STORYVID_LEVELS: `${clampDb(levels.sfxDb)},${clampDb(levels.musicDb)}` } : process.env; // the page's Effects / Music sliders
+  // detached = its own process group, so cleanup() can stop the render and everything it started
+  const child = spawn("tsx", ["scripts/render.ts", "--series", sf, "--episode", ef, "--out", out, ...clipsArg, ...(preview ? ["--preview"] : [])], { cwd: root, env, detached: true });
+  job.pid = child.pid;
   const feed = (d: Buffer) => {
     for (const line of d.toString().split(/\r?\n/)) {
       if (!line.trim()) continue;
@@ -74,6 +99,14 @@ function readBody(req: http.IncomingMessage, max = 5_000_000): Promise<string> {
   });
 }
 const json = (res: http.ServerResponse, code: number, body: unknown) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(body)); };
+function readBytes(req: http.IncomingMessage, max: number): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    let n = 0; const parts: Buffer[] = [];
+    req.on("data", (c: Buffer) => { n += c.length; if (n > max) { reject(new Error("too big")); req.destroy(); } else parts.push(c); });
+    req.on("end", () => resolve(Buffer.concat(parts)));
+    req.on("error", reject);
+  });
+}
 
 async function api(req: http.IncomingMessage, res: http.ServerResponse, url: string) {
   // Only pages served from this computer may call the API (blocks other websites and DNS-rebinding tricks).
@@ -86,13 +119,34 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: str
     const error = r.status !== 0 ? `Building the prompts reported a problem${files.length ? " (showing the last good copies)" : ""}. Copy this to Claude:\n${((r.stdout ?? "") + (r.stderr ?? "")).slice(-800)}` : undefined;
     return json(res, 200, { files, error });
   }
+  // The page's "Save season for Claude" button: writes season/current (see scripts/season-io.ts).
+  if (url === "/api/season/save" && req.method === "POST") {
+    let b: { text?: unknown };
+    try { b = JSON.parse(await readBody(req)); } catch { return json(res, 400, { error: "The text could not be read." }); }
+    if (typeof b.text !== "string" || !b.text.trim()) return json(res, 400, { error: "There is no text to save." });
+    try { return json(res, 200, saveSeason(b.text)); } catch (e) { return json(res, 500, { error: `Could not save: ${(e as Error).message}` }); }
+  }
+  // The page sends each recorded voice clip (a WAV) before it starts a render; a render then takes them by upload id.
+  const up = /^\/api\/clips\/([A-Za-z0-9-]{8,64})\/([A-Za-z0-9_-]{1,40})$/.exec(url);
+  if (up && req.method === "PUT") {
+    if ([...jobs.values()].some(j => j.status === "running")) return json(res, 409, { error: "A render is already running. Wait for it to finish." });
+    let body: Buffer;
+    try { body = await readBytes(req, 40_000_000); } catch { return json(res, 413, { error: "That voice clip is too big." }); }
+    if (!(wavSeconds(body) > 0)) return json(res, 400, { error: "That voice clip is not a readable WAV file." });
+    fs.mkdirSync(uploads, { recursive: true });
+    for (const d of fs.readdirSync(uploads)) if (d !== up[1]) fs.rmSync(path.join(uploads, d), { recursive: true, force: true }); // an older upload is dropped
+    fs.mkdirSync(path.join(uploads, up[1]), { recursive: true });
+    fs.writeFileSync(path.join(uploads, up[1], `${up[2]}.wav`), body);
+    return json(res, 200, { ok: true });
+  }
   if (url === "/api/render" && req.method === "POST") {
     if (!(req.headers["content-type"] ?? "").startsWith("application/json")) return json(res, 415, { error: "Expected JSON." });
     if ([...jobs.values()].some(j => j.status === "running")) return json(res, 409, { error: "A render is already running. Wait for it to finish." });
-    let b: { series?: unknown; episode?: unknown; preview?: unknown };
+    let b: { series?: unknown; episode?: unknown; preview?: unknown; levels?: { sfxDb?: unknown; musicDb?: unknown }; clips?: unknown };
     try { b = JSON.parse(await readBody(req)); } catch { return json(res, 400, { error: "The story could not be read." }); }
     if (!b.series || !b.episode) return json(res, 400, { error: "series and episode are required." });
-    const job = startJob(b.series, b.episode, b.preview === true);
+    const clipsId = typeof b.clips === "string" && /^[A-Za-z0-9-]{8,64}$/.test(b.clips) ? b.clips : undefined;
+    const job = startJob(b.series, b.episode, b.preview === true, b.levels && typeof b.levels === "object" ? b.levels : undefined, clipsId);
     return json(res, 200, { id: job.id });
   }
   // Sounds page: list the .wav files that exist and stream them (with Range, so the player's seek bar works). Names are whitelisted by the regex: no path tricks.

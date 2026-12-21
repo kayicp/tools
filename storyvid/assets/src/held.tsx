@@ -12,6 +12,7 @@ const PLACE: Record<string, string> = {
   watering_can: "translate(272 362) rotate(8)",
   magnifier: "translate(270 366) rotate(26)",
   scroll: "translate(272 360) rotate(20)",
+  ledger: "translate(268 364) rotate(14)",
 };
 
 const ART: Record<string, () => React.ReactElement> = {
@@ -34,6 +35,14 @@ const ART: Record<string, () => React.ReactElement> = {
     <path d="M-9 -52 Q0 -45 9 -52" fill="none" stroke={T.caramel.outline} strokeWidth={3} strokeLinecap="round" />
     <Shaded shape={ell(0, 52, 20, 8)} tone={T.caramel} light={false} />
     <Shaded shape={rrect(-22, -8, 44, 14, 6)} tone={T.rose_red} />
+  </g>,
+  // Fat accounting book, held by its spine: brown cover, caramel spine, cream label with ruled lines, red ribbon hanging below.
+  ledger: () => <g>
+    <Shaded shape={rrect(-6, -74, 68, 90, 8)} tone={T.cocoa_brown} />
+    <Shaded shape={rrect(-6, -74, 14, 90, 6)} tone={T.caramel} />
+    <Shaded shape={rrect(14, -60, 38, 26, 4)} tone={T.cream} />
+    <path d="M20 -52 H46 M20 -43 H38" fill="none" stroke={T.cocoa_brown.outline} strokeWidth={3} strokeLinecap="round" />
+    <Shaded shape={rrect(40, 10, 9, 24, 3)} tone={T.rose_red} />
   </g>,
 };
 

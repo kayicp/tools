@@ -22,24 +22,34 @@ type Report = ReturnType<typeof seasonReport>;
 export const Season: React.FC = () => {
   const [text, setText] = React.useState("");
   const [note, setNote] = React.useState("");
+  const [saved, setSaved] = React.useState<{ ok: boolean; text: string }>();
   const rep = React.useMemo((): Report | undefined => {
     if (!text.trim()) return undefined;
     try { return seasonReport(text); }
-    catch (e) { return { text: `Something unexpected broke while checking: ${(e as Error).message}`, fix: "", needsBuilding: false, over: false, problems: [] }; }
+    catch (e) { return { text: `Something unexpected broke while checking: ${(e as Error).message}`, fix: "", needsBuilding: false, over: false, problems: [], handoff: "", artBrief: undefined, palette: undefined, needKeys: [], series: undefined, hasBrief: false }; }
   }, [text]);
   const paste = async () => {
-    try { setText(await navigator.clipboard.readText()); setNote(""); }
+    try { setText(await navigator.clipboard.readText()); setNote(""); setSaved(undefined); }
     catch { setNote("The browser would not let me read the clipboard. Click in the box and press Ctrl+V instead."); }
+  };
+  const save = async () => {
+    setSaved(undefined);
+    try {
+      const r = await fetch("/api/season/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+      const j = await r.json() as { error?: string; dir?: string; files?: string[]; warnings?: string[] };
+      if (j.error) setSaved({ ok: false, text: `Not saved: ${j.error}` });
+      else setSaved({ ok: true, text: `Saved in ${j.dir} (${j.files?.join(", ")}). Claude reads it next session and keeps every change compatible with this story.${(j.warnings ?? []).map(w => `\nWarning: ${w}`).join("")}` });
+    } catch (e) { setSaved({ ok: false, text: `Could not reach the page's server: ${(e as Error).message}` }); }
   };
   return (
     <div style={frame}>
       <b>Season check</b>
-      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Paste ALL replies of your p07 chat (turn 1 and turn 2). You get the BUILD LIST for the whole season before any episode exists, and a check that the new things are inside the budget. Episode JSONs in the text are counted too.</div>
-      <textarea value={text} onChange={e => setText(e.target.value)} rows={5} placeholder="Paste the p07 replies here (Ctrl+V)"
+      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Paste ALL replies of your p07 chat (turn 1 and turn 2, plus the ART BRIEF reply if you asked for it afterwards). You get the BUILD LIST for the whole season before any episode exists, a check that the new things are inside the budget, and ONE block to paste to Claude. Episode JSONs in the text are counted too.</div>
+      <textarea value={text} onChange={e => { setText(e.target.value); setSaved(undefined); }} rows={5} placeholder="Paste the p07 replies here (Ctrl+V)"
         style={{ width: "100%", boxSizing: "border-box", font: "14px ui-monospace, monospace", padding: 10, borderRadius: 12, border: "2px solid #6b5646", background: "#241e1a", color: "inherit" }} />
       <div style={{ marginTop: 8 }}>
         <button style={btn} onClick={paste}>Paste from clipboard</button>
-        <button style={btn} onClick={() => { setText(""); setNote(""); }}>Clear</button>
+        <button style={btn} onClick={() => { setText(""); setNote(""); setSaved(undefined); }}>Clear</button>
       </div>
       {note && <div style={{ color: "#e0b84a", fontSize: 14, marginTop: 8 }}>{note}</div>}
       {rep && (
@@ -50,6 +60,19 @@ export const Season: React.FC = () => {
             <div style={{ marginTop: 10, borderTop: "1px solid #6b5646", paddingTop: 8 }}>
               <div style={{ whiteSpace: "pre-wrap", fontFamily: "ui-monospace, monospace", fontSize: 14, lineHeight: 1.45, color: "#f4c542" }}>{rep.fix}</div>
               <div style={{ marginTop: 8 }}>Copy this: <CopyBtn text={rep.fix} /></div>
+            </div>
+          )}
+          {rep.handoff && (
+            <div style={{ marginTop: 10, borderTop: "1px solid #6b5646", paddingTop: 8 }}>
+              <b>For Claude</b>
+              <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>
+                One block with everything I need: the BUILD LIST, the budget, the wishes, the ART BRIEF and the PALETTE (the names the written story uses, which I never rename). Paste it as your first message in a new chat with me.
+              </div>
+              {rep.needsBuilding && !rep.hasBrief && <div style={{ color: "#e0b84a", fontSize: 14, marginBottom: 8 }}>There is no ART BRIEF in the text you pasted, but there are things to build. Ask the p07 chat for it, add it to the pasted text, then copy again.</div>}
+              <CopyBtn text={rep.handoff} /> Copy for Claude
+              <button style={{ ...btn, marginLeft: 14 }} onClick={save} disabled={!rep.palette}>Save season for Claude</button>
+              <div style={{ color: dim, fontSize: 14, marginTop: 6 }}>Saving keeps the names, the places and the ART BRIEF (not the scripts) in the project's season folder, so I can change things later without breaking your story.</div>
+              {saved && <div style={{ whiteSpace: "pre-wrap", fontSize: 14, marginTop: 6, color: saved.ok ? "#9be39b" : "#ff9d8f" }}>{saved.text}</div>}
             </div>
           )}
         </div>

@@ -85,6 +85,28 @@ function art(name: EmoteName, p: number): React.ReactElement {
         <g transform="rotate(-22 98 152)"><Shaded shape={ell(98, 152, 33, 23)} tone={T.ocean_blue} /></g>
       </g>;
     }
+    // seeing_double: two tiny identical little heads side by side ("there are two of me / of it"). They blink together once in the middle of the emote.
+    case "seeing_double": {
+      const blink = Math.abs(p - 0.5) < 0.05 ? 0.15 : 1;
+      const head = (cx: number) => <g key={cx}>
+        <Shaded shape={ell(cx - 11, 52, 9, 24)} tone={T.snow_white} />
+        <Shaded shape={ell(cx + 11, 52, 9, 24)} tone={T.snow_white} />
+        <Shaded shape={ell(cx, 112, 38, 34)} tone={T.snow_white} />
+        <ellipse cx={cx - 13} cy={108} rx={5} ry={7 * blink} fill={T.charcoal.outline} />
+        <ellipse cx={cx + 13} cy={108} rx={5} ry={7 * blink} fill={T.charcoal.outline} />
+        <ellipse cx={cx} cy={122} rx={4} ry={3} fill={T.bubblegum_pink.base} />
+      </g>;
+      return <g>{head(56)}{head(144)}</g>;
+    }
+    // broken_cord: a short gold cord that breaks in the middle: two curled ends fly apart, a spark of fibres between them ("a bond, a promise, a rule just broke").
+    case "broken_cord": {
+      const k = clamp01(p / 0.4), gap = 8 + 16 * k;
+      return <g>
+        <Ink d={`M24 130 C48 120 70 150 ${100 - gap} 106 C ${100 - gap - 6} 94 ${100 - gap - 22} 90 ${100 - gap - 24} 74`} tone={T.honey_yellow} w={14} />
+        <Ink d={`M176 70 C152 80 130 50 ${100 + gap} 94 C ${100 + gap + 6} 106 ${100 + gap + 22} 110 ${100 + gap + 24} 126`} tone={T.honey_yellow} w={14} />
+        {[-1, 0, 1].map(i => <path key={i} d={`M100 ${100 + i * 12} l${i * 7} ${-12 - 4 * i}`} stroke={T.honey_yellow.base} strokeWidth={4} strokeLinecap="round" opacity={1 - k * 0.6} />)}
+      </g>;
+    }
     case "dots": {
       const dot = (x: number, i: number) => <ellipse key={i} cx={x} cy={96 - 9 * Math.max(0, Math.sin(p * Math.PI * 4 - i * 1.2))} rx={13} ry={13} fill={T.charcoal.base} />;
       return <g>

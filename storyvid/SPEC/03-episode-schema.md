@@ -76,7 +76,7 @@ voiceover; `posting` block removed (posting kit is plain text from WAM step P10)
       "from": "L1", "to": "L2",           // inclusive. Scenes cover every line once, in order, no gaps
       "location": "main_street",
       "timeOfDay": "day",
-      "music": { "track": "street_bouncy", "volume": 2 },   // optional; omit = keep previous
+      "music": { "track": "bouncy_happy", "volume": 2 },   // optional; omit = keep previous
       "actors": [                         // FULL list of who is on screen in THIS scene (fresh state each scene)
         { "character": "mimi",  "slot": "center_left", "facing": "right", "expression": "happy", "enter": "hop_in_left" },
         { "character": "bruno", "slot": "right",       "facing": "left",  "expression": "neutral" }
@@ -124,7 +124,7 @@ voiceover; `posting` block removed (posting kit is plain text from WAM step P10)
 - `follow` and `push_to_face` camera moves need a cast id as `target`.
 - Defaults: actor `facing` toward center; `expression` neutral; `enter` none; camera
   `static`; `transitionOut` `pop_wipe` (last scene: `cut`); music continues; scene 1 without
-  music uses `street_bouncy`.
+  music uses `bouncy_happy`.
 
 ### Silence and visual beats (v1.2, creator decision 2026-12-18)
 A voiceover cannot talk non-stop, and a cartoon should not say what the picture already shows.
@@ -183,8 +183,7 @@ Implemented choices (2026-12-18): actor `slot` now defaults to `center` and `at`
 for validation "on screen" = listed in the scene's actors OR has an `enter` event in that scene; a speaker not on screen is a warning; a backdrop without spots in spots.ts makes `at`/move/enter a warning (ignored).
 
 World
-- One backdrop = one separate area = one horizontal strip, 1920 px tall (outdoor 3240 wide = 3 screens,
-  interior 2160). Ground line y=1250. Areas are NOT joined into one world; a transition goes between them.
+- One backdrop = one separate area = one horizontal strip, 1920 px tall. Width follows what the story needs, not indoors vs outdoors: 2 screens (2160, the default for new places) or 3 screens (3240, burrow_village only so far). The ART BRIEF `width` field says which. Areas are NOT joined into one world; a transition goes between them. Ground line y=1250.
 - Each backdrop declares 5-8 named spots `{ name, x, kind: ground | door | window }` in its own code.
   burrow_village: tree_bench, bakery_window, bakery_door, well, flower_cart, house_door, house_window, signpost.
 

@@ -1,22 +1,26 @@
 // Builds the ffmpeg command that lays sound effects and music under a video. Pure and dependency-free (no imports), so it can be tested on its own.
 // Used by scripts/mix-audio.ts. Every input is padded to the full length so amix never changes the level when one of them ends.
-// The last step is loudnorm (-16 LUFS, peak -1.5 dB, the usual level for phone/social video): without it a mix of quiet music and short effects ends up around -25 LUFS = "mostly silent" on a phone.
+//
+// LEVELS (why it is built this way): the sfx files are leveled to the same peak loudness and the music tracks to the same bed loudness (assets/audio/tools/dsp.py),
+// so the gains in src/mix.ts decide the balance. The last step is ONE fixed gain that brings the whole mix to TARGET_LUFS (measured in a first pass), then a plain peak limiter.
+// It is NOT ffmpeg's loudnorm: in its one-pass mode loudnorm keeps changing the gain while the sound plays (music swells between effects, dips on hits = "some loud, some quiet"),
+// and on a short clip its meter reads about 1.5 LU off.
 export type MixFiles = {
   sfx: { f: string; start: number }[];
-  music: { f: string; start: number; end: number; gain: number }[];
+  music: { f: string; start: number; end: number; gain: number }[]; // gain = final linear gain (the caller picks the with-voice or no-voice table)
 };
 
 /**
  * `voice`: the video already has an audio stream (the voiceover).
  * `duck`: with a voice, make the music dip while the voice speaks (ffmpeg sidechaincompress, the voice is the key).
+ * `finalGainDb`: "measure" -> returns a command that only measures the mix (it prints `I: .. LUFS` on stderr, parse the LAST match);
+ *                a number -> returns the command that writes `final` with that fixed gain applied.
  * Returns undefined when there is nothing to add (no effects, no music).
  */
-export function mixArgs(raw: string, final: string, files: MixFiles, seconds: number, voice: boolean, duck: boolean, sfxGain: number): string[] | undefined {
+export function mixArgs(raw: string, final: string, files: MixFiles, seconds: number, voice: boolean, duck: boolean, sfxGain: number, finalGainDb: number | "measure"): string[] | undefined {
   const T = Math.max(1, seconds).toFixed(3);
   const std = "aformat=sample_rates=44100:channel_layouts=stereo";
   const useDuck = voice && duck && files.music.length > 0;
-  // The music gains are set to sit UNDER a voice (the track files are only RMS ~0.15, about -16 dBFS). With no voice nothing competes with the music, so it gets +9.5 dB (x3): otherwise a silent episode sounds like a mostly silent video.
-  const musicBoost = voice ? 1 : 3;
   const inputs: string[] = ["-i", raw], chains: string[] = [], labels: string[] = [], beds: string[] = [];
   if (voice) {
     chains.push(`[0:a]${std},apad=whole_dur=${T}${useDuck ? ",asplit=2[v][vk]" : "[v]"}`);
@@ -32,7 +36,7 @@ export function mixArgs(raw: string, final: string, files: MixFiles, seconds: nu
   for (const m of files.music) {
     const ms = Math.round(m.start * 1000), D = m.end - m.start, out = Math.max(0, D - 0.9);
     inputs.push("-stream_loop", "-1", "-i", m.f); // the track repeats until the bed ends
-    chains.push(`[${n}:a]${std},atrim=duration=${D.toFixed(3)},afade=t=in:d=0.6,afade=t=out:st=${out.toFixed(3)}:d=0.9,volume=${(m.gain * musicBoost).toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${n}]`);
+    chains.push(`[${n}:a]${std},atrim=duration=${D.toFixed(3)},afade=t=in:d=0.6,afade=t=out:st=${out.toFixed(3)}:d=0.9,volume=${m.gain.toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${n}]`);
     beds.push(`[a${n}]`); n++;
   }
   if (beds.length) {
@@ -41,10 +45,16 @@ export function mixArgs(raw: string, final: string, files: MixFiles, seconds: nu
       chains.push(`${beds.join("")}amix=inputs=${beds.length}:duration=longest:dropout_transition=0,volume=${beds.length}[bed]`);
       bed = "[bed]";
     }
-    if (useDuck) { chains.push(`${bed}[vk]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=500[duck]`); bed = "[duck]"; }
+    if (useDuck) { chains.push(`${bed}[vk]sidechaincompress=threshold=0.02:ratio=4:attack=15:release=350[duck]`); bed = "[duck]"; }
     labels.push(bed);
   }
   if (labels.length === 0 || (labels.length === 1 && voice)) return undefined;
-  chains.push(`${labels.join("")}amix=inputs=${labels.length}:duration=longest:dropout_transition=0,volume=${labels.length},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.95[out]`);
+  const sum = `${labels.join("")}amix=inputs=${labels.length}:duration=longest:dropout_transition=0,volume=${labels.length}`;
+  if (finalGainDb === "measure") {
+    chains.push(`${sum},ebur128=framelog=quiet[out]`); // passes the sound through unchanged and prints the integrated loudness at the end
+    return ["-nostats", "-v", "info", ...inputs, "-filter_complex", chains.join(";"), "-map", "[out]", "-t", T, "-f", "null", "-"];
+  }
+  // level=false: alimiter's automatic level-matching would quietly change the loudness
+  chains.push(`${sum},volume=${finalGainDb.toFixed(2)}dB,aresample=44100,alimiter=limit=0.89:attack=5:release=100:level=false[out]`);
   return ["-y", "-v", "error", ...inputs, "-filter_complex", chains.join(";"), "-map", "0:v", "-map", "[out]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", T, final];
 }

@@ -6,12 +6,14 @@ import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition, ensureBrowser, type ChromeMode } from "@remotion/renderer";
 import { load, root } from "./load";
 import { webpackOverride } from "./webpack";
-import { estimate } from "../src/timing";
-import { mixPlan, planText } from "../src/mix";
+import { timelineOf } from "../src/timing";
+import type { Clip } from "../src/timing";
+import { mixPlan, planText, parseLevels } from "../src/mix";
 import { mixInto } from "./mix-audio";
+import { readClips } from "./clips";
 import type { Props } from "../src/Episode";
 
-const { needs, series, episode, audio: audioPath, out, preview, bench } = load();
+const { needs, series, episode, audio: audioPath, clips: clipsDir, out, preview, bench } = load();
 if (needs.length && !preview && !bench) {
   console.log("Not rendering the final video: the things on the BUILD LIST above would be placeholders.\nTo watch it anyway, run the same command with --preview.");
   process.exit(3);
@@ -24,6 +26,14 @@ const concurrency = Math.min(2, os.availableParallelism());
 let audio: Props["audio"];
 const publicDir = fs.mkdtempSync(path.join(os.tmpdir(), "storyvid-"));
 process.on("exit", () => fs.rmSync(publicDir, { recursive: true, force: true }));
+// Per-line voice clips (page upload or --clips): the video's timing follows them, exactly like the page preview. Lines without a clip keep estimated timing.
+let clips: Clip[] | undefined;
+if (clipsDir) {
+  const r = readClips(clipsDir, episode.voiceover.map(l => l.id), publicDir);
+  for (const n of r.notes) console.log(n);
+  if (r.clips.length) { clips = r.clips; console.log(`Voice clips: ${r.clips.length} of ${episode.voiceover.length} lines. The video's timing follows them.`); }
+  else console.log("No usable voice clips in that folder, so the timing is estimated.");
+}
 if (audioPath) {
   let seconds = NaN;
   try {
@@ -48,7 +58,7 @@ process.off("uncaughtException", noBrowser).off("unhandledRejection", noBrowser)
 console.log("Preparing...");
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.tsx"), publicDir, webpackOverride });
 process.on("exit", () => fs.rmSync(serveUrl, { recursive: true, force: true }));
-const inputProps: Props = { series, episode, audio };
+const inputProps: Props = { series, episode, audio, clips };
 const composition = await selectComposition({ serveUrl, id: "Episode", inputProps, browserExecutable, chromeMode });
 const base = `${series.series.slug}-ep${String(episode.episode.number).padStart(2, "0")}`;
 
@@ -64,9 +74,9 @@ async function run(label: string, scale: number, frames?: number, sound = false)
     onProgress: ({ progress }) => { const p = Math.floor(progress * 100); if (p >= shown + 10) { shown = p; console.log(`  ${label}: ${p}%`); } },
   });
   if (sound) {
-    const plan = mixPlan(episode, audio);
+    const plan = mixPlan(episode, audio, clips);
     console.log(`Sound: ${planText(plan)}. Mixing...`);
-    for (const note of mixInto(raw, file, plan, n / composition.fps)) console.log(note);
+    for (const note of mixInto(raw, file, plan, n / composition.fps, parseLevels(process.env.STORYVID_LEVELS))) console.log(note);
     fs.rmSync(raw, { force: true });
   }
   const wall = (Date.now() - t0) / 1000, video = n / composition.fps;
@@ -86,7 +96,7 @@ if (bench) {
   const r = await run(preview ? "preview" : "final", preview ? 0.5 : 1, undefined, true);
   const cover = episode.episode.coverLine;
   if (cover) {
-    const frame = Math.min(composition.durationInFrames - 1, Math.ceil(estimate(episode, audio?.seconds).lines[cover].start * composition.fps));
+    const frame = Math.min(composition.durationInFrames - 1, Math.ceil(timelineOf(episode, audio, clips).lines[cover].start * composition.fps));
     const png = path.join(out, `${base}-cover.png`);
     await renderStill({ serveUrl, composition, inputProps, frame, output: png, scale: preview ? 0.5 : 1, browserExecutable, chromeMode });
     console.log(`Cover: ${png}`);

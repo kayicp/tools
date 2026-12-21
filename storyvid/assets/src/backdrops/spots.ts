@@ -31,6 +31,30 @@ export const AREAS: Record<string, AreaInfo> = {
       { name: "kitchen_door", x: 1950, kind: "door" },
     ],
   },
+  // Place free_cart. x = centres of what MarketStrip.tsx draws (barrel+drain ~220, wheel 560, cart counter 606..1196, ledger table 1236..1426, hat shelf 1508..1786, crates 1866..2116).
+  market: {
+    width: 2160, height: 1920, groundY: 1250,
+    spots: [
+      { name: "cobbles", x: 220, kind: "ground" },
+      { name: "wheel", x: 560, kind: "ground" },
+      { name: "cart", x: 900, kind: "ground" },
+      { name: "ledger_table", x: 1331, kind: "ground" },
+      { name: "hat_shelf", x: 1647, kind: "ground" },
+      { name: "crate_stack", x: 1930, kind: "ground" },
+    ],
+  },
+  // Place debt_tower. x = centres of what TowerStrip.tsx draws (door 126..334, ledger stairs 440..1090, portrait shelf 1120..1432, desk 1480..1800, window 1500..1860, bell bracket 2010).
+  debt_tower: {
+    width: 2160, height: 1920, groundY: 1250,
+    spots: [
+      { name: "tower_door", x: 230, kind: "door" },
+      { name: "ledger_stairs", x: 700, kind: "ground" },
+      { name: "bunny_shelf", x: 1275, kind: "ground" },
+      { name: "desk", x: 1635, kind: "ground" },
+      { name: "bell_window", x: 1680, kind: "window" },
+      { name: "bell_bracket", x: 2010, kind: "ground" },
+    ],
+  },
 };
 
 export const spotNames = (backdrop: string): string[] => (AREAS[backdrop]?.spots ?? []).map((s) => s.name);

@@ -4,7 +4,7 @@ import { tone, isDark, luminance, PALETTE } from "../palette";
 import type { CharacterProps, Pose } from "../types";
 import { Face, earOffsets } from "./faces";
 import { SPECIES_DEFS, BUNNY, type Ctx } from "./species";
-import { HeadAccessory, FaceAccessory, HeldItem, ScarfBand, ScarfEnd } from "./accessories";
+import { HeadAccessory, FaceAccessory, HeldItem, ScarfBand, ScarfEnd, Necklace, Apron, PackBack, PackStraps, CapeBack, CapeClasp, Bowtie } from "./accessories";
 
 const rot = (a: number | undefined, p: [number, number]) => (a ? `rotate(${a} ${p[0]} ${p[1]})` : undefined);
 const HIP: [number, number] = [200, 445];
@@ -34,10 +34,17 @@ export const Character = (props: CharacterProps): React.ReactElement => {
         <g transform={rot(p.legRRot, HIP_R)}>{foot(237)}</g>
         <g transform={rot(p.bodyRot, HIP)}>
           <g transform={rot(p.tailRot, def.tail.pivot)}>{def.tail.node(c)}</g>
+          <PackBack name={accessories.back} />
+          <CapeBack name={accessories.body} />
           <Shaded shape={ell(200, 388, 64, 58)} tone={c.main} />
           <Shaded shape={ell(212, 397, 35, 36)} tone={c.belly} />
+          <PackStraps name={accessories.back} />
+          <Apron name={accessories.body} />
+          <CapeClasp name={accessories.body} def={def} />
           <ScarfBand name={accessories.neck} def={def} />
           <ScarfEnd name={accessories.neck} def={def} />
+          <Necklace name={accessories.neck} def={def} />
+          <Bowtie name={accessories.neck} def={def} />
           <g transform={`translate(${p.headDx ?? 0} ${p.headDy ?? 0}) ${rot(p.headRot, def.neck) ?? ""}`}>
             <g transform={`rotate(${def.earL.base + eoL + (p.earLRot ?? 0)} ${def.earL.pivot[0]} ${def.earL.pivot[1]})`}>{def.earL.node(c)}</g>
             <g transform={`rotate(${def.earR.base + eoR + (p.earRRot ?? 0)} ${def.earR.pivot[0]} ${def.earR.pivot[1]})`}>{def.earR.node(c)}</g>

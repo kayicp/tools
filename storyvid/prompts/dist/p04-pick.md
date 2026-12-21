@@ -19,42 +19,40 @@ At the bottom, under "MY PASTE", I paste one whole reply from an earlier chat (i
 1. MY BIBLE: between "=== HANDOFF START: BIBLE-2 ===" and "=== HANDOFF END ===". It has the cast, places, tone and a first season arc.
 2. MY PITCHES: between "=== HANDOFF START: PITCHES ===" and "=== HANDOFF END ===". It has pitches A, B, C, D.
 
-WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
+WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Cute animal characters with big faces. At most 3 on screen at once.
-- Any prop or action the story needs is allowed. Never weaken an idea because it seems hard to draw.
+- Every pick must be tellable by the app (see WHAT THE APP CAN AND CANNOT SHOW and THE BUILT PLACES below). Never pick or keep an idea whose twist needs a crowd, a counted pile, a prop that changes, scenery that is not listed, or reading.
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 
+WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
+- CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
+- CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
+- A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
+- What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
+- Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.
+
+THE BUILT PLACES (what each really shows). Scenery is BACKGROUND ONLY: a character may stand at it, walk to it or point toward it, but nothing in it can break, open, be climbed, be hoisted, be hung, change or be the subject of a plot point. Only props and characters carry the story. Scenery not listed here does not exist and must not be talked about.
+burrow_village (daylight village of bunny burrows, three screens wide): a bench under a tree (tree_bench), a bakery with a window (bakery_window) and a door (bakery_door), a well (well), a flower cart (flower_cart), a house with a door (house_door) and a window (house_window), a wooden signpost on the far right (signpost). Moving clouds and chimney smoke.
+bakery_inside (a warm bakery, two screens wide): a street door (street_door), flour sacks (flour_sacks), a glass display case (display_case), a shop counter (counter), a big oven with fire (oven), a kitchen door (kitchen_door). Pendant lamps; steam on the window sill.
+market (a cobbled market street in front of town houses, two screens wide): a barrel and drain (cobbles), a cart wheel (wheel), a rickety cart stall with a counter and a patched striped awning over it (cart), a small table (ledger_table), a shelf (hat_shelf), a stack of crates (crate_stack). One swinging lantern. The spots are named for the first story that used them: the names are only places to stand.
+debt_tower (a tall round room of paper, two screens wide): a door (tower_door), stairs made of stacked ledgers (ledger_stairs), a shelf of portraits, ledgers and jars (bunny_shelf), a desk with a green lamp (desk), a wide arched window high up that shows the time of day (bell_window: a character may only appear in it, never walk to it), a squat brass bell on a wall bracket (bell_bracket). Dusty and lamp-lit.
+NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop.
+SPECIES: drawn = bunny, rat. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
+ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.
+
 MENUS (names for species, colors, accessories, backdrops and caption styles. A species, accessory or backdrop written as new:name in MY BIBLE is allowed: copy it exactly, with the new: in front. Never add a new: name of your own: the number of new things is limited by a budget that was already checked in the bible. Colors and caption styles are ONLY from the menus.)
+SPECIES: cat, dog, bunny, bear, fox, pig, rat
+MAIN_COLORS: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, bubblegum_pink, rose_red, caramel, silver
+COLORS: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, charcoal, silver
 ACCESSORIES (head): bow_red, bow_blue, top_hat, baker_hat, sun_hat, crown, flower_crown, bandana, headphones
 ACCESSORIES (face): glasses_round, glasses_sun, mustache, eyepatch
 ACCESSORIES (neck): scarf_red, scarf_blue, bowtie, necklace
 ACCESSORIES (body): apron, cape, sweater, raincoat
 ACCESSORIES (back): backpack, wings, cape_flow
-ACTIONS: idle, bounce, hop, jump, spin, nod, shake_head, wave, point, shiver, tremble, dance, fall_over, faint, run_across_left, run_across_right, walk_out_left, walk_out_right, vanish_poof, look_left, look_right, lean_in, back_away
-BACKDROPS: street, bakery_inside, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop, market, burrow_village
-CAMERA_MOVES: static, slow_zoom_in, slow_zoom_out, punch_in, punch_out, pan_left, pan_right, pan_up, pan_down, shake_small, shake_big, whip_left, whip_right, follow, dutch_tilt, push_to_face
+BACKDROPS: street, bakery_inside, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop, market, burrow_village, debt_tower
 CAPTION_STYLES: bouncy_pop, highlight_word, karaoke_color
-COLORS: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, charcoal, silver
-EMOTES: exclaim, question, heart, sweat_drop, anger_mark, sparkle, zzz, idea_bulb, music_note, dots, star_eyes, skull_dramatic
-EMPHASIS_STYLES: red_big, yellow_big, shake_word, wobble
-ENTER: none, pop_in, hop_in_left, hop_in_right, walk_in_left, walk_in_right, drop_in, peek_up, fade_in
-EXPRESSIONS: neutral, happy, laugh, excited, sad, cry, angry, scared, surprised, shy, smug, sleepy, confused, love, mischievous, determined
-MAGIC_IN: poof, drop, dig
-MAGIC_OUT: poof, zoom_up, dig
-MOVE_HOW: walk, run, hop, sneak
-MUSIC: home_cozy, street_bouncy, shop_quirky, adventure_map, sneaky_tension, sad_soft, triumph, cliffhanger_drone, silence
-PROPS: pie, cake, bread, cookie, key, letter, map, gift_box, balloon, umbrella, flower, coin, gem, phone, flashlight, basket, trophy, sign_question
-PROP_ENTER: none, pop_in, drop_in, slide_in_left, slide_in_right, fade_in
-REVEAL_FROM: bag, pocket
-SCREEN_EFFECTS: vignette, flash_white, flash_red, desaturate, memory_sepia, night_tint, sunset_tint, rain, snow, sparkles, confetti, hearts_float, speed_lines, shock_lines, dizzy_swirl, spotlight, letterbox
-SFX: pop, boing, whoosh_short, whoosh_long, ding, sparkle, magic_chime, thud, squeak, gasp, record_scratch, tada, fail_trombone, giggle_tinkle, sneak_step, door_open, door_knock, bell_shop, cash_register, splash, crunch, munch, sizzle, bubble, wind, rain_loop, footstep_soft, hop, slip, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat, alarm_ring, camera_click, zip, plop, boom_soft, buzz_wrong, ding_right, sting_reveal, sting_fail_funny, sting_cliffhanger, sting_endcard
-SLOTS: far_left, left, center_left, center, center_right, right, far_right
-SPECIES: cat, dog, bunny, bear, fox, pig, rat
-TEXT_STYLES: title, aside, sfx_comic, chapter
-TIME_OF_DAY: day, sunset, night, rainy
-TRANSITIONS: cut, pop_wipe, slide_left, slide_right, slide_up, whip_pan, zoom_through, fade_black, fade_white, star_wipe, flip_card, time_skip
-MAIN_COLORS: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, bubblegum_pink, rose_red, caramel, silver
 
 SCORING RUBRIC (give each pitch a whole number 1 to 5 for each line; 5 is best)
 1. HOOK: is the episode-1 hook strange, funny or scary right away?
@@ -63,13 +61,15 @@ SCORING RUBRIC (give each pitch a whole number 1 to 5 for each line; 5 is best)
 4. CLIFFHANGER: do the endings make people want the next episode?
 5. VISUAL: would it still be funny or exciting with the sound off? Judge the pitch's SOUND OFF line. (5 = completely, 1 = it is only people talking)
 6. SURPRISE: is the finale twist hard to guess and fair? (5 = yes, 1 = obvious)
-Total = the sum of the 6 numbers (maximum 30). Add carefully.
+7. TELLABLE: can the app really show it with the listed props, places and a face and an icon? (5 = every episode is clearly tellable, 1 = the twist needs a crowd, a counted pile, a prop that changes or unlisted scenery)
+Total = the sum of the 7 numbers (maximum 35). Add carefully.
 
 ======== TURN 1: SCORES AND SEASON ========
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read MY BIBLE and MY PITCHES.
 Step 2. Score each pitch with the RUBRIC. Write one short reason (max 10 words) per pitch.
 Step 3. Decide:
+   - A pitch with TELLABLE 2 or less cannot win, whatever its total. If you borrow an idea from a loser, it must be tellable too.
    - If one pitch has the highest total, choose it.
    - If two pitches tie, choose the one with the higher HOOK score.
    - You may take ONE strong idea from a losing pitch (for example a better finale twist) and add it to the winner. Say what you took.
@@ -78,7 +78,7 @@ Step 5. Write the SEASON block (see TURN 1 OUTPUT). Its VISUAL SIGNATURE is the 
 Step 6. Run the TURN 1 CHECKLIST. Fix what is wrong. Then write the answer.
 
 TURN 1 CHECKLIST
-[ ] Every pitch has 6 scores between 1 and 5 and a correct total.
+[ ] Every pitch has 7 scores between 1 and 5 and a correct total.
 [ ] The winner is the highest total (or the tie rule was used).
 [ ] The season arc has exactly 8 lines, each with hook, what changes, cliffhanger. Each episode is bigger or more personal than the last. The finale twist has a clue planted in an earlier episode.
 [ ] The SEASON block has a VISUAL SIGNATURE: something we SEE every episode that needs no words.
@@ -89,7 +89,7 @@ TURN 1 CHECKLIST
 
 TURN 1 OUTPUT (copy this exact structure; replace the angle brackets)
 SCORES
-A: hook <n> / characters <n> / engine <n> / cliffhanger <n> / visual <n> / surprise <n> = <total>. <reason>
+A: hook <n> / characters <n> / engine <n> / cliffhanger <n> / visual <n> / surprise <n> / tellable <n> = <total>. <reason>
 B: ...
 C: ...
 D: ...
@@ -120,7 +120,7 @@ Ep5: ...
 Ep6: ...
 Ep7: ...
 Ep8: ...
-EPISODE FORMULA: Hook (0-2 s) / Escalation (2-40 s) / Twist (40-52 s) / Cliffhanger (52-60 s)
+EPISODE FORMULA: Hook (0-3 s) / Want (3-15 s) / Escalation (15-55 s) / Twist (55-75 s) / Reaction and cliffhanger (75-90 s)
 === HANDOFF END ===
 NEXT: reply "continue" for the series file
 
@@ -161,46 +161,21 @@ EXAMPLE SERIES JSON (a different story, for structure only)
 {
   "schemaVersion": "1.0",
   "series": {
-    "title": "Crumbs & Clues",
-    "slug": "crumbs-and-clues",
-    "logline": "A small-town baker bunny and her rat friend solve sweet little mysteries.",
+    "title": "Burrow Mysteries",
+    "slug": "burrow-mysteries",
+    "logline": "A baker bunny and her rat friends solve small mysteries in a cozy burrow village.",
     "handle": "@example",
     "captionStyle": "bouncy_pop",
     "themeColors": { "primary": "bubblegum_pink", "accent": "sky_blue" }
   },
   "cast": [
-    {
-      "id": "mimi",
-      "displayName": "Mimi",
-      "species": "bunny",
-      "colors": { "main": "snow_white", "belly": "cream", "accent": "bubblegum_pink" },
-      "accessories": { "head": "bow_red" },
-      "traits": ["curious", "brave", "proud baker"],
-      "speechTag": "Mimi"
-    },
-    {
-      "id": "bruno",
-      "displayName": "Bruno",
-      "species": "rat",
-      "colors": { "main": "silver", "belly": "cream", "accent": "leaf_green" },
-      "accessories": { "neck": "scarf_red" },
-      "traits": ["calm", "loyal", "clumsy"],
-      "speechTag": "Bruno"
-    },
-    {
-      "id": "juno",
-      "displayName": "Juno",
-      "species": "rat",
-      "colors": { "main": "caramel", "belly": "cream", "accent": "mint" },
-      "accessories": { "face": "glasses_round" },
-      "traits": ["shy", "hungry", "secretive"],
-      "speechTag": "Juno"
-    }
+    { "id": "mimi", "displayName": "Mimi", "species": "bunny", "colors": { "main": "snow_white", "belly": "cream", "accent": "bubblegum_pink" }, "accessories": { "head": "bow_red", "body": "apron" }, "traits": ["curious", "kind", "proud baker"], "speechTag": "Mimi" },
+    { "id": "bruno", "displayName": "Bruno", "species": "rat", "colors": { "main": "silver", "belly": "cream", "accent": "leaf_green" }, "accessories": { "neck": "scarf_red" }, "traits": ["calm", "sleepy", "loyal"], "speechTag": "Bruno" },
+    { "id": "juno", "displayName": "Juno", "species": "rat", "colors": { "main": "caramel", "belly": "cream", "accent": "mint" }, "accessories": { "face": "glasses_round", "back": "backpack" }, "traits": ["sneaky", "shy", "secretive"], "speechTag": "Juno" }
   ],
   "locations": [
-    { "id": "main_street", "backdrop": "street", "label": "Maple Street" },
-    { "id": "bakery", "backdrop": "bakery_inside", "label": "Mimi's Bakery" },
-    { "id": "town_park", "backdrop": "park", "label": "Town Park" }
+    { "id": "village", "backdrop": "burrow_village", "label": "Burrow Village" },
+    { "id": "bakery", "backdrop": "bakery_inside", "label": "Mimi's Bakery" }
   ]
 }
 

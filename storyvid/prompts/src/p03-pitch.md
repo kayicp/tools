@@ -13,17 +13,24 @@ RULES FOR THIS CHAT
 INPUT
 At the bottom, under "MY BIBLE", I paste a bible between "=== HANDOFF START: BIBLE-2 ===" and "=== HANDOFF END ===". It has the cast, the places, the engine and a season arc.
 
-WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
+WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Cute animal characters with big faces. At most 3 on screen at once.
 - Only the places listed in LOCATIONS in MY BIBLE.
-- Any prop or action the story needs is allowed. Never weaken an idea because it seems hard to draw.
+- Every pitch must be tellable by the app: read WHAT THE APP CAN AND CANNOT SHOW and THE BUILT PLACES below. A pitch whose twist needs a crowd, a counted pile, a prop that changes, scenery that is not listed, or reading is a failed pitch: change it.
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
-- Each episode is about 60 seconds.
+- Each episode is about 90 seconds.
+
+{{LIMITS}}
+
+{{PLACES}}
+
+PROPS YOU CAN USE (name: what it looks like). A pitch should build on these, one or two per episode:
+{{CATALOG_PROPS}}
 
 TIKTOK RULES EVERY PITCH MUST FOLLOW
 - Episode 1 starts with a hook in the first 2 seconds: something strange, funny or scary is already happening.
-- Something new happens every 3 to 4 seconds.
+- Something new happens every 4 to 6 seconds, with room for a quiet moment.
 - Every episode ends on a cliffhanger or a question.
 - Every episode repeats one simple pattern (the "engine").
 
@@ -42,6 +49,7 @@ CHECKLIST (check every item before you answer)
 [ ] Every EP1 HOOK is something already happening in the first 2 seconds (not people talking about it).
 [ ] Every SOUND OFF is something we can SEE (not "they talk about it") and is different in every pitch.
 [ ] Every FINALE TWIST is a surprise that changes how we see the whole season AND has a CLUE that is shown earlier (fair, not a cheat).
+[ ] Every pitch has a WE SEE line that uses only PROPS YOU CAN USE and a place from MY BIBLE. No twist needs a crowd, a counted pile, a prop that changes, or unlisted scenery.
 [ ] Nothing needs real brands, real people or long text on screen.
 [ ] The PITCHES block is under 760 words (the carried copy of the bible does not count).
 [ ] The carried BIBLE-2 block is an exact copy.
@@ -59,6 +67,7 @@ EP1 HOOK: <1 sentence: what is already happening in second 1>
 SOUND OFF: <1 sentence: what the viewer would still understand with no words>
 FINALE TWIST: <1 sentence, then "CLUE: <what the viewer sees earlier that points to it>">
 WHY PEOPLE KEEP WATCHING: <1 sentence>
+WE SEE: <the one or two props the season keeps showing, from PROPS YOU CAN USE, and the place>
 PITCH B
 ...
 PITCH C

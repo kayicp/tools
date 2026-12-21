@@ -35,9 +35,9 @@ function parse() {
     return parseArgs({ options: {
       clip: { type: "boolean" }, stdin: { type: "boolean" }, file: { type: "string" }, ep: { type: "string" },
       series: { type: "string" }, episode: { type: "string" }, audio: { type: "string" }, out: { type: "string" },
-      preview: { type: "boolean" }, bench: { type: "boolean" },
+      preview: { type: "boolean" }, bench: { type: "boolean" }, clips: { type: "string" },
     } }).values;
-  } catch (e) { return die(`${(e as Error).message}\nOptions: --clip or --stdin (text of one p08 reply), --ep <number> (optional), or --file <text file>, or --series <file> --episode <file>. Also: --audio <file> --out <dir> --preview`); }
+  } catch (e) { return die(`${(e as Error).message}\nOptions: --clip or --stdin (text of one p08 reply), --ep <number> (optional), or --file <text file>, or --series <file> --episode <file>. Also: --audio <file> --clips <folder of <line id>.wav files> --out <dir> --preview`); }
 }
 
 export function load() {
@@ -73,9 +73,10 @@ export function load() {
     if ("error" in r) { bad.push(r.error); return undefined; }
     return r.value;
   };
-  const s = read(a.series ? here(a.series) : path.join(ex, "series.example.json"), "series");
-  const e = read(a.episode ? here(a.episode) : path.join(ex, "episode.example.json"), "episode");
-  const { t, r } = checkStory(s, e, bad);
+  const s = read(a.series ? here(a.series) : path.join(ex, "series.world.example.json"), "series");
+  const e = read(a.episode ? here(a.episode) : path.join(ex, "episode.world.example.json"), "episode");
+  const { t, r, fixed } = checkStory(s, e, bad);
+  if (fixed.length) console.log(`AUTO-FIXED ${fixed.length} small thing(s) (nothing for you to do):\n` + fixed.map((x, i) => `${i + 1}. ${x}`).join("\n") + "\n");
   if (t.needs.length) console.log(buildList(t.needs));
   if (r.warnings.length) console.log(warningsText(r.warnings));
   if (r.errors.length) {
@@ -84,5 +85,7 @@ export function load() {
   }
   const audio = a.audio ? here(a.audio) : undefined;
   if (audio && !fs.existsSync(audio)) die(`Audio file not found: ${audio}`);
-  return { needs: t.needs, series: r.series!, episode: r.episode!, audio, out: a.out ? here(a.out) : path.join(root, "out"), preview: !!a.preview, bench: !!a.bench };
+  const clips = a.clips ? here(a.clips) : undefined;
+  if (clips && !(fs.existsSync(clips) && fs.statSync(clips).isDirectory())) die(`Clips folder not found: ${clips}\nIt must hold one <line id>.wav file per voiceover line, for example L1.wav, L2.wav.`);
+  return { needs: t.needs, series: r.series!, episode: r.episode!, audio, clips, out: a.out ? here(a.out) : path.join(root, "out"), preview: !!a.preview, bench: !!a.bench };
 }

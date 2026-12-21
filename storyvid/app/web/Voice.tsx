@@ -148,7 +148,7 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
 
       {mode === "long" && (
         <>
-          <div style={{ color: "#b9a595", marginBottom: 8 }}>Read all lines in order with a short pause (about 1 second) between lines. I cut at the longest pauses.</div>
+          <div style={{ color: "#b9a595", marginBottom: 8 }}>Read all lines in order with a short pause (about 1.5 seconds) between lines. I cut at the longest pauses.</div>
           <input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac" onChange={e => void load(e.target.files?.[0])} />
           {rec && (
             <>

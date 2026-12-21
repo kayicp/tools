@@ -11,9 +11,16 @@ export type Dir = "left" | "right";
 export const SPEED: Record<How, number> = { walk: 320, run: 600, hop: 380, sneak: 170 }; // px per second
 export const GAP = 230; // closest two characters may stand (one character size per area)
 const OFF = 220;        // px beyond the strip edge where a character waits before entering / after leaving
+// The season palette may use these four actions (they are in the ACTIONS menu). In world mode a body motion must never slide a character away (that would break position continuity),
+// so each one is an EXIT through the world model: the same as a move to exit_left / exit_right at walking or running speed. (Creator 2026-12-20: the story's names win.)
+const LEAVES = new Map<string, { to: string; how: How }>([
+  ["walk_out_left", { to: "exit_left", how: "walk" }], ["walk_out_right", { to: "exit_right", how: "walk" }],
+  ["run_across_left", { to: "exit_left", how: "run" }], ["run_across_right", { to: "exit_right", how: "run" }],
+]);
+const asMove = (e: AnyEvent): AnyEvent => { const l = e.type === "action" && e.name ? LEAVES.get(e.name) : undefined; return l ? { ...e, type: "move", to: l.to, how: l.how } : e; };
 
 // Loose shapes on purpose: EpisodeT / SeriesT fit them, and tests need no schema.
-type AnyEvent = { type: string; at: unknown; character?: string; to?: string; from?: string; how?: string };
+type AnyEvent = { type: string; at: unknown; character?: string; to?: string; from?: string; how?: string; name?: string };
 export type WorldScene = { id: string; from: string; to: string; location: string; actors: { character: string; at?: string; facing?: string }[]; events: AnyEvent[]; props?: { name: string; at?: string }[]; transitionOut?: string };
 export type WorldInput = { voiceover: { id: string; speaker: string }[]; scenes: WorldScene[] };
 export type WorldSeries = { locations: { id: string; backdrop: string }[] };
@@ -48,7 +55,7 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
   // World mode is a property of the whole episode: once any scene uses at/move/enter, every scene in a known area is drawn from the world (never swapped back to slots).
   const worldMode = ep.scenes.some(sc => {
     const a = areas[series.locations.find(l => l.id === sc.location)?.backdrop ?? ""];
-    return !!a && (sc.actors.some(x => x.at) || sc.events.some(e => e.type === "move" || e.type === "enter"));
+    return !!a && (sc.actors.some(x => x.at) || sc.events.some(e => { const t = asMove(e).type; return t === "move" || t === "enter"; }));
   });
   return ep.scenes.map((sc, si) => {
     const backdrop = series.locations.find(l => l.id === sc.location)?.backdrop ?? "";
@@ -68,7 +75,7 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
       const pend = !spot(a.at) && typeof mem[a.character] === "number" ? carry[a.character] : undefined;
       if (pend) tr.segs.push({ t0, t1: t0 + Math.max(0.3, Math.abs(pend.x1 - x0) / SPEED[pend.how]), x0, x1: pend.x1, how: pend.how, kind: "move", origin: "spot" });
     }
-    const moves = sc.events
+    const moves = sc.events.map(asMove)
       .filter(e => (e.type === "move" || e.type === "enter") && e.character)
       .map(e => ({ e, T: tm.anchor(e.at) }))
       .sort((p, q) => p.T - q.T);

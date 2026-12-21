@@ -12,12 +12,95 @@ const COLOR_OF: Record<string, ColorName> = { red: "rose_red", blue: "ocean_blue
 const colorFrom = (name: string): ColorName => COLOR_OF[name.split("_")[1]] ?? "rose_red";
 
 export const HeadAccessory = ({ name, def }: { name?: string; def: SpeciesDef }): React.ReactElement | null => {
-  if (!name || !name.startsWith("bow_") || !IMPLEMENTED_ACCESSORIES.head.includes(name)) return null;
-  const t = tone(colorFrom(name)); const [hx, hy] = def.headTop;
+  if (!name || !IMPLEMENTED_ACCESSORIES.head.includes(name)) return null;
+  const [hx, hy] = def.headTop;
+  // season 1 hats (drawn blind 2026-12-20; head ellipse is 200,238 / 134x112, so the head top is about y=128): the brim sits a little INTO the head
+  if (name === "top_hat") { const cx = hx - 22, by = hy + 6; return <g>
+    <Shaded shape={ell(cx, by, 86, 20)} tone={tone("charcoal")} sw={4} />
+    <Shaded shape={rrect(cx - 54, by - 100, 108, 100, 12)} tone={tone("charcoal")} sw={4} />
+    <Shaded shape={rrect(cx - 54, by - 30, 108, 26, 4)} tone={tone("honey_yellow")} sw={4} light={false} />
+  </g>; }
+  if (name === "sun_hat") { const cx = hx - 26, by = hy + 8; return <g>
+    <Shaded shape={ell(cx, by, 128, 28)} tone={tone("honey_yellow")} sw={4} />
+    <path d={`M${cx - 96} ${by + 4} Q${cx} ${by + 22} ${cx + 96} ${by + 4}`} fill="none" stroke={tone("caramel").base} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
+    <Shaded shape={{ k: "path", d: `M${cx - 62} ${by - 4} C${cx - 62} ${by - 74} ${cx + 62} ${by - 74} ${cx + 62} ${by - 4} Z`, box: [cx - 62, by - 56, 124, 52] }} tone={tone("honey_yellow")} sw={4} />
+    <path d={`M${cx - 60} ${by - 14} Q${cx} ${by + 2} ${cx + 60} ${by - 14}`} fill="none" stroke={tone("rose_red").base} strokeWidth={13} strokeLinecap="round" />
+  </g>; }
+  if (name === "bandana") { const cx = hx - 24, by = hy + 6, red = tone("rose_red"); return <g>
+    <path d={`M${cx - 66} ${by + 30} Q${cx} ${by - 34} ${cx + 66} ${by + 30}`} fill="none" stroke={red.outline} strokeWidth={30} strokeLinecap="round" />
+    <path d={`M${cx - 66} ${by + 30} Q${cx} ${by - 34} ${cx + 66} ${by + 30}`} fill="none" stroke={red.base} strokeWidth={24} strokeLinecap="round" />
+    <path d={`M${cx - 52} ${by + 14} Q${cx} ${by - 38} ${cx + 52} ${by + 14}`} fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" opacity={0.45} strokeDasharray="2 16" />
+    <g transform={`rotate(20 ${cx + 66} ${by + 30})`}><Shaded shape={ell(cx + 68, by + 34, 11, 11)} tone={red} sw={3} /></g>
+    <Shaded shape={{ k: "path", d: `M${cx + 70} ${by + 38} L${cx + 96} ${by + 50} L${cx + 82} ${by + 70} Z`, box: [cx + 70, by + 38, 26, 32] }} tone={red} sw={3} />
+    <Shaded shape={{ k: "path", d: `M${cx + 66} ${by + 40} L${cx + 70} ${by + 72} L${cx + 52} ${by + 62} Z`, box: [cx + 52, by + 40, 18, 32] }} tone={red} sw={3} light={false} />
+  </g>; }
+  if (!name.startsWith("bow_")) return null;
+  const t = tone(colorFrom(name));
   return <g>
     <g transform={`rotate(-20 ${hx} ${hy})`}><Shaded shape={ell(hx - 21, hy, 22, 14)} tone={t} sw={4} /></g>
     <g transform={`rotate(20 ${hx} ${hy})`}><Shaded shape={ell(hx + 21, hy, 22, 14)} tone={t} sw={4} /></g>
     <Shaded shape={ell(hx, hy, 10, 10)} tone={t} sw={4} />
+  </g>;
+};
+
+// Season 1 body-slot art (drawn blind 2026-12-20). Body ellipse is 200,388 / 64x58 and narrows to about +-28 at y=440, so art stays inside it.
+export const Necklace = ({ name, def }: { name?: string; def: SpeciesDef }): React.ReactElement | null => {
+  if (name !== "necklace" || !IMPLEMENTED_ACCESSORIES.neck.includes(name)) return null;
+  const [nx, ny] = def.neck; // drawn before the head, so the head hides the chain ends and only the hanging part shows
+  return <g>
+    <path d={`M${nx - 52} ${ny - 6} C${nx - 46} ${ny + 36} ${nx + 46} ${ny + 36} ${nx + 52} ${ny - 6}`} fill="none" stroke={tone("caramel").shadow} strokeWidth={8} strokeLinecap="round" transform="translate(1 2)" />
+    <path d={`M${nx - 52} ${ny - 6} C${nx - 46} ${ny + 36} ${nx + 46} ${ny + 36} ${nx + 52} ${ny - 6}`} fill="none" stroke={tone("honey_yellow").base} strokeWidth={6} strokeLinecap="round" />
+    <Shaded shape={ell(nx, ny + 30, 10, 12)} tone={tone("honey_yellow")} sw={3} />
+    <Shaded shape={ell(nx, ny + 30, 5, 6.5)} tone={tone("caramel")} sw={2} light={false} shadow={false} />
+  </g>;
+};
+export const Apron = ({ name }: { name?: string }): React.ReactElement | null => {
+  if (name !== "apron" || !IMPLEMENTED_ACCESSORIES.body.includes(name)) return null;
+  return <g>
+    <Shaded shape={{ k: "path", d: "M178 346 L226 346 Q250 372 256 392 Q252 420 230 438 Q204 446 178 438 Q156 420 150 392 Q156 372 178 346 Z", box: [150, 346, 106, 100] }} tone={tone("sky_blue")} sw={4} />
+    <Shaded shape={rrect(178, 402, 48, 24, 7)} tone={tone("snow_white")} sw={3} light={false} />
+  </g>;
+};
+// Season 2 (2026-12-20, drawn blind): the cape hangs BEHIND the body (CapeBack, drawn before the body) and is held by a clasp at the neck (CapeClasp, drawn in front). A bowtie sits at the neck in front of the clasp.
+export const CapeBack = ({ name }: { name?: string }): React.ReactElement | null => {
+  if (name !== "cape" || !IMPLEMENTED_ACCESSORIES.body.includes(name)) return null;
+  return <g>
+    <Shaded shape={{ k: "path", d: "M146 346 Q200 330 254 346 L292 452 Q272 462 250 450 Q226 466 200 454 Q174 466 150 450 Q128 462 108 452 Z", box: [108, 330, 184, 136] }} tone={tone("grape_purple")} sw={4} />
+    <path d="M200 360 L200 448" stroke={tone("grape_purple").shadow} strokeWidth={4} opacity={0.5} strokeLinecap="round" />
+  </g>;
+};
+export const CapeClasp = ({ name, def }: { name?: string; def: SpeciesDef }): React.ReactElement | null => {
+  if (name !== "cape" || !IMPLEMENTED_ACCESSORIES.body.includes(name)) return null;
+  const [nx, ny] = def.neck;
+  return <g>
+    <path d={`M${nx - 56} ${ny + 8} Q${nx} ${ny + 26} ${nx + 56} ${ny + 8}`} fill="none" stroke={tone("grape_purple").outline} strokeWidth={12} strokeLinecap="round" />
+    <path d={`M${nx - 56} ${ny + 8} Q${nx} ${ny + 26} ${nx + 56} ${ny + 8}`} fill="none" stroke={tone("grape_purple").base} strokeWidth={8} strokeLinecap="round" />
+    <Shaded shape={ell(nx, ny + 22, 9, 9)} tone={tone("honey_yellow")} sw={3} />
+  </g>;
+};
+export const Bowtie = ({ name, def }: { name?: string; def: SpeciesDef }): React.ReactElement | null => {
+  if (name !== "bowtie" || !IMPLEMENTED_ACCESSORIES.neck.includes(name)) return null;
+  const [nx, ny] = def.neck, y = ny + 20, t = tone("rose_red");
+  return <g>
+    <Shaded shape={{ k: "path", d: `M${nx - 3} ${y} L${nx - 40} ${y - 15} L${nx - 40} ${y + 17} Z`, box: [nx - 40, y - 15, 37, 32] }} tone={t} sw={3} />
+    <Shaded shape={{ k: "path", d: `M${nx + 3} ${y} L${nx + 40} ${y - 15} L${nx + 40} ${y + 17} Z`, box: [nx + 3, y - 15, 37, 32] }} tone={t} sw={3} />
+    <Shaded shape={ell(nx, y, 9, 11)} tone={t} sw={3} />
+  </g>;
+};
+export const PackBack = ({ name }: { name?: string }): React.ReactElement | null => {
+  if (name !== "backpack" || !IMPLEMENTED_ACCESSORIES.back.includes(name)) return null;
+  return <g>
+    <Shaded shape={rrect(122, 336, 156, 102, 28)} tone={tone("honey_yellow")} sw={4} />
+    <Shaded shape={rrect(122, 336, 156, 30, 20)} tone={tone("caramel")} sw={4} light={false} />
+  </g>;
+};
+export const PackStraps = ({ name }: { name?: string }): React.ReactElement | null => {
+  if (name !== "backpack" || !IMPLEMENTED_ACCESSORIES.back.includes(name)) return null;
+  return <g fill="none" strokeLinecap="round">
+    {["M172 346 C156 376 158 404 170 428", "M232 346 C248 376 246 404 234 428"].map(d => <g key={d}>
+      <path d={d} stroke={tone("caramel").outline} strokeWidth={15} />
+      <path d={d} stroke={tone("caramel").base} strokeWidth={10} />
+    </g>)}
   </g>;
 };
 

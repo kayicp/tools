@@ -2,17 +2,28 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
-import { Episode } from "../src/Episode";
-import { checkPasted, fixText, warningsText } from "../src/check";
+import { Preview, useSoundFiles } from "./PreviewSound";
+import { checkPasted, fixAllText, warningsText } from "../src/check";
 import { estimate, FPS } from "../src/timing";
 import type { Clip } from "../src/timing";
 import { Voice } from "./Voice";
 import { Prompts, Gallery, Season, Sounds } from "./Extras";
+import { LEVELS_DEFAULT, clampDb } from "../src/mix";
+import type { Levels } from "../src/mix";
+
+/** Effects / Music balance sliders (dB). Remembered in this browser only (a convenience; it can come back empty). */
+const LEVELS_KEY = "storyvid-levels";
+function useLevels(): [Levels, (l: Levels) => void] {
+  const [lv, set] = React.useState<Levels>(() => {
+    try { const j = JSON.parse(localStorage.getItem(LEVELS_KEY) ?? ""); return { sfxDb: clampDb(j.sfxDb), musicDb: clampDb(j.musicDb) }; } catch { return LEVELS_DEFAULT; }
+  });
+  return [lv, (l: Levels) => { set(l); try { localStorage.setItem(LEVELS_KEY, JSON.stringify(l)); } catch { /* fine: just not remembered */ } }];
+}
 
 type Result = ReturnType<typeof checkPasted>;
 const safeCheck = (text: string, ep?: number): Result => {
   try { return checkPasted(text, ep); }
-  catch (e) { return { buildList: "", warnings: [], errors: [`Something unexpected broke while checking: ${(e as Error).message}`], series: undefined, episode: undefined }; }
+  catch (e) { return { buildList: "", fixed: [], warnings: [], errors: [`Something unexpected broke while checking: ${(e as Error).message}`], series: undefined, episode: undefined }; }
 };
 
 const DARK: Record<string, string> = { "#fff": "#241e1a", "#e6f7e1": "#1f3a24", "#ffe9e6": "#4a2420", "#fff4d6": "#4a3d1a", "#eef3ff": "#1f2a4a" };
@@ -30,9 +41,10 @@ const Copy: React.FC<{ text: string; label: string }> = ({ text, label }) => {
 
 // Render + download (SPEC/03 G). The server (scripts/app.ts) runs the same renderer as `npm run render` in a temp folder; we poll its progress.
 type JobInfo = { status: "running" | "done" | "failed"; progress: number; log: string[]; files: string[] };
-const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boolean; hasClips: boolean }> = ({ series, episode, hasNeeds, hasClips }) => {
+const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boolean; clips: Clip[]; lineCount: number; levels: Levels }> = ({ series, episode, hasNeeds, clips, lineCount, levels }) => {
   const [job, setJob] = React.useState<{ id: string } & JobInfo>();
   const [err, setErr] = React.useState("");
+  const [sending, setSending] = React.useState(false);
   const id = job?.id, status = job?.status;
   React.useEffect(() => {
     if (!id || status !== "running") return;
@@ -48,13 +60,25 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
   const start = async (preview: boolean) => {
     setErr("");
     try {
-      const r = await fetch("/api/render", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ series, episode, preview }) });
+      // The recorded voice clips go to the local server first (one small request per line); the render then takes them by this id. The id is not a secret: the server only answers this computer.
+      let clipsId: string | undefined;
+      if (clips.length) {
+        clipsId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        setSending(true);
+        for (const c of clips) {
+          const blob = await (await fetch(c.src)).blob();
+          const u = await fetch(`/api/clips/${clipsId}/${c.id}`, { method: "PUT", headers: { "content-type": "audio/wav" }, body: blob });
+          if (!u.ok) { setSending(false); setErr(`Could not send the voice clip for ${c.id}: ${((await u.json().catch(() => ({}))) as { error?: string }).error ?? u.status}`); return; }
+        }
+        setSending(false);
+      }
+      const r = await fetch("/api/render", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ series, episode, preview, levels, clips: clipsId }) });
       const j = await r.json() as { id?: string; error?: string };
       if (!r.ok || !j.id) { setErr(j.error ?? "The render could not start."); return; }
       setJob({ id: j.id, status: "running", progress: 0, log: [], files: [] });
-    } catch (e) { setErr(`Could not reach the page's server: ${(e as Error).message}. Is npm run app still running?`); }
+    } catch (e) { setSending(false); setErr(`Could not reach the page's server: ${(e as Error).message}. Is npm run app still running?`); }
   };
-  const running = status === "running";
+  const running = status === "running" || sending;
   const last = job?.log[job.log.length - 1] ?? "";
   return (
     <div style={{ ...box("#fff", "#6b5646"), width: 336, marginTop: 16 }}>
@@ -62,7 +86,7 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
       <button style={{ ...btn, opacity: running ? 0.5 : 1 }} disabled={running} onClick={() => start(true)}>Small preview (fast)</button>
       <button style={{ ...btn, opacity: running || hasNeeds ? 0.5 : 1 }} disabled={running || hasNeeds} onClick={() => start(false)}>Final 1080p</button>
       {hasNeeds && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>Final is locked while the BUILD LIST has items (they would be placeholders). The small preview works.</div>}
-      {hasClips && <div style={{ color: "#e0b84a", fontSize: 14, marginTop: 8 }}>Your recorded clips are not in the rendered video yet (only the estimated timing is).</div>}
+      {clips.length > 0 && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>{sending ? "Sending your voice clips to the renderer..." : `Your recorded voice (${clips.length} of ${lineCount} lines) goes into the video, and the timing follows it.${clips.length < lineCount ? " Lines without a clip are silent." : ""}`}</div>}
       {err && <div style={{ color: "#ff9d8f", fontSize: 14, marginTop: 8 }}>{err}</div>}
       {job && (
         <div style={{ marginTop: 10, fontSize: 14 }}>
@@ -94,6 +118,10 @@ const App: React.FC = () => {
   const ep = /^[1-9]\d*$/.test(epText.trim()) ? Number(epText) : undefined;
   const res = React.useMemo(() => (text.trim() ? safeCheck(text, ep) : undefined), [text, ep]);
   const props = React.useMemo(() => (res?.series && res.episode ? { series: res.series, episode: res.episode, clips } : undefined), [res, clips]);
+  const soundFiles = useSoundFiles();
+  const [soundOn, setSoundOn] = React.useState(true);
+  const [levels, setLevels] = useLevels();
+  const playerProps = React.useMemo(() => (props ? { ...props, sound: soundFiles ? { on: soundOn, have: soundFiles, levels } : undefined } : undefined), [props, soundFiles, soundOn, levels]);
   const frames = props ? Math.max(1, Math.ceil(estimate(props.episode, clips.length ? Object.fromEntries(clips.map(c => [c.id, c.seconds])) : undefined).total * FPS)) : 0;
   const paste = async () => {
     try { setText(await navigator.clipboard.readText()); setNote(""); }
@@ -116,16 +144,28 @@ const App: React.FC = () => {
         {note && <div style={box("#fff4d6", "#e0b84a")}>{note}</div>}
 
         {!res && <div style={box("#fff", "#e5d3c4")}>Waiting for a story.</div>}
+        {res && res.fixed.length > 0 && (
+          <details style={box("#e6f7e1", "#7cc36a")}>
+            <summary style={{ cursor: "pointer" }}><b>Auto-fixed {res.fixed.length} small thing{res.fixed.length === 1 ? "" : "s"}</b> (nothing for you to do; click to see what)</summary>
+            <div style={pre}>{res.fixed.map((x, i) => `${i + 1}. ${x}`).join("\n")}</div>
+          </details>
+        )}
         {res && res.errors.length === 0 && <div style={box("#e6f7e1", "#7cc36a")}>OK: no errors.</div>}
         {res && res.errors.length > 0 && (
           <div style={box("#ffe9e6", "#e0786a")}>
-            <b>Problems found.</b> Copy this to the WAM chat that wrote the JSON:
-            <div style={pre}>{fixText(res.errors)}</div>
-            <Copy text={fixText(res.errors)} label="Copy fix request for the WAM" />
+            <b>Problems found.</b> Copy this to the WAM chat that wrote the JSON (errors and warnings together, one paste):
+            <div style={pre}>{fixAllText(res.errors, res.warnings)}</div>
+            <Copy text={fixAllText(res.errors, res.warnings)} label="Copy ALL for the WAM" />
           </div>
         )}
-        {res && res.warnings.length > 0 && (
-          <div style={box("#fff4d6", "#e0b84a")}><div style={pre}>{warningsText(res.warnings)}</div></div>
+        {res && res.errors.length === 0 && res.warnings.length > 0 && (
+          <div style={box("#fff4d6", "#e0b84a")}>
+            <div style={pre}>{warningsText(res.warnings)}</div>
+            <Copy text={fixAllText([], res.warnings)} label="Copy warnings for the WAM (optional)" />
+          </div>
+        )}
+        {res && res.errors.length > 0 && res.warnings.length > 0 && (
+          <details style={box("#fff4d6", "#e0b84a")}><summary style={{ cursor: "pointer" }}>{res.warnings.length} warning(s) (already included in the paste above)</summary><div style={pre}>{warningsText(res.warnings)}</div></details>
         )}
         {props && <Voice lines={props.episode.voiceover.map(l => ({ id: l.id, text: l.text }))} clips={clips} onClips={setClips} />}
         {res && res.buildList && (
@@ -140,10 +180,26 @@ const App: React.FC = () => {
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Preview</div>
         {props ? (
           <>
-            <Player key={`${frames}-${clips.length}`} component={Episode} inputProps={props} durationInFrames={frames} fps={FPS}
+            <Player key={`${frames}-${clips.length}`} component={Preview} inputProps={playerProps!} durationInFrames={frames} fps={FPS}
               compositionWidth={1080} compositionHeight={1920} controls loop style={{ width: 360, height: 640, borderRadius: 12, overflow: "hidden" }} />
+            <label style={{ display: "block", marginTop: 8, fontSize: 14 }}>
+              <input type="checkbox" checked={soundOn} onChange={e => setSoundOn(e.target.checked)} /> Sound in the preview{" "}
+              <span style={{ color: "#b9a595" }}>{!soundFiles ? "(checking the sound files...)" : soundFiles.sfx.length + soundFiles.music.length === 0 ? "(no sound files yet: run npm run audio)" : "(click play on the bar; use its speaker button for volume)"}</span>
+            </label>
+            <div style={{ ...box("#fff", "#6b5646"), margin: "10px 0", fontSize: 14 }}>
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>Balance (use your ears)</div>
+              {([["sfxDb", "Effects"], ["musicDb", "Music"]] as const).map(([k, label]) => (
+                <label key={k} style={{ display: "flex", alignItems: "center", gap: 8, margin: "4px 0" }}>
+                  <span style={{ width: 56 }}>{label}</span>
+                  <input type="range" min={-12} max={12} step={1} value={levels[k]} onChange={e => setLevels({ ...levels, [k]: Number(e.target.value) })} style={{ flex: 1 }} />
+                  <span style={{ width: 56, textAlign: "right" }}>{levels[k] > 0 ? "+" : ""}{levels[k]} dB</span>
+                </label>
+              ))}
+              <button style={btn} onClick={() => setLevels(LEVELS_DEFAULT)}>Reset</button>
+              <span style={{ color: "#b9a595" }}>Tell Claude: effects {levels.sfxDb}, music {levels.musicDb}. The rendered video uses these too.</span>
+            </div>
             <div style={{ color: "#b9a595", marginTop: 8, fontSize: 14 }}>{clips.length ? "Timing follows your recorded clips." : "Timing is estimated (no voiceover yet)."} Use the bar to scrub.</div>
-            <RenderPanel series={props.series} episode={props.episode} hasNeeds={!!res?.buildList} hasClips={clips.length > 0} />
+            <RenderPanel series={props.series} episode={props.episode} hasNeeds={!!res?.buildList} clips={clips} lineCount={props.episode.voiceover.length} levels={levels} />
           </>
         ) : (
           <div style={{ width: 360, height: 640, borderRadius: 12, background: "#2b2420", display: "grid", placeItems: "center", color: "#b9a595", textAlign: "center", padding: 20, boxSizing: "border-box" }}>

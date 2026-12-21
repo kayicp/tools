@@ -25,7 +25,7 @@
   "scenes": [
     {
       "id": "S1", "from": "L1", "to": "L3", "location": "main_street", "timeOfDay": "day",
-      "music": { "track": "street_bouncy", "volume": 2 },
+      "music": { "track": "bouncy_happy", "volume": 2 },
       "actors": [
         { "character": "mimi", "slot": "center", "facing": "right", "expression": "happy", "enter": "hop_in_left" }
       ],
@@ -72,7 +72,7 @@
     },
     {
       "id": "S4", "from": "L8", "to": "L10", "location": "town_park", "timeOfDay": "night",
-      "music": { "track": "sneaky_tension", "volume": 2 },
+      "music": { "track": "sneaky_creeping", "volume": 2 },
       "actors": [
         { "character": "mimi", "slot": "center_left", "facing": "right", "expression": "determined" },
         { "character": "bruno", "slot": "left", "facing": "right", "expression": "confused" }
@@ -97,7 +97,7 @@
       "camera": { "move": "slow_zoom_in", "target": "juno", "intensity": 1 },
       "events": [
         { "at": { "line": "L11", "word": "shadow" }, "type": "screen", "name": "spotlight", "target": "juno" },
-        { "at": { "line": "L12", "word": "last" }, "type": "sfx", "name": "sting_reveal" },
+        { "at": { "line": "L12", "word": "last" }, "type": "sfx", "name": "sting_rising_bright" },
         { "at": { "line": "L13", "word": "you" }, "type": "camera", "move": "punch_in", "target": "mimi", "intensity": 3 },
         { "at": { "line": "L13", "word": "you" }, "type": "expression", "character": "mimi", "value": "surprised" }
       ]

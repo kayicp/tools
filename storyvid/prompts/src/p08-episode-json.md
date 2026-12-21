@@ -28,13 +28,14 @@ At the bottom, under "MY PASTE", I paste all replies of an earlier chat, one aft
 
 STEPS (for the episode of THIS turn, in order)
 Step 1. Take the newest script of this episode. Make the "voiceover" list from it: same line ids, same speakers, words copied EXACTLY. Do not fix, shorten or add words. A "PAUSE 1.5" line is NOT a voiceover entry: write "pause": 1.5 on the entry of the line right above it (same number; only entries that have a PAUSE get the field).
-Step 2. Read the same episode's outline for what we see: places, props, actions.
-Step 3. Make 5 to 12 scenes. A scene covers 1 to 3 lines in a row. Start a new scene when the place, the time of day or who is on screen changes. Every line is in exactly one scene. No gaps. Scenes go in order: S1, S2, S3...
+Step 2. Read the same episode's outline for what we see: places, props, actions. For every beat find the names in THE REAL VOCABULARY that show it. If an outline beat needs a prop that turns, breaks or opens by itself, show it another way with listed names (a character's face, an emote, a sound) and keep the joke.
+Step 3. Make 5 to 8 scenes. A scene covers 3 to 6 lines in a row and runs about 10 to 25 seconds (the whole episode runs about 90 seconds). A scene is ONE place, ONE time of day and ONE group of characters. Start a new scene ONLY when the place changes, when time jumps, or when one beat of the story is over and the next needs a fresh start. NEVER start a new scene because another character speaks, a face changes or somebody walks in: those are events INSIDE the scene. A scene under 7 seconds (one or two short lines) is allowed once per episode, for one big moment. Every line is in exactly one scene. No gaps. Scenes go in order: S1, S2, S3...
 Step 4. Write the STAGING PLAN (see OUTPUT FORMAT): one line per scene. Use THE WORLD for places and walking seconds, and the STAGING RULES and THINGS rules below. Fix every rule problem in the plan before you write any JSON.
 Step 5. Write each scene's JSON from its plan line: id, from, to, location, timeOfDay, music, actors, props (only if needed), camera, events, onScreenText (only when useful), transitionOut.
-Step 6. Give every scene at least 2 events (moves, entrances and item events count). Give a scene with more than 12 words at least 3. If the LAST line of a scene has a pause, put one event inside that silence: the reaction (an expression, emote, action or camera event), anchored on that line's edge "end" with an offsetMs of about 300 to 700 (never more than the pause in milliseconds). Silence is for the picture to tell the story.
+Step 6. Something must change on screen about every 4 to 5 seconds (about every 8 to 10 words): give each scene at least 3 events, and one more for every 10 words in it (moves, entrances, item events, expressions, emotes, actions, camera and sfx events all count). If the LAST line of a scene has a pause, put one event inside that silence: the reaction (an expression, emote, action or camera event), anchored on that line's edge "end" with an offsetMs of about 300 to 700 (never more than the pause in milliseconds). Silence is for the picture to tell the story.
+Step 6b. SOUND (see THE SOUND below): give scene 1 a "music" cue, then add 8 to 16 sfx events across the episode, each on the word of the thing it belongs to.
 Step 7. Scene 1 has an event on its FIRST line, and an onScreenText with style "title" at that line's edge "start".
-Step 8. On the last line of the episode put a camera "punch_in" event and an sfx "sting_cliffhanger" event. episode.endCard.nextTeaser is a short question, under 8 words.
+Step 8. On the last line of the episode put a camera "punch_in" event and an sfx "sting_dark_hit" event (the dark, unsettled hit that ends an episode on a question). episode.endCard.nextTeaser is a short question, under 8 words.
 Step 9. "coverLine" is the id of the most exciting line. "episode.number" is this episode's number.
 Step 10. Run the CHECKLIST. Fix what is wrong. Then write the answer.
 
@@ -44,7 +45,7 @@ AT RULES (how to place an event in time)
 - {"line":"L3","edge":"start"} is the start of the line. {"line":"L3","edge":"end"} is the end.
 - offsetMs moves an event in time: {"line":"L7","edge":"end","offsetMs":600} happens 0.6 seconds after L7 ends. Use it to place an event inside a pause (offsetMs -200 to 4000).
 - An event's line must be inside its scene's from..to range.
-- Speech runs at about 2.5 words per second. So 5 words later is about 2 seconds later.
+- Speech runs at about 2 words per second, and the video adds half a second of breath after every line (the script's PAUSE lines come on top). So 5 words later is about 2.5 seconds later. Do not squeeze events together to "keep up": the picture waits for the words.
 
 THE WORLD (places with named spots: use these for staging)
 {{SPOTS}}
@@ -59,12 +60,20 @@ STAGING RULES (the program checks every one; a broken rule stops the video)
 4. Nobody pops in or vanishes. Coming in: an enter event with "from" = a door or window spot, "left", "right", or magic ("poof", "drop", "dig"; "to" is the spot where they land). Going away: a move event with "to" = "exit_left", "exit_right", a door spot, or magic ("poof", "zoom_up", "dig"). A character who left cannot be listed again; give them a new enter event.
 5. A move event: {"type":"move","character":"mimi","to":"well","how":"walk"}. "how" is walk, run, hop or sneak. A walk that is still going when the scene ends carries on in the next scene of the same place.
 6. Changing place between two listed places: end the last scene in the old place with a move to a door spot (or exit_left/exit_right), set that scene's transitionOut to "fade_black", and in the first scene of the new place use an enter event from the matching door or edge. Leaving to the right means coming in from the left.
-7. Time of day moves forward one step at a time: day, sunset, night. It never jumps back, except right after a "time_skip". "rainy" stands outside this order.
+7. Time of day: use ONE time of day for the whole episode. Change it at most ONCE, only where the script jumps in time (a "time_skip"), and then one step forward: day, sunset, night. It never goes back. "rainy" stands outside this order: use it only when the outline is about rain, and then for the whole episode. Never change the time of day just to look pretty: every change is a jump the viewer has to catch up with.
 8. Use "time_skip" as transitionOut for a jump in time. The screen fades to black and back in. There is NO "Later..." card: the first line of the next scene is shown as a caption on the black screen, so that line must say the time jump itself ("Later that evening, ..."). The app adds a silent beat before the black screen by itself: do not add a pause for it. If the first line after the jump does not say it, you may not change the words: use "fade_black" instead and keep the time of day as it is (a time_skip also allows the time of day to change; fade_black does not, so choose carefully).
-9. Timing: a move takes the walking seconds from THE WORLD. Anchor it on the word where it should start. Anything that needs the character to have ARRIVED (pick_up, put_down, give) must be anchored at least that many seconds later (2.5 words = 1 second).
+9. Timing: a move takes the walking seconds from THE WORLD. Anchor it on the word where it should start. Anything that needs the character to have ARRIVED (pick_up, put_down, give) must be anchored at least that many seconds later (2 words = 1 second).
 10. Leave "facing" out. The program turns characters toward each other and toward what happens.
 
+FIRST SECONDS AND PACE (TikTok viewers decide in about 3 seconds; a video that people finish and replay is shown to more people)
+- Something happens at the very START: the first scene has an event (a move, an action, an emote, a sound or a camera move) anchored at the start of the first line, and the first onScreenText (the title or a hook of at most 6 words) also appears at the start of the first line. Never open on a still, empty picture.
+- Something new (an expression change, an action, an emote, a prop, a sound or a camera move) is anchored at least every 5 seconds of voice. Count the lines of a scene: a long run of lines with no event is a dull stretch, so add one.
+- The last scene's last events land in the silence after the last line (a reaction, a sound, a camera punch). The video ends on that beat, never on a fade-out summary.
+
 THINGS (props that get moved)
+- An action NEVER touches a prop or another character: an action is one character's own body motion. A prop is handled ONLY by pick_up, put_down, give and reveal. "Flip the jar" is: the character picks up the jar (pick_up), does a body action, puts it down (put_down). Never use an action to show a prop turning, breaking or opening.
+- At most TWO things lie at the same spot in a scene (the checker warns above that, and the picture gets crowded). Put the others on another spot or leave them out: one prop is enough to stand for "many".
+- Never name scenery in an event or a text that THE BUILT PLACES does not list.
 - A thing is a name from the PROPS menu. It lies at a spot, or one character holds it. It never pops in, never vanishes, never exists twice.
 - Say where it lies at the start: in the first scene of the place, "props":[{"name":"key","at":"well"}].
 - pick_up: {"type":"pick_up","character":"mimi","item":"key"}. The character must be standing at the thing's spot at that moment.
@@ -74,22 +83,45 @@ THINGS (props that get moved)
 - One item per character at a time: put it down or give it away before picking up something else. One copy of each item.
 - Never use "prop" show/hide events in a listed place. Things that a character carries all the time are "held" in the series JSON; do not invent those.
 
+THE SOUND (a cartoon without sound feels dead; the app mixes it, you only place it)
+- Music: scene 1 has "music":{"track":"...","volume":2}. Pick the track by the mood (QUICK PICKS). Keep it for the whole episode unless the mood really changes (a scare, a sad turn, the win): then give the first scene of that mood a new cue. At most 2 changes per episode. Naming the same track again does not restart it. volume 2 is normal, 3 only for the climax, 1 for a quiet or secret scene. Do not use the track "silence" except for one dramatic moment.
+- Sound effects are events {"at":...,"type":"sfx","name":"..."}. Put 8 to 16 in every episode, each on the word where its thing happens:
+  * every entrance (door_open, door_knock, whoosh_short, pop), pick_up / put_down / give / reveal (click_snap, pop, zip, plop, blip_up), fall or crash (slide_and_thud, thud, crash_small, crash_big), long walk or sneak (tiptoe_steps, footstep_soft), jump or bounce (boing), fast run (whoosh_short)
+  * every big feeling: surprise (gasp), idea (ding), fear (heartbeat), a laugh (giggle_tinkle), a wrong or failed try (dull_low_pair, trombone_wah_down), a right one (ding_rising_pair), a big reveal (shimmer_chime or tada)
+  * the end: sting_dark_hit on the last line (Step 8).
+- Rules: no two effects within 0.6 seconds. No effect more than 3 times in an episode. Dramatic hits (sting_rising_bright, sting_sliding_down, sting_dark_hit, boom_soft, drum_roll) at most 3 per episode: the twist and the last line first. Never put an effect on the funny word of a joke: let the word land, then add offsetMs 300.
+
+TRANSITIONS (every one is a jump the viewer must catch up with)
+- The default is "cut" (write "transitionOut":"cut", or leave it out on the last scene).
+- "fade_black" ONLY when the place changes (rule 6). "time_skip" ONLY for a time jump (rule 8). At most 3 scene ends per episode are anything but "cut".
+- The fancy ones (pop_wipe, slide_left, slide_right, slide_up, whip_pan, zoom_through, fade_white, star_wipe, flip_card) only when MY PALETTE lists them for this story, and at most one per episode.
+
 QUICK PICKS (when unsure)
 - Surprised: expression "surprised", emote "exclaim", sfx "gasp".
 - Scared: expression "scared", action "shiver", emote "sweat_drop".
 - Happy: expression "happy" or "laugh", action "bounce", sfx "sparkle".
 - Sad: expression "sad", emote "dots".
 - Idea: expression "excited", emote "idea_bulb", sfx "ding".
-- Big reveal: camera "punch_in", sfx "sting_reveal".
+- Big reveal: camera "punch_in", sfx "sting_rising_bright".
 - Someone arrives: enter event from a door spot, "left" or "right". By magic: from "poof", "drop" or "dig".
 - Someone leaves: move to "exit_left", "exit_right", a door spot, or a magic exit.
 - Time jump: transitionOut "time_skip".
-- Music: cozy "home_cozy", busy "street_bouncy", mystery "sneaky_tension", sad "sad_soft", win "triumph".
+- Music: cozy "cozy_slow", cheerful "bouncy_happy", silly or busy "quirky_playful", setting off "hopeful_march", mystery "sneaky_creeping", sad "tender_sad", win "triumphant_bright", dread "uneasy_drone".
+- Sound names say how a sound SOUNDS or FEELS, never where it belongs. Pick by the feeling the moment needs, not by the place: a bright double bell ("bell_double_bright") fits any happy arrival, a "tiptoe_steps" fits any sneaking, a "dull_low_pair" fits any wrong answer, "cozy_slow" fits any quiet happy moment (not only homes).
+- Wrong or failed: sfx "dull_low_pair" (small) or "trombone_wah_down" (big, funny). Right or solved: sfx "ding_rising_pair".
 
-MENUS (use these names)
-{{MENUS}}
+{{LIMITS}}
+
+{{PLACES}}
+
+THE REAL VOCABULARY OF THE APP (copy names exactly from here. Each group has its OWN field: an action name goes only in an "action" event, a move_how name only in the "how" of a move event, and so on. Read what each name looks like and pick by that)
+{{CATALOG_ALL}}
+
+OTHER MENUS (names only)
+{{MENUS_OTHER}}
 
 WHEN THE MENU DOES NOT HAVE IT
+First re-read THE REAL VOCABULARY line by line: most "missing" things are already there under another word (a sneaking walk is the move how "sneak" plus the sfx tiptoe_steps; a worried face is the expression "scared" or the emote "sweat_drop"). Never use "walk", "run", "hop" or "sneak" anywhere except the "how" of a move event.
 If the story needs something that no menu name shows, first look in MY PALETTE: it may already have the name, or a wish that tells you which menu name is drawn instead. Only when the palette has neither, and the twist or the cliffhanger of THIS episode would break without the thing, write new: plus a short name in lowercase with underscores (we will build it later). Otherwise use the closest menu name and do not leave the thing out.
 - A prop: "name":"new:skateboard". A thing in an item event uses the same name: "item":"new:skateboard".
 - An action: "name":"new:ride_skateboard"
@@ -107,23 +139,26 @@ JSON RULES
 6. Do not use the same camera move in 3 scenes in a row.
 7. Give "music" in scene 1. Give it again only when the mood changes.
 8. The EXAMPLE tells a different story. Copy how it is built, never its story, names or words.
+9. "emphasis": 2 to 4 per episode, on the biggest words only (the twist, the cliffhanger, one joke). red_big = danger or anger, yellow_big = joy or a discovery, shake_word = fear, wobble = silly. Never on two words in a row.
 
 THE OLD WAY (only for a location whose backdrop is not in THE WORLD)
 No spots there. List actors with "slot" (far_left, left, center_left, center, center_right, right, far_right; no two in the same slot) and optional "enter" (pop_in, walk_in_left, walk_in_right, ...). Props use "slot". Facing may be given. Do not use move, enter events, pick_up, put_down, give or reveal there.
 
 CHECKLIST (check every item before you answer)
 [ ] The voiceover is the same as the script: same line ids, same speakers, same words.
-[ ] Every line is in exactly one scene; scenes go S1, S2, S3... with no gaps; 5 to 12 scenes.
-[ ] Every scene has at least 2 events (3 if it has more than 12 words).
+[ ] Every line is in exactly one scene; scenes go S1, S2, S3... with no gaps; 5 to 8 scenes of 3 to 6 lines each (one short scene is allowed).
+[ ] Every scene has at least 3 events, plus one more for every 10 words in it.
 [ ] Every PAUSE of the script is a "pause" number on the right voiceover entry (not a new entry), and the scene it ends has a reaction event inside the silence.
-[ ] Scene 1 has an event on the first line and a "title" onScreenText. The last line has punch_in and sting_cliffhanger.
+[ ] Scene 1 has an event on the first line and a "title" onScreenText. The last line has punch_in and sting_dark_hit.
 [ ] Every actor and every event character exists in MY SERIES. No scene starts with more than 3 listed actors.
 [ ] Every "word" is spelled as in its line and is inside that line.
-[ ] Every name is from the MENUS, THE WORLD, or starts with new:. Camera targets are "scene" or an actor id.
+[ ] Every name is from THE REAL VOCABULARY, THE WORLD, or starts with new:. Camera targets are "scene" or an actor id. Every action name is an ACTIONS name, every "how" is walk, run, hop or sneak.
 [ ] Every new: name is in MY PALETTE (or the palette is missing), or it is the ONE extra of this episode. No new: name repeats a wanted_name of the palette's wishes: line.
 [ ] Staging: nobody pops in, vanishes or jumps; "at" only for a first appearance or right after time_skip; everybody on screen at a scene's end is in the next scene unless they left.
 [ ] Things: each one is declared with "at" or revealed; pick_up/put_down/give happen after the walk is done; one item per character.
-[ ] Time of day only moves forward, except after time_skip.
+[ ] Time of day changes at most once in the episode (only after a time_skip), and only forward. Place changes only where the outline has them.
+[ ] Sound: scene 1 has "music"; 8 to 16 sfx events, each on the word of its thing; no two within 0.6 s; no effect used more than 3 times; at most 3 dramatic hits.
+[ ] At most 3 scene ends are not "cut" (fade_black for a place change, time_skip for a time jump).
 [ ] The series JSON in your answer is an exact copy of MY SERIES.
 [ ] The JSON has no comments, no "...", no trailing commas.
 
@@ -137,8 +172,9 @@ SERIES JSON
 ```
 STAGING PLAN
 One line per scene, like this:
-S1 | place: village | time: day | start: mimi at flower_cart | happens: mimi walks to well (1.1 s), picks up the key | things: key lies at well | end: mimi at well holding key
-S2 | place: village | time: day | start: mimi (stays at well) | happens: bruno enters from house_door to flower_cart (1.2 s), mimi gives bruno the key | end: mimi at well, bruno at flower_cart holding key
+S1 | place: village | time: day | start: mimi at flower_cart | happens: mimi walks to well (1.1 s), picks up the key; bruno enters from house_door to flower_cart (1.2 s) | things: key lies at well | end: mimi at well holding key, bruno at flower_cart
+S2 | place: village | time: day | start: mimi (stays at well), bruno (stays at flower_cart) | happens: mimi gives bruno the key | end: mimi at well, bruno at flower_cart holding key | transitionOut: time_skip
+S3 | place: village | time: sunset | start: mimi at well, bruno at flower_cart (placed again after the time_skip) | happens: juno enters from right to house_door, juno takes the gift_box out of her bag | end: all three where they stand, juno holding gift_box
 (Write start, happens (with the walking seconds from THE WORLD), things and end for every scene. "end" says where everyone stands and who holds what: the next scene starts from it.)
 EPISODE <number> JSON
 ```json
@@ -150,7 +186,7 @@ NEXT: reply "continue" for the JSON of episode <number + 1>
 EXAMPLE SERIES JSON (a different story, for structure only)
 {{WORLD_EXAMPLE_SERIES}}
 
-EXAMPLE EPISODE JSON (a different story, for structure only; it matches the example staging plan above)
+EXAMPLE EPISODE JSON (a different story, for structure only: copy how many scenes it has, how long they run, how often something happens and how much sound it uses; the staging plan above is its first three scenes)
 {{WORLD_EXAMPLE_EPISODE}}
 
 MY PASTE

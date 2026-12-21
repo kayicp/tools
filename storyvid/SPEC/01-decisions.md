@@ -46,9 +46,9 @@
 - See `02-style-guide.md`. Art can be replaced later by better art without changing any JSON.
 
 ## Music and SFX (decided, quality risk acknowledged)
-- Created by code (aiai): procedural synthesis, or MIDI rendered through a free soundfont
-  if the tooling is available on the creator's machine. aiai chooses and reports.
-- Honest expectation: charming "music box / marimba / pizzicato" loops, not studio quality.
+- DECIDED 2026-12-19 (creator: "no procedural"): original tunes written as MIDI notes in Python, played by a General MIDI
+  soundfont (FluidR3_GM) through fluidsynth. The first procedural sound (saturation + echo taps) gave a "buzz" on the creator's speakers. Details and the naming rule: SPEC/02 "Sound design".
+- Honest expectation: real marimba / music box / pizzicato timbres, simple tunes; not studio quality.
 - Fallback (OPEN): creator picks tracks from a royalty-free library with a license that
   allows monetized use. The app accepts any file listed in the music manifest, so swapping
   is a manifest edit.
@@ -86,7 +86,6 @@ fixtures live in `SPEC/examples/`. The app writes output MP4s to a gitignored `a
 ## OPEN
 - WAM model identity (unknown). Prompts are written for the weakest plausible model.
 - Whisper performance on the creator's hardware.
-- Music approach A (procedural) vs B (MIDI + soundfont) vs fallback library.
 - Whether pipi/aiai can run commands on the creator's machine (currently: they cannot; the
   creator runs commands and relays output).
 - Machine info (Node, Python, ffmpeg, fluidsynth, CPU, RAM) requested from the creator.

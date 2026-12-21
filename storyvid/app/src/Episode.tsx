@@ -12,6 +12,8 @@ import { buildCameras, camX } from "./camera";
 import type { CamPath } from "./camera";
 import { actionFx, cameraFx, screenFx, NO_FX } from "./effects";
 import type { Fx } from "./effects";
+import { Particles, TransitionOverlay } from "./fxlayers";
+import { transitionAt, transitionContent } from "./transitions";
 
 export type Props = { series: SeriesT; episode: EpisodeT; audio?: { file: string; seconds: number }; clips?: Clip[] };
 const SKY = { day: "#87cdee", sunset: "#f5a873", night: "#2f3a66", rainy: "#8c9bab" } as Record<string, string>;
@@ -183,6 +185,11 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const fadeOut = dark(scene.transitionOut) ? clamp01((t - (s1 + 0.1)) / 0.6) : 0; // starts AFTER the last line ends (timing.ts gives every dark exit a silent beat of at least DARK_BEAT)
   const fadeIn = prevFade ? 1 - clamp01((t - s0 - (skip ? 0.5 : 0)) / (skip ? 0.6 : 0.4)) : 0;
   const fade = Math.max(fadeOut, fadeIn);
+  // Cover transitions (transitions.ts): pop_wipe, slide_*, whip_pan, zoom_through, fade_white, star_wipe, flip_card. `tc` moves the picture itself, `tr` draws the cover.
+  const tr = transitionAt(scene.transitionOut, episode.scenes[idx - 1]?.transitionOut, t, s0, s1, idx >= episode.scenes.length - 1);
+  const tc = tr ? transitionContent(tr.name, tr.u) : undefined;
+  const blurPx = Math.max(cf.blur, tc?.blur ?? 0);
+  const pictureFilter = [sf.filter, blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : ""].filter(Boolean).join(" ") || undefined;
   const labelOp = !world ? 1 : cp.establishing ? 1 - clamp01((t - s0 - 1.6) / 0.8) : 0; // place name only while the first-visit pan teaches the place
 
   const worldBits = poses.map((p, i) => {
@@ -249,16 +256,24 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
 
   const cg = CHAR_GRADE[scene.timeOfDay];
   const thingXY = (q: ThingPose) => q.holder ? hands.get(q.holder) : q.x !== undefined ? { x: q.x - (cam ?? 0), y: GROUND - 36 } : undefined;
+  // Things that lie at the SAME spot used to be drawn on top of each other (hard to see which is which). Fan them out side by side, in name order, centred on the spot. A thing in a hand is not moved.
+  const lyingAt = new Map<number, string[]>();
+  for (const q of things) if (q.shown && !q.holder && q.x !== undefined) { const k = Math.round(q.x); lyingAt.set(k, [...(lyingAt.get(k) ?? []), q.item]); }
+  const fan = (q: ThingPose): number => {
+    if (q.holder || q.x === undefined) return 0;
+    const g = [...(lyingAt.get(Math.round(q.x)) ?? [])].sort();
+    return g.length > 1 ? (g.indexOf(q.item) - (g.length - 1) / 2) * 170 : 0;
+  };
 
   return (
     <AbsoluteFill style={{ background: SKY[scene.timeOfDay], fontFamily: KAWAII }}>
       {audio && !clips?.length && <Html5Audio src={staticFile(audio.file)} />}
       {clips?.filter(c => tl.lines[c.id]).map(c => (
         <Sequence key={c.id} from={Math.round(tl.lines[c.id].start * FPS)} durationInFrames={Math.ceil(c.seconds * FPS) + 1}>
-          <Html5Audio src={c.src} />
+          <Html5Audio src={/^(blob:|data:|https?:|\/)/.test(c.src) ? c.src : staticFile(c.src)} />
         </Sequence>
       ))}
-      <AbsoluteFill style={{ transform: `translate(${cf.ox}px, ${cf.oy}px) rotate(${cf.rot}deg) scale(${zoom})`, transformOrigin: "50% 800px", filter: sf.filter || undefined }}>
+      <AbsoluteFill style={{ transform: `translate(${cf.ox + (tc?.tx ?? 0)}px, ${cf.oy}px) rotate(${cf.rot}deg) scale(${zoom * (tc?.scale ?? 1) * (tc?.scaleX ?? 1)}, ${zoom * (tc?.scale ?? 1)})`, transformOrigin: "50% 800px", filter: pictureFilter }}>
         {IMPLEMENTED_BACKDROPS.includes(loc.backdrop)
           ? <Backdrop name={loc.backdrop} timeOfDay={scene.timeOfDay as "day" | "sunset" | "night" | "rainy"} frame={f} camX={cam} />
           : <div style={{ position: "absolute", left: 0, right: 0, top: 1180, bottom: 0, background: "#69b34c" }} />}
@@ -283,7 +298,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               const at = thingXY(q);
               if (!at) return null;
               const age = t - q.since;
-              return <ThingArt key={"t" + q.item} name={q.item} x={at.x} y={at.y} pop={age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1} held={!!q.holder} />;
+              return <ThingArt key={"t" + q.item} name={q.item} x={at.x + fan(q)} y={at.y} pop={age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1} held={!!q.holder} />;
             })}
             {sw.ops.filter(o => t >= o.T && t < o.T + 0.45).map((o, i) => {
               const q = things.find(z => z.item === o.item), at = q && thingXY(q);
@@ -316,6 +331,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           <div key={i} style={{ position: "absolute", left: X[p.slot!] - 90, top: 1280, width: 180, padding: "30px 0", borderRadius: 30, background: PALETTE.cream.base, textAlign: "center", fontSize: 32 }}>{nice(p.name)}</div>
         ))}
         {sf.layers.map(l => <div key={l.key} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: l.background, opacity: l.opacity, zIndex: 50, pointerEvents: "none" }} />)}
+        {sf.parts.map(p => <Particles key={p.key} name={p.name} age={p.age} len={p.len} k={p.k} />)}
         {sf.bars > 0 && (
           <>
             <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 200 * sf.bars, background: "#000", zIndex: 60 }} />
@@ -349,6 +365,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 700, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
         return <div key={i} style={{ ...base, top: 320 }}><span style={{ fontSize: 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "4px #333", paintOrder: "stroke fill" }}>{o.text}</span></div>; // title
       })}
+      {tr && <TransitionOverlay name={tr.name} u={tr.u} color={PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base} />}
       {end && (
         <div style={{ position: "absolute", left: 120, right: 120, top: 330, padding: 40, borderRadius: 40, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", textAlign: "center" }}>
           <div style={{ fontSize: 70, fontWeight: 700 }}>Part {episode.episode.number + 1}</div>

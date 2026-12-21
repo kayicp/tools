@@ -4,6 +4,7 @@ import { Series, Episode, type SeriesT, type EpisodeT } from "./schema";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { continuity } from "./continuity";
 import { trackThings } from "./things";
+import { PACE, WORDS_PER_SECOND } from "./pace";
 
 const fmt = (p: PropertyKey[]) => p.reduce<string>((s, k) => typeof k === "number" ? `${s}[${k}]` : s ? `${s}.${String(k)}` : String(k), "") || "(top level)";
 function dist(a: string, b: string): number {
@@ -63,7 +64,6 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
     const n = findWord(l.text, at.word).length;
     if (!n) errors.push(`${where}.word: "${at.word}" is not in line ${at.line}. The words in ${at.line} are: ${words(l.text).map(norm).filter(Boolean).join(", ")}.${suggest(norm(at.word), words(l.text).map(norm).filter(Boolean))}`);
     else if ((at.occurrence ?? 1) > n) errors.push(`${where}.occurrence: "${at.word}" appears ${n} time(s) in line ${at.line}, so occurrence must be 1 to ${n} (you wrote ${at.occurrence}).`);
-    else if (n > 1 && at.occurrence === undefined) warnings.push(`${where}.word: "${at.word}" appears ${n} times in line ${at.line}. The first one is used. Add "occurrence" to pick another.`);
   };
   ep.voiceover.forEach((l, i) => ref(`voiceover[${i}].speaker`, l.speaker, ["narrator", ...cast], "speaker"));
   let next = 0;
@@ -130,20 +130,21 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
     });
     sc.onScreenText.forEach((t, j) => anchor(`${w}.onScreenText[${j}]`, t.at));
     const n = ep.voiceover.slice(a, b + 1).reduce((t, l) => t + words(l.text).length, 0);
-    if (a >= 0 && b >= a && n / 2.5 > 5 && sc.events.length < 2) warnings.push(`${w}: about ${Math.round(n / 2.5)} s long with ${sc.events.length} event(s). Add events so something changes every 3-4 s.`);
+    if (a >= 0 && b >= a && n / WORDS_PER_SECOND > 6 && sc.events.length < 2) warnings.push(`${w}: about ${Math.round(n / WORDS_PER_SECOND)} s long with ${sc.events.length} event(s). Add events so something changes every 4-5 s.`);
     if (i >= 2 && [i - 1, i - 2].every(k => ep.scenes[k].camera.move === sc.camera.move)) warnings.push(`${w}.camera: "${sc.camera.move}" is used 3 scenes in a row.`);
   });
   if (next < lines.length) errors.push(`scenes: lines from ${lines[next]} onward are not inside any scene.`);
   ep.emphasis.forEach((x, i) => { ref(`emphasis[${i}].line`, x.line, lines, "voiceover line id"); word(`emphasis[${i}]`, x); });
   if (ep.episode.coverLine !== undefined) ref("episode.coverLine", ep.episode.coverLine, lines, "voiceover line id");
   const total = ep.voiceover.reduce((t, l) => t + words(l.text).length, 0);
-  if (total < 100 || total > 160) warnings.push(`voiceover: ${total} words. Aim for 110-150 (about 60 s).`);
+  if (total < PACE.words.min || total > PACE.words.max) warnings.push(`voiceover: ${total} words. Aim for ${PACE.words.min}-${PACE.words.max} (about 90 s with the breaths between lines).`);
+  if (ep.voiceover.length < PACE.lines.min || ep.voiceover.length > PACE.lines.max) warnings.push(`voiceover: ${ep.voiceover.length} lines. Aim for ${PACE.lines.min}-${PACE.lines.max}.`);
   // Silence + show-don't-tell audit. Warnings only: prompts p05-p08 ask for these, a script that skips them still plays.
   const pauses = ep.voiceover.filter(l => l.pause !== undefined);
   const silence = pauses.reduce((t, l) => t + (l.pause ?? 0), 0);
-  if (pauses.length < 2) warnings.push(`voiceover: ${pauses.length} silent beat(s) (lines with "pause"). A good episode has 2 to 4: a reaction after the twist, after a joke, before a surprise.`);
-  else if (pauses.length > 4) warnings.push(`voiceover: ${pauses.length} lines have a pause. More than 4 makes the video feel slow.`);
-  if (silence > 10) warnings.push(`voiceover: ${silence} s of pauses in total. Keep it to about 10 s.`);
+  if (pauses.length < PACE.pauses.min) warnings.push(`voiceover: ${pauses.length} silent beat(s) (lines with "pause"). A good episode has ${PACE.pauses.min} to ${PACE.pauses.max}: a reaction after the twist, after a joke, before a surprise.`);
+  else if (pauses.length > PACE.pauses.max) warnings.push(`voiceover: ${pauses.length} lines have a pause. More than ${PACE.pauses.max} makes the video feel slow.`);
+  if (silence > PACE.pauses.maxSeconds) warnings.push(`voiceover: ${silence} s of pauses in total. Keep it to about ${PACE.pauses.maxSeconds} s.`);
   ep.scenes.forEach((sc, i) => {
     const last = ep.voiceover[lines.indexOf(sc.to)];
     if (last?.pause !== undefined && !sc.events.some(ev => "edge" in ev.at && ev.at.edge === "end" && ev.at.line === last.id && (ev.at.offsetMs ?? 0) > 0))
@@ -163,7 +164,7 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
   const early = [...sc0.events, ...sc0.onScreenText].some(x => x.at.line === first.id && (("word" in x.at && (findWord(first.text, x.at.word)[(x.at.occurrence ?? 1) - 1] ?? 99) < 5) || ("edge" in x.at && x.at.edge === "start")));
   if (!early) warnings.push("scenes[0]: nothing happens in the first 2 seconds (weak hook). Add an event on the first words of the first line.");
   if (!ep.episode.endCard.nextTeaser && ep.episode.number < 8) warnings.push("episode.endCard.nextTeaser is empty. Add a cliffhanger teaser.");
-  if (ep.scenes.length > 12 || ep.scenes.length < 5) warnings.push(`scenes: there are ${ep.scenes.length}. Aim for 5 to 12.`);
+  if (ep.scenes.length > PACE.scenes.max || ep.scenes.length < PACE.scenes.min) warnings.push(`scenes: there are ${ep.scenes.length}. Aim for ${PACE.scenes.min} to ${PACE.scenes.max}: a scene is one place, one time of day and one group of characters, and it runs several lines.`);
   // Cross-scene continuity (pop-ins, vanishings, teleports, time of day). Story order of an anchor = line index, then word position.
   const order = (at: { line: string; word?: string; occurrence?: number; edge?: string; offsetMs?: number }) => {
     const li = lines.indexOf(at.line), text = ep.voiceover[li]?.text ?? "";

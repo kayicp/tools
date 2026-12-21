@@ -1,0 +1,12 @@
+=== HANDOFF START: PALETTE ===
+props: coin, gem, pen, ledger, sign_question, letter, basket, clock, new:jar, new:thread, new:bowl, new:chair, new:switch, new:broom, new:stamp
+emotes: exclaim, question, sparkle, sweat_drop, dots, idea_bulb, skull_dramatic, anger_mark, star_eyes, new:double_self, new:snapped_thread
+actions: idle, bounce, hop, jump, spin, nod, shake_head, wave, point, shiver, tremble, dance, fall_over, faint, run_across_left, run_across_right, walk_out_left, walk_out_right, look_left, look_right, lean_in, back_away, new:thread_sag, new:object_flip, new:float_rise, new:stamp_slam, new:thread_snap, new:belly_drag, new:hoist
+sfx: pop, boing, whoosh_short, whoosh_long, ding, ding_rising_pair, dull_low_pair, sparkle, shimmer_chime, thud, squeak, gasp, record_scratch, trombone_wah_down, giggle_tinkle, tiptoe_steps, door_open, door_knock, bell_double_bright, cash_register, splash, crunch, munch, sizzle, bubble, wind, footstep_soft, blip_up, slide_and_thud, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat, click_snap, zip, plop, boom_soft, sting_rising_bright, sting_sliding_down, sting_dark_hit, sting_cheerful_close, new:thread_twang, new:gem_clink, new:ledger_print
+music: cozy_slow, bouncy_happy, sneaky_creeping, quirky_playful, hopeful_march, tender_sad, triumphant_bright, uneasy_drone
+camera_moves: static, slow_zoom_in, slow_zoom_out, punch_in, punch_out, shake_small, shake_big, pan_up, pan_down, pan_left, pan_right, whip_left, dutch_tilt, follow, push_to_face
+screen_effects: vignette, spotlight, flash_white, flash_red, night_tint, sunset_tint, desaturate, memory_sepia, letterbox, rain, snow, sparkles, confetti, hearts_float, speed_lines, shock_lines, dizzy_swirl, new:steam
+transitions: cut, fade_black, time_skip, pop_wipe, slide_left, slide_right, slide_up, whip_pan, flip_card, star_wipe
+wishes: sign_board=sign_question, crate=basket, price_card=letter, nameplate=letter
+over_budget: none
+=== HANDOFF END ===

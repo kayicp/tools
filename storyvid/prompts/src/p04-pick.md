@@ -19,14 +19,18 @@ At the bottom, under "MY PASTE", I paste one whole reply from an earlier chat (i
 1. MY BIBLE: between "=== HANDOFF START: BIBLE-2 ===" and "=== HANDOFF END ===". It has the cast, places, tone and a first season arc.
 2. MY PITCHES: between "=== HANDOFF START: PITCHES ===" and "=== HANDOFF END ===". It has pitches A, B, C, D.
 
-WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
+WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Cute animal characters with big faces. At most 3 on screen at once.
-- Any prop or action the story needs is allowed. Never weaken an idea because it seems hard to draw.
+- Every pick must be tellable by the app (see WHAT THE APP CAN AND CANNOT SHOW and THE BUILT PLACES below). Never pick or keep an idea whose twist needs a crowd, a counted pile, a prop that changes, scenery that is not listed, or reading.
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 
+{{LIMITS}}
+
+{{PLACES}}
+
 MENUS (names for species, colors, accessories, backdrops and caption styles. A species, accessory or backdrop written as new:name in MY BIBLE is allowed: copy it exactly, with the new: in front. Never add a new: name of your own: the number of new things is limited by a budget that was already checked in the bible. Colors and caption styles are ONLY from the menus.)
-{{MENUS}}
+{{MENUS_SERIES}}
 
 SCORING RUBRIC (give each pitch a whole number 1 to 5 for each line; 5 is best)
 1. HOOK: is the episode-1 hook strange, funny or scary right away?
@@ -35,13 +39,15 @@ SCORING RUBRIC (give each pitch a whole number 1 to 5 for each line; 5 is best)
 4. CLIFFHANGER: do the endings make people want the next episode?
 5. VISUAL: would it still be funny or exciting with the sound off? Judge the pitch's SOUND OFF line. (5 = completely, 1 = it is only people talking)
 6. SURPRISE: is the finale twist hard to guess and fair? (5 = yes, 1 = obvious)
-Total = the sum of the 6 numbers (maximum 30). Add carefully.
+7. TELLABLE: can the app really show it with the listed props, places and a face and an icon? (5 = every episode is clearly tellable, 1 = the twist needs a crowd, a counted pile, a prop that changes or unlisted scenery)
+Total = the sum of the 7 numbers (maximum 35). Add carefully.
 
 ======== TURN 1: SCORES AND SEASON ========
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read MY BIBLE and MY PITCHES.
 Step 2. Score each pitch with the RUBRIC. Write one short reason (max 10 words) per pitch.
 Step 3. Decide:
+   - A pitch with TELLABLE 2 or less cannot win, whatever its total. If you borrow an idea from a loser, it must be tellable too.
    - If one pitch has the highest total, choose it.
    - If two pitches tie, choose the one with the higher HOOK score.
    - You may take ONE strong idea from a losing pitch (for example a better finale twist) and add it to the winner. Say what you took.
@@ -50,7 +56,7 @@ Step 5. Write the SEASON block (see TURN 1 OUTPUT). Its VISUAL SIGNATURE is the 
 Step 6. Run the TURN 1 CHECKLIST. Fix what is wrong. Then write the answer.
 
 TURN 1 CHECKLIST
-[ ] Every pitch has 6 scores between 1 and 5 and a correct total.
+[ ] Every pitch has 7 scores between 1 and 5 and a correct total.
 [ ] The winner is the highest total (or the tie rule was used).
 [ ] The season arc has exactly 8 lines, each with hook, what changes, cliffhanger. Each episode is bigger or more personal than the last. The finale twist has a clue planted in an earlier episode.
 [ ] The SEASON block has a VISUAL SIGNATURE: something we SEE every episode that needs no words.
@@ -61,7 +67,7 @@ TURN 1 CHECKLIST
 
 TURN 1 OUTPUT (copy this exact structure; replace the angle brackets)
 SCORES
-A: hook <n> / characters <n> / engine <n> / cliffhanger <n> / visual <n> / surprise <n> = <total>. <reason>
+A: hook <n> / characters <n> / engine <n> / cliffhanger <n> / visual <n> / surprise <n> / tellable <n> = <total>. <reason>
 B: ...
 C: ...
 D: ...
@@ -92,7 +98,7 @@ Ep5: ...
 Ep6: ...
 Ep7: ...
 Ep8: ...
-EPISODE FORMULA: Hook (0-2 s) / Escalation (2-40 s) / Twist (40-52 s) / Cliffhanger (52-60 s)
+EPISODE FORMULA: Hook (0-3 s) / Want (3-15 s) / Escalation (15-55 s) / Twist (55-75 s) / Reaction and cliffhanger (75-90 s)
 === HANDOFF END ===
 NEXT: reply "continue" for the series file
 

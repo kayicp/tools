@@ -34,11 +34,11 @@ needs a step's output uses every block with that name; if the same block appears
 ## Steps
 | # | Chat (turns) | Input (paste) | Output | Handoff name(s) |
 |---|------|---------------|--------|--------------|
-| P1 | Bible (1) | creator's premise. Thinking only, NO web search | series bible: logline, tone, audience, world rules, 3-4 cast (wants / flaw / catchphrase / running gag, species+colors+accessories chosen from menus), 2-4 locations (from backdrop menu), relationships, season arc over 8 episodes, episode formula (hook, escalate, twist, cliffhanger), title ideas | BIBLE |
+| P1 | Bible (1) | creator's premise. Thinking only, NO web search | series bible: logline, tone, audience, world rules, 3-4 cast (wants / flaw / catchphrase / running gag, species+colors+accessories chosen from menus), 1-3 locations (from backdrop menu), relationships, season arc over 8 episodes, episode formula (hook, want, escalate, twist, reaction + cliffhanger; 90 s), title ideas | BIBLE |
 | P2 | Fix bible (1) | BIBLE | checklist-driven review: fixes weak hooks, flat characters, menu violations, unclear arc; outputs improved bible | BIBLE-2 |
 | P3 | Pitch (1) | BIBLE-2 | 3-4 different season pitches (different central mystery/engine, same cast), each: one-paragraph pitch, ep1 hook, finale twist, why it keeps viewers | PITCHES |
 | P4 | Pick (2) | P3 reply | turn 1: scores each pitch with a fixed rubric, picks/mixes/rewrites, fixes the winner. Turn 2 ("continue"): writes `series.json` (schema in SPEC/03) | SEASON (turn 1), SERIES JSON (turn 2) |
-| P5 | Outline (2) | all P4 replies | 8 episode beat sheets: hook (first 2 s), 4-6 beats with one visual action each, twist, cliffhanger line, recap line for N>1. Turn 1 = EP1-4, turn 2 = EP5-8 | OUTLINES PART 1 OF 2, PART 2 OF 2 |
+| P5 | Outline (2) | all P4 replies | 8 episode beat sheets: hook (first 3 s), 4-6 beats with one visual action each, twist, cliffhanger line, recap line for N>1. Turn 1 = EP1-4, turn 2 = EP5-8 | OUTLINES PART 1 OF 2, PART 2 OF 2 |
 | P6 | Fix outlines (2) | all P5 replies | continuity, pacing, hook strength, cliffhanger checks; checks all 8 in turn 1, outputs EP1-4, then EP5-8 + CHANGES. Fixes between two episodes change the LATER one | OUTLINES-2 PART 1 OF 2, PART 2 OF 2 |
 | P7 | Scripts (2) | all P6 replies | turn 1: scripts EP1-4, turn 2: EP5-8 (12-22 lines, 105-140 words each). Creator edits/records afterwards | SCRIPTS PART 1 OF 2, PART 2 OF 2 |
 | P8 | Episode JSON (8) | all P7 replies (edited scripts are fine) | one episode JSON per reply, EP1 to EP8. Every reply also repeats the series JSON, so ONE reply is enough for the app. Pasting the app's "FIX THESE PROBLEMS" text into this chat gives the corrected episode (P9 is not a prompt) | (series JSON + episode JSON per reply) |
@@ -53,10 +53,17 @@ JSON (so the JSON matches what was really said), long steps run as "continue" pa
 Step 4's "score then select or mix" uses a fixed rubric (hook, character appeal, episode
 engine/repeatability, cliffhanger power, visual with sound off, finale surprise). Drawing cost is deliberately not scored.
 
-## When the story needs something the app lacks (creator decision, 2026-12-17)
-The story never bends to the app, and story prompts are never rerun for app reasons. We build it.
-- Reason: the app and the agent never know the whole series, so "is it worth building?" cannot be judged; rerunning story chats costs more than building.
-- Story prompts (P1-P7) do not limit props, actions or places to what is drawable.
+## When the story needs something the app lacks (REVISED 2026-12-21, creator: "the WAM must have full knowledge of the app so it knows what it really wants to create")
+The 2026-12-17 rule ("the story never bends to the app, we build everything") is REVERSED in part. It produced stories the app could not tell (forty counted jars, a prop that flips by itself, a broken awning that is only a background), and a WAM that wished for things the app already had (`tiptoe=walk`).
+- **The WAM is told what the app really is.** `app/src/catalog.ts` holds one plain line for every menu name (what the viewer SEES or HEARS), the app's real LIMITS (what it cannot show: crowds, counted piles, props that change, reading, scenery as a plot point) and PLACES (what each backdrop really draws; scenery is background only). `npm run prompts` pastes them into p01-p08 as `{{LIMITS}}`, `{{PLACES}}`, `{{CATALOG_*}}`. `npm run catalog-check` (inside `verify`) fails if a menu name has no line, so the catalog cannot rot.
+- **Showability.** p01/p02 (engine, rules, gags, finale), p03/p04 (every pitch has a WE SEE line; p04 scores TELLABLE, and a pitch with TELLABLE 2 or less cannot win), p05/p06 (every beat must be drawable with listed props, actions, emotes; counts are SAID never shown; at most two props at one spot) all test what the viewer actually sees.
+- **`new:` still exists but is rare.** Only a CRITICAL thing (twist, finale, cliffhanger, visual signature) passes, per the budget below. The app (`app/src/needs.ts`) still validates with placeholders, prints a BUILD LIST and refuses the final render until it is empty. To build an item: add the name to `menus.ts` if new, implement it, mark it built in `needs.ts` / `implemented.ts`, and give it a line in `catalog.ts`.
+- **ART BRIEF scope.** p07 may write an ART BRIEF line only for a thing that is in the series JSON or the palette (the shawl bug: a line for something that was never in the BUILD LIST).
+
+### Auto-repair instead of paste-backs (creator, 2026-12-20/21)
+`app/src/repair.ts` runs before validation and fixes only MECHANICAL slips with one right answer: unknown fields, near-miss menu names (case, spaces, one typo, `tiptoe` -> `sneak`), ids in the wrong case, a word not quite in its line (nearest word, else the start of the line), scene gaps/overlaps, numbers out of range, a reaction past its pause, an empty silence (placeholder `dots`). The page shows an "Auto-fixed" list; `load.ts` prints it. Anything else stays an error; errors and warnings go to the WAM in ONE paste (`fixAllText`). Zero errors is impossible (some problems are creative), but the common ones never reach the WAM.
+
+### Older text (2026-12-17) kept for history: the budget and palette below are still in force
 - Look/JSON choices (P1, P2, P4, P8) use a menu name when it fits, otherwise `new:snake_case_name` (refined 2026-12-19: only a CRITICAL thing, see "Critical only" below; the rest become wishes).
 - The app (`app/src/needs.ts`) validates with placeholders, prints a BUILD LIST (new names + menu names not built yet),
   allows `--preview`, and refuses the final render until the list is empty.

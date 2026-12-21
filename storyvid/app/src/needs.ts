@@ -5,6 +5,8 @@
 import * as M from "./menus";
 import { IMPLEMENTED_SPECIES, IMPLEMENTED_ACCESSORIES, IMPLEMENTED_BACKDROPS, IMPLEMENTED_EMOTES, IMPLEMENTED_ITEMS, IMPLEMENTED_HELD, IMPLEMENTED_SFX, IMPLEMENTED_MUSIC } from "../../assets/src/implemented";
 import { IMPLEMENTED_ACTIONS, IMPLEMENTED_CAMERA, IMPLEMENTED_SCREEN } from "./effects";
+import { IMPLEMENTED_TRANSITIONS } from "./transitions";
+import { aliasOf } from "./aliases";
 
 type Kind = { menu: readonly string[]; built: readonly string[]; stand: string; own?: boolean }; // own: an unknown name gets its OWN placeholder "new_<name>" (not the shared stand-in), so two different new things stay two things
 const k = (menu: readonly string[], stand: string, built: readonly string[] = [], own = false): Kind => ({ menu, stand, built, own });
@@ -22,7 +24,7 @@ const KINDS = {
   "camera move": k(M.CAMERA_MOVES, "static", IMPLEMENTED_CAMERA),
   entrance: k(M.ENTER, "none", ["none"]),
   "prop entrance": k(M.PROP_ENTER, "none", ["none"]),
-  transition: k(M.TRANSITIONS, "cut", ["cut", "fade_black", "time_skip"]), // Episode.tsx draws both fades (dark())
+  transition: k(M.TRANSITIONS, "cut", IMPLEMENTED_TRANSITIONS), // Episode.tsx draws both fades (dark()) and the cover transitions (transitions.ts + fxlayers.tsx); star_wipe, flip_card included
 };
 
 export type Need = { kind: string; name: string; isNew: boolean; uses: string[] };
@@ -36,6 +38,8 @@ export function takeNeeds(rawSeries: unknown, rawEp: unknown) {
     const marked = /^new[:_][a-z0-9_]+$/.test(raw), name = marked ? raw.slice(4) : raw; // "new:x" is what the WAM writes; "new_x" is the placeholder this function itself makes (so a second run changes nothing)
     const known = def.menu.includes(name);
     if (!known && !marked) return undefined; // typo: leave it for the validator's "did you mean"
+    const alias = aliasOf(kind, name); // REUSE FIRST (aliases.ts): the wanted name stands for something already built, so nothing goes on the BUILD LIST
+    if (alias) return alias;
     if (!known || !def.built.includes(name)) {
       const key = `${kind}:${name}`;
       const n = found.get(key) ?? { kind, name, isNew: !known, uses: [] };

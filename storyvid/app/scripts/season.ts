@@ -6,10 +6,11 @@ import { seasonReport, wishBatchesOf } from "../src/season";
 import { addBatches, wishlistText } from "../src/wishes";
 import { clipboardText, here } from "./load";
 import { readWishlist, writeWishlist, WISHLIST_FILE } from "./wishlist-io";
+import { saveSeason } from "./season-io";
 
 const die = (msg: string): never => { console.log(msg); process.exit(2); };
-let a: { clip?: boolean; stdin?: boolean; file?: string[]; "save-wishes"?: boolean };
-try { a = parseArgs({ options: { clip: { type: "boolean" }, stdin: { type: "boolean" }, file: { type: "string", multiple: true }, "save-wishes": { type: "boolean" } } }).values; }
+let a: { clip?: boolean; stdin?: boolean; file?: string[]; "save-wishes"?: boolean; save?: boolean };
+try { a = parseArgs({ options: { clip: { type: "boolean" }, stdin: { type: "boolean" }, file: { type: "string", multiple: true }, "save-wishes": { type: "boolean" }, save: { type: "boolean" } } }).values; }
 catch (e) { a = {}; die(`${(e as Error).message}`); }
 if (!a.clip && !a.stdin && !a.file?.length) die(`I need the text of your p07 chat (all replies of turn 1 and turn 2). Copy it, then run:
   npm run season -- --clip           (reads the clipboard)
@@ -31,6 +32,13 @@ else {
 const rep = seasonReport(text!);
 console.log(rep.text);
 if (rep.fix) console.log("\n" + rep.fix);
+if (rep.handoff) console.log("\n=========== FOR CLAUDE: copy everything between these lines ===========\n" + rep.handoff + "\n=========== END ===========");
+
+if (a.save) {
+  const r = saveSeason(text!);
+  if ("error" in r) console.log(`\nNOT SAVED: ${r.error}`);
+  else console.log(`\nSAVED the season for Claude in ${r.dir}: ${r.files.join(", ")}.${r.warnings.map(w => `\nWARNING: ${w}`).join("")}\nOnly the current season is kept: an earlier saved one was replaced.`);
+}
 
 if (a["save-wishes"]) {
   // only wishes that are readable are saved; a problem in a wishes line is reported above and that list is skipped until fixed

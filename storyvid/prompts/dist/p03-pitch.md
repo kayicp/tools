@@ -13,17 +13,68 @@ RULES FOR THIS CHAT
 INPUT
 At the bottom, under "MY BIBLE", I paste a bible between "=== HANDOFF START: BIBLE-2 ===" and "=== HANDOFF END ===". It has the cast, the places, the engine and a season arc.
 
-WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
+WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Cute animal characters with big faces. At most 3 on screen at once.
 - Only the places listed in LOCATIONS in MY BIBLE.
-- Any prop or action the story needs is allowed. Never weaken an idea because it seems hard to draw.
+- Every pitch must be tellable by the app: read WHAT THE APP CAN AND CANNOT SHOW and THE BUILT PLACES below. A pitch whose twist needs a crowd, a counted pile, a prop that changes, scenery that is not listed, or reading is a failed pitch: change it.
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
-- Each episode is about 60 seconds.
+- Each episode is about 90 seconds.
+
+WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
+- CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
+- CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
+- A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
+- What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
+- Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.
+
+THE BUILT PLACES (what each really shows). Scenery is BACKGROUND ONLY: a character may stand at it, walk to it or point toward it, but nothing in it can break, open, be climbed, be hoisted, be hung, change or be the subject of a plot point. Only props and characters carry the story. Scenery not listed here does not exist and must not be talked about.
+burrow_village (daylight village of bunny burrows, three screens wide): a bench under a tree (tree_bench), a bakery with a window (bakery_window) and a door (bakery_door), a well (well), a flower cart (flower_cart), a house with a door (house_door) and a window (house_window), a wooden signpost on the far right (signpost). Moving clouds and chimney smoke.
+bakery_inside (a warm bakery, two screens wide): a street door (street_door), flour sacks (flour_sacks), a glass display case (display_case), a shop counter (counter), a big oven with fire (oven), a kitchen door (kitchen_door). Pendant lamps; steam on the window sill.
+market (a cobbled market street in front of town houses, two screens wide): a barrel and drain (cobbles), a cart wheel (wheel), a rickety cart stall with a counter and a patched striped awning over it (cart), a small table (ledger_table), a shelf (hat_shelf), a stack of crates (crate_stack). One swinging lantern. The spots are named for the first story that used them: the names are only places to stand.
+debt_tower (a tall round room of paper, two screens wide): a door (tower_door), stairs made of stacked ledgers (ledger_stairs), a shelf of portraits, ledgers and jars (bunny_shelf), a desk with a green lamp (desk), a wide arched window high up that shows the time of day (bell_window: a character may only appear in it, never walk to it), a squat brass bell on a wall bracket (bell_bracket). Dusty and lamp-lit.
+NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop.
+SPECIES: drawn = bunny, rat. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
+ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.
+
+PROPS YOU CAN USE (name: what it looks like). A pitch should build on these, one or two per episode:
+PROPS (things in the story: carried by ONE character at a time, or lying at a spot. Each is ONE still picture about a forearm big. It never moves by itself: it cannot open, break, spill, fill, light up, flip or change)
+- pie: baked pie in a silver tin, red filling, lattice top
+- cake: two-tier pink cake, white icing, one red cherry
+- bread: golden loaf with cut marks
+- cookie: round chocolate-chip cookie
+- key: gold key with a round head
+- letter: cream envelope with a red wax seal
+- map: folded cream map, dotted red path ending in an X
+- gift_box: blue gift box, gold ribbon and bow
+- balloon: one red balloon on a string
+- umbrella: open purple umbrella
+- flower: pink flower on a green stem
+- coin: gold coin with a star on it
+- gem: cut blue gem with white glints
+- phone: dark phone, blue screen, one yellow button
+- flashlight: grey flashlight with a red switch
+- basket: woven tan basket with a handle
+- trophy: gold trophy cup on a brown base
+- sign_question: wooden post with a yellow board showing a brown question mark
+- ledger: fat dark-brown book, brass corners, ribbon, label with ruled columns
+- chime: small brass hand bell with a curved wooden handle
+- clock: small brass wrist clock on a worn leather strap
+- calculator: grey palm-size calculator, cracked dark screen, one red button
+- rope: braided tan rope coil, one flat-cut end, iron hook on the other
+- pen: short chewed wooden pen with a steel nib and a chain link
+- jar: squat glass jar of amber honey, cork lid, cream label
+- thread: one thin shiny gold cord lying in loose curves, frayed end and a tied loop
+- bowl: round cream clay bowl, warm steam rising
+- chair: low honey-colored wooden chair, one front leg shorter
+- switch: big brass lever on a plate with a black knob, lever up
+- broom: stubby twig broom, bound straw head
+- stamp: chunky ink stamp, wooden handle, wet black pad
 
 TIKTOK RULES EVERY PITCH MUST FOLLOW
 - Episode 1 starts with a hook in the first 2 seconds: something strange, funny or scary is already happening.
-- Something new happens every 3 to 4 seconds.
+- Something new happens every 4 to 6 seconds, with room for a quiet moment.
 - Every episode ends on a cliffhanger or a question.
 - Every episode repeats one simple pattern (the "engine").
 
@@ -42,6 +93,7 @@ CHECKLIST (check every item before you answer)
 [ ] Every EP1 HOOK is something already happening in the first 2 seconds (not people talking about it).
 [ ] Every SOUND OFF is something we can SEE (not "they talk about it") and is different in every pitch.
 [ ] Every FINALE TWIST is a surprise that changes how we see the whole season AND has a CLUE that is shown earlier (fair, not a cheat).
+[ ] Every pitch has a WE SEE line that uses only PROPS YOU CAN USE and a place from MY BIBLE. No twist needs a crowd, a counted pile, a prop that changes, or unlisted scenery.
 [ ] Nothing needs real brands, real people or long text on screen.
 [ ] The PITCHES block is under 760 words (the carried copy of the bible does not count).
 [ ] The carried BIBLE-2 block is an exact copy.
@@ -59,6 +111,7 @@ EP1 HOOK: <1 sentence: what is already happening in second 1>
 SOUND OFF: <1 sentence: what the viewer would still understand with no words>
 FINALE TWIST: <1 sentence, then "CLUE: <what the viewer sees earlier that points to it>">
 WHY PEOPLE KEEP WATCHING: <1 sentence>
+WE SEE: <the one or two props the season keeps showing, from PROPS YOU CAN USE, and the place>
 PITCH B
 ...
 PITCH C

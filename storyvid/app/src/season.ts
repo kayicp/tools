@@ -113,35 +113,56 @@ export function checkSeason(text: string) {
   return {
     buildList: buildList(merged), count: merged.length, problems, notes: pal?.notes ?? [], budget, extras,
     hasSeries: series !== undefined, hasPalette: !!pal, episodes: episodes.length,
+    needKeys: merged.map(keyOf).sort(), series,
   };
+}
+
+/** The inside of the last `=== HANDOFF START: <title> ===` block in a pasted text (a copy that lost the first `=== ` or the END line still works), or undefined. */
+export function blockOf(text: string, title: string): string | undefined {
+  const re = new RegExp(`(?:===\\s*)?HANDOFF START:\\s*${title}\\s*===([\\s\\S]*?)(?:=== HANDOFF END ===|$)`, "g");
+  return [...text.matchAll(re)].at(-1)?.[1]?.trim() || undefined;
 }
 
 /** One readable report for the terminal and the page. `fix` (may be "") is a ready paste for the WAM. */
 export function seasonReport(text: string) {
-  const r = checkSeason(text), out: string[] = [];
+  const r = checkSeason(text), out: string[] = [], hand: string[] = []; // out = what the creator reads; hand = the same facts without the creator's how-to lines, for Claude
+  const both = (s: string) => { out.push(s); hand.push(s); };
   // a bible alone (p01/p02 reply): only its WISHES line is of interest (so the creator can save it with --save-wishes)
   const onlyBible = !r.hasSeries && !r.hasPalette && /=== HANDOFF START: BIBLE(?:-2)? ===/.test(text);
   if (onlyBible) out.push("This text is a bible (p01/p02), not a season: I only read its WISHES line.");
   else {
   if (!r.hasSeries) out.push("I found no series JSON in this text, so cast and places are not counted. (Paste the whole p07 chat: it carries the series JSON.)");
   if (!r.hasPalette) out.push("I found no PALETTE block in this text. It is written at the end of p07 (turn 2). Without it only the series JSON is counted.");
-  if (r.problems.length) out.push("PROBLEMS IN THE PALETTE (ask the p07 chat to fix and write the whole PALETTE again):\n" + r.problems.map((p, i) => `${i + 1}. ${p}`).join("\n"));
-  out.push(r.buildList || "BUILD LIST: nothing to build: everything this season needs already exists.");
-  if (r.extras.length) out.push(
+  if (r.problems.length) both("PROBLEMS IN THE PALETTE (ask the p07 chat to fix and write the whole PALETTE again):\n" + r.problems.map((p, i) => `${i + 1}. ${p}`).join("\n"));
+  both(r.buildList || "BUILD LIST: nothing to build: everything this season needs already exists.");
+  if (r.extras.length) both(
     "NOT IN THE PALETTE (the episodes needed these extra things; the palette should have listed them):\n"
     + r.extras.map(n => `- ${n.kind}: ${n.isNew ? "new:" : ""}${n.name}`).join("\n"));
-  if (r.notes.length) out.push("The WAM says it needs more than the budget because:\n" + r.notes.map(n => `- ${n}`).join("\n"));
-  out.push(r.budget.text);
+  if (r.notes.length) both("The WAM says it needs more than the budget because:\n" + r.notes.map(n => `- ${n}`).join("\n"));
+  both(r.budget.text);
   }
   const batches = wishBatchesOf(text), wishProblems = batches.flatMap(b => b.problems);
   const wished = batches.flatMap(b => b.wishes);
-  if (wishProblems.length) out.push("PROBLEMS IN THE WISHES (ask the chat that wrote them to fix the line and write the whole block again):\n" + wishProblems.map((p, i) => `${i + 1}. ${p}`).join("\n"));
-  if (wished.length) out.push(
-    "WISHES (nice to have, NOT built: the picture uses the stand-in instead; the creator decides):\n"
-    + wished.map(w => `- ${w.kind} ${w.name} -> drawn as ${w.standIn}`).join("\n")
-    + (batches.some(b => b.wishes.length > WISH_CAP) ? `\n(One list has more than ${WISH_CAP} wishes: the prompt asks for the ${WISH_CAP} the WAM wants most.)` : "")
-    + "\nCheck the scripts: a line that names the wished thing will not match the stand-in on screen. Edit that line (you record it yourself), or grant the wish."
-    + "\nTo grant a wish this season: in the PALETTE write new:<name> instead of the stand-in and delete the wish from the wishes: line (the budget above then counts it), then build it."
-    + "\nTo keep the wishes for the long run (the most-wished things are built first): npm run season -- --clip --save-wishes   then   npm run wishes");
-  return { text: out.join("\n\n"), fix: r.budget.fix, needsBuilding: r.count > 0, over: r.budget.over, problems: r.problems };
+  if (wishProblems.length) both("PROBLEMS IN THE WISHES (ask the chat that wrote them to fix the line and write the whole block again):\n" + wishProblems.map((p, i) => `${i + 1}. ${p}`).join("\n"));
+  if (wished.length) {
+    const list = wished.map(w => `- ${w.kind} ${w.name} -> drawn as ${w.standIn}`).join("\n");
+    hand.push("WISHES (nice to have, NOT to be built unless the creator grants them: the picture uses the stand-in instead):\n" + list);
+    out.push(
+      "WISHES (nice to have, NOT built: the picture uses the stand-in instead; the creator decides):\n" + list
+      + (batches.some(b => b.wishes.length > WISH_CAP) ? `\n(One list has more than ${WISH_CAP} wishes: the prompt asks for the ${WISH_CAP} the WAM wants most.)` : "")
+      + "\nCheck the scripts: a line that names the wished thing will not match the stand-in on screen. Edit that line (you record it yourself), or grant the wish."
+      + "\nTo grant a wish this season: in the PALETTE write new:<name> instead of the stand-in and delete the wish from the wishes: line (the budget above then counts it), then build it."
+      + "\nTo keep the wishes for the long run (the most-wished things are built first): npm run season -- --clip --save-wishes   then   npm run wishes");
+  }
+  // The ONE block to paste to Claude: facts above + the ART BRIEF + the PALETTE (the names the written story uses, which must never be renamed).
+  const artBrief = blockOf(text, "ART BRIEF"), palette = blockOf(text, "PALETTE");
+  const handoff = onlyBible ? "" : [
+    "Read /home/t430/Projects/tools/storyvid/START.md and continue.",
+    "SEASON HANDOFF (from the Season check). The story is ALREADY WRITTEN: build what is listed so its names work exactly as written. Never rename a name the PALETTE uses.",
+    ...hand,
+    artBrief ? "ART BRIEF (written by the p07 chat):\n" + artBrief
+      : r.count ? "NO ART BRIEF was in the pasted text, but there are things to build. The p07 chat writes the ART BRIEF after you paste it the message that asks for it; add it to the pasted text." : "",
+    palette ? "PALETTE (the names the story uses):\n" + palette : "",
+  ].filter(Boolean).join("\n\n");
+  return { text: out.join("\n\n"), fix: r.budget.fix, needsBuilding: r.count > 0, over: r.budget.over, problems: r.problems, handoff, artBrief, palette, needKeys: r.needKeys, series: r.series, hasBrief: !!artBrief };
 }

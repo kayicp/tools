@@ -25,7 +25,7 @@
   "scenes": [
     {
       "id": "S1", "from": "L1", "to": "L3", "location": "village", "timeOfDay": "day",
-      "music": { "track": "home_cozy", "volume": 2 },
+      "music": { "track": "cozy_slow", "volume": 2 },
       "actors": [
         { "character": "mimi", "at": "tree_bench", "expression": "happy" },
         { "character": "bruno", "at": "flower_cart", "expression": "happy" }
@@ -103,7 +103,7 @@
         { "at": { "line": "L12", "word": "letter" }, "type": "give", "character": "bruno", "to": "mimi", "item": "letter" },
         { "at": { "line": "L12", "word": "whole" }, "type": "emote", "character": "mimi", "name": "heart" },
         { "at": { "line": "L13", "edge": "start" }, "type": "expression", "character": "mimi", "value": "happy" },
-        { "at": { "line": "L13", "word": "surprise" }, "type": "sfx", "name": "sting_cliffhanger" }
+        { "at": { "line": "L13", "word": "surprise" }, "type": "sfx", "name": "sting_dark_hit" }
       ]
     }
   ],

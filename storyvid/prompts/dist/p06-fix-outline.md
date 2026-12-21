@@ -22,44 +22,153 @@ At the bottom, under "MY PASTE", I paste all replies of an earlier chat, one aft
 2. MY OUTLINES: two blocks named "OUTLINES PART 1 OF 2" (EP1 to EP4) and "OUTLINES PART 2 OF 2" (EP5 to EP8), each between "=== HANDOFF START: ..." and "=== HANDOFF END ===". Read them one after the other as 8 outlines. This is the text you fix.
 3. SERIES JSON: between "=== HANDOFF START: SERIES JSON ===" and "=== HANDOFF END ===". You do not use it. You only copy it in turn 2 (see CARRY).
 
-WHAT OUR CARTOON LOOKS LIKE (the story comes first: we build whatever it needs)
+WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Cute animal characters with big faces. At most 3 on screen at once.
-- Any prop or action the story needs is allowed. Never weaken an idea because it seems hard to draw.
+- Every beat must be drawable with the app's real props, actions and emotes (listed below). A beat that needs a crowd, a counted pile, a prop that opens, breaks, flips or glows, scenery that THE BUILT PLACES does not list, or reading, must be rewritten so a face, an icon, a sound and ONE or TWO props tell it.
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 
+WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
+- CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
+- CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
+- A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
+- What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
+- Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.
+
+THE BUILT PLACES (what each really shows). Scenery is BACKGROUND ONLY: a character may stand at it, walk to it or point toward it, but nothing in it can break, open, be climbed, be hoisted, be hung, change or be the subject of a plot point. Only props and characters carry the story. Scenery not listed here does not exist and must not be talked about.
+burrow_village (daylight village of bunny burrows, three screens wide): a bench under a tree (tree_bench), a bakery with a window (bakery_window) and a door (bakery_door), a well (well), a flower cart (flower_cart), a house with a door (house_door) and a window (house_window), a wooden signpost on the far right (signpost). Moving clouds and chimney smoke.
+bakery_inside (a warm bakery, two screens wide): a street door (street_door), flour sacks (flour_sacks), a glass display case (display_case), a shop counter (counter), a big oven with fire (oven), a kitchen door (kitchen_door). Pendant lamps; steam on the window sill.
+market (a cobbled market street in front of town houses, two screens wide): a barrel and drain (cobbles), a cart wheel (wheel), a rickety cart stall with a counter and a patched striped awning over it (cart), a small table (ledger_table), a shelf (hat_shelf), a stack of crates (crate_stack). One swinging lantern. The spots are named for the first story that used them: the names are only places to stand.
+debt_tower (a tall round room of paper, two screens wide): a door (tower_door), stairs made of stacked ledgers (ledger_stairs), a shelf of portraits, ledgers and jars (bunny_shelf), a desk with a green lamp (desk), a wide arched window high up that shows the time of day (bell_window: a character may only appear in it, never walk to it), a squat brass bell on a wall bracket (bell_bracket). Dusty and lamp-lit.
+NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop.
+SPECIES: drawn = bunny, rat. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
+ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.
+
+THE REAL VOCABULARY OF THE APP
+PROPS (things in the story: carried by ONE character at a time, or lying at a spot. Each is ONE still picture about a forearm big. It never moves by itself: it cannot open, break, spill, fill, light up, flip or change)
+- pie: baked pie in a silver tin, red filling, lattice top
+- cake: two-tier pink cake, white icing, one red cherry
+- bread: golden loaf with cut marks
+- cookie: round chocolate-chip cookie
+- key: gold key with a round head
+- letter: cream envelope with a red wax seal
+- map: folded cream map, dotted red path ending in an X
+- gift_box: blue gift box, gold ribbon and bow
+- balloon: one red balloon on a string
+- umbrella: open purple umbrella
+- flower: pink flower on a green stem
+- coin: gold coin with a star on it
+- gem: cut blue gem with white glints
+- phone: dark phone, blue screen, one yellow button
+- flashlight: grey flashlight with a red switch
+- basket: woven tan basket with a handle
+- trophy: gold trophy cup on a brown base
+- sign_question: wooden post with a yellow board showing a brown question mark
+- ledger: fat dark-brown book, brass corners, ribbon, label with ruled columns
+- chime: small brass hand bell with a curved wooden handle
+- clock: small brass wrist clock on a worn leather strap
+- calculator: grey palm-size calculator, cracked dark screen, one red button
+- rope: braided tan rope coil, one flat-cut end, iron hook on the other
+- pen: short chewed wooden pen with a steel nib and a chain link
+- jar: squat glass jar of amber honey, cork lid, cream label
+- thread: one thin shiny gold cord lying in loose curves, frayed end and a tied loop
+- bowl: round cream clay bowl, warm steam rising
+- chair: low honey-colored wooden chair, one front leg shorter
+- switch: big brass lever on a plate with a black knob, lever up
+- broom: stubby twig broom, bound straw head
+- stamp: chunky ink stamp, wooden handle, wet black pad
+
+ACTIONS (a body motion of ONE character; event type "action". An action never moves a prop or a second character. Walking is NOT an action: use a move event)
+- idle: stands still; ENDS the action before it (use it to cancel float_up, fall_over, faint)
+- bounce: three quick happy bounces on the spot (0.9 s)
+- hop: one small hop (0.5 s)
+- jump: one big jump with both arms up (0.9 s)
+- spin: one quick spin on the spot (0.8 s)
+- nod: head nods yes (0.8 s)
+- shake_head: head shakes no (1 s)
+- wave: right arm waves hello (1.8 s)
+- point: right arm points forward (1.4 s); does not aim at a particular object
+- shiver: fast small shaking, cold or scared (1.4 s)
+- tremble: bigger slower shaking, very scared (2.2 s)
+- dance: wiggle-dance with swinging arms (2.6 s)
+- fall_over: tips over backwards and STAYS lying until another action
+- faint: slowly sinks over backwards and STAYS lying until another action
+- look_left: turns the face to the left and stays
+- look_right: turns the face to the right and stays
+- lean_in: leans forward, nosy (2.2 s)
+- back_away: leans and steps back, uneasy (1.8 s)
+- run_across_left: EXIT: runs off the left edge of the screen
+- run_across_right: EXIT: runs off the right edge of the screen
+- walk_out_left: EXIT: walks off the left edge of the screen
+- walk_out_right: EXIT: walks off the right edge of the screen
+- vanish_poof: NOT BUILT. Use an exit with 'poof' instead
+- droop: body dips and goes slack for a beat, then recovers: drained, deflated, a bad feeling (1.2 s)
+- somersault: the CHARACTER flips over once in the air and lands (1 s). It never flips an object
+- float_up: the character drifts slowly up off the ground and STAYS up until another action (idle)
+- slam_down: raises a hand, slams it down hard, leans in: slamming, stamping, a ruling (1.2 s). Hits nothing visible
+- jolt_back: hard jerk backwards, then settles: yanked, shocked by a pull (1.4 s)
+- dragged_back: slides backwards flat on the belly, then scrambles back (3 s): dragged away
+- lifted_up: yanked up by one arm, feet off the ground, dangling, then dropped (3 s)
+
+EMOTES (a small icon that pops up beside a character's head for about 1.6 s; event type "emote")
+- exclaim: big red exclamation mark beside the head: shock, alarm, a discovery
+- question: blue question mark beside the head: confusion, a puzzle
+- heart: pink heart that pulses: love, affection
+- sweat_drop: blue sweat drop sliding down: nervous, awkward, caught
+- anger_mark: red cross-shaped anger veins: annoyed, furious
+- sparkle: three gold sparkles twinkling: delight, magic, something shiny
+- zzz: lavender Z letters floating up: asleep, bored
+- idea_bulb: glowing yellow light bulb: an idea
+- music_note: blue music note swaying: humming, happy mood
+- dots: white speech bubble with three bouncing dots: speechless, thinking, awkward silence
+- star_eyes: two gold stars: amazed, starstruck
+- skull_dramatic: white shaking skull: 'I am dead', doom
+- seeing_double: two tiny identical white heads blinking together: two of the same thing, a copy, a double
+- broken_cord: short gold cord snapping in two, fibres flying: a rule, promise or bond just broke
+
+ON-SCREEN TEXT STYLES ("onScreenText": keep it to 1 to 5 words)
+- title: big white words near the top, about 2 seconds (the episode title, a hook word)
+- aside: small italic cream note low on the screen: a joke caption, a label
+- sfx_comic: huge yellow comic word with a red outline, tilted: BANG, SPLAT
+- chapter: pink pill label near the top: a place or time label
+
 HOW THE STORY IS TOLD (a good cartoon shows more than it says)
-- Every beat ends with a tag: | SAID (words carry it: a plan, a joke, a secret, a thought nobody can see), | SHOWN (the picture carries it: an action, a prop; at most one short line) or | SILENT (no words for 1 to 3 seconds: a reaction face, a look, a small icon, a breath).
+- Every beat ends with a tag: | SAID (words carry it: a plan, a joke, a secret, a thought nobody can see), | SHOWN (the picture carries it: an action, a prop; at most one short line) or | SILENT (no words for 2 to 4 seconds: a face, a small icon, a prop, a camera move, a sound effect, the music turning, a quiet walk).
 - If we can SEE it, nobody says it. Words only add what a picture cannot.
-- A jump in time is its own beat, marked TIME JUMP in the action.
+- A jump in time is its own beat, marked TIME JUMP in the action. An episode is about 90 seconds in 5 to 7 beats; it has at most ONE TIME JUMP and at most 2 changes of place, and without a time jump it stays in one time of day.
 
 STEPS (do them in order, silently, then write the answer)
 Step 1. Turn 1 only: read MY SEASON, then MY OUTLINES once. Do not rewrite anything yet.
 Step 2. Arc check. Does each episode match its line in the SEASON ARC (hook, change, cliffhanger)? If not, fix the outline.
 Step 3. Hook check. Is every HOOK something strange, funny or scary that is already happening in the first 2 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
-Step 4. Beat check. Does every episode have 4 to 6 beats? Is every beat something we can SEE (a place id, character ids, one action)? Does something new happen in every beat? Fix beats that only talk or repeat the previous beat.
-Step 4b. Telling check. Does every beat have a tag (| SAID, | SHOWN or | SILENT)? Does each episode have at least 2 SILENT beats, one right after the TWIST? Are there 3 SAID beats in a row? Is something SAID that the picture already shows? If MY SEASON has a VISUAL SIGNATURE, does every episode show it in a SHOWN or SILENT beat? Fix it: change the tag, or turn a talking beat into a SHOWN or SILENT one. Add a missing tag in the simplest way. Keep the tags when you rewrite a beat.
+Step 4. Beat check. Does every episode have 5 to 7 beats? Is every beat something we can SEE (a place id, character ids, one action)? Does something new happen in every beat? Fix beats that only talk or repeat the previous beat. If an episode has fewer than 5 beats, split the biggest one into two new things that happen; if it has more than 7, merge the two weakest.
+Step 4b. Telling check. Does every beat have a tag (| SAID, | SHOWN or | SILENT)? Does each episode have at least 3 SILENT beats, one right after the TWIST? Are there 3 SAID beats in a row? Is something SAID that the picture already shows? If MY SEASON has a VISUAL SIGNATURE, does every episode show it in a SHOWN or SILENT beat? Fix it: change the tag, or turn a talking beat into a SHOWN or SILENT one. Add a missing tag in the simplest way. Keep the tags when you rewrite a beat.
+Step 4c. Change check. Count the TIME JUMPs and the changes of place in each episode. More than ONE time jump, or more than 2 changes of place (or a place with only one beat)? Merge beats into the same place, drop the jump (keep one time of day) and say so in CHANGES. An episode without a time jump stays in one time of day.
 Step 5. Continuity check. For episode N and N+1: where do the characters end up at the end of N? Does N+1 start there, or does it show how they got somewhere else? A prop (key, map, gem...) must not appear from nowhere or vanish without a reason. Fix breaks.
 Step 6. Recap check. Is each RECAP (EP2 to EP8) a true, short summary of what happened at the end of the episode before it? Fix wrong ones. EP1 has no RECAP.
 Step 7. Cliffhanger check. Is every CLIFFHANGER max 12 words and a question or a danger? Does EP(N+1) answer or build on the EP(N) cliffhanger? Fix weak ones. EP8 answers the big question of the season and opens a new one.
 Step 8. Variety check. No two TWISTs may be alike. Each main character's FLAW and RUNNING GAG appears in at least 2 episodes. Fix repeats.
 Step 8b. Craft check. Does beat 1 show what one character wants, and does something block it by beat 3? Is each beat bigger or funnier than the one before, or does it just repeat? Does the TWIST make things worse before they get better? Is every "clue" from MY SEASON's SEASON ARC shown in its episode (in a SHOWN or SILENT beat, unexplained)? Does a running gag come back with a small change each time? Fix only what fails.
 Step 9. Screen check. Do any beats need more than 3 characters on screen, real brands, real people or long text? Fix only that.
+Step 9b. Showability check (the most important check). For every beat ask: which listed prop, action, emote and spot shows it? Fix a beat that needs a count the viewer must see ("forty-three jars" becomes one jar and the words say the number), a prop that moves by itself or changes, a crowd, reading, scenery that THE BUILT PLACES does not list (an awning, a clock on the wall), or three props at one spot. Change the beat so listed things tell it; keep the joke. An action moves one character: "flips the jar" becomes the character doing an action and picking up or putting down the jar. Name each change in CHANGES. Only a twist, a finale or a cliffhanger may keep a NEW: thing.
 Step 10. Run the CHECKLIST. Fix what is wrong.
 Step 11. Write the answer for THIS turn in the OUTPUT FORMAT. Turn 2: use exactly what you decided in turn 1 for EP5 to EP8, and keep the CHANGES list for both turns.
 
 CHECKLIST (check every item before you answer)
 [ ] This turn has exactly 4 outlines: EP1 to EP4 in turn 1, EP5 to EP8 in turn 2, in order.
 [ ] Every HOOK is already happening in the first 2 seconds.
-[ ] Every episode has 4 to 6 beats. Each beat has a place id, character ids and one visible action.
+[ ] Every episode has 5 to 7 beats. Each beat has a place id, character ids and one visible action.
 [ ] No beat has more than 3 characters on screen.
-[ ] Every beat ends with | SAID, | SHOWN or | SILENT. Each episode has at least 2 SILENT beats, one right after the TWIST. No 3 SAID beats in a row.
+[ ] Every beat ends with | SAID, | SHOWN or | SILENT. Each episode has at least 3 SILENT beats, one right after the TWIST. No 3 SAID beats in a row.
+[ ] Each episode has at most ONE TIME JUMP and at most 2 changes of place.
 [ ] Every character id and place id is spelled exactly like MY SEASON.
 [ ] Every CLIFFHANGER is max 12 words. Every RECAP is max 15 words. EP1 has no RECAP.
 [ ] Each episode starts where the one before left off (or shows how it moved).
 [ ] In every episode beat 1 shows a want and by beat 3 something blocks it; beats escalate; every "clue" of the SEASON ARC is shown.
 [ ] No two TWISTs are alike. EP8 answers the big question and opens a new one.
-[ ] This turn's outlines are under 520 words (the CHANGES list and the carried blocks do not count).
+[ ] Every beat passed the showability check (Step 9b): only listed props, actions, emotes and scenery; no count to read, no crowd, no prop that changes, at most two props at one spot.
+[ ] This turn's outlines are under 700 words (the CHANGES list and the carried blocks do not count).
 [ ] Turn 2 only: the carried SEASON and SERIES JSON blocks are exact copies of MY PASTE.
 
 IF SOMETHING IS MISSING
@@ -72,7 +181,7 @@ HOOK: <what we see in second 1>
 BEATS:
 1) <place id>: <character id(s)> <one visible action> | SAID or SHOWN or SILENT
 2) ...
-(4 to 6 beats)
+(5 to 7 beats)
 TWIST: <1 sentence>
 CLIFFHANGER: <max 12 words>
 EP2

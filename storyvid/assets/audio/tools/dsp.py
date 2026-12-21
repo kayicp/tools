@@ -1,53 +1,151 @@
 #!/usr/bin/env python3
-"""Shared audio helpers for make_music.py and make_sfx.py (pure Python, no packages).
-Main job: make bass-heavy sounds AUDIBLE on laptop and phone speakers (small_speaker)."""
-import math
+"""storyvid audio finishing, shared by make_music.py and make_sfx.py. Needs numpy (sudo apt install python3-numpy).
+What it does to every sound, in this order:
+ 1. small_speaker(): laptop and phone speakers play almost nothing below ~300 Hz, so a sound that is mostly bass is inaudible there.
+    Part of the low energy is turned into harmonics (saturation) that a small speaker CAN play. Sounds that are already bright are left alone.
+ 2. music loops only: compress(), a gentle compressor so a plucked tune sits as a steady bed (the "bed" must not swing 10 dB from note to note).
+ 3. level. Sound effects: every effect's loudest 200 ms (ear-weighted) is the same, so they all hit equally hard (TRIM in make_sfx.py makes chosen ones softer).
+    Music loops: the same integrated loudness (-17 LUFS, corrected with ffmpeg's own reading), so a "volume 2" means the same for every track.
+ 4. a peak ceiling (-1 dBFS) applied BEFORE writing, so nothing can clip.
+Filters are zero-phase FFT filters (no scipy needed); loops use circular filtering and a 10 ms end crossfade so the loop seam stays clean."""
+import os, re, shutil, subprocess, wave
+try:
+    import numpy as np
+except ImportError:
+    raise SystemExit("numpy is missing. Install it with:  sudo apt install python3-numpy")
+from midi import fluid_render, SR
 
-def lp(x, cutoff, sr):
-    """two one-pole low-pass filters in a row (12 dB per octave)"""
-    a = 1 - math.exp(-2 * math.pi * cutoff / sr); y, s1, s2 = [], 0.0, 0.0
-    for v in x:
-        s1 += a * (v - s1); s2 += a * (s1 - s2); y.append(s2)
-    return y
+PEAK = 0.89            # -1 dBFS ceiling
+SFX_LUFS = -15.5       # loudest 200 ms of a sound effect (ear-weighted); every effect hits about equally hard
+MUSIC_LUFS = -17.0     # loudness of a music loop (the gains in app/src/mix.ts are set for this)
+WARM_HZ = 3200         # music loops: gentle low-pass. The creator's reference tracks have almost no energy above 3 kHz (cozy, mellow); raw General MIDI is brighter
 
-def lp_zero_phase(x, cutoff, sr, loop):
-    """Low-pass forwards and backwards (no phase shift, so 'x minus low-pass' is a clean high-pass).
-    loop=True: the signal is tiled 3x so the ends see their neighbours and a looping track keeps a click-free seam.
-    loop=False: the sound is padded with silence so the filter can ring out."""
-    L = len(x)
-    if loop:
-        y = lp(x * 3, cutoff, sr)[L:2 * L]
-        return lp(y[::-1] * 3, cutoff, sr)[L:2 * L][::-1]
-    pad = [0.0] * int(0.1 * sr)
-    y = lp(pad + x + pad, cutoff, sr)
-    y = lp(y[::-1], cutoff, sr)[::-1]
-    return y[len(pad):len(pad) + L]
+def read_wav(path):
+    with wave.open(path) as w:
+        ch, sr = w.getnchannels(), w.getframerate()
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768
+    return a.reshape(-1, ch), sr
 
-def hp_steep(x, cutoff, sr, loop, times=3):
-    """a steep high-pass made of several 'signal minus its low-pass' steps"""
-    for _ in range(times):
-        lo = lp_zero_phase(x, cutoff, sr, loop)
-        x = [a - b for a, b in zip(x, lo)]
+def write_wav(path, x, sr=SR):
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim == 1: x = x[:, None]
+    pcm = np.round(np.clip(x, -1, 1) * 32767).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(x.shape[1]); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm.tobytes())
+
+def _apply(x, gain_fn, circular):
+    n = len(x); N = n if circular else 1 << int(np.ceil(np.log2(n + SR // 4)))
+    f = np.fft.rfftfreq(N, 1 / SR)
+    y = np.fft.irfft(np.fft.rfft(x, n=N, axis=0) * gain_fn(f)[:, None], n=N, axis=0)
+    return y[:n]
+def hp(x, fc, order=2, circular=False): return _apply(x, lambda f: 1 / np.sqrt(1 + (fc / np.maximum(f, 1e-9)) ** (2 * order)), circular)
+def lp(x, fc, order=2, circular=False): return _apply(x, lambda f: 1 / np.sqrt(1 + (f / fc) ** (2 * order)), circular)
+
+def share_above(x, fc=300):
+    """fraction of the energy above fc Hz (0..1)"""
+    return float((hp(x, fc, 2).astype(np.float64) ** 2).sum() / ((x ** 2).sum() + 1e-12))
+
+def small_speaker(x, circular=False, fc=300):
+    low = lp(x, fc, 2, circular)
+    share = float((low ** 2).sum() / ((x ** 2).sum() + 1e-12))
+    amt = float(np.clip((share - 0.10) / 0.45, 0, 1))      # 0 = already bright, 1 = mostly bass
+    if amt <= 0: return x
+    pk = float(np.abs(low).max()) + 1e-9
+    sat = np.tanh(4.0 * low / pk) * pk                     # saturation makes odd harmonics of the bass: 3x, 5x its pitch
+    harm = hp(sat, fc * 1.5, 6, circular)                  # keep ONLY those (steep filter), the fundamental stays out
+    rem = 0.85 * amt * low                                 # take most of the bass out ...
+    scale = min(8.0, float(np.sqrt(0.7 * (rem ** 2).sum() / ((harm ** 2).sum() + 1e-12))))
+    return x - rem + harm * scale                          # ... and put ~70% of its energy back as harmonics a small speaker can play
+
+def compress(x, circular=True, ratio=3.0, attack=0.01, release=0.25, pct=35):
+    """Gentle bus compressor: pulls the loud note attacks down toward the level of the quiet parts, so a plucked tune sits as a steady bed
+    instead of swinging 10+ dB between notes. Threshold = the 'pct' percentile of the track's own level (so it adapts to each tune)."""
+    blk = int(0.005 * SR); pad = (-len(x)) % blk
+    mono = np.pad(np.sqrt((x ** 2).mean(axis=1)), (0, pad))
+    L = 20 * np.log10(np.sqrt((mono.reshape(-1, blk) ** 2).mean(axis=1)) + 1e-6)
+    thr = np.percentile(L[L > -60], pct); red = np.maximum(0, L - thr) * (1 - 1 / ratio)
+    aa, ar = np.exp(-blk / SR / attack), np.exp(-blk / SR / release)
+    seq = np.concatenate([red, red]) if circular else red          # circular: run around twice so the end flows into the start
+    s, sm = 0.0, np.empty(len(seq))
+    for i, r in enumerate(seq):
+        c = aa if r > s else ar; s = c * s + (1 - c) * r; sm[i] = s
+    if circular: sm = sm[len(red):]
+    g = 10 ** (-sm / 20); centers = (np.arange(len(g)) + 0.5) * blk
+    return x * np.interp(np.arange(len(x)), centers, g)[:, None]
+
+def active_rms(x):
+    """RMS of the 20 ms frames within ~14 dB of the loudest: what the sound is when it is actually sounding"""
+    fl = int(0.02 * SR); k = max(1, len(x) // fl)
+    fr = (x[:k * fl] ** 2).reshape(k, -1).mean(axis=1) if x.ndim == 1 else (x[:k * fl] ** 2).reshape(k, fl, -1).mean(axis=(1, 2))
+    r = np.sqrt(fr); sel = r > 0.2 * r.max()
+    return float(np.sqrt(fr[sel].mean())) + 1e-12
+
+def _kweight(f):
+    """ITU BS.1770 K-weighting (approximate): the ear hears 2-5 kHz louder than bass, so levels are matched after this filter"""
+    shelf = 1 + (10 ** (4 / 20) - 1) * np.clip((np.log2(np.maximum(f, 1) / 1000)) / 1.5 + 0.5, 0, 1)
+    return shelf / np.sqrt(1 + (38 / np.maximum(f, 1e-9)) ** 4)
+
+def lufs(x, circular=False):
+    """approximate integrated loudness (K-weighting, no gating): good enough to level loops against each other"""
+    y = _apply(x, _kweight, circular)
+    return -0.691 + 10 * np.log10(float((y ** 2).mean(axis=0).sum()) + 1e-12)
+
+def lufs_ffmpeg(path):
+    """real integrated loudness from ffmpeg (None when ffmpeg is not installed)"""
+    if not shutil.which("ffmpeg"): return None
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+    return float(m[-1]) if m else None
+
+def fades(x, fin=0.002, fout=0.03):
+    x = x.copy(); a, b = int(fin * SR), int(fout * SR)
+    a, b = min(a, len(x) // 2), min(b, len(x) // 2)
+    if a: x[:a] *= np.linspace(0, 1, a)[:, None]
+    if b: x[-b:] *= np.linspace(1, 0, b)[:, None]
     return x
 
-def rms_of(x): return (sum(v * v for v in x) / len(x)) ** 0.5 or 1e-9
+def peak_loudness(x, win=0.2):
+    """loudest `win` seconds (K-weighted, LUFS-like). The ear adds up a sound over ~200 ms, so this is 'how loud did that hit feel'"""
+    y = _apply(x, _kweight, False); p = (y ** 2).mean(axis=1); w = int(win * SR)
+    if len(p) < w: p = np.pad(p, (0, w - len(p)))
+    c = np.cumsum(np.insert(p, 0, 0)); return -0.691 + 10 * np.log10(((c[w:] - c[:-w]) / w).max() + 1e-12)
 
-def low_share(x, sr, loop, cutoff=300):
-    """share of the energy below `cutoff` Hz (0..1)"""
-    lo = lp_zero_phase(x, cutoff, sr, loop)
-    return sum(v * v for v in lo) / (sum(v * v for v in x) or 1e-9)
+def finish_once(x, out_path, trim=1.0, target=SFX_LUFS, fout=0.03, soft=None):
+    """x: float array (frames, channels). trim scales the TARGET (soft sounds < 1); soft = optional low-pass cutoff in Hz (tames hissy sounds).
+    Peaks above the -1 dBFS ceiling are rounded off by a soft limiter (at most ~6 dB of it), never hard-clipped."""
+    x = hp(x, 70, 2); x = small_speaker(x); x = fades(x, 0.002, fout)
+    if soft: x = lp(x, soft, 2)
+    g = 10 ** ((target - peak_loudness(x)) / 20) * trim
+    g = min(g, 2.0 * PEAK / (np.abs(x).max() + 1e-12))
+    y = x * g
+    if np.abs(y).max() > PEAK: y = PEAK * np.tanh(y / PEAK)
+    write_wav(out_path, y)
 
-def small_speaker(x, sr, loop, split=260, hcut=450, htimes=3, drive=3.0, keep=0.2, min_share=0.12):
-    """Laptop and phone speakers play almost nothing below ~300 Hz, so a bass line or a thump there is simply not heard.
-    Fix: split off everything below `split` Hz (steep filter), saturate that part (this creates harmonics at 3x, 5x ... that the speaker CAN play,
-    and the ear hears the missing low note from them), and keep only a little (`keep`) of the real bass for headphones.
-    A sound with almost no bass (below `min_share`) is returned unchanged.
-    Defaults suit music (melodies live above 260 Hz); sound effects use a higher split (see make_sfx.py)."""
-    if low_share(x, sr, loop) < min_share: return x
-    hi = hp_steep(x, split, sr, loop)
-    lo = [a - b for a, b in zip(x, hi)]
-    m = max(abs(v) for v in lo) or 1
-    sat = [math.tanh(drive * v / m) for v in lo]
-    harm = hp_steep(sat, hcut, sr, loop, htimes)
-    gh = 0.8 * rms_of(lo) / rms_of(harm)
-    return [h + keep * l + gh * s for h, l, s in zip(hi, lo, harm)]
+def render_once(song, out_path, trim=1.0, max_sec=2.6, tail=0.08, trim_db=-38, soft=None):
+    """one-shot from a Song: cut silence at both ends, then finish_once"""
+    tmp = out_path + ".tmp.wav"
+    fluid_render(song.to_bytes(repeat=1, tail_beats=6), tmp, gain=0.6)
+    a, _ = read_wav(tmp); os.unlink(tmp)
+    env = np.abs(a).max(axis=1); idx = np.nonzero(env > env.max() * 10 ** (trim_db / 20))[0]
+    first = max(0, int(idx[0]) - int(0.002 * SR)); last = min(len(a), int(idx[-1]) + int(tail * SR))
+    if max_sec: last = min(last, first + int(max_sec * SR))
+    finish_once(a[first:last], out_path, trim, soft=soft)
+
+def render_loop(song, out_path, lufs_target=MUSIC_LUFS):
+    """Seamless loop: render the tune twice in a row, keep the SECOND pass (it starts with the ringing tails of the first,
+    so when the file repeats there is no gap, no click, no cut-off note). Filters are circular, so the seam stays clean."""
+    tmp = out_path + ".tmp.wav"
+    fluid_render(song.to_bytes(repeat=2, tail_beats=8), tmp)
+    a, _ = read_wav(tmp); os.unlink(tmp)
+    n = int(round(song.seconds() * SR)); seg = a[n:2 * n].copy()
+    k = int(0.01 * SR); w = np.linspace(0, 1, k)[:, None]      # last 10 ms: fade into the audio that really precedes the loop start, so the join has no step
+    seg[-k:] = seg[-k:] * (1 - w) + a[n - k:n] * w
+    seg = hp(seg, 70, 2, circular=True); seg = lp(seg, WARM_HZ, 2, circular=True); seg = small_speaker(seg, circular=True); seg = compress(seg, True)
+    g = 10 ** ((lufs_target - lufs(seg, True)) / 20)
+    pk = np.abs(seg).max() * g
+    if pk > PEAK: g *= PEAK / pk          # (a loop that hits the ceiling is quieter than the target: measure.py shows it)
+    write_wav(out_path, seg * g)
+    real = lufs_ffmpeg(out_path)                  # second pass: correct the approximation with ffmpeg's own reading
+    if real is not None and abs(real - lufs_target) > 0.15:
+        g2 = 10 ** ((lufs_target - real) / 20)
+        if np.abs(seg).max() * g * g2 <= PEAK: write_wav(out_path, seg * g * g2)

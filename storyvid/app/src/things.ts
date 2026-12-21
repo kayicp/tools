@@ -20,6 +20,7 @@ export function trackThings(series: TSeries, ep: { scenes: TScene[] }, pos: (at:
   const place = new Map<string, { loc: string; spot: string | null }>(); // where each character stands (a named spot), null = not at a spot
   const seen = new Set<string>();
   let skip = false;
+  const crowded = new Set<string>();
   const scenes: SceneThings[] = [];
   ep.scenes.forEach((sc, i) => {
     const w = `scenes[${i}]`, spots = areas[bd(sc.location)]?.spots ?? [];
@@ -38,6 +39,13 @@ export function trackThings(series: TSeries, ep: { scenes: TScene[] }, pos: (at:
         if (!firstHere) errors.push(`${w}.props: ${p.name} would pop into view here, it did not exist before. Declare it in the first scene at this place, or have a character reveal it (from a bag or pocket).`);
         lying.set(p.name, { loc: sc.location, spot: p.at });
       }
+    }
+    // More than 2 things at one spot are drawn side by side but crowd the picture (and each other): the story should spread them over neighbouring spots.
+    const perSpot = new Map<string, number>();
+    for (const [, l] of lying) if (l.loc === sc.location) perSpot.set(l.spot, (perSpot.get(l.spot) ?? 0) + 1);
+    for (const [spot, n] of perSpot) {
+      const key = `${sc.location}:${spot}:${n}`;
+      if (n > 2 && !crowded.has(key)) { crowded.add(key); warnings.push(`${w}.props: ${n} things lie at "${spot}" and would crowd each other. Spread them over neighbouring spots (at most 2 per spot).`); }
     }
     const start: SceneThings["start"] = [
       ...[...lying].filter(([, l]) => l.loc === sc.location).map(([item, l]) => ({ item, spot: l.spot })),

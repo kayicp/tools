@@ -16,16 +16,17 @@ The project stores NO story data. Story text lives in the WAM chats; the creator
 One Claude agent does everything. The creator opens a chat and says:
 "Read /home/t430/Projects/tools/storyvid/START.md and continue."
 `START.md` = how to work. `STATE.md` = the board (queue, what is done, what the creator must do).
+`app/README.md` = every command. Health check: `cd app && npm run verify`.
 (Older docs mention kiki / pipi / aiai: those are now just three hats of the one agent.)
 
 ## Folder map
 ```
 storyvid/
-  START.md   STATE.md   README.md
-  SPEC/      contracts and decisions. examples/ = 2 test fixtures
+  START.md   STATE.md   README.md   GUIDE.md (creator: first season, step by step)
+  SPEC/      contracts and decisions. examples/ = test fixtures only
   prompts/   WAM prompts: src/ (written by hand) and dist/ (generated, what the creator pastes)
   app/       Remotion app
-  assets/    TSX art kit, palette, sfx, music
+  assets/    TSX art kit, palette, sfx, music (audio wavs are generated, not in git)
 ```
 
 ## Do not touch
