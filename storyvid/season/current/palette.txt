@@ -1,0 +1,12 @@
+=== HANDOFF START: PALETTE ===
+props: pie, cake, cookie, coin, ledger, pen, stamp, clock, broom, key, flower, new:slips, new:tag, new:slip_stack, new:page_one, new:big_ledger
+emotes: star_eyes, sweat_drop, heart, question, dots, skull_dramatic, seeing_double, exclaim, broken_cord
+actions: idle, lean_in, droop, nod, shake_head, jolt_back, hop, tremble, shiver, point, back_away, look_left, look_right, bounce
+sfx: ding, pop, boing, squeak, gasp, sparkle, shimmer_chime, tada, trombone_wah_down, record_scratch, giggle_tinkle, tiptoe_steps, door_open, door_knock, bell_double_bright, cash_register, crunch, munch, blip_up, plop, thud, whoosh_short, click_snap, slide_and_thud, clink, rapid_taps, twang, sting_dark_hit, sting_cheerful_close, sting_rising_bright, sting_sliding_down, dull_low_pair, drum_roll, cymbal_hit, footstep_soft, crash_small, bubble
+music: cozy_slow, bouncy_happy, quirky_playful, hopeful_march, tender_sad, sneaky_creeping, uneasy_drone, triumphant_bright, silence
+camera_moves: push_to_face, punch_in, slow_zoom_in, follow, shake_small, static, dutch_tilt
+screen_effects: hearts_float, sparkles, confetti, vignette, flash_red, desaturate, night_tint, spotlight, shock_lines, steam
+transitions: fade_black, time_skip, cut, pop_wipe, star_wipe
+wishes: none
+over_budget: none
+=== HANDOFF END ===

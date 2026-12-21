@@ -1,0 +1,7 @@
+=== HANDOFF START: ART BRIEF ===
+THING slips | look a small cream paper slip, about a palm wide, one black ruled line across the middle and blank space under it for a name, sold in a flat pair | use carried in and laid flat on the counter one after another, doubled, stacked in heaps | closest letter
+THING tag | look a small brown paper tag on a short string, plain, the size of a bottle cap, blank | use set down on a chair arm and later on the gold key | closest none
+THING slip_stack | look a thick low heap of the same cream slips, maybe forty of them, edges uneven, small enough to sit under a lamp | use lying on the desk as the debt grows | closest ledger
+THING page_one | look one torn cream ledger page, black ruled lines, a big red number one at the top corner, slightly bigger than a slip | use held up high and read aloud from the stairs | closest map
+THING big_ledger | look a huge dark-brown book, twice a normal ledger, brass corners, open at one blank page, heavy enough that it is hauled in | use set down on the desk in the finale | closest ledger
+=== HANDOFF END ===

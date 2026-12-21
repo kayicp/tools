@@ -1,0 +1,104 @@
+{
+ "schemaVersion": "1.0",
+ "series": {
+  "title": "Sign Here",
+  "slug": "sign-here",
+  "logline": "A charming rat gives three bunnies one free treat at a time; every lovely gift adds a slip to a ledger that never ends.",
+  "handle": "@example",
+  "captionStyle": "bouncy_pop",
+  "themeColors": {
+   "primary": "bubblegum_pink",
+   "accent": "sky_blue"
+  }
+ },
+ "cast": [
+  {
+   "id": "momo",
+   "displayName": "Momo",
+   "species": "bunny",
+   "colors": {
+    "main": "bubblegum_pink",
+    "belly": "cream",
+    "accent": "honey_yellow"
+   },
+   "accessories": {
+    "body": "apron"
+   },
+   "traits": [
+    "generous",
+    "careless",
+    "bright"
+   ],
+   "speechTag": "Momo"
+  },
+  {
+   "id": "kiki",
+   "displayName": "Kiki",
+   "species": "bunny",
+   "colors": {
+    "main": "mint",
+    "belly": "cream",
+    "accent": "ocean_blue"
+   },
+   "accessories": {
+    "face": "glasses_round"
+   },
+   "traits": [
+    "counting",
+    "fussy",
+    "panicky"
+   ],
+   "speechTag": "Kiki"
+  },
+  {
+   "id": "lulu",
+   "displayName": "Lulu",
+   "species": "bunny",
+   "colors": {
+    "main": "lavender",
+    "belly": "cream",
+    "accent": "rose_red"
+   },
+   "accessories": {
+    "head": "bow_red"
+   },
+   "traits": [
+    "dreamy",
+    "trusting",
+    "soft"
+   ],
+   "speechTag": "Lulu"
+  },
+  {
+   "id": "rat",
+   "displayName": "The Rat",
+   "species": "rat",
+   "colors": {
+    "main": "silver",
+    "belly": "cream",
+    "accent": "charcoal"
+   },
+   "accessories": {
+    "head": "top_hat"
+   },
+   "traits": [
+    "smooth",
+    "gloating",
+    "greedy"
+   ],
+   "speechTag": "The Rat"
+  }
+ ],
+ "locations": [
+  {
+   "id": "bakery",
+   "backdrop": "bakery_inside",
+   "label": "The Bakery"
+  },
+  {
+   "id": "tower",
+   "backdrop": "debt_tower",
+   "label": "The Debt Tower"
+  }
+ ]
+}
