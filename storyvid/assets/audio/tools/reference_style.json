@@ -1,0 +1,12 @@
+{
+  "_about": "Numbers only (no audio) measured by tools/ref_measure.py on the creator's 5 reference mp3s, 2026-12-21. Names are the creator's files without the number prefix.",
+  "_warning": "fishing, indoor, shop, theme are 8 kbps / 11.025 kHz MONO mp3s (nothing above ~5 kHz can exist in them) and restaurant_city is a loud 96 kbps master: use all five for musical STYLE (note density, tempo, bass-led melody) only. Their brightness, loudness and noise say nothing about what clean sound should be. Key estimates are shaky on bass-heavy low-bitrate audio (key_corr under 0.8 = a guess); fishing and indoor lean MINOR, so 'all major' in older notes was wrong.",
+  "style_gate": { "onsets_per_s": [1.8, 5.0], "advisory": true, "used_by": "tools/clean.py audit() via measure.py (music only)" },
+  "files": [
+    {"file":"fishing","seconds":41.6,"sample_rate":11025,"bit_rate_kbps":8,"quality":"LOW","onsets_per_s":2.5,"tempo_bpm":117,"key":"G minor","key_corr":0.65,"pct_below200":29.62,"pct_200_800":64.66,"pct_800_3k":5.72,"pct_above3k":0.0,"lufs":-29.2,"lra":3.7},
+    {"file":"indoor","seconds":40.3,"sample_rate":11025,"bit_rate_kbps":8,"quality":"LOW","onsets_per_s":2.9,"tempo_bpm":108,"key":"C minor","key_corr":0.8,"pct_below200":56.75,"pct_200_800":42.94,"pct_800_3k":0.31,"pct_above3k":0.0,"lufs":-27.9,"lra":1.6},
+    {"file":"shop","seconds":20.1,"sample_rate":11025,"bit_rate_kbps":8,"quality":"LOW","onsets_per_s":2.88,"tempo_bpm":65,"key":"C major","key_corr":0.89,"pct_below200":50.0,"pct_200_800":49.71,"pct_800_3k":0.28,"pct_above3k":0.0,"lufs":-22.9,"lra":0.7},
+    {"file":"theme","seconds":32.3,"sample_rate":11025,"bit_rate_kbps":8,"quality":"LOW","onsets_per_s":2.38,"tempo_bpm":81,"key":"G major","key_corr":0.87,"pct_below200":52.53,"pct_200_800":45.32,"pct_800_3k":2.15,"pct_above3k":0.0,"lufs":-24.5,"lra":1.1},
+    {"file":"restaurant_city","seconds":128.7,"sample_rate":48000,"bit_rate_kbps":96,"quality":"ok","onsets_per_s":3.84,"tempo_bpm":120,"key":"C# major","key_corr":0.8,"pct_below200":70.07,"pct_200_800":29.75,"pct_800_3k":0.17,"pct_above3k":0.02,"lufs":-10.0,"lra":2.2}
+  ]
+}
