@@ -44,7 +44,9 @@ export function actionFx(name: string, age: number): Fx {
     // droop: the body dips and goes slack for one beat (drained, deflated, a bad feeling), then swings back
     case "droop": { const L = 1.2; if (age > L) return NO_FX; const dip = age < 0.5 ? Math.sin(P * age / 0.5) : 0; return fx({ dy: 16 * dip, sy: 1 - 0.04 * dip, rot: 4 * Math.sin(age * 9) * (1 - age / L), ldy: 6 * dip, rdy: 6 * dip }); }
     // somersault: the CHARACTER turns over once in the air and lands with a small bounce (it never flips an object)
-    case "somersault": { const L = 1; if (age > L) return NO_FX; const p = age / L, f = c01(p / 0.75), land = p > 0.75 ? Math.sin(P * (p - 0.75) / 0.25) : 0; return fx({ rot: -360 * ease(f), dy: -90 * Math.sin(P * f) - 10 * land, sy: 1 - 0.06 * land, sx: 1 + 0.05 * land }); }
+    case "somersault": { const L = 1; if (age > L) return NO_FX; const p = age / L, f = c01(p / 0.75), land = p > 0.75 ? Math.sin(P * (p - 0.75) / 0.25) : 0; // the figure is rotated about its FEET, so shift it to turn about the middle of the body (BODY px above the feet): else the head goes through the floor
+      const rot = -360 * ease(f), th = rot * P / 180, BODY = 185;
+      return fx({ rot, dx: -BODY * Math.sin(th), dy: -BODY * (1 - Math.cos(th)) - 90 * Math.sin(P * f) - 10 * land, sy: 1 - 0.06 * land, sx: 1 + 0.05 * land }); }
     // float_up: drifts up off the ground, slow, arms loose; stays up until another action ("idle") replaces it
     case "float_up": { const k = ease(age / 1.8), sw = Math.sin(age * 2.2); return fx({ dy: -150 * k + 6 * sw * k, rot: 3 * sw * k, rdy: -16 * k + 4 * sw * k, ldy: -16 * k - 4 * sw * k, rdx: 6 * k, ldx: -6 * k }); }
     // slam_down: wind-up (hand high, leaning back), a fast slam down with a lean forward, a beat of holding, then back
@@ -64,14 +66,14 @@ export function actionFx(name: string, age: number): Fx {
 export type CamEv = { move: string; t0: number; dur?: number; intensity: number };
 export type CamFx = { zoom: number; ox: number; oy: number; rot: number; blur: number };
 
-export function cameraFx(evs: CamEv[], t: number): CamFx {
+export function cameraFx(evs: CamEv[], t: number, maxPunch = Infinity): CamFx {
   let zoom = 1, ox = 0, oy = 0, rot = 0, blur = 0;
   for (const e of evs) {
     if (t < e.t0) continue;
     const age = t - e.t0, i = e.intensity;
     const hold = e.dur === undefined || age <= e.dur ? 1 : 1 - ease((age - e.dur) / 0.3); // released after dur
     switch (e.move) {
-      case "punch_in": zoom *= 1 + 0.08 * i * ease(age / 0.2) * hold; break;
+      case "punch_in": zoom *= Math.min(maxPunch, 1 + 0.08 * i * ease(age / 0.2) * hold); break; // maxPunch: do not push people off the frame
       case "punch_out": zoom *= 1 + 0.08 * i * (1 - ease(age / 0.35)); break;
       case "shake_small": case "shake_big": {
         const len = e.dur ?? 0.6;

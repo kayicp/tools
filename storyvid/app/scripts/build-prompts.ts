@@ -12,8 +12,9 @@ import { IMPLEMENTED_BACKDROPS, IMPLEMENTED_HELD, IMPLEMENTED_ITEMS, IMPLEMENTED
 import { IMPLEMENTED_ACTIONS, IMPLEMENTED_CAMERA, IMPLEMENTED_SCREEN } from "../src/effects";
 import { IMPLEMENTED_TRANSITIONS } from "../src/transitions";
 import { ALIASES } from "../src/aliases";
-import { catalogText, LIMITS, PLACES } from "../src/catalog";
+import { catalogText, LIMITS, PLACES, PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII } from "../src/catalog";
 import type { Group } from "../src/catalog";
+import { craftText } from "../src/craft";
 
 // WAM is offered the full menus. Unbuilt or missing things become the BUILD LIST (src/needs.ts).
 type Menu = string[] | Record<string, string[]>;
@@ -64,6 +65,10 @@ const fill: Record<string, string> = {
   MENUS_PALETTE: paletteMenus.map(([n, xs]) => `${n}: ${xs.join(", ")}`).join("\n"),
   // what the app can and cannot show, and what each name looks like (src/catalog.ts): taught to every prompt that designs or names things
   LIMITS, PLACES,
+  // craft rules (src/catalog.ts): the creator owns the premise, how to decide the open things, what is entertaining, what is kawaii
+  PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII,
+  // proven showable gag/twist/cliffhanger patterns made only of built names (src/craft.ts; `npm run catalog-check` guards the names)
+  CRAFT: craftText(),
   CATALOG_PROPS: cat(["props"]),
   CATALOG_STORY: cat(["props", "actions", "emotes", "text_styles"]),
   CATALOG_PALETTE: cat(["props", "actions", "emotes", "sfx", "music", "camera_moves", "screen_effects", "transitions"]),

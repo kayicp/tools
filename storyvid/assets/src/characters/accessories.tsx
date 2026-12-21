@@ -80,7 +80,7 @@ export const CapeClasp = ({ name, def }: { name?: string; def: SpeciesDef }): Re
 };
 export const Bowtie = ({ name, def }: { name?: string; def: SpeciesDef }): React.ReactElement | null => {
   if (name !== "bowtie" || !IMPLEMENTED_ACCESSORIES.neck.includes(name)) return null;
-  const [nx, ny] = def.neck, y = ny + 20, t = tone("rose_red");
+  const [nx, ny] = def.neck, y = ny + 32, t = tone("rose_red"); // +32: below the chin (the head covered it at +20)
   return <g>
     <Shaded shape={{ k: "path", d: `M${nx - 3} ${y} L${nx - 40} ${y - 15} L${nx - 40} ${y + 17} Z`, box: [nx - 40, y - 15, 37, 32] }} tone={t} sw={3} />
     <Shaded shape={{ k: "path", d: `M${nx + 3} ${y} L${nx + 40} ${y - 15} L${nx + 40} ${y + 17} Z`, box: [nx + 3, y - 15, 37, 32] }} tone={t} sw={3} />

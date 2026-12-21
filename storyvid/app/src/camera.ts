@@ -11,6 +11,7 @@ const MAXV = 1500;          // camera never moves faster than this (px/s); long 
 const LOOK = 1.6;           // the camera starts moving this early (s) toward an entrance or exit that is about to happen, so the viewer sees it
 const PAN = 1.6;            // establishing pan length on the first visit to an area (s)
 const GROUP = 500;          // listeners this close to the speaker are framed together with them
+const FIT = 840;            // if EVERYONE on screen fits in this width, frame them all (same safe band as framing.ts: 120..960)
 
 export type CamPath = { t0: number; xs: number[]; establishing: boolean; legacy: boolean };
 
@@ -32,27 +33,37 @@ export function camX(p: CamPath, t: number): number {
   return p.xs[i] + (p.xs[j] - p.xs[i]) * (f - i);
 }
 
-function focusOf(sw: SceneWorld, t: number, speaker: string | undefined): number | undefined {
-  const near = (ps: Pose[], x: number) => { const g = ps.filter(p => Math.abs(p.x - x) <= GROUP); return g.reduce((s, p) => s + p.x, 0) / g.length; };
+/** Where the view centre should be, and how far off it may rest before the camera moves. */
+type Focus = { x: number; slack: number };
+
+function focusOf(sw: SceneWorld, t: number, speaker: string | undefined): Focus | undefined {
+  // A group shot whenever everyone fits: nobody gets sliced by the frame edge while somebody else talks. Otherwise: whoever is near `x`.
+  const shot = (ps: Pose[], x: number): Focus => {
+    const xs = ps.map(p => p.x), lo = Math.min(...xs), hi = Math.max(...xs);
+    if (hi - lo <= FIT) return { x: (lo + hi) / 2, slack: Math.min(DEAD, (FIT - (hi - lo)) / 2) };
+    const g = ps.filter(p => Math.abs(p.x - x) <= GROUP);
+    return { x: g.reduce((s, p) => s + p.x, 0) / g.length, slack: DEAD };
+  };
   const at = (u: number) => sample(sw, u, speaker).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
   // 1. Entrances and exits (door, window, poof, drop, dig, zoom_up) are THE action: look ahead and frame them before they start.
   for (let d = 0; d <= LOOK + 1e-9; d += 0.2) {
     const ps = at(t + d), fx = ps.find(p => p.appear !== "none" || p.leave !== "none");
-    if (fx) return near(ps, fx.x);
+    if (fx) return shot(ps, fx.x);
   }
   // 2. The speaker (with listeners close by).
   const ps = at(t + 0.3), sp = speaker ? ps.find(p => p.character === speaker) : undefined;
-  if (sp) return near(ps, sp.x);
+  if (sp) return shot(ps, sp.x);
   // 3. Narrator or nobody talking: follow whoever moves, else hold.
   const mv = ps.filter(p => p.how !== "idle");
-  return mv.length ? mv.reduce((s, p) => s + p.x, 0) / mv.length : undefined;
+  return mv.length ? shot(ps, mv.reduce((s, p) => s + p.x, 0) / mv.length) : undefined;
 }
 
 function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, first: boolean): CamPath {
   const maxCam = Math.max(0, sw.width - VIEW), mid = maxCam / 2;
   if (sw.legacy || maxCam === 0) return { t0: sw.t0, xs: [mid], establishing: false, legacy: sw.legacy };
   const n = Math.max(1, Math.ceil((sw.t1 - sw.t0) / STEP)) + 1;
-  let target = focusOf(sw, sw.t0, speakerFn(sw.t0));
+  const start = focusOf(sw, sw.t0, speakerFn(sw.t0));
+  let target = start?.x, slack = start?.slack ?? DEAD;
   if (target === undefined) {
     const all = sample(sw, sw.t0, undefined).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
     target = all.length ? all.reduce((s, p) => s + p.x, 0) / all.length : sw.width / 2;
@@ -65,14 +76,14 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
   for (let i = 0; i < n; i++) {
     const s = i * STEP, t = sw.t0 + s;
     const f = focusOf(sw, t, speakerFn(t));
-    if (f !== undefined) target = f;
+    if (f !== undefined) { target = f.x; slack = f.slack; }
     if (establishing && s < PAN) {
       const u = s / PAN, k = u * u * (3 - 2 * u);
       cam = far + (clamp(target - VIEW / 2, 0, maxCam) - far) * k;
     } else {
       const off = target - (cam + VIEW / 2);
-      if (Math.abs(off) > DEAD) {
-        const want = target - Math.sign(off) * DEAD - VIEW / 2;
+      if (Math.abs(off) > slack) {
+        const want = target - Math.sign(off) * slack - VIEW / 2;
         cam += clamp((want - cam) * (1 - Math.exp(-EASE * STEP)), -MAXV * STEP, MAXV * STEP);
       }
       cam = clamp(cam, 0, maxCam);

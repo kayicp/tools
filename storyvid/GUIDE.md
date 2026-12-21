@@ -1,9 +1,9 @@
 # Your first season, step by step (plain language; the contract is SPEC/04)
 
-You do the WAM chats (the weak model) and the recording. I (Claude) build whatever the story needs. Nothing about the story is saved in this project: it lives in your WAM chats.
+You do the WAM chats (the weak model) and the recording. The prompts now teach the WAM what the app can really draw (a catalog of every prop, action, emote and sound, plus what each place shows and what the app cannot do), so most stories need little or nothing new. When a story really needs something new, I (Claude) build it. Nothing about the story is saved in this project: it lives in your WAM chats.
 
 ## Before you start (2 minutes)
-1. `cd ~/Projects/tools/storyvid/app && npm run verify` -> must say "All PASS".
+1. `cd ~/Projects/tools/storyvid/app && npm run prompts && npm run verify` -> must say "All PASS". (Run `npm run prompts` again whenever I tell you the app changed: the prompts contain the catalog, so an old prompt teaches the WAM old facts.)
 2. `npm run app` -> your browser opens the page. Its **Prompts** tab has p01 ... p10 with copy buttons (they are rebuilt fresh every time you open it).
 
 ## The WAM chats (a NEW chat for each step; the last reply of each chat tells you what to do next)
@@ -29,7 +29,7 @@ You do the WAM chats (the weak model) and the recording. I (Claude) build whatev
 - Optional: save wishes (`--save-wishes` in the Season check) so the most-wanted things get built first (`npm run wishes`).
 
 ## Each episode
-1. Copy ONE p08 reply -> page **Check** (or `npm run check -- --clip`). Red text = paste it back into the p08 chat, it fixes the JSON.
+1. Copy ONE p08 reply -> page **Check** (or `npm run check -- --clip`). The page fixes small slips by itself and lists them in a green "Auto-fixed" box (nothing for you to do). If red text remains, click **Copy ALL for the WAM** (errors and warnings in one paste) and paste it into the p08 chat; it fixes the JSON. Yellow warnings alone are optional: the video still renders.
 2. Preview in the page (with music and effects). Final video: `npm run render -- --clip` (preview: add `--preview`).
 3. Voice: record one clip per line (phone WAV, quiet room). The page's **Voice** panel trims them; "Small preview" and the final render then send your clips to the video and its timing follows them (a line with no clip is silent; the music ducks under the voice). Record ONE clip first and run `npm run voice-check -- yourfile.m4a`, paste me the output, so I learn your phone's format and room. A whole-episode recording can still go in on the command line with `--audio file`, or per-line clips with `--clips <folder of L1.wav, L2.wav, ...>`.
 

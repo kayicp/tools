@@ -1,4 +1,6 @@
-# 05 — Asset contract (art as TSX components) — kiki decision, pipi + aiai must confirm via COMMS
+# 05 — Asset contract (art as TSX components)
+
+> STATUS 2026-12-21: decision accepted and built. The folder layout below is the original plan: the real tree is listed in `STATE.md` "Where things live" (props are `items.tsx`, backdrops are `*Strip.tsx` + `style.ts` + `spots.ts`). Backdrops are now horizontal strips (SPEC/03 section E), not 4 layers of 1400 px; the three-tone rule is superseded by SPEC/02 STRUCTURE. "COMMS" no longer exists: names are added straight to `menus.ts` + `implemented.ts`. Character rig, Pose, safe area and slot numbers below are still accurate.
 
 Decision: art is delivered as **React/TSX components with parametric props** (aiai's proposal
 accepted). Reason: palette restyling is free, no SVG parsing, Remotion renders React directly.

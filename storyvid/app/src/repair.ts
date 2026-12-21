@@ -5,6 +5,7 @@
 // It never invents story: it never adds characters, props, lines or places. Everything it changes is returned in `fixed`, shown on the page as "auto-fixed", never hidden.
 // Anything it cannot fix with certainty stays an error for the WAM. Pure: no node-only code (the page uses it).
 import { Series, Episode } from "./schema";
+import { PROPS } from "./menus";
 
 type J = any;
 const isObj = (x: unknown): x is Record<string, J> => !!x && typeof x === "object" && !Array.isArray(x);
@@ -31,7 +32,8 @@ const HOW: Record<string, string> = { tiptoe: "sneak", tiptoes: "sneak", tiptoei
 function nearest(got: string, values: string[]): string | undefined {
   const n = got.trim().toLowerCase().replace(/[\s-]+/g, "_");
   if (values.includes(n)) return n;
-  if (n.length < 4) return undefined;
+  // No typo guessing for THINGS: "rose" is not a mistyped "rope", nor "corn" a mistyped "coin". An unknown thing stays an error (or new:).
+  if (n.length < 4 || values.join() === PROPS.join()) return undefined;
   let best: string | undefined, bd = 99, tie = false;
   for (const v of values) { const d = dist(n, v); if (d < bd) { bd = d; best = v; tie = false; } else if (d === bd) tie = true; }
   return bd <= 1 && !tie ? best : undefined;
@@ -125,7 +127,7 @@ function story(s: J, ep: J, fixed: string[]) {
     const a = lines.indexOf(sc.from), b = lines.indexOf(sc.to);
     if (a < 0 || b < 0 || b < a) return;
     if (a !== next && next < lines.length && next <= b) { fixed.push(`scenes[${i}].from: was ${sc.from}, now ${lines[next]} (scenes must cover every line once, in order).`); sc.from = lines[next]; }
-    next = b + 1;
+    next = Math.max(next, b + 1); // never step back: a scene lying inside an earlier one must not drag a later, correct scene into an overlap
   });
   const last = scenes[scenes.length - 1];
   if (next < lines.length && lines.indexOf(last.to) >= 0) { fixed.push(`scenes[${scenes.length - 1}].to: was ${last.to}, now ${lines[lines.length - 1]} (the last scene must reach the last line).`); last.to = lines[lines.length - 1]; }

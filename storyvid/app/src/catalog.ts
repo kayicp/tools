@@ -204,3 +204,54 @@ debt_tower (a tall round room of paper, two screens wide): a door (tower_door), 
 NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop.
 SPECIES: drawn = bunny, rat. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
 ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.`;
+
+// ---------- craft rules shared by the prompts (creator 2026-12-21: "I own the premise; teach the WAM to decide everything else; make it entertaining and kawaii") ----------
+/** The creator's premise is law. Used by every prompt that reads or rewrites the story. */
+export const PREMISE_LOCK = `PREMISE LOCK (the creator owns the story)
+- The creator's IDEA (in the bible: the PREMISE line) is LAW. Everything it says is LOCKED: every named character, species, place, object, event, rule, twist, ending and tone word. Never change, replace, drop, soften or "improve" a locked thing. Never add a second big idea that competes with it.
+- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well (the guide HOW TO DECIDE THE OPEN THINGS in the bible prompt shows how). Never ask the creator a question.
+- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. Write it in ASSUMPTIONS as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- When two open choices are equally good, pick the one closest to the creator's own words and tone.`;
+
+/** How to fill the gaps like a good showrunner (p01 only). */
+export const DECIDE = `HOW TO DECIDE THE OPEN THINGS (the creator wrote the premise; you fill every gap like a good showrunner)
+- Cast size: the fewest main characters the premise needs, at least 2. A 3rd when the premise has a conflict that two cannot carry. A 4th only if the premise names one. Every main character is needed in at least half of the episodes.
+- Cast contrast: every character has ONE trait that causes trouble (the FLAW) and a different WAY of talking. Pair opposites: one who rushes and one who worries; one who believes everything and one who checks everything.
+- Species: only DRAWN species (see THE BUILT PLACES), bunny by default; another drawn species for the one who is "different" or the schemer.
+- Names: two syllables, soft sounds, easy to say aloud, different first letters and different sounds (Momo, Kiki and Lulu are good; Mimi and Momo together are bad).
+- Colors: soft pastel main colors, a different main color for every character, a cream or white belly, one small accent. Each character is recognizable as a blob of color alone.
+- Accessories: one per character is enough: the one that shows who they are (glasses = careful, apron = busy, cape = dramatic, backpack = traveler, bow = sweet).
+- Tone: if the premise names none, it is "cozy and funny, with small soft stakes": the worst that happens is a spilled pie, a broken promise or a hurt feeling. Never harm.
+- Places: the fewest BUILT places that hold the premise (1 or 2), and the one that makes the engine easiest to SEE.
+- Engine: the premise's central question turned into a pattern that repeats ("something is wrong, we look, a surprise, a bigger question").
+- Season arc: if the premise gives an ending, write the arc BACKWARDS from it: episode 8 delivers it, episode 7 is the lowest point, episodes 1 and 2 set up the want and the rules, episodes 3 to 6 each add a complication AND pay off an earlier clue or gag. If the premise gives no ending, make one that changes how we see the whole season.
+- Running gags: at most one per character, born from the flaw, returning with a small change each time.
+- Catchphrases: at most 4 words, sing-song, easy to quote.`;
+
+/** What makes an episode entertaining (p01, p03, p05, p06). */
+export const ENTERTAIN = `WHAT MAKES AN EPISODE ENTERTAINING (check every episode against this)
+- ONE clear want in the first 15 seconds that a 10-year-old could say in one sentence.
+- The character's own FLAW makes the trouble worse: the joke comes from who they are, not from random luck.
+- Escalation in threes: try, fail, fail bigger. Each failure is funnier, not just longer.
+- The twist is a surprise that was fair: the viewer can look back and find the clue.
+- One warm moment per episode: a small kindness, a shared look, a hug-sized beat. Cute works when the viewer LOVES the characters, not only laughs at them.
+- At least once per episode, pay off an earlier gag or clue (callbacks make people rewatch and comment).
+- Contrast: two characters react differently to the same event, and the difference is the joke.
+- Never: characters who simply agree; a joke that is explained; cruelty or humiliation as the joke; random events with no cause; more than one new rule to learn in an episode.`;
+
+/** Kawaii for text, video and audio, in names the app really has (p01, p05, p07, p08). */
+export const KAWAII = `KAWAII STYLE (the creator wants the text, the video and the audio to feel cute and warm; this is how, using only what the app really has)
+TEXT
+- Short, soft, playful words in a sing-song rhythm. A few small exclamations ("Oh no!", "Yay!", "Eep!", "Hmm?") and sound-words ("boing", "poof", "plop") used lightly. A catchphrase is tiny.
+- Gentle teasing only ("silly", "oopsie"). Nobody is mean. Arguments are fussy, not angry.
+- The narrator is warm and a little amused, like a bedtime storyteller.
+- On-screen text is 1 to 3 cute words (a sound-word, a feeling, the title), never a sentence.
+VIDEO
+- Soft pastel fur (never dark), big faces, cream bellies. Feelings are big and cute: faces shy, love, excited, happy; icons heart, sparkle, star_eyes, and sweat_drop for a flustered moment. Being scared is a little shiver (action shiver, face scared), never horror.
+- Joy gets sparkles: screen effects sparkles, hearts_float and confetti on happy peaks. Use flash_red, desaturate, shock_lines, dutch_tilt and spotlight only for a joke.
+- Gentle camera: slow_zoom_in, push_to_face for an adorable reaction, punch_in for the one big moment, small shakes only.
+- Day and sunset are the cutest times; night is cozy (night_tint with cozy_slow). Danger is soft peril: worry and wobble, never harm.
+AUDIO
+- Music: cozy_slow or bouncy_happy by default, quirky_playful for silly, hopeful_march for setting off, tender_sad for a sweet sad moment. uneasy_drone only as a joke.
+- Sound effects, soft and tinkly: pop, boing, sparkle, giggle_tinkle, shimmer_chime, squeak, blip_up, plop, ding, bell_double_bright, tada. trombone_wah_down for a funny fail. Avoid crash_big, boom_soft, heartbeat and sting_dark_hit unless the moment is a joke.
+- The creator records the voice: write short lines that are easy to say in a light, smiling voice.`;

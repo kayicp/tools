@@ -18,6 +18,7 @@
     "render": "tsx scripts/render.ts",
     "bench": "tsx scripts/render.ts --bench",
     "prompts": "tsx scripts/build-prompts.ts",
+    "vendor-font": "tsx scripts/vendor-font.ts",
     "contact-sheet": "tsx scripts/contact-sheet.ts",
     "app": "tsx scripts/app.ts",
     "typecheck": "tsc --noEmit"

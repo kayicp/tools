@@ -141,8 +141,8 @@ HOW THE STORY IS TOLD (a good cartoon shows more than it says)
 STEPS (do them in order, silently, then write the answer)
 Step 1. Turn 1 only: read MY SEASON, then MY OUTLINES once. Do not rewrite anything yet.
 Step 2. Arc check. Does each episode match its line in the SEASON ARC (hook, change, cliffhanger)? If not, fix the outline.
-Step 3. Hook check. Is every HOOK something strange, funny or scary that is already happening in the first 2 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
-Step 4. Beat check. Does every episode have 5 to 7 beats? Is every beat something we can SEE (a place id, character ids, one action)? Does something new happen in every beat? Fix beats that only talk or repeat the previous beat. If an episode has fewer than 5 beats, split the biggest one into two new things that happen; if it has more than 7, merge the two weakest.
+Step 3. Hook check. Is every HOOK something strange, funny or scary that is already happening in the first 3 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks. The hook should be the most surprising or funniest thing of the episode (the odd result, not the setup).
+Step 4. Beat check. Does every episode have 5 to 7 beats? Is every beat something we can SEE (a place id, character ids, one action)? Does something new happen in every beat? Fix beats that only talk or repeat the previous beat. A beat of 10 to 20 seconds needs something new (a face, a prop, an action, a sound, a camera move) about every 4 to 6 seconds: if a beat is one long static scene, split or sharpen it. If an episode has fewer than 5 beats, split the biggest one into two new things that happen; if it has more than 7, merge the two weakest.
 Step 4b. Telling check. Does every beat have a tag (| SAID, | SHOWN or | SILENT)? Does each episode have at least 3 SILENT beats, one right after the TWIST? Are there 3 SAID beats in a row? Is something SAID that the picture already shows? If MY SEASON has a VISUAL SIGNATURE, does every episode show it in a SHOWN or SILENT beat? Fix it: change the tag, or turn a talking beat into a SHOWN or SILENT one. Add a missing tag in the simplest way. Keep the tags when you rewrite a beat.
 Step 4c. Change check. Count the TIME JUMPs and the changes of place in each episode. More than ONE time jump, or more than 2 changes of place (or a place with only one beat)? Merge beats into the same place, drop the jump (keep one time of day) and say so in CHANGES. An episode without a time jump stays in one time of day.
 Step 5. Continuity check. For episode N and N+1: where do the characters end up at the end of N? Does N+1 start there, or does it show how they got somewhere else? A prop (key, map, gem...) must not appear from nowhere or vanish without a reason. Fix breaks.
@@ -157,7 +157,7 @@ Step 11. Write the answer for THIS turn in the OUTPUT FORMAT. Turn 2: use exactl
 
 CHECKLIST (check every item before you answer)
 [ ] This turn has exactly 4 outlines: EP1 to EP4 in turn 1, EP5 to EP8 in turn 2, in order.
-[ ] Every HOOK is already happening in the first 2 seconds.
+[ ] Every HOOK is already happening in the first 3 seconds.
 [ ] Every episode has 5 to 7 beats. Each beat has a place id, character ids and one visible action.
 [ ] No beat has more than 3 characters on screen.
 [ ] Every beat ends with | SAID, | SHOWN or | SILENT. Each episode has at least 3 SILENT beats, one right after the TWIST. No 3 SAID beats in a row.

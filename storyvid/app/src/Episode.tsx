@@ -108,12 +108,6 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   };
   const zoomBase = scene.camera.move === "slow_zoom_in" ? interpolate(t, [s0, s1], [1, 1.08], { extrapolateRight: "clamp" })
     : scene.camera.move === "slow_zoom_out" ? interpolate(t, [s0, s1], [1.08, 1], { extrapolateRight: "clamp" }) : 1;
-  // Camera events (effects.ts); a scene-level move such as punch_in counts as an event at the scene start.
-  const cf = cameraFx([
-    { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
-    ...scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), intensity: e.intensity }]; }),
-  ], t);
-  const zoom = zoomBase * cf.zoom;
   const sf = screenFx(scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0) }]; }), t);
   const loc = series.locations.find(l => l.id === scene.location)!;
   const expr: Record<string, string> = Object.fromEntries(scene.actors.map(a => [a.character, a.expression]));
@@ -133,6 +127,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const sw = plan.worlds[idx], cp = plan.cams[idx];
   const world = !!sw && !sw.legacy;
   const cam = world ? camX(cp, t) : undefined;
+  // A punch-in stops before it would cut a character off at the sides (but still jumps at least 1.06x, so it reads). 125 = half a character; the slow zoom of the scene counts too.
+  const offCentre = world ? sample(sw, t, speakerAt(episode, tm, t)).filter(p => p.visible && p.x - cam! >= 0 && p.x - cam! <= 1080).map(p => Math.abs(p.x - cam! - 540)) : [];
+  const maxPunch = offCentre.length ? Math.max(1.06, 540 / (Math.max(...offCentre) + 125) / zoomBase) : Infinity;
+  // Camera events (effects.ts); a scene-level move such as punch_in counts as an event at the scene start.
+  const cf = cameraFx([
+    { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
+    ...scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), intensity: e.intensity }]; }),
+  ], t, maxPunch);
+  const zoom = zoomBase * cf.zoom;
   const poses = world ? sample(sw, t, speakerAt(episode, tm, t)) : [];
   const things = world ? sampleThings(sw, t) : [];
   // Emotes: a symbol beside the head for its duration (default 1.6 s; durationMs / durationLines on the event override it).
@@ -350,7 +353,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             const big = em && (em.style === "red_big" || em.style === "yellow_big");
             const color = em?.style === "red_big" ? "#ff4d4d" : em?.style === "yellow_big" ? "#ffd23f" : w.index === word.index ? "#f4c542" : "#fff";
             const move = em?.style === "shake_word" ? `translate(${Math.sin(f * 1.7) * 5}px, ${Math.cos(f * 2.3) * 4}px)` : em?.style === "wobble" ? `rotate(${Math.sin(f / 3) * 6}deg)` : undefined;
-            return <span key={w.index} style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, display: "inline-block", WebkitTextStroke: "3px #333", paintOrder: "stroke fill" }}>{w.text}</span>;
+            return <span key={w.index} style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, display: "inline-block", WebkitTextStroke: "11px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{w.text}</span>;
           })}
         </div>
       )}
@@ -363,7 +366,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         if (o.style === "chapter") return <div key={i} style={{ ...base, top: 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
         if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;
         if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 700, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
-        return <div key={i} style={{ ...base, top: 320 }}><span style={{ fontSize: 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "4px #333", paintOrder: "stroke fill" }}>{o.text}</span></div>; // title
+        return <div key={i} style={{ ...base, top: 320 }}><span style={{ fontSize: 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "12px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{o.text}</span></div>; // title
       })}
       {tr && <TransitionOverlay name={tr.name} u={tr.u} color={PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base} />}
       {end && (

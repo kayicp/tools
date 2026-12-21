@@ -1,7 +1,8 @@
 # 03 — Episode & Series schema (v1.0)
 
-Owner: kiki. Authoritative code: `app/src/schema.ts` (shape) and `app/src/menus.ts` (every
-allowed menu name). If this document and the code disagree, tell kiki through COMMS.
+Authoritative code: `app/src/schema.ts` (shape), `app/src/menus.ts` (every allowed menu name) and
+`app/src/pace.ts` (every length/pace number). If this document and the code disagree, the CODE wins:
+fix this document and note it in `STATE.md`. (Old docs say kiki/pipi/aiai/COMMS: read those as "the one agent"; COMMS no longer exists.)
 The menu lists are NOT duplicated here (lean project): read `menus.ts`.
 
 Principles
@@ -65,7 +66,7 @@ voiceover; `posting` block removed (posting kit is plain text from WAM step P10)
     "endCard": { "show": true, "nextTeaser": "Who took it?" }
   },
 
-  "voiceover": [                         // what the creator records. 12-22 lines, 105-140 words total
+  "voiceover": [                         // what the creator records. 16-24 lines, 135-160 words total (pace.ts PACE)
     { "id": "L1", "speaker": "narrator", "text": "Someone stole Mimi's pie!" },
     { "id": "L2", "speaker": "mimi",     "text": "My pie! It was right here!", "pause": 1.5 }   // pause = silent beat after this line (optional, 0.5-4 s)
   ],
@@ -129,18 +130,18 @@ voiceover; `posting` block removed (posting kit is plain text from WAM step P10)
 ### Silence and visual beats (v1.2, creator decision 2026-12-18)
 A voiceover cannot talk non-stop, and a cartoon should not say what the picture already shows.
 - `voiceover[].pause` (0.5 to 4, seconds, optional) = SILENCE after that line. The app adds it to the timeline (timing.ts); nobody records it, so recordings stay one clip per line.
-  Use it for a reaction after the twist, after a joke, before a surprise. Guide: 2 to 4 pauses per episode, about 10 s in total at most.
+  Use it for a reaction after the twist, after a joke, before a surprise. Guide (pace.ts): 3 to 5 pauses per episode, about 12 s in total at most.
 - A line that ends a scene fading through black (`fade_black` / `time_skip`) always gets at least 0.9 s of silence from the app (DARK_BEAT); the black starts 0.1 s AFTER the line ends. No `pause` needed for that.
 - When the pause belongs to the LAST line of a scene, put one reaction event inside it (expression, emote, action or camera) anchored on that line's `edge: "end"` with `offsetMs` about 300 to 700 (never more than the pause). Silence is for the picture to tell the story.
 - Captions fade out 0.3 s after a line ends, so a pause is really quiet and the viewer looks at the reaction.
-- Story tags (prompts p05/p06): every outline beat is `SAID` (words carry it), `SHOWN` (picture carries it, at most one short line) or `SILENT` (no words, 1 to 3 s). Every episode has at least 2 SILENT beats, one right after the twist; never 3 SAID beats in a row. p07 turns SILENT into `PAUSE <seconds>` lines, p08 turns those into the `pause` field.
+- Story tags (prompts p05/p06): every outline beat is `SAID` (words carry it), `SHOWN` (picture carries it, at most one short line) or `SILENT` (no words, 1 to 3 s). Every episode has at least 3 SILENT beats, one right after the twist; never 3 SAID beats in a row. p07 turns SILENT into `PAUSE <seconds>` lines, p08 turns those into the `pause` field.
 - A time jump: `transitionOut: "time_skip"`; the first line after it must start with the time cue ("Later that evening, ..."), because it is shown as a caption on the black screen. There is NO 'Later...' card.
 
 ### Timing facts
 - Total video length = voiceover length + end card (up to 1.5 s). The end card is added AFTER
-  the last line. Target voiceover: 50-58 s, so the finished video lands at about 52-60 s.
+  the last line. Target: the finished video is 80-100 s (90 s target; pace.ts TARGET/MIN/MAX_SECONDS): lines + breaths (GAP 0.5 s, 0.65 s after a question) + pauses + end card.
 - Lip flap is automatic: while a line plays, the speaker's mouth moves (narrator: nobody).
-- Estimated speech speed when no audio is available: 2.5 words per second.
+- Estimated speech speed when no audio is available: about 2 words per second (pace.ts UNIT 0.24, about 120 wpm); a real clip replaces the estimate.
 
 ### Event shapes (all have `at`)
 ```
@@ -163,11 +164,11 @@ Errors (block rendering): invalid JSON; unknown field; unknown menu name; unknow
 found in line; more than 4 actors in a scene; event targeting a character not in the scene;
 more than 1 accessory per slot; speaker not `narrator` or a cast id; `coverLine` unknown.
 
-Warnings (render anyway, shown in a red box): voiceover words outside 100-160; estimated
+Warnings (render anyway, shown in a red box; the numbers live in pace.ts and win over this list): voiceover words outside 135-160; estimated
 scene length > 5 s with fewer than 2 events; no event within the first 2 s (weak hook); same
 camera move 3 scenes in a row; empty `nextTeaser` on a non-final episode; fewer than 5 or more
-than 12 scenes; ambiguous word without `occurrence`; silence audit (validate.ts, 2026-12-18): fewer than 2 or more than 4 lines with `pause`,
-more than 10 s of pauses, a scene whose last line has a pause but no reaction event at its `end` + offset, an `end` offsetMs that overshoots the pause (lands in the next line),
+than 8 scenes; ambiguous word without `occurrence`; silence audit (validate.ts, 2026-12-18): fewer than 3 or more than 5 lines with `pause`,
+more than 12 s of pauses, a scene whose last line has a pause but no reaction event at its `end` + offset, an `end` offsetMs that overshoots the pause (lands in the next line),
 more than half of the lines spoken by the narrator, 4 narrator lines in a row.
 
 Error report format, so the creator can paste it straight to WAM:
@@ -239,5 +240,6 @@ downloaded through the browser. No localStorage unless the creator asks. Termina
 
 ## D. Examples
 `SPEC/examples/series.example.json` and `SPEC/examples/episode.example.json` are TEST FIXTURES
-(placeholder story). They are the only story-shaped data kept in the repo. pipi uses them for
-tests; kiki uses them as few-shot examples inside the WAM prompts.
+(placeholder story). They are the only story-shaped data kept in the repo, used for tests. The few-shot pair inside the
+WAM prompts is `series.world.example.json` + `episode.world.example.json` (90 s standard); older
+fixtures are `*.test.json`.

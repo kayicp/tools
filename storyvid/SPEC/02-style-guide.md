@@ -1,5 +1,7 @@
 # 02 — Style guide (art + music)
 
+> STATUS 2026-12-21: where this file conflicts with "STRUCTURE (2026-12-20)" at the bottom, STRUCTURE wins (no outlines, offset shadow copy + base + light strip via `style.ts` kit(); the "three tones clipped" rule and the 16-name palette below are the OLD plan). Lists of names are snapshots: `app/src/menus.ts` is the truth.
+
 Source: one reference screenshot from the creator (Pet Society promo art) plus web research.
 Goal is "same feel", not a copy. Everything must be original.
 
@@ -51,7 +53,7 @@ Goal is "same feel", not a copy. Everything must be original.
 ## Music (8 loops, `assets/audio/music/`)
 `cozy_slow` (music box, nylon guitar), `bouncy_happy` (marimba), `quirky_playful` (xylophone, glockenspiel), `hopeful_march` (flute, harp), `sneaky_creeping` (pizzicato, clarinet), `tender_sad` (music box, harp, cello), `triumphant_bright` (glockenspiel, flute, timpani), `uneasy_drone` (tremolo strings, celesta), plus `silence` (no file).
 
-## SFX (45, `assets/audio/sfx/`; these are the names WAM may use, from app/src/menus.ts)
+## SFX (snapshot of 2026-12-19; the live list is `app/src/menus.ts` SFX, 45+ names; these are the names WAM may use)
 pop, boing, ding, sparkle, shimmer_chime, thud, squeak, tada, ding_rising_pair (right answer), dull_low_pair (wrong answer), trombone_wah_down (funny fail), giggle_tinkle, tiptoe_steps, door_knock, door_open, bell_double_bright, cash_register, bubble, footstep_soft, blip_up, slide_and_thud, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat, phone_ring, click_snap, zip, plop, boom_soft, whoosh_short, whoosh_long, gasp, record_scratch, crunch, munch, splash, sizzle, wind, rain_loop.
 Stings (1-3 s): `sting_rising_bright` (reveal, win), `sting_sliding_down` (funny fail), `sting_dark_hit` (cliffhanger, every episode's last line), `sting_cheerful_close` (end card).
 Adding a sound: write it in make_sfx.py, then add its name to `menus.ts` SFX and `implemented.ts` IMPLEMENTED_SFX, run `npm run audio` and `npm run audio-check`.
