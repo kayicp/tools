@@ -134,7 +134,7 @@ A voiceover cannot talk non-stop, and a cartoon should not say what the picture 
 - A line that ends a scene fading through black (`fade_black` / `time_skip`) always gets at least 0.9 s of silence from the app (DARK_BEAT); the black starts 0.1 s AFTER the line ends. No `pause` needed for that.
 - When the pause belongs to the LAST line of a scene, put one reaction event inside it (expression, emote, action or camera) anchored on that line's `edge: "end"` with `offsetMs` about 300 to 700 (never more than the pause). Silence is for the picture to tell the story.
 - Captions fade out 0.3 s after a line ends, so a pause is really quiet and the viewer looks at the reaction.
-- Story tags (prompts p05/p06): every outline beat is `SAID` (words carry it), `SHOWN` (picture carries it, at most one short line) or `SILENT` (no words, 1 to 3 s). Every episode has at least 3 SILENT beats, one right after the twist; never 3 SAID beats in a row. p07 turns SILENT into `PAUSE <seconds>` lines, p08 turns those into the `pause` field.
+- Story tags (prompts p05/p06): every outline beat is `SAID` (words carry it), `SHOWN` (picture carries it, at most one short line) or `SILENT` (no words, 1 to 3 s). Every episode has at least 3 SAID beats and 2 or 3 SILENT beats (catalog.ts BEAT_MIX), one SILENT right after the twist; never 3 SAID beats in a row. p07 turns SILENT into `PAUSE <seconds>` lines, p08 turns those into the `pause` field.
 - A time jump: `transitionOut: "time_skip"`; the first line after it must start with the time cue ("Later that evening, ..."), because it is shown as a caption on the black screen. There is NO 'Later...' card.
 
 ### Timing facts

@@ -21,10 +21,28 @@ WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 - Each episode is about 90 seconds.
 
+PREMISE LOCK (the creator owns the story)
+- The creator's IDEA (in the bible: the PREMISE line) is LAW. Everything it says is LOCKED: every named character, species, place, object, event, rule, twist, ending and tone word. Never change, replace, drop, soften or "improve" a locked thing. Never add a second big idea that competes with it.
+- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well. Never ask the creator a question.
+- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. If your answer has an ASSUMPTIONS line, write it there as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- A thing the creator names that the app has no art for yet is NOT a reason to adapt it: write it as new:name (in outlines NEW: and a plain description), the same name every time, and never swap it for a look-alike. It is always worth building, whatever the budget says.
+- When two open choices are equally good, pick the one closest to the creator's own words and tone.
+
+WHAT MAKES AN EPISODE ENTERTAINING (check every episode against this)
+- ONE clear want in the first 15 seconds that a 10-year-old could say in one sentence.
+- The character's own FLAW makes the trouble worse: the joke comes from who they are, not from random luck.
+- Escalation in threes: try, fail, fail bigger. Each failure is funnier, not just longer.
+- The twist is a surprise that was fair: the viewer can look back and find the clue.
+- One warm moment per episode: a small kindness, a shared look, a hug-sized beat. Cute works when the viewer LOVES the characters, not only laughs at them.
+- At least once per episode, pay off an earlier gag or clue (callbacks make people rewatch and comment).
+- Contrast: two characters react differently to the same event, and the difference is the joke.
+- Never: characters who simply agree; a joke that is explained; cruelty or humiliation as the joke; random events with no cause; more than one new rule to learn in an episode.
+
 WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
 - CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
 - CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
 - A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- A prop never appears by itself in mid-scene: it lies at a spot from the moment we first see that place, or a character brings it (put_down, give, reveal). A "discovery" is a face, an icon and the camera finding it.
 - Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
 - What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
 - Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.
@@ -72,8 +90,40 @@ PROPS (things in the story: carried by ONE character at a time, or lying at a sp
 - broom: stubby twig broom, bound straw head
 - stamp: chunky ink stamp, wooden handle, wet black pad
 
+ACTIONS (a body motion of ONE character; event type "action". An action never moves a prop or a second character. Walking is NOT an action: use a move event)
+- idle: stands still; ENDS the action before it (use it to cancel float_up, fall_over, faint)
+- bounce: three quick happy bounces on the spot (0.9 s)
+- hop: one small hop (0.5 s)
+- jump: one big jump with both arms up (0.9 s)
+- spin: one quick spin on the spot (0.8 s)
+- nod: head nods yes (0.8 s)
+- shake_head: head shakes no (1 s)
+- wave: right arm waves hello (1.8 s)
+- point: right arm points forward (1.4 s); does not aim at a particular object
+- shiver: fast small shaking, cold or scared (1.4 s)
+- tremble: bigger slower shaking, very scared (2.2 s)
+- dance: wiggle-dance with swinging arms (2.6 s)
+- fall_over: tips over backwards and STAYS lying until another action
+- faint: slowly sinks over backwards and STAYS lying until another action
+- look_left: turns the face to the left and stays
+- look_right: turns the face to the right and stays
+- lean_in: leans forward, nosy (2.2 s)
+- back_away: leans and steps back, uneasy (1.8 s)
+- run_across_left: EXIT: runs off the left edge of the screen
+- run_across_right: EXIT: runs off the right edge of the screen
+- walk_out_left: EXIT: walks off the left edge of the screen
+- walk_out_right: EXIT: walks off the right edge of the screen
+- vanish_poof: NOT BUILT. Use an exit with 'poof' instead
+- droop: body dips and goes slack for a beat, then recovers: drained, deflated, a bad feeling (1.2 s)
+- somersault: the CHARACTER flips over once in the air and lands (1 s). It never flips an object
+- float_up: the character drifts slowly up off the ground and STAYS up until another action (idle)
+- slam_down: raises a hand, slams it down hard, leans in: slamming, stamping, a ruling (1.2 s). Hits nothing visible
+- jolt_back: hard jerk backwards, then settles: yanked, shocked by a pull (1.4 s)
+- dragged_back: slides backwards flat on the belly, then scrambles back (3 s): dragged away
+- lifted_up: yanked up by one arm, feet off the ground, dangling, then dropped (3 s)
+
 TIKTOK RULES EVERY PITCH MUST FOLLOW
-- Episode 1 starts with a hook in the first 2 seconds: something strange, funny or scary is already happening.
+- Episode 1 starts with a hook in the first 3 seconds: something strange, funny or scary is already happening.
 - Something new happens every 4 to 6 seconds, with room for a quiet moment.
 - Every episode ends on a cliffhanger or a question.
 - Every episode repeats one simple pattern (the "engine").
@@ -90,7 +140,7 @@ CHECKLIST (check every item before you answer)
 [ ] Exactly 4 pitches, numbered A, B, C, D.
 [ ] No two pitches have the same central mystery or the same engine.
 [ ] Every pitch uses only characters and places from MY BIBLE, spelled exactly the same.
-[ ] Every EP1 HOOK is something already happening in the first 2 seconds (not people talking about it).
+[ ] Every EP1 HOOK is something already happening in the first 3 seconds (not people talking about it).
 [ ] Every SOUND OFF is something we can SEE (not "they talk about it") and is different in every pitch.
 [ ] Every FINALE TWIST is a surprise that changes how we see the whole season AND has a CLUE that is shown earlier (fair, not a cheat).
 [ ] Every pitch has a WE SEE line that uses only PROPS YOU CAN USE and a place from MY BIBLE. No twist needs a crowd, a counted pile, a prop that changes, or unlisted scenery.

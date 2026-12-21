@@ -24,10 +24,18 @@ WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 - Each episode is about 90 seconds: about 135 to 160 spoken words, 5 to 7 story beats, 5 to 8 scenes. One time of day and 1 to 3 places per episode.
 
+PREMISE LOCK (the creator owns the story)
+- The creator's IDEA (in the bible: the PREMISE line) is LAW. Everything it says is LOCKED: every named character, species, place, object, event, rule, twist, ending and tone word. Never change, replace, drop, soften or "improve" a locked thing. Never add a second big idea that competes with it.
+- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well. Never ask the creator a question.
+- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. If your answer has an ASSUMPTIONS line, write it there as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- A thing the creator names that the app has no art for yet is NOT a reason to adapt it: write it as new:name (in outlines NEW: and a plain description), the same name every time, and never swap it for a look-alike. It is always worth building, whatever the budget says.
+- When two open choices are equally good, pick the one closest to the creator's own words and tone.
+
 WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
 - CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
 - CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
 - A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- A prop never appears by itself in mid-scene: it lies at a spot from the moment we first see that place, or a character brings it (put_down, give, reveal). A "discovery" is a face, an icon and the camera finding it.
 - Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
 - What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
 - Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.
@@ -55,8 +63,8 @@ BACKDROPS: street, bakery_inside, cafe_inside, shop_inside, home_living, home_be
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read MY BIBLE once. Do not rewrite anything yet.
 Step 2. Menu check. For every species, color, accessory and backdrop in the bible: is it spelled exactly like the MENUS? If it is a misspelling, fix it. If it starts with new:, keep it. If it is a different thing that is not in the menus, put new: in front of it (colors: use the closest menu color). Every MAIN color must be in MAIN_COLORS (belly and accent may use COLORS); if a main color is not, replace it with the closest MAIN_COLORS name.
-Step 3. Character check. Does each main character have WANT, FLAW, CATCHPHRASE (max 6 words), RUNNING GAG and VOICE (how they talk, max 8 words; add one if missing)? Do two voices sound alike? Change the weaker one. Is each WORLD RULE breakable (a broken rule can start an episode)? Rewrite a rule that is only a description. Are the characters different from each other in personality and in look? If two are too similar, change the weaker one (a different flaw, a different catchphrase, different colors).
-Step 4. Hook check. For each of the 8 episodes: is the hook something strange, funny or scary that is already happening in the first 2 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
+Step 3. Character check. Does each main character have WANT, FLAW, CATCHPHRASE (max 4 words, unless the PREMISE gives a longer one), RUNNING GAG and VOICE (how they talk, max 8 words; add one if missing)? Do two voices sound alike? Change the weaker one. Is each WORLD RULE breakable (a broken rule can start an episode)? Rewrite a rule that is only a description. Are the characters different from each other in personality and in look? If two are too similar, change the weaker one (a different flaw, a different catchphrase, different colors).
+Step 4. Hook check. For each of the 8 episodes: is the hook something strange, funny or scary that is already happening in the first 3 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
 Step 5. Cliffhanger check. Does each of the 8 episodes end on a question or a danger that makes people want the next one? Rewrite weak ones. Episode 8 must answer the big question of the season and open a new one.
 Step 6. Arc check. Does something change in every episode? Does the story move forward from episode to episode (no two episodes with the same what-changes)? Fix repeats.
 Step 7. Screen check. Does anything need real brands, real people or long text on screen? Replace only that.
@@ -81,6 +89,7 @@ If the bible is missing a part (for example no running gag, or only 6 season-arc
 OUTPUT FORMAT (copy this exact structure; replace the angle brackets)
 === HANDOFF START: BIBLE-2 ===
 TITLE: <3 title ideas separated by " | ", then "CHOSEN: <one>">
+PREMISE: <copy the PREMISE line of MY BIBLE word for word>
 LOGLINE: <1 sentence, max 25 words>
 TONE: <3 words>
 AUDIENCE: <who watches and why>
@@ -108,7 +117,7 @@ Ep7: ...
 Ep8: ...
 EPISODE FORMULA: Hook (0-3 s) / Want (3-15 s) / Escalation (15-55 s) / Twist (55-75 s) / Reaction and cliffhanger (75-90 s)
 WISHES: <the same line as in MY BIBLE, or none>
-ASSUMPTIONS: <what the bible already said it assumed, plus new ones, max 3 lines, or "none">
+ASSUMPTIONS: <what the bible already said it assumed, plus new ones, max 5 lines, or "none"; keep every ADAPTED: and CANNOT SHOW: line>
 === HANDOFF END ===
 CHANGES: <max 5 short lines: what you fixed and why, or "none needed">
 

@@ -35,6 +35,9 @@ TIKTOK RULES THE STORY MUST FOLLOW
 
 {{PLACES}}
 
+THE THINGS AND BODY MOVES THE APP HAS (a running gag and every important moment is built from these; a thing my IDEA names that is not listed is written new:name)
+{{CATALOG_GAGS}}
+
 MENUS (names for species, colors, accessories and backdrops. Use a menu name when it fits. If the story needs a species, accessory or backdrop that is not here, follow the NEW-THING BUDGET below: a critical one is written new: plus a short name, like new:axolotl or new:volcano. Colors are ONLY from the menus.)
 {{MENUS_BIBLE}}
 
@@ -44,7 +47,7 @@ MENUS (names for species, colors, accessories and backdrops. Use a menu name whe
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read my IDEA at the bottom. Split it in two for yourself: LOCKED (everything it says) and OPEN (everything it leaves out). Write the PREMISE line (see OUTPUT FORMAT). In one sentence, decide what the series is about, using the locked words.
 Step 2. Pick the ENGINE: one sentence describing what repeats every episode. Then write 3 WORLD RULES. Each rule must be breakable: a broken rule can start an episode (good: "nobody may open the bakery after dark"; weak: "the village is cozy").
-Step 3. Make 2 to 4 main characters. Keep every character that my IDEA names exactly as it describes them (name, species, looks, traits); invent only the missing characters and the missing details, following HOW TO DECIDE THE OPEN THINGS. Each needs a clear WANT, one FLAW that causes trouble, a CATCHPHRASE (max 6 words) and a RUNNING GAG (a small joke that returns). Make the characters different from each other in personality and in look. Give each a VOICE: how they talk, max 8 words (like "short bossy sentences" or "asks questions, never answers"). No two voices are alike. Give the cast a contrast: two characters who want opposite things from the same situation.
+Step 3. Make 2 to 4 main characters. Keep every character that my IDEA names exactly as it describes them (name, species, looks, traits); invent only the missing characters and the missing details, following HOW TO DECIDE THE OPEN THINGS. Each needs a clear WANT, one FLAW that causes trouble, a CATCHPHRASE (max 4 words, unless my IDEA gives a longer one) and a RUNNING GAG (a small joke that returns, made of ACTIONS, faces, icons and listed things: never a move the app does not have, like hiding or tugging a scarf). Make the characters different from each other in personality and in look. Give each a VOICE: how they talk, max 8 words (like "short bossy sentences" or "asks questions, never answers"). No two voices are alike. Give the cast a contrast: two characters who want opposite things from the same situation.
 Step 4. Choose looks from the menus: species, 3 colors (main, belly, accent), and at most 1 accessory per slot. The main color MUST come from MAIN_COLORS (never a dark color). Belly and accent come from COLORS. If a species or a needed accessory is not in the menu, run the test in the NEW-THING BUDGET: only a critical one is written as new:name; otherwise use the closest menu name and add a wish.
 Step 5. Choose 1 to 3 places (2 is best: every extra place costs the viewer attention). Prefer the BUILT places: each place uses one backdrop name from the menu, and the story may only use what THE BUILT PLACES says stands there. Write new:name only when the NEW-THING BUDGET test says the place is critical; otherwise use the closest menu backdrop and add a wish.
 Step 6. Write a SEASON ARC of 8 episodes. Each line: the hook, what changes, the cliffhanger. Episode 8 must answer the big question of the season and open a new one.

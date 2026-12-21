@@ -29,7 +29,7 @@ At the bottom, under "MY PASTE", I paste all replies of an earlier chat, one aft
 STEPS (for the episode of THIS turn, in order)
 Step 1. Take the newest script of this episode. Make the "voiceover" list from it: same line ids, same speakers, words copied EXACTLY. Do not fix, shorten or add words. A "PAUSE 1.5" line is NOT a voiceover entry: write "pause": 1.5 on the entry of the line right above it (same number; only entries that have a PAUSE get the field).
 Step 2. Read the same episode's outline for what we see: places, props, actions. For every beat find the names in THE REAL VOCABULARY that show it. If an outline beat needs a prop that turns, breaks or opens by itself, show it another way with listed names (a character's face, an emote, a sound) and keep the joke.
-Step 3. Make 5 to 8 scenes. A scene covers 3 to 6 lines in a row and runs about 10 to 25 seconds (the whole episode runs about 90 seconds). A scene is ONE place, ONE time of day and ONE group of characters. Start a new scene ONLY when the place changes, when time jumps, or when one beat of the story is over and the next needs a fresh start. NEVER start a new scene because another character speaks, a face changes or somebody walks in: those are events INSIDE the scene. A scene under 7 seconds (one or two short lines) is allowed once per episode, for one big moment. Every line is in exactly one scene. No gaps. Scenes go in order: S1, S2, S3...
+Step 3. Make 5 to 8 scenes. A scene covers 3 to 6 lines in a row and runs about 10 to 25 seconds (the whole episode runs about 90 seconds). A scene is ONE place, ONE time of day and ONE group of characters. Start a new scene ONLY when the place changes, when time jumps, or when one beat of the story is over and the next needs a fresh start. NEVER start a new scene because another character speaks, a face changes or somebody walks in: those are events INSIDE the scene. A scene under 7 seconds (one or two short lines) is allowed once per episode, for one big moment. A time jump may also force a short scene: that is fine. Every line is in exactly one scene. No gaps. Scenes go in order: S1, S2, S3...
 Step 4. Write the STAGING PLAN (see OUTPUT FORMAT): one line per scene. Use THE WORLD for places and walking seconds, and the STAGING RULES and THINGS rules below. Fix every rule problem in the plan before you write any JSON.
 Step 5. Write each scene's JSON from its plan line: id, from, to, location, timeOfDay, music, actors, props (only if needed), camera, events, onScreenText (only when useful), transitionOut.
 Step 6. Something must change on screen about every 4 to 5 seconds (about every 8 to 10 words): give each scene at least 3 events, and one more for every 10 words in it (moves, entrances, item events, expressions, emotes, actions, camera and sfx events all count). If the LAST line of a scene has a pause, put one event inside that silence: the reaction (an expression, emote, action or camera event), anchored on that line's edge "end" with an offsetMs of about 300 to 700 (never more than the pause in milliseconds). Silence is for the picture to tell the story.
@@ -38,6 +38,17 @@ Step 7. Scene 1 has an event on its FIRST line, and an onScreenText with style "
 Step 8. On the last line of the episode put a camera "punch_in" event and an sfx "sting_dark_hit" event (the dark, unsettled hit that ends an episode on a question). episode.endCard.nextTeaser is a short question, under 8 words.
 Step 9. "coverLine" is the id of the most exciting line. "episode.number" is this episode's number.
 Step 10. Run the CHECKLIST. Fix what is wrong. Then write the answer.
+
+EVENT SHAPES (exactly these fields; any extra field is an error; "at" is explained below)
+{"at":...,"type":"expression","character":"mimi","value":"happy"}
+{"at":...,"type":"action","character":"mimi","name":"bounce"}
+{"at":...,"type":"emote","character":"mimi","name":"heart"}
+{"at":...,"type":"sfx","name":"pop"}
+{"at":...,"type":"camera","move":"punch_in","target":"scene"}
+{"at":...,"type":"screen","name":"sparkles"} (spotlight also needs "target":"mimi")
+{"at":...,"type":"move","character":"mimi","to":"well","how":"walk"}
+{"at":...,"type":"enter","character":"mimi","from":"left","to":"well"}
+(pick_up, put_down, give and reveal are shown under THINGS)
 
 AT RULES (how to place an event in time)
 - {"line":"L3","word":"pie"} means: when the word "pie" in line L3 is spoken. Write the word as it is in the line, lowercase, without . , ! ? marks. "Mimi's" becomes "mimi's". The word MUST be inside that line.
@@ -49,7 +60,7 @@ AT RULES (how to place an event in time)
 
 THE WORLD (places with named spots: use these for staging)
 {{SPOTS}}
-- ground = a spot to stand or walk to. door = walk there, or come in and go out through it. window = only for coming out of it (an "enter" event "from" the window spot); never walk to a window.
+- ground = a spot to stand or walk to. door = come in and go out through it: a move that ENDS on a door spot means the character LEAVES. window = only for coming out of it (an "enter" event "from" the window spot); never walk to a window.
 - You never write distances. Use the walking seconds above to decide how much speech a move needs.
 - A location whose backdrop is NOT listed above has no spots. In scenes there use THE OLD WAY (last section). Never mix: a scene in a listed place always uses spots.
 
@@ -57,9 +68,9 @@ STAGING RULES (the program checks every one; a broken rule stops the video)
 1. First appearance: in scene 1, or the first scene in a place, list a character in "actors" with "at" (a spot name). A character who walks in later gets an "enter" event and is NOT listed in "actors" of that scene.
 2. Later scenes in the same place: list the same characters again WITHOUT "at". The program remembers where they stand. Writing "at" again would make them jump. The only exception: the scene right after a scene whose transitionOut is "time_skip" may place everyone again with "at".
 3. Everyone who is on screen at the end of a scene must be listed in the next scene of the same place (without "at"), unless they walked out.
-4. Nobody pops in or vanishes. Coming in: an enter event with "from" = a door or window spot, "left", "right", or magic ("poof", "drop", "dig"; "to" is the spot where they land). Going away: a move event with "to" = "exit_left", "exit_right", a door spot, or magic ("poof", "zoom_up", "dig"). A character who left cannot be listed again; give them a new enter event.
+4. Nobody pops in or vanishes. Coming in: an enter event with "from" = a door or window spot, "left", "right", or magic ("poof", "drop", "dig"; "to" is the spot where they land). Going away: a move event with "to" = "exit_left", "exit_right", a door spot, or magic ("poof", "zoom_up", "dig"). A character who left cannot be listed again; give them a new enter event. So NEVER move to a door spot just to stand there (to point at it, knock or wait outside): move to the nearest ground spot instead. The "to" of an enter event is a ground spot.
 5. A move event: {"type":"move","character":"mimi","to":"well","how":"walk"}. "how" is walk, run, hop or sneak. A walk that is still going when the scene ends carries on in the next scene of the same place.
-6. Changing place between two listed places: end the last scene in the old place with a move to a door spot (or exit_left/exit_right), set that scene's transitionOut to "fade_black", and in the first scene of the new place use an enter event from the matching door or edge. Leaving to the right means coming in from the left.
+6. Changing place between two listed places: end the last scene in the old place with a move to a door spot (or exit_left/exit_right), set that scene's transitionOut to "fade_black", and in the first scene of the new place use an enter event from the matching door or edge. Leaving to the right means coming in from the left. Door names differ between places: use whichever door of the new place fits (the bakery street_door and the village bakery_door are the two sides of one door). A character already standing at a door leaves with a move to that same door.
 7. Time of day: use ONE time of day for the whole episode. Change it at most ONCE, only where the script jumps in time (a "time_skip"), and then one step forward: day, sunset, night. It never goes back. "rainy" stands outside this order: use it only when the outline is about rain, and then for the whole episode. Never change the time of day just to look pretty: every change is a jump the viewer has to catch up with.
 8. Use "time_skip" as transitionOut for a jump in time. The screen fades to black and back in. There is NO "Later..." card: the first line of the next scene is shown as a caption on the black screen, so that line must say the time jump itself ("Later that evening, ..."). The app adds a silent beat before the black screen by itself: do not add a pause for it. If the first line after the jump does not say it, you may not change the words: use "fade_black" instead and keep the time of day as it is (a time_skip also allows the time of day to change; fade_black does not, so choose carefully).
 9. Timing: a move takes the walking seconds from THE WORLD. Anchor it on the word where it should start. Anything that needs the character to have ARRIVED (pick_up, put_down, give) must be anchored at least that many seconds later (2 words = 1 second).
@@ -110,6 +121,8 @@ QUICK PICKS (when unsure)
 - Sound names say how a sound SOUNDS or FEELS, never where it belongs. Pick by the feeling the moment needs, not by the place: a bright double bell ("bell_double_bright") fits any happy arrival, a "tiptoe_steps" fits any sneaking, a "dull_low_pair" fits any wrong answer, "cozy_slow" fits any quiet happy moment (not only homes).
 - Wrong or failed: sfx "dull_low_pair" (small) or "trombone_wah_down" (big, funny). Right or solved: sfx "ding_rising_pair".
 
+{{KAWAII_STAGING}}
+
 {{LIMITS}}
 
 {{PLACES}}
@@ -121,7 +134,7 @@ OTHER MENUS (names only)
 {{MENUS_OTHER}}
 
 WHEN THE MENU DOES NOT HAVE IT
-First re-read THE REAL VOCABULARY line by line: most "missing" things are already there under another word (a sneaking walk is the move how "sneak" plus the sfx tiptoe_steps; a worried face is the expression "scared" or the emote "sweat_drop"). Never use "walk", "run", "hop" or "sneak" anywhere except the "how" of a move event.
+First re-read THE REAL VOCABULARY line by line: most "missing" things are already there under another word (a sneaking walk is the move how "sneak" plus the sfx tiptoe_steps; a worried face is the expression "scared" or the emote "sweat_drop"). Never use "walk", "run" or "sneak" anywhere except the "how" of a move event ("hop" is both: a move "how", and an action meaning one small hop on the spot).
 If the story needs something that no menu name shows, first look in MY PALETTE: it may already have the name, or a wish that tells you which menu name is drawn instead. Only when the palette has neither, and the twist or the cliffhanger of THIS episode would break without the thing, write new: plus a short name in lowercase with underscores (we will build it later). Otherwise use the closest menu name and do not leave the thing out.
 - A prop: "name":"new:skateboard". A thing in an item event uses the same name: "item":"new:skateboard".
 - An action: "name":"new:ride_skateboard"

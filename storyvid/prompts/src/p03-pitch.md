@@ -21,15 +21,19 @@ WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 - Each episode is about 90 seconds.
 
+{{PREMISE_LOCK}}
+
+{{ENTERTAIN}}
+
 {{LIMITS}}
 
 {{PLACES}}
 
 PROPS YOU CAN USE (name: what it looks like). A pitch should build on these, one or two per episode:
-{{CATALOG_PROPS}}
+{{CATALOG_GAGS}}
 
 TIKTOK RULES EVERY PITCH MUST FOLLOW
-- Episode 1 starts with a hook in the first 2 seconds: something strange, funny or scary is already happening.
+- Episode 1 starts with a hook in the first 3 seconds: something strange, funny or scary is already happening.
 - Something new happens every 4 to 6 seconds, with room for a quiet moment.
 - Every episode ends on a cliffhanger or a question.
 - Every episode repeats one simple pattern (the "engine").
@@ -46,7 +50,7 @@ CHECKLIST (check every item before you answer)
 [ ] Exactly 4 pitches, numbered A, B, C, D.
 [ ] No two pitches have the same central mystery or the same engine.
 [ ] Every pitch uses only characters and places from MY BIBLE, spelled exactly the same.
-[ ] Every EP1 HOOK is something already happening in the first 2 seconds (not people talking about it).
+[ ] Every EP1 HOOK is something already happening in the first 3 seconds (not people talking about it).
 [ ] Every SOUND OFF is something we can SEE (not "they talk about it") and is different in every pitch.
 [ ] Every FINALE TWIST is a surprise that changes how we see the whole season AND has a CLUE that is shown earlier (fair, not a cheat).
 [ ] Every pitch has a WE SEE line that uses only PROPS YOU CAN USE and a place from MY BIBLE. No twist needs a crowd, a counted pile, a prop that changes, or unlisted scenery.

@@ -21,6 +21,10 @@ At the bottom, under "MY PASTE", I paste all replies of an earlier chat, one aft
 2. MY OUTLINES: two blocks named "OUTLINES-2 PART 1 OF 2" (EP1 to EP4) and "OUTLINES-2 PART 2 OF 2" (EP5 to EP8). Read them as 8 outlines.
 3. SERIES JSON: between "=== HANDOFF START: SERIES JSON ===" and "=== HANDOFF END ===". You do not use it. You only copy it in turn 2 (see CARRY).
 
+{{PREMISE_LOCK}}
+
+{{KAWAII}}
+
 {{LIMITS}}
 
 {{PLACES}}
@@ -33,21 +37,21 @@ THE REAL VOCABULARY OF THE APP (used for the PALETTE in turn 2: every name you l
 
 STEPS (for each episode of THIS turn, in order, silently)
 Step 1. Read its outline (each beat ends with | SAID, | SHOWN or | SILENT). Remember how the episode before it ended: who is where, who has which prop.
-Step 2. If the episode number is 2 or more, L1 is the recap: narrator, max 15 words. EP1 has no recap.
-Step 3. Then the hook. Max 10 words. It says the strange, funny or scary thing that is ALREADY happening. No greetings, no "one day", no introductions.
+Step 2. L1 is the HOOK. Max 10 words. It says the strange, funny or scary thing that is ALREADY happening. No greetings, no "one day", no introductions, and nothing before it: the first 3 seconds are never a summary.
+Step 3. If the episode number is 2 or more, L2 is the recap: narrator, max 15 words, said right after the hook so a new viewer is caught up ("Last time, Pip found a glowing egg."). EP1 has no recap: its L2 is the first line of the story.
 Step 4. Go through the beats in the outline's order. Do not skip a beat. Do not add a beat.
-   | SAID beat: 2 to 4 lines.
-   | SHOWN beat: no line, or ONE short line (max 6 words). The picture tells it.
+   | SAID beat: 4 or 5 lines (a want, a dodge, a comeback, a reaction).
+   | SHOWN beat: 1 or 2 short lines (max 8 words each). The picture tells most of it.
    | SILENT beat: no new line. Put a PAUSE after the line before it (see SILENCE).
    TIME JUMP beat: the first line after the jump starts with the time cue (see below). No PAUSE for it.
 Step 5. Write the twist in 1 to 3 short lines.
-Step 6. The LAST line is the cliffhanger. Max 12 words. A question or a danger. Nothing comes after it.
-Step 7. Count. Target 20 lines and 145 words. Stay inside 16 to 24 lines and 135 to 160 words (the episode then runs about 90 seconds: the app adds a breath after every line and your PAUSE lines on top). PAUSE lines do not count as lines or words. Count the PAUSE lines (3 to 5, together 6 to 12 seconds).
+Step 6. The LAST line is the cliffhanger. Max 12 words. A question or a danger. Nothing comes after it. Best is a question a viewer can answer with a guess (guessing brings comments and a wish to see the next part).
+Step 7. Count. Target 20 lines and 145 words. Stay inside 16 to 24 lines and 135 to 160 words (the episode then runs about 90 seconds: the app adds a breath after every line and your PAUSE lines on top). PAUSE lines do not count as lines or words. Under 16 lines or 135 words? Add lines to the SAID and SHOWN beats (more friction: a dodge, a comeback, a new fact), never a new beat and never words in a SILENT beat. Count the PAUSE lines (3 to 5, together 6 to 12 seconds).
 Step 8. Turn 2 only: after the four scripts, write the PALETTE (see PALETTE below).
 Step 9. Run the CHECKLIST. Fix what is wrong. Then write the answer.
 
 HOW TO WRITE A LINE
-- One line = one speaker, one breath. 3 to 12 words.
+- One line = one speaker, one breath. 3 to 12 words (only the recap may run to 15).
 - Format: L3 mimi: My pie is gone!
 - The speaker is "narrator" or a character id, in lowercase.
 - Everyday words a 10-year-old knows. Present tense for the narrator.
@@ -58,6 +62,7 @@ HOW TO WRITE A LINE
 - When time jumps inside an episode (the outline says later, that night, next morning), the first line AFTER the jump starts with the time cue: "Later that evening, ...". The screen goes black and that line is shown as a caption on the black. No separate "Later" card exists, so the words carry the jump.
 - Use a character's catchphrase at most once per episode.
 - Keep every prop and action from the outline. No real brands, no real people.
+- MIDPOINT TURN (a second reason to stay): around the middle of the script (about line 10, 40 to 45 seconds in) one line brings a turn: the want changes, a small win goes wrong, or a new problem arrives. The outline's beat 3 or 4 says which. Make it a short line with the new fact in it.
 - RETENTION (TikTok viewers decide in about 3 seconds): the FIRST line is the hook: at most 10 words (shorter is better), it states the odd result or the question, with no greeting and no setup ("Every jar on this shelf just flipped.", not "Today we are at the market."). No line in the first 3 seconds explains anything. The LAST line either echoes the first line (the video can loop) or asks the one question the next episode answers. Never end on a summary or a moral.
 - Say only what the app can show: a line never talks about scenery as if it were there unless THE BUILT PLACES lists it or it is a prop of the story (no "that awning", "the clock on the wall", "look at the window" unless listed). Numbers and counts are words in a line, never something the viewer must count: "forty-three jars" is said, while ONE jar is shown.
 
@@ -74,7 +79,7 @@ PACE AND BREATH (I record this out loud, alone, in several voices: it must be re
 - One idea per line. A line is something a person says calmly in one breath. No line holds two sentences that each need their own breath.
 - Vary the length. After two lines of 8 or more words, write a short one (2 to 5 words). The short line is the punch, the answer or the reaction.
 - A question gets its answer in the NEXT line, from someone else. Never ask and answer in one line.
-- A beat of the outline gets 3 to 5 lines at most. If a beat needs more, it is two beats: cut the weaker half.
+- No beat gets more than 5 lines. If a beat needs more, cut the weaker lines.
 - Before a twist or a joke, write a short setup line, then a PAUSE. The new or funny word is the LAST word of its line.
 - Do not rush information. One new fact per line; the viewer must be able to picture it before the next line comes.
 
@@ -87,6 +92,7 @@ SHOW, DON'T TELL
 SILENCE (the app adds it to the video; nobody records it)
 - To make a silent beat, write PAUSE and a number of seconds on its own line, right after the line it follows. Example: PAUSE 1.5 (allowed: 0.5 to 4).
 - A PAUSE is not a line: it has no id and no words.
+- Two SILENT beats in a row share ONE PAUSE (up to 4).
 - Use a PAUSE for every | SILENT beat, right after the twist (the reaction), after a joke lands, and before a twist.
 - Each episode has 3 to 5 PAUSE lines and 6 to 12 seconds of silence in total.
 - In a PAUSE the picture and the sound carry the story (a face, a small icon, a prop, a camera move, a sound effect, the music turning). Write only PAUSE and the seconds: the next helper adds the picture and the sounds.
@@ -101,7 +107,7 @@ PALETTE (turn 2 only): the shopping list for the WHOLE season, all 8 episodes. T
 - camera_moves: the moves you picture (punch_in on every cliffhanger).
 - screen_effects: only if the story wants one.
 - transitions: fade_black for every change of place, time_skip for every time jump.
-Rules: copy names exactly from THE REAL VOCABULARY. Each group line takes names ONLY from its own group: a worn thing (hat, apron, necklace, backpack) is NOT a prop (it belongs to a character in the SERIES JSON, leave it out); a transition (whip_pan, slide_left) goes ONLY on the transitions line; a sound goes ONLY on the sfx line; an action must be a name from the ACTIONS group (do not invent actions like shadow_crawl: pick the closest ACTIONS name, or leave it out); walk, run, hop and sneak are NOT actions and NOT palette names at all (they are only the "how" of a move event in a later step: never list them anywhere and never use them in wishes). Before you write a new: name or a wish, read the lines of its group again: if a listed name shows about the same thing, use it (a hand-bell is chime, a wrong-answer sound is dull_low_pair). A held thing that a character carries the whole time (in the SERIES JSON) is not a prop either. If no menu name shows the same thing, run the test in the NEW-THING BUDGET: only a critical thing gets a new: name (new: plus a short lowercase name, like new:skateboard); everything else is a WISH. For a wish, write the closest menu name in its group line (so it is built and counted) AND write wanted_name=menu_name on the wishes line (example: crystal_ball=gem). Pick a stand-in that does the same job on screen (something carried for something carried). Never write a wish as new:. Write each name once for the whole season. Write none for a group with nothing. A forecast is fine: the animation helper may need a few more names later, but it must prefer the names you list, so list every thing you can already see. over_budget: one short sentence for each new: name beyond the budget saying why the story needs it, or none.
+Rules: copy names exactly from THE REAL VOCABULARY. Each group line takes names ONLY from its own group: a worn thing (hat, apron, necklace, backpack) is NOT a prop (it belongs to a character in the SERIES JSON, leave it out); a transition (whip_pan, slide_left) goes ONLY on the transitions line; a sound goes ONLY on the sfx line; an action must be a name from the ACTIONS group (do not invent actions like shadow_crawl: pick the closest ACTIONS name, or leave it out); walk, run and sneak are NOT actions and NOT palette names at all (they are only the "how" of a move event in a later step: never list them anywhere and never use them in wishes); hop may be listed on the actions line (one small hop on the spot). Before you write a new: name or a wish, read the lines of its group again: if a listed name shows about the same thing, use it (a hand-bell is chime, a wrong-answer sound is dull_low_pair). A held thing that a character carries the whole time (in the SERIES JSON) is not a prop either. If no menu name shows the same thing, run the test in the NEW-THING BUDGET: only a critical thing gets a new: name (new: plus a short lowercase name, like new:skateboard); everything else is a WISH. For a wish, write the closest menu name in its group line (so it is built and counted) AND write wanted_name=menu_name on the wishes line (example: crystal_ball=gem). Pick a stand-in that does the same job on screen (something carried for something carried). Never write a wish as new:. Write each name once for the whole season. Write none for a group with nothing. A forecast is fine: the animation helper may need a few more names later, but it must prefer the names you list, so list every thing you can already see. over_budget: one short sentence for each new: name beyond the budget saying why the story needs it, or none.
 
 ART BRIEF (turn 2 only): the artist reads this BEFORE anything is drawn, composed or coded. You know the story and the artist does not, so describe what the outlines and scripts SHOW or SOUND LIKE. Never add story. SCOPE: the artist builds ONLY what these lists name. A line may exist ONLY for a thing that is in the SERIES JSON (location, held item, species, accessory) or written as new: in your PALETTE. Never write a line for something that only appears in your imagination or in a sentence of an outline (an old bunny's shawl, an awning): if it is not in the SERIES JSON or the PALETTE, it does not exist, and nothing for it will be drawn. If a story detail needs it, change the PALETTE or tell the creator in the over_budget line. The artist REUSES what already exists, so every line also names the built thing that is CLOSEST. Write one line for each of these:
 - every location in the SERIES JSON whose backdrop is NOT built (built backdrops: {{BUILT_BACKDROPS}}) -> a PLACE line.
@@ -134,18 +140,18 @@ MOTION screen_effect fog | look a thin white mist drifting slowly across the who
 CHECKLIST (check every item before you answer)
 [ ] This turn has exactly 4 scripts: EP1 to EP4 in turn 1, EP5 to EP8 in turn 2.
 [ ] Each script has 16 to 24 lines and 135 to 160 words.
-[ ] EP1 has no recap. EP2 to EP8: L1 is a narrator recap, max 15 words.
+[ ] L1 is the hook in every episode. EP1 has no recap. EP2 to EP8: L2 (right after the hook) is a narrator recap, max 15 words.
 [ ] The hook is max 10 words. The last line is a cliffhanger, max 12 words.
 [ ] No line talks about scenery that is neither listed in THE BUILT PLACES nor a prop of the story, and no line needs the viewer to count something.
 [ ] Every beat of the outline is in the script, in order.
-[ ] Every line is 3 to 12 words, one speaker. Every speaker is "narrator" or a character id.
+[ ] Every line is 3 to 12 words (the recap may run to 15), one speaker. Every speaker is "narrator" or a character id.
 [ ] No stage directions. Numbers are written as words.
 [ ] Every time jump: the first line after it starts with the time cue.
-[ ] Every | SILENT beat has a PAUSE. Each episode has 3 to 5 PAUSE lines, 6 to 12 seconds in total, one right after the twist. A PAUSE never follows another PAUSE.
+[ ] Every | SILENT beat has a PAUSE (two in a row share one). Each episode has 3 to 5 PAUSE lines, 6 to 12 seconds in total, one right after the twist. A PAUSE never follows another PAUSE.
 [ ] No line only repeats what the picture shows (check the narrator lines first).
 [ ] Each SAID beat has friction (a want, a dodge, a lie, a tease or a mistake). Lines are specific, jokes end on the funny word, and each character sounds like their VOICE.
 [ ] Turn 2 only: the carried blocks are exact copies of MY PASTE.
-[ ] Turn 2 only: the PALETTE has all 10 lines (the 8 groups, wishes and over_budget). Every name is from THE REAL VOCABULARY or is new:name; none of walk, run, hop or sneak appears anywhere in it. Every prop of the outlines, every place change (fade_black) and every time jump (time_skip) is in it. Every new: name passes the test (A, B, ...) of the NEW-THING BUDGET and is inside the numbers, or over_budget says why.
+[ ] Turn 2 only: the PALETTE has all 10 lines (the 8 groups, wishes and over_budget). Every name is from THE REAL VOCABULARY or is new:name; none of walk, run or sneak appears anywhere in it. Every prop of the outlines, every place change (fade_black) and every time jump (time_skip) is in it. Every new: name passes the test (A, B, ...) of the NEW-THING BUDGET and is inside the numbers, or over_budget says why.
 [ ] Turn 2 only: every wish is written wanted_name=menu_name with no spaces; its menu_name is also written in its group line; no wanted_name is also written as new:; the wishes line has at most 8 wishes.
 [ ] Turn 2 only: the ART BRIEF has one line for every unbuilt location (PLACE), unbuilt held item (THING), new: name (THING, SOUND, MUSIC or MOTION by its group), unbuilt species (SPECIES) and unbuilt accessory (ACCESSORY); every spot is something the outlines show; every line has all its parts, including closest (a built name of the same kind, or none). No ART BRIEF line is about something that is not in the SERIES JSON or the PALETTE.
 
@@ -219,8 +225,8 @@ DONE. Next: (1) copy ALL replies of this chat (turn 1 and turn 2) and run the se
 
 EXAMPLE SCRIPT (a different story, for structure only: copy the breathing, the short punch lines and the PAUSE places, not the story)
 EPISODE 2
-L1 narrator: Last time, Pip found a glowing egg in the attic.
-L2 pip: It is humming! The egg is humming!
+L1 pip: It is humming! The egg is humming!
+L2 narrator: Last time, Pip found a glowing egg in the attic.
 L3 bo: Eggs do not hum. Put it down.
 PAUSE 1
 L4 pip: Bo, it is getting warm.

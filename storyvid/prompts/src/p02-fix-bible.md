@@ -24,6 +24,8 @@ WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 - Each episode is about 90 seconds: about 135 to 160 spoken words, 5 to 7 story beats, 5 to 8 scenes. One time of day and 1 to 3 places per episode.
 
+{{PREMISE_LOCK}}
+
 {{LIMITS}}
 
 {{PLACES}}
@@ -34,8 +36,8 @@ MENUS (names for species, colors, accessories and backdrops. A species, accessor
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read MY BIBLE once. Do not rewrite anything yet.
 Step 2. Menu check. For every species, color, accessory and backdrop in the bible: is it spelled exactly like the MENUS? If it is a misspelling, fix it. If it starts with new:, keep it. If it is a different thing that is not in the menus, put new: in front of it (colors: use the closest menu color). Every MAIN color must be in MAIN_COLORS (belly and accent may use COLORS); if a main color is not, replace it with the closest MAIN_COLORS name.
-Step 3. Character check. Does each main character have WANT, FLAW, CATCHPHRASE (max 6 words), RUNNING GAG and VOICE (how they talk, max 8 words; add one if missing)? Do two voices sound alike? Change the weaker one. Is each WORLD RULE breakable (a broken rule can start an episode)? Rewrite a rule that is only a description. Are the characters different from each other in personality and in look? If two are too similar, change the weaker one (a different flaw, a different catchphrase, different colors).
-Step 4. Hook check. For each of the 8 episodes: is the hook something strange, funny or scary that is already happening in the first 2 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
+Step 3. Character check. Does each main character have WANT, FLAW, CATCHPHRASE (max 4 words, unless the PREMISE gives a longer one), RUNNING GAG and VOICE (how they talk, max 8 words; add one if missing)? Do two voices sound alike? Change the weaker one. Is each WORLD RULE breakable (a broken rule can start an episode)? Rewrite a rule that is only a description. Are the characters different from each other in personality and in look? If two are too similar, change the weaker one (a different flaw, a different catchphrase, different colors).
+Step 4. Hook check. For each of the 8 episodes: is the hook something strange, funny or scary that is already happening in the first 3 seconds? "Characters talk about something" is NOT a hook. Rewrite weak hooks.
 Step 5. Cliffhanger check. Does each of the 8 episodes end on a question or a danger that makes people want the next one? Rewrite weak ones. Episode 8 must answer the big question of the season and open a new one.
 Step 6. Arc check. Does something change in every episode? Does the story move forward from episode to episode (no two episodes with the same what-changes)? Fix repeats.
 Step 7. Screen check. Does anything need real brands, real people or long text on screen? Replace only that.
@@ -60,6 +62,7 @@ If the bible is missing a part (for example no running gag, or only 6 season-arc
 OUTPUT FORMAT (copy this exact structure; replace the angle brackets)
 === HANDOFF START: BIBLE-2 ===
 TITLE: <3 title ideas separated by " | ", then "CHOSEN: <one>">
+PREMISE: <copy the PREMISE line of MY BIBLE word for word>
 LOGLINE: <1 sentence, max 25 words>
 TONE: <3 words>
 AUDIENCE: <who watches and why>
@@ -87,7 +90,7 @@ Ep7: ...
 Ep8: ...
 EPISODE FORMULA: Hook (0-3 s) / Want (3-15 s) / Escalation (15-55 s) / Twist (55-75 s) / Reaction and cliffhanger (75-90 s)
 WISHES: <the same line as in MY BIBLE, or none>
-ASSUMPTIONS: <what the bible already said it assumed, plus new ones, max 3 lines, or "none">
+ASSUMPTIONS: <what the bible already said it assumed, plus new ones, max 5 lines, or "none"; keep every ADAPTED: and CANNOT SHOW: line>
 === HANDOFF END ===
 CHANGES: <max 5 short lines: what you fixed and why, or "none needed">
 

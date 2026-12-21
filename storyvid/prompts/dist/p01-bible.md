@@ -25,8 +25,9 @@ TIKTOK RULES THE STORY MUST FOLLOW
 
 PREMISE LOCK (the creator owns the story)
 - The creator's IDEA (in the bible: the PREMISE line) is LAW. Everything it says is LOCKED: every named character, species, place, object, event, rule, twist, ending and tone word. Never change, replace, drop, soften or "improve" a locked thing. Never add a second big idea that competes with it.
-- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well (the guide HOW TO DECIDE THE OPEN THINGS in the bible prompt shows how). Never ask the creator a question.
-- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. Write it in ASSUMPTIONS as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well. Never ask the creator a question.
+- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. If your answer has an ASSUMPTIONS line, write it there as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- A thing the creator names that the app has no art for yet is NOT a reason to adapt it: write it as new:name (in outlines NEW: and a plain description), the same name every time, and never swap it for a look-alike. It is always worth building, whatever the budget says.
 - When two open choices are equally good, pick the one closest to the creator's own words and tone.
 
 HOW TO DECIDE THE OPEN THINGS (the creator wrote the premise; you fill every gap like a good showrunner)
@@ -66,13 +67,14 @@ VIDEO
 - Day and sunset are the cutest times; night is cozy (night_tint with cozy_slow). Danger is soft peril: worry and wobble, never harm.
 AUDIO
 - Music: cozy_slow or bouncy_happy by default, quirky_playful for silly, hopeful_march for setting off, tender_sad for a sweet sad moment. uneasy_drone only as a joke.
-- Sound effects, soft and tinkly: pop, boing, sparkle, giggle_tinkle, shimmer_chime, squeak, blip_up, plop, ding, bell_double_bright, tada. trombone_wah_down for a funny fail. Avoid crash_big, boom_soft, heartbeat and sting_dark_hit unless the moment is a joke.
+- Sound effects, soft and tinkly: pop, boing, sparkle, giggle_tinkle, shimmer_chime, squeak, blip_up, plop, ding, bell_double_bright, tada. trombone_wah_down for a funny fail. Avoid crash_big, boom_soft and heartbeat unless the moment is a joke (sting_dark_hit stays: it is the cliffhanger sound).
 - The creator records the voice: write short lines that are easy to say in a light, smiling voice.
 
 WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
 - CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
 - CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
 - A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- A prop never appears by itself in mid-scene: it lies at a spot from the moment we first see that place, or a character brings it (put_down, give, reveal). A "discovery" is a face, an icon and the camera finding it.
 - Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
 - What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
 - Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.
@@ -85,6 +87,72 @@ debt_tower (a tall round room of paper, two screens wide): a door (tower_door), 
 NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop.
 SPECIES: drawn = bunny, rat. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
 ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.
+
+THE THINGS AND BODY MOVES THE APP HAS (a running gag and every important moment is built from these; a thing my IDEA names that is not listed is written new:name)
+PROPS (things in the story: carried by ONE character at a time, or lying at a spot. Each is ONE still picture about a forearm big. It never moves by itself: it cannot open, break, spill, fill, light up, flip or change)
+- pie: baked pie in a silver tin, red filling, lattice top
+- cake: two-tier pink cake, white icing, one red cherry
+- bread: golden loaf with cut marks
+- cookie: round chocolate-chip cookie
+- key: gold key with a round head
+- letter: cream envelope with a red wax seal
+- map: folded cream map, dotted red path ending in an X
+- gift_box: blue gift box, gold ribbon and bow
+- balloon: one red balloon on a string
+- umbrella: open purple umbrella
+- flower: pink flower on a green stem
+- coin: gold coin with a star on it
+- gem: cut blue gem with white glints
+- phone: dark phone, blue screen, one yellow button
+- flashlight: grey flashlight with a red switch
+- basket: woven tan basket with a handle
+- trophy: gold trophy cup on a brown base
+- sign_question: wooden post with a yellow board showing a brown question mark
+- ledger: fat dark-brown book, brass corners, ribbon, label with ruled columns
+- chime: small brass hand bell with a curved wooden handle
+- clock: small brass wrist clock on a worn leather strap
+- calculator: grey palm-size calculator, cracked dark screen, one red button
+- rope: braided tan rope coil, one flat-cut end, iron hook on the other
+- pen: short chewed wooden pen with a steel nib and a chain link
+- jar: squat glass jar of amber honey, cork lid, cream label
+- thread: one thin shiny gold cord lying in loose curves, frayed end and a tied loop
+- bowl: round cream clay bowl, warm steam rising
+- chair: low honey-colored wooden chair, one front leg shorter
+- switch: big brass lever on a plate with a black knob, lever up
+- broom: stubby twig broom, bound straw head
+- stamp: chunky ink stamp, wooden handle, wet black pad
+
+ACTIONS (a body motion of ONE character; event type "action". An action never moves a prop or a second character. Walking is NOT an action: use a move event)
+- idle: stands still; ENDS the action before it (use it to cancel float_up, fall_over, faint)
+- bounce: three quick happy bounces on the spot (0.9 s)
+- hop: one small hop (0.5 s)
+- jump: one big jump with both arms up (0.9 s)
+- spin: one quick spin on the spot (0.8 s)
+- nod: head nods yes (0.8 s)
+- shake_head: head shakes no (1 s)
+- wave: right arm waves hello (1.8 s)
+- point: right arm points forward (1.4 s); does not aim at a particular object
+- shiver: fast small shaking, cold or scared (1.4 s)
+- tremble: bigger slower shaking, very scared (2.2 s)
+- dance: wiggle-dance with swinging arms (2.6 s)
+- fall_over: tips over backwards and STAYS lying until another action
+- faint: slowly sinks over backwards and STAYS lying until another action
+- look_left: turns the face to the left and stays
+- look_right: turns the face to the right and stays
+- lean_in: leans forward, nosy (2.2 s)
+- back_away: leans and steps back, uneasy (1.8 s)
+- run_across_left: EXIT: runs off the left edge of the screen
+- run_across_right: EXIT: runs off the right edge of the screen
+- walk_out_left: EXIT: walks off the left edge of the screen
+- walk_out_right: EXIT: walks off the right edge of the screen
+- vanish_poof: NOT BUILT. Use an exit with 'poof' instead
+- droop: body dips and goes slack for a beat, then recovers: drained, deflated, a bad feeling (1.2 s)
+- somersault: the CHARACTER flips over once in the air and lands (1 s). It never flips an object
+- float_up: the character drifts slowly up off the ground and STAYS up until another action (idle)
+- slam_down: raises a hand, slams it down hard, leans in: slamming, stamping, a ruling (1.2 s). Hits nothing visible
+- jolt_back: hard jerk backwards, then settles: yanked, shocked by a pull (1.4 s)
+- dragged_back: slides backwards flat on the belly, then scrambles back (3 s): dragged away
+- lifted_up: yanked up by one arm, feet off the ground, dangling, then dropped (3 s)
 
 MENUS (names for species, colors, accessories and backdrops. Use a menu name when it fits. If the story needs a species, accessory or backdrop that is not here, follow the NEW-THING BUDGET below: a critical one is written new: plus a short name, like new:axolotl or new:volcano. Colors are ONLY from the menus.)
 SPECIES: cat, dog, bunny, bear, fox, pig, rat
@@ -114,7 +182,7 @@ A thing that passes A is never refused, even above the numbers (say why in one s
 STEPS (do them in order, silently, then write the answer)
 Step 1. Read my IDEA at the bottom. Split it in two for yourself: LOCKED (everything it says) and OPEN (everything it leaves out). Write the PREMISE line (see OUTPUT FORMAT). In one sentence, decide what the series is about, using the locked words.
 Step 2. Pick the ENGINE: one sentence describing what repeats every episode. Then write 3 WORLD RULES. Each rule must be breakable: a broken rule can start an episode (good: "nobody may open the bakery after dark"; weak: "the village is cozy").
-Step 3. Make 2 to 4 main characters. Keep every character that my IDEA names exactly as it describes them (name, species, looks, traits); invent only the missing characters and the missing details, following HOW TO DECIDE THE OPEN THINGS. Each needs a clear WANT, one FLAW that causes trouble, a CATCHPHRASE (max 6 words) and a RUNNING GAG (a small joke that returns). Make the characters different from each other in personality and in look. Give each a VOICE: how they talk, max 8 words (like "short bossy sentences" or "asks questions, never answers"). No two voices are alike. Give the cast a contrast: two characters who want opposite things from the same situation.
+Step 3. Make 2 to 4 main characters. Keep every character that my IDEA names exactly as it describes them (name, species, looks, traits); invent only the missing characters and the missing details, following HOW TO DECIDE THE OPEN THINGS. Each needs a clear WANT, one FLAW that causes trouble, a CATCHPHRASE (max 4 words, unless my IDEA gives a longer one) and a RUNNING GAG (a small joke that returns, made of ACTIONS, faces, icons and listed things: never a move the app does not have, like hiding or tugging a scarf). Make the characters different from each other in personality and in look. Give each a VOICE: how they talk, max 8 words (like "short bossy sentences" or "asks questions, never answers"). No two voices are alike. Give the cast a contrast: two characters who want opposite things from the same situation.
 Step 4. Choose looks from the menus: species, 3 colors (main, belly, accent), and at most 1 accessory per slot. The main color MUST come from MAIN_COLORS (never a dark color). Belly and accent come from COLORS. If a species or a needed accessory is not in the menu, run the test in the NEW-THING BUDGET: only a critical one is written as new:name; otherwise use the closest menu name and add a wish.
 Step 5. Choose 1 to 3 places (2 is best: every extra place costs the viewer attention). Prefer the BUILT places: each place uses one backdrop name from the menu, and the story may only use what THE BUILT PLACES says stands there. Write new:name only when the NEW-THING BUDGET test says the place is critical; otherwise use the closest menu backdrop and add a wish.
 Step 6. Write a SEASON ARC of 8 episodes. Each line: the hook, what changes, the cliffhanger. Episode 8 must answer the big question of the season and open a new one.

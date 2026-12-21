@@ -25,9 +25,14 @@ WHAT OUR CARTOON LOOKS LIKE (the app can only tell what it can draw)
 - Feelings are shown big, by face and small icons.
 - Never use: real-world brands, real people, or text on screen that takes long to read.
 
+{{PREMISE_LOCK}}
+
 {{LIMITS}}
 
 {{PLACES}}
+
+THE THINGS AND BODY MOVES THE APP HAS (TELLABLE is judged against these; a thing the PREMISE names that is not listed is written new:name)
+{{CATALOG_GAGS}}
 
 MENUS (names for species, colors, accessories, backdrops and caption styles. A species, accessory or backdrop written as new:name in MY BIBLE is allowed: copy it exactly, with the new: in front. Never add a new: name of your own: the number of new things is limited by a budget that was already checked in the bible. Colors and caption styles are ONLY from the menus.)
 {{MENUS_SERIES}}
@@ -51,7 +56,7 @@ Step 3. Decide:
    - If one pitch has the highest total, choose it.
    - If two pitches tie, choose the one with the higher HOOK score.
    - You may take ONE strong idea from a losing pitch (for example a better finale twist) and add it to the winner. Say what you took.
-Step 4. Fix the winner. Check each of the 8 episodes: strong hook in the first 2 seconds, something new happens, ends on a cliffhanger or question. Episode 8 answers the big question of the season and opens a new one. No two episodes may have the same "what changes". Escalation: each episode's trouble is bigger, closer or more personal than the one before. The finale twist must be fair: the SEASON ARC plants its clue in an earlier episode (write "clue" in that episode's line), so viewers can say "I should have seen it".
+Step 4. Fix the winner. Check each of the 8 episodes: strong hook in the first 3 seconds, something new happens, ends on a cliffhanger or question. Episode 8 answers the big question of the season and opens a new one. No two episodes may have the same "what changes". Escalation: each episode's trouble is bigger, closer or more personal than the one before. The finale twist must be fair: the SEASON ARC plants its clue in an earlier episode (write "clue" in that episode's line), so viewers can say "I should have seen it".
 Step 5. Write the SEASON block (see TURN 1 OUTPUT). Its VISUAL SIGNATURE is the winner's SOUND OFF line (improve it if you can).
 Step 6. Run the TURN 1 CHECKLIST. Fix what is wrong. Then write the answer.
 
@@ -75,10 +80,11 @@ WINNER: <letter>. <1 sentence why>. IDEA TAKEN FROM ANOTHER PITCH: <what, or "no
 
 === HANDOFF START: SEASON ===
 TITLE: <chosen title>
+PREMISE: <copy the PREMISE line of MY BIBLE word for word>
 LOGLINE: <1 sentence, max 25 words>
 TONE: <3 words>
 ENGINE: <1 sentence>
-VISUAL SIGNATURE: <1 sentence: what we SEE in every episode that needs no words, like a look, a prop or a gag>
+VISUAL SIGNATURE: <1 sentence: what we SEE in every episode that needs no words, like a look, a prop or a gag (it must work in every place: never one place's scenery)>
 CENTRAL MYSTERY: <1 sentence>
 WORLD RULES:
 - <rule>
