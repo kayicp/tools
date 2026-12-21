@@ -36,7 +36,7 @@ export function continuity(
         if (!ent) {
           if (!was) { if (i > 0) errors.push(`${w}: ${c} shows up for the first time here with no entrance, so they would pop in. Give ${c} an enter event (from a door, window or screen edge), or list them in scene 1.${sudden}`); }
           else if (was.loc !== sc.location) errors.push(`${w}: ${c} was last in "${was.loc}" (${was.scene}) and is now in "${sc.location}" with no entrance, so they would pop in. Add an enter event for ${c} in ${sc.id} (from a door, window or screen edge).${sudden}`);
-          else if (was.out) errors.push(`${w}: ${c} walked out of this area in ${was.scene} and is listed again here with no enter event, so they would pop in mid-screen. Add an enter event for ${c} in ${sc.id}.${sudden}`);
+          else if (was.out) errors.push(`${w}: ${c} walked out of this area in ${was.scene} and is listed again here with no enter event, so they would pop in mid-screen. Add an enter event for ${c} in ${sc.id}. (A move that ends on a door spot counts as leaving: if ${c} should only stand near the door, move to a ground spot instead.)${sudden}`);
         }
         const from = ent?.from;
         if (ent && was?.out && was.loc !== sc.location && (from === "left" || from === "right") && from === was.out)

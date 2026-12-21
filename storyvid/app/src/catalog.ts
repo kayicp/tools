@@ -191,6 +191,7 @@ export const LIMITS = `WHAT THE APP CAN AND CANNOT SHOW (design every story insi
 - CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
 - CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
 - A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
+- A prop never appears by itself in mid-scene: it lies at a spot from the moment we first see that place, or a character brings it (put_down, give, reveal). A "discovery" is a face, an icon and the camera finding it.
 - Time: every episode is about 90 seconds, in ONE place and ONE time of day where possible. Each new place or time jump costs the viewer attention.
 - What the viewer sees must match what is said. A character may only talk about something as visible if it is a prop of the story or part of the PLACE (see PLACES). Never mention scenery that is not listed there (no "that window", "that awning", "the clock on the wall" unless it is listed).
 - Anything not in the lists below costs new art (it goes on a BUILD LIST). The story still comes first, but only a twist, a finale or a cliffhanger is worth a new thing.`;
@@ -209,8 +210,9 @@ ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: gl
 /** The creator's premise is law. Used by every prompt that reads or rewrites the story. */
 export const PREMISE_LOCK = `PREMISE LOCK (the creator owns the story)
 - The creator's IDEA (in the bible: the PREMISE line) is LAW. Everything it says is LOCKED: every named character, species, place, object, event, rule, twist, ending and tone word. Never change, replace, drop, soften or "improve" a locked thing. Never add a second big idea that competes with it.
-- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well (the guide HOW TO DECIDE THE OPEN THINGS in the bible prompt shows how). Never ask the creator a question.
-- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. Write it in ASSUMPTIONS as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well. Never ask the creator a question.
+- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. If your answer has an ASSUMPTIONS line, write it there as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
+- A thing the creator names that the app has no art for yet is NOT a reason to adapt it: write it as new:name (in outlines NEW: and a plain description), the same name every time, and never swap it for a look-alike. It is always worth building, whatever the budget says.
 - When two open choices are equally good, pick the one closest to the creator's own words and tone.`;
 
 /** How to fill the gaps like a good showrunner (p01 only). */
@@ -239,6 +241,11 @@ export const ENTERTAIN = `WHAT MAKES AN EPISODE ENTERTAINING (check every episod
 - Contrast: two characters react differently to the same event, and the difference is the joke.
 - Never: characters who simply agree; a joke that is explained; cruelty or humiliation as the joke; random events with no cause; more than one new rule to learn in an episode.`;
 
+/** Beat mix (p05, p06): a SILENT beat has no words, so too many of them made 90 seconds impossible (dry run 2026-12-21). */
+export const BEAT_MIX = `BEAT MIX (this decides whether an episode reaches 90 seconds: a SAID beat becomes 4 or 5 spoken lines, a SHOWN beat 1 or 2, a SILENT beat none)
+- Every episode has at least 3 SAID beats and 2 or 3 SILENT beats. One SILENT beat comes right after the TWIST (the reaction). Never 3 SAID beats in a row.
+- SAID beats are the long ones (about 15 to 20 seconds). SHOWN and SILENT beats are short (about 3 to 8 seconds).`;
+
 /** Kawaii for text, video and audio, in names the app really has (p01, p05, p07, p08). */
 export const KAWAII = `KAWAII STYLE (the creator wants the text, the video and the audio to feel cute and warm; this is how, using only what the app really has)
 TEXT
@@ -253,5 +260,8 @@ VIDEO
 - Day and sunset are the cutest times; night is cozy (night_tint with cozy_slow). Danger is soft peril: worry and wobble, never harm.
 AUDIO
 - Music: cozy_slow or bouncy_happy by default, quirky_playful for silly, hopeful_march for setting off, tender_sad for a sweet sad moment. uneasy_drone only as a joke.
-- Sound effects, soft and tinkly: pop, boing, sparkle, giggle_tinkle, shimmer_chime, squeak, blip_up, plop, ding, bell_double_bright, tada. trombone_wah_down for a funny fail. Avoid crash_big, boom_soft, heartbeat and sting_dark_hit unless the moment is a joke.
+- Sound effects, soft and tinkly: pop, boing, sparkle, giggle_tinkle, shimmer_chime, squeak, blip_up, plop, ding, bell_double_bright, tada. trombone_wah_down for a funny fail. Avoid crash_big, boom_soft and heartbeat unless the moment is a joke (sting_dark_hit stays: it is the cliffhanger sound).
 - The creator records the voice: write short lines that are easy to say in a light, smiling voice.`;
+
+/** The picture-and-sound half of KAWAII, for p08 (which copies the words and never writes them). */
+export const KAWAII_STAGING = `KAWAII STYLE (make the picture and the sound feel cute and warm)\n${KAWAII.slice(KAWAII.indexOf("VIDEO\n"), KAWAII.indexOf("\n- The creator records the voice"))}`;

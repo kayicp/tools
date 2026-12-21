@@ -12,7 +12,7 @@ import { IMPLEMENTED_BACKDROPS, IMPLEMENTED_HELD, IMPLEMENTED_ITEMS, IMPLEMENTED
 import { IMPLEMENTED_ACTIONS, IMPLEMENTED_CAMERA, IMPLEMENTED_SCREEN } from "../src/effects";
 import { IMPLEMENTED_TRANSITIONS } from "../src/transitions";
 import { ALIASES } from "../src/aliases";
-import { catalogText, LIMITS, PLACES, PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII } from "../src/catalog";
+import { catalogText, LIMITS, PLACES, PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII, KAWAII_STAGING, BEAT_MIX } from "../src/catalog";
 import type { Group } from "../src/catalog";
 import { craftText } from "../src/craft";
 
@@ -66,10 +66,10 @@ const fill: Record<string, string> = {
   // what the app can and cannot show, and what each name looks like (src/catalog.ts): taught to every prompt that designs or names things
   LIMITS, PLACES,
   // craft rules (src/catalog.ts): the creator owns the premise, how to decide the open things, what is entertaining, what is kawaii
-  PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII,
+  PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII, KAWAII_STAGING, BEAT_MIX,
   // proven showable gag/twist/cliffhanger patterns made only of built names (src/craft.ts; `npm run catalog-check` guards the names)
   CRAFT: craftText(),
-  CATALOG_PROPS: cat(["props"]),
+  CATALOG_GAGS: cat(["props", "actions"]), // p01, p03, p04: what a story idea or a running gag can be made of
   CATALOG_STORY: cat(["props", "actions", "emotes", "text_styles"]),
   CATALOG_PALETTE: cat(["props", "actions", "emotes", "sfx", "music", "camera_moves", "screen_effects", "transitions"]),
   CATALOG_ALL: cat(["props", "actions", "emotes", "expressions", "move_how", "sfx", "music", "camera_moves", "screen_effects", "transitions", "text_styles"]),
