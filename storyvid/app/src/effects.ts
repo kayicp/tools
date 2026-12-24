@@ -4,7 +4,8 @@
 
 export const IMPLEMENTED_ACTIONS = ["idle", "bounce", "hop", "jump", "spin", "nod", "shake_head", "wave", "point", "shiver", "tremble", "dance", "fall_over", "faint", "look_left", "look_right", "lean_in", "back_away",
   "walk_out_left", "walk_out_right", "run_across_left", "run_across_right",
-  "droop", "somersault", "float_up", "slam_down", "jolt_back", "dragged_back", "lifted_up"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
+  "droop", "somersault", "float_up", "slam_down", "jolt_back", "dragged_back", "lifted_up",
+  "sit", "bow", "clap", "shrug", "thump_chest", "hug"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
 export const IMPLEMENTED_CAMERA = ["static", "slow_zoom_in", "slow_zoom_out", "punch_in", "punch_out", "shake_small", "shake_big", "dutch_tilt", "pan_left", "pan_right", "pan_up", "pan_down", "whip_left", "whip_right", "follow", "push_to_face"];
 export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox", "rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
 
@@ -57,6 +58,17 @@ export function actionFx(name: string, age: number): Fx {
     case "dragged_back": { const L = 3; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.5); return fx({ rot: 90 * e, dy: -60 * e, dx: -170 * Math.sin(P * age / L), rdx: 25 * e, ldx: 25 * e }); }
     // lifted_up: yanked up by one arm, feet off the ground, dangling, then dropped (about 3 s)
     case "lifted_up": { const L = 3; if (age > L) return NO_FX; const e = ease(age / 0.18) * (1 - ease((age - 2.4) / 0.5)); return fx({ dy: -150 * e + 6 * Math.sin(age * 7) * e, rdy: -55 * e, ldy: 12 * e, rot: 5 * Math.sin(age * 5) * e }); }
+    // ---- added 2026-12-23 (drawn blind) ----
+    // sit: plops down low and wide, and STAYS until another action; Episode.tsx drops it while the character travels
+    case "sit": { const k = ease(age / 0.35), bump = age > 0.35 && age < 0.6 ? Math.sin(P * (age - 0.35) / 0.25) : 0; return fx({ sy: 1 - 0.2 * k - 0.04 * bump, sx: 1 + 0.1 * k + 0.02 * bump, ldy: 26 * k, rdy: 26 * k, ldx: 14 * k, rdx: -14 * k }); }
+    case "bow": { const L = 1.6; if (age > L) return NO_FX; const e = env(age, L, 0.4, 0.45); return fx({ rot: 30 * e, head: 8 * e, dx: 10 * e, rdx: -30 * e, ldx: 10 * e }); }
+    // clap: both hands meet in front of the body, about four times a second
+    case "clap": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.15, 0.2), m = Math.abs(Math.sin(age * 12)); return fx({ ldx: (20 + 32 * m) * e, rdx: -(20 + 32 * m) * e, ldy: -14 * e, rdy: -14 * e, dy: -8 * m * e }); }
+    case "shrug": { const L = 1.5; if (age > L) return NO_FX; const e = env(age, L, 0.25, 0.35); return fx({ ldx: -28 * e, rdx: 28 * e, ldy: -34 * e, rdy: -34 * e, head: 10 * e, sy: 1 + 0.03 * e }); }
+    // thump_chest: the hands beat the chest one after the other, the body puffs up
+    case "thump_chest": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.15, 0.3), w = Math.sin(age * 17); return fx({ ldx: 45 * e * Math.max(0, w), rdx: -45 * e * Math.max(0, -w), ldy: -10 * e, rdy: -10 * e, rot: -5 * e, sy: 1 + 0.05 * e, sx: 1 + 0.03 * e, dy: -8 * e * Math.abs(w) }); }
+    // hug: leans in with both arms out and holds, then lets go (the compiler gives it to BOTH characters)
+    case "hug": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.4); return fx({ rot: 10 * e, dx: 34 * e, rdx: 50 * e, ldx: 80 * e, rdy: -14 * e, ldy: -14 * e, head: 6 * e }); }
     default: return NO_FX;
   }
 }

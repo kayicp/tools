@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Shaded, ell, rrect, type ShapeSpec } from "../shade";
 import type { Tone } from "../types";
-import { INK, isDark } from "../palette";
+import { INK, PALETTE, isDark, luminance } from "../palette";
 import type { FaceAnchors } from "./faces";
 import { IMPLEMENTED_SPECIES, type ImplementedSpecies } from "../implemented";
 
@@ -14,6 +14,7 @@ export type SpeciesDef = {
   muzzle: (c: Ctx) => React.ReactNode; // muzzle + nose, drawn on the head
   buckTeeth?: boolean;                 // true = two front teeth on every mouth shape
   ownMuzzlePatch?: boolean;            // true = muzzle() draws its own light patch, so Character skips the dark-fur face patch
+  faceMask?: boolean;                  // true = the eyes sit on a light mask: no cream eye halos, and hands/feet take the skin colour
 };
 
 export const BUNNY: SpeciesDef = {
@@ -58,8 +59,29 @@ export const RAT: SpeciesDef = {
   </g>,
 };
 
-export const SPECIES_DEFS: Partial<Record<string, SpeciesDef>> = { bunny: BUNNY, rat: RAT };
+// ---- CHIMP: big round side ears, a light face mask around eyes and mouth, a hair tuft, skin-coloured hands and feet, no tail ----
+const skin = (c: Ctx): Tone => (luminance(c.belly.base) > 0.5 ? c.belly : PALETTE.cream);
+const chimpEar = (cx: number, inner: number, c: Ctx) => <g>
+  <Shaded shape={ell(cx, 240, 46, 48)} tone={c.main} />
+  <Shaded shape={ell(inner, 241, 25, 30)} tone={skin(c)} /></g>;
+const CHIMP_MASK: ShapeSpec = { k: "path", box: [106, 188, 212, 154], d: "M 212 214 C 192 184 132 182 116 230 C 106 260 118 280 126 294 C 120 332 162 342 212 342 C 262 342 308 332 302 294 C 312 278 320 258 310 230 C 294 182 232 184 212 214 Z" };
+export const CHIMP: SpeciesDef = {
+  head: BUNNY.head, neck: BUNNY.neck, headTop: BUNNY.headTop, face: BUNNY.face,
+  // each ear turns around its own middle, so the expression tilts of the bunny/rat ears do not show here
+  earL: { pivot: [68, 240], base: 0, node: (c) => chimpEar(68, 60, c) },
+  earR: { pivot: [332, 240], base: 0, node: (c) => chimpEar(332, 340, c) },
+  tail: { pivot: [142, 430], base: 0, node: () => null },
+  ownMuzzlePatch: true, faceMask: true,
+  muzzle: (c) => <g>
+    <Shaded shape={CHIMP_MASK} tone={skin(c)} shadow={false} light={false} />
+    <Shaded shape={{ k: "path", box: [176, 94, 52, 40], d: "M 180 132 C 172 108 192 96 201 116 C 206 90 232 100 222 132 Z" }} tone={c.main} light={false} />
+    <ellipse cx={204} cy={272} rx={4.5} ry={3.5} fill={INK} opacity={0.75} />
+    <ellipse cx={224} cy={272} rx={4.5} ry={3.5} fill={INK} opacity={0.75} />
+  </g>,
+};
+
+export const SPECIES_DEFS: Partial<Record<string, SpeciesDef>> = { bunny: BUNNY, rat: RAT, chimp: CHIMP };
 // tsc fails here if implemented.ts lists a species that has no def (keeps the two in sync)
-export const _SYNC: Record<ImplementedSpecies, SpeciesDef> = { bunny: BUNNY, rat: RAT };
+export const _SYNC: Record<ImplementedSpecies, SpeciesDef> = { bunny: BUNNY, rat: RAT, chimp: CHIMP };
 export { IMPLEMENTED_SPECIES };
 export { rrect };

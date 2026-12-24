@@ -44,8 +44,8 @@ export const Season: React.FC = () => {
   return (
     <div style={frame}>
       <b>Season check</b>
-      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Paste ALL replies of your p07 chat (turn 1 and turn 2, plus the ART BRIEF reply if you asked for it afterwards). You get the BUILD LIST for the whole season before any episode exists, a check that the new things are inside the budget, and ONE block to paste to Claude. Episode JSONs in the text are counted too.</div>
-      <textarea value={text} onChange={e => { setText(e.target.value); setSaved(undefined); }} rows={5} placeholder="Paste the p07 replies here (Ctrl+V)"
+      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Paste the whole reply of your p07 chat (plus any later replies, such as a "resume" one). You get the BUILD LIST for the whole season before any episode exists, a check that the new things are inside the budget, and ONE block to paste to Claude. Episode JSONs in the text are counted too.</div>
+      <textarea value={text} onChange={e => { setText(e.target.value); setSaved(undefined); }} rows={5} placeholder="Paste the p07 reply here (Ctrl+V)"
         style={{ width: "100%", boxSizing: "border-box", font: "14px ui-monospace, monospace", padding: 10, borderRadius: 12, border: "2px solid #6b5646", background: "#241e1a", color: "inherit" }} />
       <div style={{ marginTop: 8 }}>
         <button style={btn} onClick={paste}>Paste from clipboard</button>
@@ -96,8 +96,8 @@ export const Prompts: React.FC = () => {
   };
   return (
     <div style={frame}>
-      <b>Prompts for the WAM chats</b>
-      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Built fresh each time you click, so they always match the app's menus and places. Paste one into a new WAM chat, then add your own text where it says MY PASTE.</div>
+      <b>Prompt for the WAM</b>
+      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Built fresh each time you click, so it always matches the app's things and places. Paste it into a new WAM chat with your story idea where it says MY STORY IDEA.</div>
       <button style={btn} onClick={load}>{files ? "Rebuild prompts" : "Load prompts"}</button>
       {err && <div style={{ color: "#ff9d8f", whiteSpace: "pre-wrap", fontSize: 14, marginTop: 8 }}>{err}</div>}
       {files?.map(f => (

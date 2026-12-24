@@ -1,0 +1,40 @@
+{"schemaVersion":"1.0","series":{"title":"Showcase","slug":"showcase","logline":"","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"sunset_orange","accent":"sky_blue"}},"cast":[{"id":"momo","displayName":"Momo","species":"bunny","colors":{"main":"caramel","belly":"cream","accent":"sky_blue"},"accessories":{},"traits":[],"speechTag":"Momo"},{"id":"kiki","displayName":"Kiki","species":"bunny","colors":{"main":"mint","belly":"cream","accent":"sky_blue"},"accessories":{},"traits":[],"speechTag":"Kiki"}],"locations":[{"id":"park","backdrop":"park","label":""},{"id":"market","backdrop":"market","label":""},{"id":"bakery","backdrop":"bakery_inside","label":""},{"id":"home","backdrop":"home_living","label":""}]}
+
+EPISODE 1: Showcase
+SCENE: park | day | cozy_slow
+HERE: momo, kiki
+momo: Is that present for me?
+SEE: momo opens gift_box
+kiki: Look inside. Go on!
+SEE: momo takes flower out of gift_box
+momo: Oh, it is so pretty!
+SEE: momo love
+kiki: Now catch this.
+SEE: kiki throws cookie to momo
+PAUSE 1
+SCENE: market | day | star_wipe
+HERE: momo, kiki
+momo: I smell warm bread.
+SEE: momo goes into the bakery
+SCENE: bakery | day
+momo: One loaf, please!
+SEE: momo buys bread
+momo: Thank you so much.
+SEE: momo goes outside
+SCENE: market | day
+kiki: That was quick.
+SEE: kiki waves
+SCENE: park | night | time_skip
+HERE: momo, kiki
+narrator: That night, the park was quiet.
+momo (whispering): Look at all the little lights.
+SEE: momo points at kiki
+kiki (shouting): I love them!
+SEE: kiki jumps; screen shake
+SCENE: home | night | fade_black
+HERE: momo
+momo: Time for one cup of tea.
+SEE: momo drinks tea
+momo: And now, goodnight.
+SEE: momo falls asleep
+PAUSE 1

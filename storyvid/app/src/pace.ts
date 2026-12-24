@@ -13,15 +13,16 @@ export const GAP_AFTER_QUESTION = 0.65;
 export const WORDS_PER_SECOND = 2;
 
 /** The length of one episode, in seconds (all lines + breaths + the story's silences + the end card). */
-export const TARGET_SECONDS = 90;
-export const MIN_SECONDS = 80;
+// 2026-12-23: one standalone video per prompt (prompts/src/story.md): over 1 minute, and tighter than the old season episodes.
+export const TARGET_SECONDS = 80;
+export const MIN_SECONDS = 65;
 export const MAX_SECONDS = 100;
 
 /** What the prompts and the checks ask for, so a number is never written in two places. */
 export const PACE = {
-  words: { min: 135, target: 145, max: 160 },
-  lines: { min: 16, target: 20, max: 24 },
-  pauses: { min: 3, max: 5, maxSeconds: 12 },
+  words: { min: 115, target: 130, max: 145 },
+  lines: { min: 14, target: 18, max: 22 },
+  pauses: { min: 2, max: 4, maxSeconds: 12 },
   /** a scene = one place + one time of day + one group of characters; it ends when one of those changes or a beat ends */
   scenes: { min: 5, max: 8, minSeconds: 7, longSeconds: 25 },
   /** per episode */

@@ -2,7 +2,7 @@
 export type ColorName =
   | "cream" | "snow_white" | "sunset_orange" | "honey_yellow" | "leaf_green" | "mint" | "sky_blue" | "ocean_blue"
   | "lavender" | "grape_purple" | "bubblegum_pink" | "rose_red" | "cocoa_brown" | "caramel" | "charcoal" | "silver";
-export type Species = "cat" | "dog" | "bunny" | "bear" | "fox" | "pig" | "rat";
+export type Species = "cat" | "dog" | "bunny" | "bear" | "fox" | "pig" | "rat" | "chimp";
 export type Expression =
   | "neutral" | "happy" | "laugh" | "excited" | "sad" | "cry" | "angry" | "scared" | "surprised" | "shy"
   | "smug" | "sleepy" | "confused" | "love" | "mischievous" | "determined";

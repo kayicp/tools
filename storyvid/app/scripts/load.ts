@@ -4,16 +4,16 @@ import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { buildList } from "../src/needs";
-import { checkStory, warningsText, fixText } from "../src/check";
-import { pick } from "../src/extract";
+import { checkStory, checkEvery, fixEveryText, warningsText, fixText } from "../src/check";
+import { pick, episodesIn } from "../src/extract";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // npm runs scripts from app/, so resolve the creator's paths from where they typed the command.
 export const here = (p: string) => path.resolve(process.env.INIT_CWD ?? process.cwd(), p);
 const die = (msg: string): never => { console.log(msg); process.exit(2); };
 
-const HELP = `I need ONE reply from your episode-JSON chat (p08). Copy that whole reply, then run:
-  npm run check -- --clip            (reads the clipboard; add --ep 3 if you copied several episodes)
+const HELP = `I need the reply from your episode-JSON chat (p08). Copy that whole reply, then run:
+  npm run check -- --clip            (checks every episode in it; add --ep 3 to pick one)
 No clipboard tool? Run  npm run check -- --stdin , paste the reply into the terminal, press Enter, then Ctrl+D.`;
 
 // Nothing is stored: the story text comes from the clipboard or the terminal.
@@ -56,6 +56,16 @@ export function load() {
     const f = here(a.file);
     if (!fs.existsSync(f)) die(`File not found: ${f}`);
     pasted = fs.readFileSync(f, "utf8");
+  }
+
+  // Several episodes and no --ep: say how EVERY one is doing, so a broken EP3 cannot hide behind a good EP8.
+  const nums = pasted === undefined ? [] : episodesIn(pasted);
+  if (ep === undefined && nums.length > 1) {
+    const all = checkEvery(pasted!);
+    console.log(`This text holds ${all.length} episodes:\n` + all.map(x => `  EP${x.num}: ${x.errors.length ? `${x.errors.length} error(s)` : "OK"}, ${x.warnings.length} warning(s)`).join("\n") + "\n");
+    const fix = fixEveryText(all);
+    if (fix) { console.log(fix + "\n\n(To work on one good episode anyway, add --ep <number>.)"); process.exit(1); }
+    console.log(`Add --ep <number> to pick one. Without it I use EP${nums[nums.length - 1]}.\n`);
   }
 
   const ex = path.join(root, "../SPEC/examples");

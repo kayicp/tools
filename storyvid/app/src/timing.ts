@@ -8,6 +8,7 @@ export type Clip = { id: string; src: string; seconds: number };
 
 import { UNIT, GAP, GAP_AFTER_QUESTION } from "./pace"; // breath between lines + seconds per "weight unit" (about 120 words per minute): see pace.ts for why
 export const DARK_BEAT = 0.9; // minimum silence after the last line of a scene that fades through black: the fade starts AFTER the line ends, never over its last words
+export const END_HOLD = 1.4; // seconds the video stays up after the last line (no end card)
 
 /** Rough syllable count (English). Only used to spread words inside a line, so "close" is good enough. */
 export function syllables(word: string): number {
@@ -33,7 +34,8 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
   const stretchTo = typeof audio === "number" ? audio : undefined;
   let t = 0;
   // lines that end a scene which fades through black always get a silent beat
-  const darkEnd = new Set(ep.scenes.filter(s => s.transitionOut === "fade_black" || s.transitionOut === "time_skip").map(s => s.to));
+  // (so does a scene that time passes after, whatever its transition)
+  const darkEnd = new Set(ep.scenes.filter((s, i) => s.transitionOut === "fade_black" || s.transitionOut === "time_skip" || ep.scenes[i + 1]?.timeJump).map(s => s.to));
   const all: Word[] = [];
   const lines: Record<string, { start: number; end: number }> = {};
   for (const l of ep.voiceover) {
@@ -62,7 +64,9 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
     speech = stretchTo;
   } else if (clips) speech = t - GAP;
   // (a text estimate keeps the last breath: it is the beat before the end card)
-  return { words: all, lines, speech, total: speech + (ep.episode.endCard.show ? 1.5 : 0) };
+  // Never stop on the last syllable: without an end card the picture holds, so the last line can be read, the face seen and the music fade out.
+  const lastEnd = lines[ep.voiceover[ep.voiceover.length - 1]!.id]!.end;
+  return { words: all, lines, speech, total: ep.episode.endCard.show ? speech + 1.5 : Math.max(speech, lastEnd + END_HOLD) };
 }
 
 /** Timeline for a render/preview's props: per-line clips win over the one-file `audio`. */

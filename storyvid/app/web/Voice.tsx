@@ -1,7 +1,7 @@
 // Voiceover panel (SPEC/01 v1.1): upload ONE long phone recording (auto-split at pauses, fix cuts by hand) or one file per line.
 // Everything stays in this tab's memory. Output = trimmed per-line clips (blob URLs) for the preview.
 import * as React from "react";
-import { autoCuts, envelope, mono, peaks as mkPeaks, threshold, trimRange, wav } from "../src/voice";
+import { autoCuts, envelope, levelled, mono, peaks as mkPeaks, threshold, trimRange, wav } from "../src/voice";
 import type { Clip } from "../src/timing";
 
 type Line = { id: string; text: string };
@@ -34,7 +34,7 @@ function fillCuts(cuts: number[], total: number, want: number): number[] {
 
 const clipOf = (id: string, d: Decoded, a: number, b: number, thr: number): Clip => {
   const [s0, s1] = trimRange(d.samples, d.sr, a, b, thr);
-  const part = d.samples.slice(s0, Math.max(s0 + 1, s1));
+  const part = levelled(d.samples.slice(s0, Math.max(s0 + 1, s1)), d.sr); // every line at the same speaking level
   return { id, src: URL.createObjectURL(new Blob([wav(part, d.sr)], { type: "audio/wav" })), seconds: part.length / d.sr };
 };
 
@@ -50,9 +50,11 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
   const want = lines.length - 1;
   const pk = React.useMemo(() => (rec ? mkPeaks(rec.samples, W) : undefined), [rec]);
 
-  // The story changed under us: old cuts/clips no longer match.
-  const key = lines.map(l => l.id).join("|");
-  React.useEffect(() => { setCuts([]); setRec(undefined); setEach({}); onClips([]); setMsg(""); }, [key]);
+  // The story changed under us: old cuts/clips no longer match. Compared by the WORDS: every video numbers its lines L1, L2, ..., so the ids alone kept old recordings on a new story.
+  // A one-file-per-line recording is filed under its words, so a line that did not change keeps it.
+  const keyOf = (l: Line) => `${l.id}|${l.text}`;
+  const key = lines.map(keyOf).join("\n");
+  React.useEffect(() => { setCuts([]); setRec(undefined); onClips([]); setMsg(""); }, [key]);
   React.useEffect(() => () => { clips.forEach(c => URL.revokeObjectURL(c.src)); }, [clips]);
 
   React.useEffect(() => {
@@ -129,7 +131,7 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
       lines.forEach((l, i) => out.push(clipOf(l.id, rec, b[i], b[i + 1], thr)));
     } else if (mode === "each") {
       for (const l of lines) {
-        const d = each[l.id];
+        const d = each[keyOf(l)];
         if (d) out.push(clipOf(l.id, d, 0, d.seconds, threshold(envelope(d.samples, d.sr))));
       }
     }
@@ -173,22 +175,22 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
       {mode === "each" && (
         <div>
           {lines.map((l, i) => (
-            <div key={l.id} style={{ margin: "6px 0", fontSize: 14 }}>
+            <div key={keyOf(l)} style={{ margin: "6px 0", fontSize: 14 }}>
               <div>{i + 1}. {l.text}</div>
               <input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac" onChange={async e => {
                 const f = e.target.files?.[0];
                 if (!f) return;
-                try { const d = await decode(f); setEach(p => ({ ...p, [l.id]: d })); setMsg(""); }
+                try { const d = await decode(f); setEach(p => ({ ...p, [keyOf(l)]: d })); setMsg(""); }
                 catch { setMsg(`Could not read the file for line ${i + 1}. Try .m4a, .mp3 or .wav.`); }
               }} />
-              {each[l.id] && <> <button style={btn} onClick={() => play(each[l.id], 0, each[l.id].seconds)}>Play</button><span style={{ color: "#b9a595" }}>{each[l.id].seconds.toFixed(1)} s</span></>}
+              {each[keyOf(l)] && <> <button style={btn} onClick={() => play(each[keyOf(l)], 0, each[keyOf(l)].seconds)}>Play</button><span style={{ color: "#b9a595" }}>{each[keyOf(l)].seconds.toFixed(1)} s</span></>}
             </div>
           ))}
         </div>
       )}
 
       <div style={{ marginTop: 10 }}>
-        <button style={btn} onClick={apply} disabled={mode === "long" ? !rec : Object.keys(each).length === 0}>Use these clips in the preview</button>
+        <button style={btn} onClick={apply} disabled={mode === "long" ? !rec : !lines.some(l => each[keyOf(l)])}>Use these clips in the preview</button>
         {clips.length > 0 && <button style={btn} onClick={() => { onClips([]); setMsg("Back to estimated timing."); }}>Remove clips</button>}
       </div>
       {msg && <div style={{ marginTop: 8, color: "#e0b84a" }}>{msg}</div>}

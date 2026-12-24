@@ -9,8 +9,13 @@ between agents anymore (no COMMS folder). Decisions live in `SPEC/`, progress li
 Chat memory is NOT memory; these files are.
 
 ## 1. Boot (in this order, nothing more)
-1. This file.  2. `STATE.md`.  3. Only the files the top queue item needs (the area README,
+1. This file.  2. `STATE.md`, then `app/out/report.txt` if it exists (written by `npm run report`: the creator does not paste output any more; fix its FAILs first; check its date against the last session).  3. Only the files the top queue item needs (the area README,
    the SPEC file it names). Do not re-read what you already read this session.
+
+## 1b. Who does what (creator 2026-12-22, overrides older plans)
+- Creator: types a story premise, records the voice, uploads. They are not a story person: never ask them why a story is weak.
+- WAM: all story work, from `prompts/src/story.md` (season, scripts, self-check, posting text).
+- You: build what a pasted BUILD LIST asks, if it is buildable (art, a new SEE verb in app/src/compile.ts, its line in story.md + catalog.ts). Not buildable: say so in one line. Never write or edit their story. If stories stay bad, improve the TEACHING (story.md, catalog.ts) from the episode they paste.
 
 ## 2. Work loop
 - Do what the creator asked. If they only said "continue", take the first item of the Queue in `STATE.md`.
@@ -44,5 +49,6 @@ long run of file reads and writes, tell the creator to start a new chat at a cle
 ## 6. Conduct
 - If you do not know something, say "I don't know" and how to find out. Never invent APIs, versions or facts.
 - `SPEC/` is the contract. Change it deliberately and note why in `STATE.md`.
+- PROMPT = APP (creator 2026-12-24, do not wait to be told): whatever the app can do or draw, `prompts/src/story.md` teaches, in the SAME change. Add the sentence to the prompt self-test in `app/scripts/selftest.ts` too.
 - Never touch the unrelated ICP files in `/home/t430/Projects/tools/` (backend, frontend, icp.yaml, .icp,
   AGENTS.md, CLAUDE.md, README.md).

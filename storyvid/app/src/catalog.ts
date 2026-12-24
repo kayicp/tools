@@ -16,30 +16,23 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     key: "gold key with a round head",
     letter: "cream envelope with a red wax seal",
     map: "folded cream map, dotted red path ending in an X",
-    gift_box: "blue gift box, gold ribbon and bow",
+    gift_box: "blue gift box, gold ribbon and bow; the story can open it",
     balloon: "one red balloon on a string",
     umbrella: "open purple umbrella",
     flower: "pink flower on a green stem",
     coin: "gold coin with a star on it",
     gem: "cut blue gem with white glints",
-    phone: "dark phone, blue screen, one yellow button",
     flashlight: "grey flashlight with a red switch",
     basket: "woven tan basket with a handle",
     trophy: "gold trophy cup on a brown base",
-    sign_question: "wooden post with a yellow board showing a brown question mark",
-    ledger: "fat dark-brown book, brass corners, ribbon, label with ruled columns",
-    chime: "small brass hand bell with a curved wooden handle",
     clock: "small brass wrist clock on a worn leather strap",
     calculator: "grey palm-size calculator, cracked dark screen, one red button",
-    rope: "braided tan rope coil, one flat-cut end, iron hook on the other",
     pen: "short chewed wooden pen with a steel nib and a chain link",
-    jar: "squat glass jar of amber honey, cork lid, cream label",
-    thread: "one thin shiny gold cord lying in loose curves, frayed end and a tied loop",
-    bowl: "round cream clay bowl, warm steam rising",
-    chair: "low honey-colored wooden chair, one front leg shorter",
-    switch: "big brass lever on a plate with a black knob, lever up",
-    broom: "stubby twig broom, bound straw head",
-    stamp: "chunky ink stamp, wooden handle, wet black pad",
+    banana: "yellow curved banana with brown tips", apple: "round red apple with a leaf", egg: "one cream egg", fish: "small blue fish with a darker tail",
+    crown: "gold crown with red and blue jewels (as a thing, not worn)", candle: "cream candle on a dish with an orange flame", coin_bag: "tied brown money sack with a gold star coin on it",
+    padlock: "gold padlock with a grey loop, closed", box: "taped brown cardboard box; the story can open it", ball: "red ball with a white stripe", ice_cream: "pink scoop with a cherry on a cone",
+    ticket: "yellow ticket with a red star and notched sides",
+    phone: "blue mobile phone with a lit screen", cup: "mint mug of hot tea, steam above it", book: "closed red storybook with a gold star",
   },
   actions: {
     idle: "stands still; ENDS the action before it (use it to cancel float_up, fall_over, faint)",
@@ -72,6 +65,12 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     jolt_back: "hard jerk backwards, then settles: yanked, shocked by a pull (1.4 s)",
     dragged_back: "slides backwards flat on the belly, then scrambles back (3 s): dragged away",
     lifted_up: "yanked up by one arm, feet off the ground, dangling, then dropped (3 s)",
+    sit: "plops down low and wide and STAYS until another action or a walk (no chair is drawn under it)",
+    bow: "bows deeply from the middle, then straightens (1.6 s)",
+    clap: "claps both hands quickly (1.8 s)",
+    shrug: "both hands up and out, head tilted: who knows (1.5 s)",
+    thump_chest: "beats the chest with both hands in turn, puffed up: showing off (1.8 s)",
+    hug: "leans in with both arms out and holds (2.4 s); use it on two characters standing together",
   },
   emotes: {
     exclaim: "big red exclamation mark beside the head: shock, alarm, a discovery",
@@ -84,10 +83,7 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     idea_bulb: "glowing yellow light bulb: an idea",
     music_note: "blue music note swaying: humming, happy mood",
     dots: "white speech bubble with three bouncing dots: speechless, thinking, awkward silence",
-    star_eyes: "two gold stars: amazed, starstruck",
     skull_dramatic: "white shaking skull: 'I am dead', doom",
-    seeing_double: "two tiny identical white heads blinking together: two of the same thing, a copy, a double",
-    broken_cord: "short gold cord snapping in two, fibres flying: a rule, promise or bond just broke",
   },
   expressions: {
     neutral: "calm default face", happy: "smiling", laugh: "open-mouth laughing", excited: "wide eyes, big smile", sad: "downturned, watery eyes",
@@ -95,24 +91,17 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     smug: "half-closed eyes, sly grin", sleepy: "droopy eyes", confused: "uneven brows, wavy mouth", love: "heart eyes", mischievous: "sneaky grin, one brow up", determined: "set mouth, focused brows",
   },
   sfx: {
-    pop: "short bubbly pop (marimba)", boing: "springy boing (marimba)", whoosh_short: "quick airy swish", whoosh_long: "long airy sweep", ding: "single bright vibraphone ding",
-    sparkle: "fast tinkly celesta run", shimmer_chime: "rising shimmering chime run: magic, a big reveal", thud: "soft low conga thud", squeak: "tiny high squeak (piccolo)",
-    gasp: "quick breathy gasp", record_scratch: "record scratch: everything stops", tada: "bright harp and strings fanfare: ta-da", trombone_wah_down: "sad trombone wah-wah-wah: a big funny fail",
-    giggle_tinkle: "tinkling celesta giggle", tiptoe_steps: "two very soft sneaky steps", door_open: "creaky door opening", door_knock: "three woodblock knocks",
-    bell_double_bright: "bright double bell ding: happy arrival", cash_register: "cash register ka-ching", splash: "water splash with bubbles", crunch: "crisp crunch",
-    munch: "three soft chewing munches", sizzle: "frying sizzle", bubble: "three rising bubble pops", wind: "soft wind gust", rain_loop: "steady rain",
-    footstep_soft: "one soft footstep", blip_up: "tiny rising blip", slide_and_thud: "trombone slide then a thud: slip and fall", crash_small: "small clatter of things falling",
-    crash_big: "big cymbal crash with a thud", drum_roll: "rising drum roll: suspense", cymbal_hit: "one cymbal hit", heartbeat: "two low heartbeats: fear, tension",
-    phone_ring: "old telephone ring", click_snap: "dry click: something snaps into place", zip: "fast zip or scrape", plop: "small marimba plop", boom_soft: "soft deep boom",
-    dull_low_pair: "two low bassoon notes: wrong answer, a small failure", ding_rising_pair: "two rising bright dings: right answer, success",
-    sting_rising_bright: "bright rising orchestral sting: good surprise", sting_sliding_down: "clarinet slide down: letdown", sting_dark_hit: "dark tremolo hit: the cliffhanger sting",
-    sting_cheerful_close: "cheerful closing sting", twang: "one sharp high plucked string, short and a little mean: a tight cord snapping", clink: "many tiny hard glass ticks: coins or gems knocking",
-    rapid_taps: "fast flat mechanical tapping, like a printer or stamping machine",
+    pop: "short bubbly pop (marimba)", boing: "springy boing (marimba)", ding: "single bright vibraphone ding",
+    sparkle: "fast tinkly celesta run", shimmer_chime: "rising shimmering chime run: magic, a big reveal", thud: "soft low conga thud",
+    giggle_tinkle: "tinkling celesta giggle", door_knock: "three woodblock knocks",
+    bell_double_bright: "bright double bell ding: happy arrival", sizzle: "frying sizzle", bubble: "three rising bubble pops", wind: "soft wind gust", rain_loop: "steady rain",
+    blip_up: "tiny rising blip", phone_ring: "old telephone ring", plop: "small marimba plop", ding_rising_pair: "two rising bright dings: right answer, success",
+    sting_rising_bright: "bright rising orchestral sting: good surprise", sting_cheerful_close: "cheerful closing sting", clink: "many tiny hard glass ticks: coins or gems knocking",
   },
   music: {
     cozy_slow: "warm slow loop: calm, home, tender, quiet happiness", bouncy_happy: "light fast cheerful loop", quirky_playful: "odd playful loop: silly, puzzling, busy",
     hopeful_march: "steady optimistic march: setting off, a plan", sneaky_creeping: "tiptoeing plucked loop: mystery, sneaking", tender_sad: "soft slow sad loop",
-    triumphant_bright: "bright big loop: a win", uneasy_drone: "low unsettling drone: dread", silence: "no music (use once, for one dramatic moment)",
+    triumphant_bright: "bright big loop: a win", uneasy_drone: "low unsettling drone: dread", silence: "no music at all: the music just stops, so never use it in a happy scene",
   },
   camera_moves: {
     static: "camera still (the app already follows the speaker in a built place)", slow_zoom_in: "slow 8% push-in over the scene", slow_zoom_out: "slow 8% pull-back over the scene",
@@ -139,7 +128,7 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     chapter: "pink pill label near the top: a place or time label",
   },
   move_how: {
-    walk: "normal walking pace", run: "faster than walking (the walking seconds in THE WORLD tell how much)", hop: "bouncy hopping", sneak: "slow, low tiptoe: use it for sneaking (pair with the sfx tiptoe_steps); there is no 'tiptoe' name anywhere else",
+    walk: "normal walking pace", run: "faster than walking (the walking seconds in THE WORLD tell how much)", hop: "bouncy hopping", sneak: "slow, low tiptoe: use it for sneaking; there is no 'tiptoe' name anywhere else",
   },
 };
 
@@ -153,7 +142,7 @@ export const GROUP_MENU: Record<Group, readonly string[]> = {
 const TITLE: Record<Group, string> = {
   props: "PROPS (things in the story: carried by ONE character at a time, or lying at a spot. Each is ONE still picture about a forearm big. It never moves by itself: it cannot open, break, spill, fill, light up, flip or change)",
   actions: "ACTIONS (a body motion of ONE character; event type \"action\". An action never moves a prop or a second character. Walking is NOT an action: use a move event)",
-  emotes: "EMOTES (a small icon that pops up beside a character's head for about 1.6 s; event type \"emote\")",
+  emotes: "EMOTES (a small icon that pops up beside a character's head for about 1.6 s; event type \"emote\". An icon is never a face: not allowed as \"expression\")",
   expressions: "EXPRESSIONS (the face; event type \"expression\" or an actor's \"expression\")",
   sfx: "SFX (sound effects; event type \"sfx\"; the name says how it SOUNDS, use it anywhere it fits the feeling)",
   music: "MUSIC (background loops; scene \"music\" track)",
@@ -189,6 +178,8 @@ export function catalogProblems(): string[] {
 // ---------- what the app can NOT do (the WAM designs stories inside these walls) ----------
 export const LIMITS = `WHAT THE APP CAN AND CANNOT SHOW (design every story inside these walls; they are facts, not preferences)
 - CAN: a cute animal with a big face that talks, walks between named spots, stands, enters or leaves through a door or screen edge, shows one of 16 faces, does ONE body action at a time, shows a small icon beside its head, carries ONE prop, picks up / puts down / gives / reveals a prop (a pocket needs an apron; a bag needs a backpack). Scenery stays still. Sound effects, music, camera moves and screen effects add feeling.
+- CAN ALSO: show ONE prop big in the middle of the screen for two seconds (a CLOSE-UP, at most 2 per episode). Use it for the thing the story turns on.
+- NEVER write a turn that needs an object or a body to LOOK DIFFERENT: blank or stamped paper, ink or wetness, upside down, a black or marked paw, writing that appears, a detail on a thing. The picture cannot change. Tell a change with a DIFFERENT listed thing appearing, leaving or being given.
 - CANNOT: animate a prop or the scenery (nothing opens, breaks, spills, flips, grows, glows, counts itself or moves by itself; a character's action never touches an object). Show a crowd or any extra character (only the cast, at most 3 on screen). Show more than 2 props at one spot. Show writing a viewer must read (on-screen text is 1 to 5 words). Show anything far away, tiny or fast: a picture is a flat side view. Show two things happening in two places at once.
 - A prop is ONE still picture, a bit bigger than a bunny's hand. "Forty-three jars" cannot be shown: the story can show ONE jar, or two, and the words say the number. A joke that needs the viewer to count, read or compare small things on screen will fail.
 - A prop never appears by itself in mid-scene: it lies at a spot from the moment we first see that place, or a character brings it (put_down, give, reveal). A "discovery" is a face, an icon and the camera finding it.
@@ -198,70 +189,11 @@ export const LIMITS = `WHAT THE APP CAN AND CANNOT SHOW (design every story insi
 
 // ---------- the built places: exactly what is drawn and which spots exist ----------
 export const PLACES = `THE BUILT PLACES (what each really shows). Scenery is BACKGROUND ONLY: a character may stand at it, walk to it or point toward it, but nothing in it can break, open, be climbed, be hoisted, be hung, change or be the subject of a plot point. Only props and characters carry the story. Scenery not listed here does not exist and must not be talked about.
-burrow_village (daylight village of bunny burrows, three screens wide): a bench under a tree (tree_bench), a bakery with a window (bakery_window) and a door (bakery_door), a well (well), a flower cart (flower_cart), a house with a door (house_door) and a window (house_window), a wooden signpost on the far right (signpost). Moving clouds and chimney smoke.
+burrow_village (daylight village of bunny burrows, three screens wide): a bench under a tree (tree_bench), a bakery with a window (bakery_window) and a door (bakery_door), a well (well), a flower cart (flower_cart), a stretch of path just past it (path), a house with a door (house_door) and a window (house_window), a wooden signpost on the far right (signpost). Moving clouds and chimney smoke.
 bakery_inside (a warm bakery, two screens wide): a street door (street_door), flour sacks (flour_sacks), a glass display case (display_case), a shop counter (counter), a big oven with fire (oven), a kitchen door (kitchen_door). Pendant lamps; steam on the window sill.
-market (a cobbled market street in front of town houses, two screens wide): a barrel and drain (cobbles), a cart wheel (wheel), a rickety cart stall with a counter and a patched striped awning over it (cart), a small table (ledger_table), a shelf (hat_shelf), a stack of crates (crate_stack). One swinging lantern. The spots are named for the first story that used them: the names are only places to stand.
-debt_tower (a tall round room of paper, two screens wide): a door (tower_door), stairs made of stacked ledgers (ledger_stairs), a shelf of portraits, ledgers and jars (bunny_shelf), a desk with a green lamp (desk), a wide arched window high up that shows the time of day (bell_window: a character may only appear in it, never walk to it), a squat brass bell on a wall bracket (bell_bracket). Dusty and lamp-lit.
-NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_living, home_bedroom, park, pond, forest_path, beach, rooftop.
-SPECIES: drawn = bunny, rat. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
+market (a cobbled market street in front of town houses, two screens wide): a barrel and drain (cobbles), a cart wheel (wheel), a rickety cart stall with a counter and a patched striped awning over it (cart), a small table (ledger_table), the bakery shopfront with its red door, loaf sign and bread in the window (bakery_door), a stack of crates (crate_stack). One swinging lantern. The spots are named for the first story that used them: the names are only places to stand.
+park (a sunny green park, two screens wide): an arched wooden gate (park_gate), a big old tree (oak_tree), a wooden bench (park_bench), a red checked picnic blanket with a basket (picnic_blanket), a lamp post (lamp_post), a small pond with lily pads and reeds (pond). White fence, bunting, flowers and hills behind.
+home_living (a cosy home, two screens wide): the front door (front_door), a sofa (sofa), a window with curtains (window), a table with a cloth (table), a bookshelf (bookshelf), a bed (bed). Floor lamp and pictures.
+NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_bedroom, pond, forest_path, beach, rooftop.
+SPECIES: drawn = bunny, rat, chimp. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
 ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.`;
-
-// ---------- craft rules shared by the prompts (creator 2026-12-21: "I own the premise; teach the WAM to decide everything else; make it entertaining and kawaii") ----------
-/** The creator's premise is law. Used by every prompt that reads or rewrites the story. */
-export const PREMISE_LOCK = `PREMISE LOCK (the creator owns the story)
-- The creator's IDEA (in the bible: the PREMISE line) is LAW. Everything it says is LOCKED: every named character, species, place, object, event, rule, twist, ending and tone word. Never change, replace, drop, soften or "improve" a locked thing. Never add a second big idea that competes with it.
-- Everything the creator did NOT say is OPEN. You decide the open things, and you decide them well. Never ask the creator a question.
-- If a locked thing cannot be shown by the app, keep what it MEANS and change only how it is SHOWN. If your answer has an ASSUMPTIONS line, write it there as "ADAPTED: <locked thing> is shown as <how>". If its meaning cannot be kept, write "CANNOT SHOW: <thing> because <reason>" and still finish the work.
-- A thing the creator names that the app has no art for yet is NOT a reason to adapt it: write it as new:name (in outlines NEW: and a plain description), the same name every time, and never swap it for a look-alike. It is always worth building, whatever the budget says.
-- When two open choices are equally good, pick the one closest to the creator's own words and tone.`;
-
-/** How to fill the gaps like a good showrunner (p01 only). */
-export const DECIDE = `HOW TO DECIDE THE OPEN THINGS (the creator wrote the premise; you fill every gap like a good showrunner)
-- Cast size: the fewest main characters the premise needs, at least 2. A 3rd when the premise has a conflict that two cannot carry. A 4th only if the premise names one. Every main character is needed in at least half of the episodes.
-- Cast contrast: every character has ONE trait that causes trouble (the FLAW) and a different WAY of talking. Pair opposites: one who rushes and one who worries; one who believes everything and one who checks everything.
-- Species: only DRAWN species (see THE BUILT PLACES), bunny by default; another drawn species for the one who is "different" or the schemer.
-- Names: two syllables, soft sounds, easy to say aloud, different first letters and different sounds (Momo, Kiki and Lulu are good; Mimi and Momo together are bad).
-- Colors: soft pastel main colors, a different main color for every character, a cream or white belly, one small accent. Each character is recognizable as a blob of color alone.
-- Accessories: one per character is enough: the one that shows who they are (glasses = careful, apron = busy, cape = dramatic, backpack = traveler, bow = sweet).
-- Tone: if the premise names none, it is "cozy and funny, with small soft stakes": the worst that happens is a spilled pie, a broken promise or a hurt feeling. Never harm.
-- Places: the fewest BUILT places that hold the premise (1 or 2), and the one that makes the engine easiest to SEE.
-- Engine: the premise's central question turned into a pattern that repeats ("something is wrong, we look, a surprise, a bigger question").
-- Season arc: if the premise gives an ending, write the arc BACKWARDS from it: episode 8 delivers it, episode 7 is the lowest point, episodes 1 and 2 set up the want and the rules, episodes 3 to 6 each add a complication AND pay off an earlier clue or gag. If the premise gives no ending, make one that changes how we see the whole season.
-- Running gags: at most one per character, born from the flaw, returning with a small change each time.
-- Catchphrases: at most 4 words, sing-song, easy to quote.`;
-
-/** What makes an episode entertaining (p01, p03, p05, p06). */
-export const ENTERTAIN = `WHAT MAKES AN EPISODE ENTERTAINING (check every episode against this)
-- ONE clear want in the first 15 seconds that a 10-year-old could say in one sentence.
-- The character's own FLAW makes the trouble worse: the joke comes from who they are, not from random luck.
-- Escalation in threes: try, fail, fail bigger. Each failure is funnier, not just longer.
-- The twist is a surprise that was fair: the viewer can look back and find the clue.
-- One warm moment per episode: a small kindness, a shared look, a hug-sized beat. Cute works when the viewer LOVES the characters, not only laughs at them.
-- At least once per episode, pay off an earlier gag or clue (callbacks make people rewatch and comment).
-- Contrast: two characters react differently to the same event, and the difference is the joke.
-- Never: characters who simply agree; a joke that is explained; cruelty or humiliation as the joke; random events with no cause; more than one new rule to learn in an episode.`;
-
-/** Beat mix (p05, p06): a SILENT beat has no words, so too many of them made 90 seconds impossible (dry run 2026-12-21). */
-export const BEAT_MIX = `BEAT MIX (this decides whether an episode reaches 90 seconds: a SAID beat becomes 4 or 5 spoken lines, a SHOWN beat 1 or 2, a SILENT beat none)
-- Every episode has at least 3 SAID beats and 2 or 3 SILENT beats. One SILENT beat comes right after the TWIST (the reaction). Never 3 SAID beats in a row.
-- SAID beats are the long ones (about 15 to 20 seconds). SHOWN and SILENT beats are short (about 3 to 8 seconds).`;
-
-/** Kawaii for text, video and audio, in names the app really has (p01, p05, p07, p08). */
-export const KAWAII = `KAWAII STYLE (the creator wants the text, the video and the audio to feel cute and warm; this is how, using only what the app really has)
-TEXT
-- Short, soft, playful words in a sing-song rhythm. A few small exclamations ("Oh no!", "Yay!", "Eep!", "Hmm?") and sound-words ("boing", "poof", "plop") used lightly. A catchphrase is tiny.
-- Gentle teasing only ("silly", "oopsie"). Nobody is mean. Arguments are fussy, not angry.
-- The narrator is warm and a little amused, like a bedtime storyteller.
-- On-screen text is 1 to 3 cute words (a sound-word, a feeling, the title), never a sentence.
-VIDEO
-- Soft pastel fur (never dark), big faces, cream bellies. Feelings are big and cute: faces shy, love, excited, happy; icons heart, sparkle, star_eyes, and sweat_drop for a flustered moment. Being scared is a little shiver (action shiver, face scared), never horror.
-- Joy gets sparkles: screen effects sparkles, hearts_float and confetti on happy peaks. Use flash_red, desaturate, shock_lines, dutch_tilt and spotlight only for a joke.
-- Gentle camera: slow_zoom_in, push_to_face for an adorable reaction, punch_in for the one big moment, small shakes only.
-- Day and sunset are the cutest times; night is cozy (night_tint with cozy_slow). Danger is soft peril: worry and wobble, never harm.
-AUDIO
-- Music: cozy_slow or bouncy_happy by default, quirky_playful for silly, hopeful_march for setting off, tender_sad for a sweet sad moment. uneasy_drone only as a joke.
-- Sound effects, soft and tinkly: pop, boing, sparkle, giggle_tinkle, shimmer_chime, squeak, blip_up, plop, ding, bell_double_bright, tada. trombone_wah_down for a funny fail. Avoid crash_big, boom_soft and heartbeat unless the moment is a joke (sting_dark_hit stays: it is the cliffhanger sound).
-- The creator records the voice: write short lines that are easy to say in a light, smiling voice.`;
-
-/** The picture-and-sound half of KAWAII, for p08 (which copies the words and never writes them). */
-export const KAWAII_STAGING = `KAWAII STYLE (make the picture and the sound feel cute and warm)\n${KAWAII.slice(KAWAII.indexOf("VIDEO\n"), KAWAII.indexOf("\n- The creator records the voice"))}`;

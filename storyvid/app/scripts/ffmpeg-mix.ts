@@ -6,7 +6,7 @@
 // It is NOT ffmpeg's loudnorm: in its one-pass mode loudnorm keeps changing the gain while the sound plays (music swells between effects, dips on hits = "some loud, some quiet"),
 // and on a short clip its meter reads about 1.5 LU off.
 export type MixFiles = {
-  sfx: { f: string; start: number }[];
+  sfx: { f: string; start: number; gain?: number }[];
   music: { f: string; start: number; end: number; gain: number }[]; // gain = final linear gain (the caller picks the with-voice or no-voice table)
 };
 
@@ -26,18 +26,26 @@ export function mixArgs(raw: string, final: string, files: MixFiles, seconds: nu
     chains.push(`[0:a]${std},apad=whole_dur=${T}${useDuck ? ",asplit=2[v][vk]" : "[v]"}`);
     labels.push("[v]");
   }
-  let n = 1;
+  let n = 1, l = 1; // n = ffmpeg input number, l = label number (they differ once a file is used twice)
+  // Each sound file is opened ONCE and copied to every place it plays (footsteps and birds repeat dozens of times).
+  const uses = new Map<string, number>(), taps = new Map<string, string[]>();
+  for (const h of files.sfx) uses.set(h.f, (uses.get(h.f) ?? 0) + 1);
+  for (const [f, count] of uses) {
+    inputs.push("-i", f);
+    const out = count > 1 ? Array.from({ length: count }, (_, i) => `[s${n}_${i}]`) : [`[${n}:a]`];
+    if (count > 1) chains.push(`[${n}:a]asplit=${count}${out.join("")}`);
+    taps.set(f, out); n++;
+  }
   for (const h of files.sfx) {
     const ms = Math.round(h.start * 1000);
-    inputs.push("-i", h.f);
-    chains.push(`[${n}:a]${std},volume=${sfxGain},adelay=${ms}|${ms},apad=whole_dur=${T}[a${n}]`);
-    labels.push(`[a${n}]`); n++;
+    chains.push(`${taps.get(h.f)!.shift()}${std},volume=${h.gain === undefined ? sfxGain : (sfxGain * h.gain).toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${l}]`);
+    labels.push(`[a${l}]`); l++;
   }
   for (const m of files.music) {
     const ms = Math.round(m.start * 1000), D = m.end - m.start, out = Math.max(0, D - 0.9);
     inputs.push("-stream_loop", "-1", "-i", m.f); // the track repeats until the bed ends
-    chains.push(`[${n}:a]${std},atrim=duration=${D.toFixed(3)},afade=t=in:d=0.6,afade=t=out:st=${out.toFixed(3)}:d=0.9,volume=${m.gain.toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${n}]`);
-    beds.push(`[a${n}]`); n++;
+    chains.push(`[${n}:a]${std},atrim=duration=${D.toFixed(3)},afade=t=in:d=0.6,afade=t=out:st=${out.toFixed(3)}:d=0.9,volume=${m.gain.toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${l}]`);
+    beds.push(`[a${l}]`); n++; l++;
   }
   if (beds.length) {
     let bed = beds[0];

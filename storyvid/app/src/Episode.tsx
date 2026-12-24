@@ -14,6 +14,10 @@ import { actionFx, cameraFx, screenFx, NO_FX } from "./effects";
 import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
+import { SITS_ON, looseHeld } from "./things";
+import { lookAt, lookCss, hiddenAt, openAt } from "./looks";
+import type { Look, Mark } from "./looks";
+import { Ambient } from "./ambient";
 
 export type Props = { series: SeriesT; episode: EpisodeT; audio?: { file: string; seconds: number }; clips?: Clip[] };
 const SKY = { day: "#87cdee", sunset: "#f5a873", night: "#2f3a66", rainy: "#8c9bab" } as Record<string, string>;
@@ -21,6 +25,7 @@ const X = { far_left: 130, left: 267, center_left: 403, center: 540, center_righ
 // Characters get the same colour grade as the buildings (VillageStrip GRADE), about 30% weaker so they stay readable. r,g,b multipliers; day = none.
 const CHAR_GRADE: Record<string, [number, number, number] | undefined> = { sunset: [1, 0.88, 0.78], night: [0.62, 0.68, 0.92], rainy: [0.88, 0.92, 0.96] };
 const GROUND = 1250;
+const SEASON_EPISODES = 8; // the last one says "The End", not "Part 9"
 const FLAP = ["open_small", "open_wide", "open_small", "closed"] as const;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 // Walk cycle speed (radians per frame) and size of the bounce / lean, per way of travelling. Whole-body motion, the rig itself is untouched.
@@ -68,14 +73,33 @@ const nice = (n: string) => n.replace(/^new_/, "").replace(/_/g, " ");
 const Chip: React.FC<{ name: string; x: number; y: number; pop: number }> = ({ name, x, y, pop }) => (
   <div style={{ position: "absolute", left: x - 70, top: y - 32, width: 140, height: 64, borderRadius: 20, background: "#fff6d8", border: "5px solid #f4c542", fontSize: 28, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${pop})`, zIndex: 5 }}>{nice(name)}</div>
 );
+// The item art with what has happened to it (looks.ts): broken in two, glowing, shrunk, flipped, faded, dirty...
+type Seen = { look: Look; age: number; f: number; open?: boolean };
+const NORMAL: Seen = { look: "normal", age: 0, f: 0 };
+const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, size, seen }) => {
+  const css = lookCss(seen.look, seen.age, seen.f);
+  return (
+    <div style={{ position: "relative", width: size, height: size, transform: css.transform, filter: css.filter, opacity: css.opacity, transformOrigin: "50% 70%" }}>
+      {css.halves
+        ? css.halves.map((h, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: size, height: size, transform: h.transform }}><div style={{ width: size, height: size, clipPath: h.clipPath }}><Item name={name} size={size} open={seen.open} /></div></div>)
+        : <Item name={name} size={size} open={seen.open} />}
+      {seen.look === "dirty" && (
+        <svg viewBox="0 0 200 200" width={size} height={size} style={{ position: "absolute", left: 0, top: 0 }}>
+          {[[78, 92, 20], [126, 122, 15], [92, 150, 11], [140, 84, 8]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.75} fill="#4a3426" opacity={0.7} />)}
+        </svg>
+      )}
+    </div>
+  );
+};
+
 // A thing: real art when the item is drawn (assets items.tsx), else the labelled chip. (x, y) = the chip centre from thingXY: on the ground y = GROUND - 36 (floor line = GROUND + 4), in a hand y = the hand.
-const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean }> = ({ name, x, y, pop, held }) => {
+const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number }> = ({ name, x, y, pop, held, seen, z = 5 }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;
   const S = held ? 140 : 190;
   const top = held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
   return (
-    <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${held ? 55 : ITEM_FLOOR * 100}%`, zIndex: 5 }}>
-      <Item name={name} size={S} />
+    <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z }}>
+      <Looked name={name} size={S} seen={seen} />
     </div>
   );
 };
@@ -89,12 +113,35 @@ const Sparkle: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => 
   </svg>
 );
 
+// Little clouds kicked up behind the feet (running, hopping) or around them (landing). `p` = 0..1.
+const Dust: React.FC<{ x: number; p: number; dir: number }> = ({ x, p, dir }) => (
+  <svg style={{ position: "absolute", left: x - 200, top: GROUND - 80, width: 400, height: 120, pointerEvents: "none" }} viewBox="-200 -80 400 120">
+    {(dir ? [0, 1, 2] : [-2, -1, 1, 2]).map(j => <circle key={j} cx={dir ? -dir * (60 + j * 38 + p * 50) : j * (55 + p * 55)} cy={-6 - p * (14 + Math.abs(j) * 8)} r={(dir ? 22 - j * 4 : 20) * (1 - 0.4 * p)} fill="#fff1d6" opacity={0.8 * (1 - p)} />)}
+  </svg>
+);
+// Turning light rays behind a thing that was just taken out or opened: "look what it is". `p` = 0..1.
+const Rays: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
+  <svg style={{ position: "absolute", left: x - 180, top: y - 180, width: 360, height: 360, pointerEvents: "none", zIndex: 4 }} viewBox="-180 -180 360 360">
+    <g transform={`rotate(${p * 50}) scale(${Math.min(1, p * 5)})`} opacity={0.75 * Math.min(1, (1 - p) * 3)}>
+      {Array.from({ length: 10 }, (_, j) => <path key={j} transform={`rotate(${j * 36})`} d="M0 0 L-20 -165 L20 -165 Z" fill="#ffe27a" />)}
+    </g>
+  </svg>
+);
+
+// Crumbs that fall from the mouth when something is eaten. `p` = 0..1.
+const Crumbs: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
+  <svg style={{ position: "absolute", left: x - 200, top: y - 100, width: 400, height: 400, pointerEvents: "none", zIndex: 6 }} viewBox="-200 -100 400 400">
+    {[0, 1, 2, 3, 4, 5, 6].map(j => <circle key={j} cx={(j - 3) * 24 * (1 + p)} cy={p * p * (150 + (j % 3) * 40) - (j % 2) * 30} r={14 - (j % 3) * 3} fill="#c98b4a" stroke="#7a4a22" strokeWidth={3} opacity={1 - p} />)}
+  </svg>
+);
+
 // Art comes from assets/. Species that aren't drawn yet show up as a bunny in their own colors.
 export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const f = useCurrentFrame(), t = f / FPS;
   const tl = timelineOf(episode, audio, clips);
   const word = [...tl.words].reverse().find(w => w.start <= t) ?? tl.words[0];
   const line = episode.voiceover.find(l => l.id === word.line)!;
+  const said = line as { tone?: "whisper" | "shout" };
   // The scene is the latest one that has started: a pause between two scenes belongs to the scene before it (it used to fall back to the LAST scene = the black flash before a time_skip).
   const scene = [...episode.scenes].reverse().find(s => t >= tl.lines[s.from].start) ?? episode.scenes[0];
   const s0 = tl.lines[scene.from].start, s1 = tl.lines[scene.to].end;
@@ -138,6 +185,31 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const zoom = zoomBase * cf.zoom;
   const poses = world ? sample(sw, t, speakerAt(episode, tm, t)) : [];
   const things = world ? sampleThings(sw, t) : [];
+  // what has happened to each thing so far (the whole video: a broken thing stays broken; an eaten one that comes back is whole again)
+  const marks: Mark[] = episode.scenes.flatMap(sc => sc.events.flatMap((e): Mark[] => e.type === "change" ? [{ T: anchorTime(episode, tl, e.at), item: e.item, to: e.to as Look }] : e.type === "eat" ? [{ T: anchorTime(episode, tl, e.at) + 0.01, item: e.item, to: "normal" }] : []));
+  const seenAs = (item: string): Seen => { const s = lookAt(marks, item, t), open = openAt(marks, item, t); return s.look === "normal" ? { ...NORMAL, open } : { look: s.look, age: t - s.since, f, open }; };
+  // impact: a crash or a thud jolts the whole picture for a quarter second, dying away
+  let jolt = 0;
+  for (const T of [...marks.filter(m => m.to === "broken").map(m => m.T), ...scene.events.flatMap(e => e.type === "sfx" && e.name === "thud" ? [anchorTime(episode, tl, e.at)] : [])]) {
+    const u = (t - T) / 0.25;
+    if (u >= 0 && u < 1) jolt = Math.sin(u * Math.PI * 5) * 14 * (1 - u);
+  }
+  // a face zoom (push_to_face on a character) grows around that character, not around the middle of the screen
+  let originX = 540;
+  for (const e of scene.events) {
+    if (e.type !== "camera" || e.move !== "push_to_face" || e.target === "scene") continue;
+    const T0 = anchorTime(episode, tl, e.at);
+    if (t < T0 || t >= T0 + (durOf(e, T0) ?? Infinity) + 0.3) continue;
+    const p = world ? poses.find(q => q.character === e.target) : undefined;
+    const x = world ? (p?.visible ? p.x - (cam ?? 0) : undefined) : stage.x[e.target];
+    if (x !== undefined) originX = Math.min(880, Math.max(200, x));
+  }
+  // The spotlight follows the character it was asked for (it used to light the middle of the screen, whoever was named).
+  const lit = [...scene.events].reverse().find(e => e.type === "screen" && e.name === "spotlight" && !!e.target && anchorTime(episode, tl, e.at) <= t);
+  const litId = lit?.type === "screen" ? lit.target : undefined;
+  const litPose = world ? poses.find(q => q.character === litId && q.visible) : undefined;
+  const litX = litPose ? litPose.x - (cam ?? 0) : !world && litId ? stage.x[litId] : undefined;
+  const loose = looseHeld(series, episode); // held accessories that are real things in this episode: drawn as things, not on the body
   // Emotes: a symbol beside the head for its duration (default 1.6 s; durationMs / durationLines on the event override it).
   const emotes: { key: number; name: string; p: number; x: number; y: number }[] = [];
   scene.events.forEach((e, i) => {
@@ -155,16 +227,34 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     emotes.push({ key: i, name: e.name, p: (t - T0) / dur, x: Math.min(980, Math.max(100, sx - dir * 165)), y: GROUND - hh * 0.96 + 10 });
   });
   // Action events (effects.ts): the latest action that has started wins; "idle" ends the one before it.
-  const fxOf = (id: string): Fx => {
-    let best: { T0: number; name: string } | undefined;
-    for (const e of scene.events) {
-      if (e.type !== "action" || e.character !== id) continue;
-      const T0 = anchorTime(episode, tl, e.at);
-      if (T0 <= t && (!best || T0 >= best.T0)) best = { T0, name: e.name };
+  // A pose that stays (sitting, lying, floating) also stays through a `cut` in the same place: same moment, so nobody pops back up.
+  const HELD = ["sit", "fall_over", "faint", "float_up"];
+  const actionOf = (id: string): { T0: number; name: string } | undefined => {
+    for (let k = idx; k >= 0; k--) {
+      const sc = episode.scenes[k];
+      if (k < idx && (sc.transitionOut !== "cut" || sc.location !== scene.location)) break;
+      let best: { T0: number; name: string } | undefined;
+      for (const e of sc.events) {
+        if (e.type !== "action" || e.character !== id) continue;
+        const T0 = anchorTime(episode, tl, e.at);
+        if (T0 <= t && (!best || T0 >= best.T0)) best = { T0, name: e.name };
+      }
+      if (!best) continue;
+      if (k === idx) return best;
+      const T0 = best.T0, walked = plan.worlds.slice(k, idx + 1).some(w => w.tracks.find(tr => tr.character === id)?.segs.some(s => s.t0 > T0 && s.t0 <= t));
+      return HELD.includes(best.name) && !walked ? best : undefined;
     }
-    return best ? actionFx(best.name, t - best.T0) : NO_FX;
+    return undefined;
+  };
+  const fxOf = (id: string): Fx => {
+    const best = actionOf(id);
+    if (!best) return NO_FX;
+    // sitting (and a look to one side) ends for good once the character has started to walk somewhere: else they walk backwards
+    if ((best.name === "sit" || best.name.startsWith("look_")) && world && sw.tracks.find(tr => tr.character === id)?.segs.some(s => s.t0 > best.T0 && s.t0 <= t)) return NO_FX;
+    return actionFx(best.name, t - best.T0);
   };
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
+  const backs = new Map<string, { x: number; y: number }>(); // just behind each character: where a hidden thing peeks out
   // A reach (0.4 s before a pick_up / put_down / give / reveal snaps): the character turns to and leans toward what they reach for.
   // k: 0 -> 1 over the 0.4 s before the snap (eased), then back to 0 over 0.3 s (the hand returns with the item). ext = how far the hand stretches forward (px), down = how far it drops (px).
   const reach = new Map<string, { dir: number; k: number; ext: number; down: number }>();
@@ -181,15 +271,22 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       ext: far, down: o.kind === "pick_up" || o.kind === "put_down" ? 55 : 0,
     });
   }
-  const dark = (x?: string) => x === "fade_black" || x === "time_skip"; // both fade through black
-  const prevFade = dark(episode.scenes[idx - 1]?.transitionOut);
-  const skip = episode.scenes[idx - 1]?.transitionOut === "time_skip";
-  // Out: starts 0.1 s after the last line ends, fully black 0.6 s later (stays black through any pause). In: a time_skip holds black 0.5 s (the caption carries the time cue, no card), then fades up over 0.6 s; fade_black fades up over 0.4 s.
-  const fadeOut = dark(scene.transitionOut) ? clamp01((t - (s1 + 0.1)) / 0.6) : 0; // starts AFTER the last line ends (timing.ts gives every dark exit a silent beat of at least DARK_BEAT)
-  const fadeIn = prevFade ? 1 - clamp01((t - s0 - (skip ? 0.5 : 0)) / (skip ? 0.6 : 0.4)) : 0;
+  // Fades through black: fade_black (short) and time_skip (holds longer: time passed). They are timed to END where the next scene starts, so a reaction in the pause before it is seen.
+  const dark = (x?: string) => x === "fade_black" || x === "time_skip";
+  const nextScene = episode.scenes[idx + 1], nextAt = nextScene ? tl.lines[nextScene.from].start : Infinity;
+  const prevOut = episode.scenes[idx - 1]?.transitionOut, skip = prevOut === "time_skip";
+  const outAt = nextScene ? Math.max(s1 + 0.1, nextAt - (scene.transitionOut === "time_skip" ? 0.9 : 0.7)) : s1 + 0.1;
+  const fadeOut = dark(scene.transitionOut) ? clamp01((t - outAt) / 0.6) : 0;
+  const fadeIn = dark(prevOut) ? 1 - clamp01((t - s0 - (skip ? 0.5 : 0)) / (skip ? 0.6 : 0.4)) : 0;
   const fade = Math.max(fadeOut, fadeIn);
+  // A turn takes a few frames (the body goes thin and comes back mirrored) instead of flipping in one: average the facing over the last 0.16 s.
+  const turns = new Map<string, number>();
+  if (world) for (let k = 0; k <= 4; k++) {
+    const u = Math.max(s0, t - k * 0.04);
+    for (const p of sample(sw, u, speakerAt(episode, tm, u))) turns.set(p.character, (turns.get(p.character) ?? 0) + (p.facing === "left" ? -0.2 : 0.2));
+  }
   // Cover transitions (transitions.ts): pop_wipe, slide_*, whip_pan, zoom_through, fade_white, star_wipe, flip_card. `tc` moves the picture itself, `tr` draws the cover.
-  const tr = transitionAt(scene.transitionOut, episode.scenes[idx - 1]?.transitionOut, t, s0, s1, idx >= episode.scenes.length - 1);
+  const tr = transitionAt(scene.transitionOut, prevOut, t, s0, nextAt, !nextScene);
   const tc = tr ? transitionContent(tr.name, tr.u) : undefined;
   const blurPx = Math.max(cf.blur, tc?.blur ?? 0);
   const pictureFilter = [sf.filter, blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : ""].filter(Boolean).join(" ") || undefined;
@@ -210,10 +307,20 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (p.leave === "poof") { sc = 1 - ease; shade = 1 - ease; puff = ph; }
     else if (p.leave === "zoom_up") { dy = -ph * ph * 2400; sy = 1 + 0.2 * ph; shade = 1 - ph; }
     else if (p.leave === "dig") { dy = ease * h * 0.95; shade = 1 - ease; mound = ph; clip = true; }
+    else if (p.leave === "door") { const k = clamp01((ph - 0.7) / 0.3); op = 1 - k; sc = 1 - 0.15 * k; shade = 1 - k; } // steps into the doorway: the reverse of coming out of it
+    // walking past someone: a small step toward the viewer, so it reads as passing in front, not through
+    const front = Math.max(0, p.pass), near = 28 * front;
+    sc *= 1 + 0.04 * front;
     const [rate, amp, lean] = GAIT[p.how] ?? GAIT.idle;
     const step = Math.sin(f * rate + i * 1.3), bounce = Math.abs(step) * amp;
     const rc = reach.get(p.character);
-    const afx = fxOf(p.character);
+    let afx = fxOf(p.character);
+    // a hug turns to the nearest neighbour and closes (or opens) the gap to about 270 px between the two
+    if (!rc && actionOf(p.character)?.name === "hug") {
+      const other = poses.filter(q => q.character !== p.character && q.visible && Math.abs(q.x - p.x) <= 460).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+      const k = afx.dx / 34; // 0..1, the hug's own ease in and out
+      if (other) afx = { ...afx, face: other.x > p.x ? 1 : -1, dx: k * (Math.abs(other.x - p.x) - 270) / 2 };
+    }
     const dir = rc ? rc.dir : afx.face ?? (p.facing === "left" ? -1 : 1);
     const breathe = Math.sin(f / 14 + i * 2) * 0.015, bob = talking ? Math.sin(f / 3) : 0;
     const shadowW = w * 0.7 * Math.max(0, shade) * (1 - bounce / 200);
@@ -225,18 +332,30 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (rc) { rdx += rc.ext * rc.k / U; rdy += rc.down * rc.k / U; }
     rdx += afx.rdx; rdy += afx.rdy; ldx += afx.ldx; ldy += afx.ldy;
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
-    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir, lift = dy - bounce + afx.dy;
+    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir, lift = dy - bounce + afx.dy + near;
+    const bodyDir = rc || afx.face !== undefined ? dir : turns.get(p.character) ?? dir; // -1..1: in between = half way through a turn
     const th = lean2 * Math.PI / 180;
     const vx = dir * sc * (255 + rdx - 200) * U, vy = (402 + rdy) * U * sc * sy - feet * sc * sy;
     hands.set(p.character, {
       x: sx + shift + vx * Math.cos(th) - vy * Math.sin(th),
       y: GROUND + lift + vx * Math.sin(th) + vy * Math.cos(th),
     });
+    backs.set(p.character, { x: sx + shift - dir * 150, y: GROUND - 190 + lift }); // 150 / 190: drawn blind, tune by eye
+    const acc = c.accessories as Record<string, string>;
+    const worn = loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc;
+    // a changed face gets a quick stretch (bigger for a big feeling), and a landing from above gets a squash: the reaction is felt, not only drawn
+    let pop = 0;
+    for (const e of scene.events) {
+      if (e.type !== "expression" || e.character !== p.character) continue;
+      const u = (t - anchorTime(episode, tl, e.at)) / 0.28;
+      if (u > 0 && u < 1) pop = Math.sin(Math.PI * u) * (/surprised|excited|scared|angry|laugh/.test(e.value) ? 0.1 : 0.05);
+    }
+    if (p.appear === "drop" && ph > 0.8) pop = -0.16 * Math.sin(Math.PI * (ph - 0.8) / 0.2);
     const body = (
       <div style={{ position: "absolute", left: sx - w / 2, top: GROUND - feet + 0, width: w, height: h, opacity: op,
         transformOrigin: `50% ${feet}px`,
-        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${dir * sc * afx.sx}, ${sc * sy * afx.sy})`, zIndex: talking ? 1 : 0 }}>
-        <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={c.accessories as CharacterProps["accessories"]}
+        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${bodyDir * sc * afx.sx * (1 - pop * 0.7)}, ${sc * sy * afx.sy * (1 + pop)})`, zIndex: Math.min(4, p.depth) }}>
+        <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={worn as CharacterProps["accessories"]}
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto"}
           blink={(f + i * 37) % 105 < 4}
@@ -245,12 +364,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     );
     return {
       key: p.character,
-      shadow: <div style={{ position: "absolute", left: sx - shadowW / 2, top: GROUND - 20, width: shadowW, height: 40, borderRadius: "50%", background: "rgba(60,40,30,0.22)", opacity: op }} />,
+      shadow: <div style={{ position: "absolute", left: sx - shadowW / 2, top: GROUND - 20 + near, width: shadowW, height: 40, borderRadius: "50%", background: "rgba(60,40,30,0.22)", opacity: op }} />,
       // digging: only the part above the ground is visible, so clip at the ground line
       body: clip ? <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: GROUND, overflow: "hidden" }}>{body}</div> : body,
       fx: (
         <Fragment>
           {puff >= 0 && puff < 1 && <Puff x={sx} y={GROUND - h * 0.4} p={puff} />}
+          {(p.how === "run" || p.how === "hop") && p.appear === "none" && p.leave === "none" && <Dust x={sx} p={((f + i * 5) % 10) / 10} dir={dir} />}
+          {p.appear === "drop" && ph > 0.8 && ph < 1 && <Dust x={sx} p={(ph - 0.8) / 0.2} dir={0} />}
           {mound >= 0 && mound < 1 && <div style={{ position: "absolute", left: sx - w * 0.3, top: GROUND - 22, width: w * 0.6, height: 44, borderRadius: "50%", background: "#8a5a3c", opacity: Math.sin(Math.PI * mound) }} />}
         </Fragment>
       ),
@@ -258,15 +379,79 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   });
 
   const cg = CHAR_GRADE[scene.timeOfDay];
-  const thingXY = (q: ThingPose) => q.holder ? hands.get(q.holder) : q.x !== undefined ? { x: q.x - (cam ?? 0), y: GROUND - 36 } : undefined;
-  // Things that lie at the SAME spot used to be drawn on top of each other (hard to see which is which). Fan them out side by side, in name order, centred on the spot. A thing in a hand is not moved.
-  const lyingAt = new Map<number, string[]>();
-  for (const q of things) if (q.shown && !q.holder && q.x !== undefined) { const k = Math.round(q.x); lyingAt.set(k, [...(lyingAt.get(k) ?? []), q.item]); }
-  const fan = (q: ThingPose): number => {
-    if (q.holder || q.x === undefined) return 0;
-    const g = [...(lyingAt.get(Math.round(q.x)) ?? [])].sort();
-    return g.length > 1 ? (g.indexOf(q.item) - (g.length - 1) / 2) * 170 : 0;
+  // Name above every head (creator 2026-12-22). Screen position before the camera zoom: [x, top of the tag].
+  const tags: { id: string; x: number; y: number; op: number }[] = world
+    ? poses.flatMap(p => {
+        const x = p.x - (cam ?? 0);
+        return p.visible && x > 0 && x < 1080 && p.appear === "none" && p.leave === "none" ? [{ id: p.character, x, y: GROUND - 560 * 0.96 - 56 - 60 * Math.max(0, -p.pass), op: 1 }] : []; // the one being passed lifts their name out of the way
+      })
+    : scene.actors.map(a => ({ id: a.character, x: stage.x[a.character], y: GROUND - stage.height * 0.96 - 56, op: 1 }));
+  const nameOf = (id: string) => series.cast.find(c => c.id === id)?.displayName ?? id;
+  const colorOf = (id: string): string => (PALETTE as any)[series.cast.find(c => c.id === id)?.colors.main ?? ""]?.base ?? "#fff6d8";
+  // A cast member talks in a speech box; the narrator stays as plain on-screen text.
+  // The last line stays up until the video ends, so a slow reader can finish it.
+  const stillUp = line.id === episode.voiceover[episode.voiceover.length - 1]!.id || t <= tl.lines[line.id].end + 0.3;
+  const talker = !end && stillUp && series.cast.some(c => c.id === line.speaker) ? line.speaker : undefined;
+  const tag = tags.find(g => g.id === talker);
+  // the speech bubble springs up from the speaker on every new line (not on the very first frame: that one is what a scroller sees)
+  const lineAge = t - tl.lines[line.id].start, popK = tl.lines[line.id].start > 0.05 ? clamp01(lineAge / 0.2) : 1;
+  const bubblePop = 0.7 + 0.3 * popK + 0.09 * Math.sin(Math.PI * popK);
+  const BUBBLE_W = Math.min(720, Math.max(340, line.text.length * 29 + 100));
+  const headX = tag ? originX + (tag.x - originX) * zoom + cf.ox : 540;
+  const headY = tag ? 800 + (tag.y - 800) * zoom + cf.oy : 640;
+  const bubbleLeft = Math.min(960 - BUBBLE_W, Math.max(120, headX - BUBBLE_W / 2));
+  const bubbleBottom = Math.max(560, headY - 34);
+  const look = (w: (typeof tl.words)[number]) => {
+    // emphasis (episode.emphasis): the word is bigger / coloured / shaking while it is on screen
+    const nw = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
+    const occ = tl.words.filter(x => x.line === w.line && x.index <= w.index && nw(x.text) === nw(w.text)).length;
+    const em = episode.emphasis.find(e => e.line === w.line && nw(e.word) === nw(w.text) && (e.occurrence ?? 1) === occ);
+    const big = !!em && (em.style === "red_big" || em.style === "yellow_big");
+    const move = em?.style === "shake_word" ? `translate(${Math.sin(f * 1.7) * 5}px, ${Math.cos(f * 2.3) * 4}px)` : em?.style === "wobble" ? `rotate(${Math.sin(f / 3) * 6}deg)` : undefined;
+    return { em, big, move };
   };
+  const thingXY = (q: ThingPose) => q.holder ? hands.get(q.holder) : q.x !== undefined ? { x: q.x - (cam ?? 0), y: GROUND - 36 } : undefined;
+  const tucked = (q: ThingPose) => !!q.holder && hiddenAt(marks, q.item, t);
+  // Things that lie at the SAME spot used to be drawn on top of each other (hard to see which is which). Fan them out side by side, in name order, centred on the spot. A thing in a hand is not moved.
+  const lyingAt = new Map<number, string[]>(), allAt = new Map<number, string[]>();
+  for (const q of things) if (q.shown && !q.holder && q.x !== undefined) { const k = Math.round(q.x); allAt.set(k, [...(allAt.get(k) ?? []), q.item]); }
+  // A small thing that lies at the same spot as its base (SITS_ON, e.g. the tag on the key or chair) is drawn ON the base, not fanned out beside it. If the base is picked up, it is no longer there, so the thing drops to the floor by itself.
+  const baseOf = (q: ThingPose): string | undefined => q.holder || q.x === undefined || !SITS_ON[q.item] ? undefined : (allAt.get(Math.round(q.x)) ?? []).find(n => n !== q.item && SITS_ON[q.item][n]);
+  for (const q of things) if (q.shown && !q.holder && q.x !== undefined && !baseOf(q)) { const k = Math.round(q.x); lyingAt.set(k, [...(lyingAt.get(k) ?? []), q.item]); }
+  const fanOf = (item: string, x: number): number => {
+    const g = [...(lyingAt.get(Math.round(x)) ?? [])].sort();
+    return g.length > 1 ? (g.indexOf(item) - (g.length - 1) / 2) * 170 : 0;
+  };
+  // [sideways px, up px] of a thing: the fan, or for a sitter the base's fan plus its seat offset (art units * 190/200, the size a lying thing is drawn at).
+  const fan = (q: ThingPose): [number, number] => {
+    if (q.holder || q.x === undefined) return [0, 0];
+    const b = baseOf(q);
+    if (!b) return [fanOf(q.item, q.x), 0];
+    const [dx, dy] = SITS_ON[q.item][b];
+    return [fanOf(b, q.x) + dx * 0.95, -dy * 0.95];
+  };
+  // closeup event: the camera pushes in on the thing where it is (hand or floor), holds, and eases back. k = 0..1.
+  // A thing that is not in the picture yet (about to be handed over) falls back to the speaker.
+  let shot: { x: number; y: number; k: number; item: string; count: number } | undefined;
+  if (!end) for (const e of scene.events) {
+    if (e.type !== "closeup") continue;
+    const T0 = anchorTime(episode, tl, e.at), len = durOf(e, T0) ?? 2;
+    if (t < T0 || t >= T0 + len) continue;
+    const q = things.find(z => z.item === e.item && z.shown), at = q && thingXY(q);
+    const me = poses.find(p => p.character === line.speaker && p.visible);
+    const point = q && at ? { x: at.x + fan(q)[0], y: at.y + fan(q)[1] * -1 } : me ? { x: me.x - (cam ?? 0), y: GROUND - 300 } : { x: 540, y: 960 };
+    shot = { ...point, k: sm((t - T0) / 0.35) * sm((T0 + len - t) / 0.35), item: e.item, count: e.count ?? 1 };
+  }
+  // Where that point is on screen after the other camera moves; grow around it, slide it toward the middle, never past the picture's edge.
+  let lens: React.CSSProperties | undefined;
+  if (shot) {
+    const S = zoom * (tc?.scale ?? 1);
+    const qx = Math.min(1080, Math.max(0, originX + (shot.x - originX) * S + cf.ox + (tc?.tx ?? 0)));
+    const qy = Math.min(1920, Math.max(0, 800 + (shot.y - 800) * S + cf.oy));
+    const z = 1 + (shot.count > 1 ? 0.6 : 0.9) * shot.k;
+    const slide = (want: number, p: number, size: number) => Math.min(p * (z - 1), Math.max(-(size - p) * (z - 1), want));
+    lens = { transform: `translate(${slide((540 - qx) * shot.k, qx, 1080)}px, ${slide((960 - qy) * shot.k, qy, 1920)}px) scale(${z})`, transformOrigin: `${qx}px ${qy}px` };
+  }
 
   return (
     <AbsoluteFill style={{ background: SKY[scene.timeOfDay], fontFamily: KAWAII }}>
@@ -276,11 +461,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           <Html5Audio src={/^(blob:|data:|https?:|\/)/.test(c.src) ? c.src : staticFile(c.src)} />
         </Sequence>
       ))}
-      <AbsoluteFill style={{ transform: `translate(${cf.ox + (tc?.tx ?? 0)}px, ${cf.oy}px) rotate(${cf.rot}deg) scale(${zoom * (tc?.scale ?? 1) * (tc?.scaleX ?? 1)}, ${zoom * (tc?.scale ?? 1)})`, transformOrigin: "50% 800px", filter: pictureFilter }}>
+      <AbsoluteFill style={lens}>
+      <AbsoluteFill style={{ transform: `translate(${cf.ox + (tc?.tx ?? 0)}px, ${cf.oy + jolt}px) rotate(${cf.rot}deg) scale(${zoom * (tc?.scale ?? 1) * (tc?.scaleX ?? 1)}, ${zoom * (tc?.scale ?? 1)})`, transformOrigin: `${originX}px 800px`, filter: pictureFilter }}>
         {IMPLEMENTED_BACKDROPS.includes(loc.backdrop)
           ? <Backdrop name={loc.backdrop} timeOfDay={scene.timeOfDay as "day" | "sunset" | "night" | "rainy"} frame={f} camX={cam} />
           : <div style={{ position: "absolute", left: 0, right: 0, top: 1180, bottom: 0, background: "#69b34c" }} />}
-        {labelOp > 0 && <div style={{ position: "absolute", left: 120, top: 260, fontSize: 38, color: "#fff", opacity: labelOp }}>{loc.label}</div>}
+        <Ambient backdrop={loc.backdrop} timeOfDay={scene.timeOfDay} f={f} camX={cam} />
+        {labelOp > 0 && <div style={{ position: "absolute", left: 120, top: 180, fontSize: 38, color: "#fff", opacity: labelOp }}>{loc.label}</div>}
         {world ? (
           <>
             {cg && (
@@ -294,14 +481,39 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             )}
             <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, filter: cg ? "url(#chargrade)" : undefined }}>
               {worldBits.map(b => b && <Fragment key={"s" + b.key}>{b.shadow}</Fragment>)}
+              {/* hidden things come before the bodies in the page, so the body covers them */}
+              {things.filter(q => q.shown && tucked(q)).map(q => { const at = backs.get(q.holder!); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1} held seen={seenAs(q.item)} z={0} /> : null; })}
               {worldBits.map(b => b && <Fragment key={"b" + b.key}>{b.body}</Fragment>)}
               {worldBits.map(b => b && <Fragment key={"f" + b.key}>{b.fx}</Fragment>)}
             </div>
-            {things.filter(q => q.shown).map(q => {
+            {/* something just came out of a pocket or a box, or a lid came off: rays behind it */}
+            {[...sw.ops.filter(o => o.kind === "reveal").map(o => ({ item: o.item, T: o.T })), ...marks.filter(m => m.to === "open").map(m => ({ item: m.item, T: m.T }))].map((o, i) => {
+              const u = (t - o.T) / 1.1, q = u >= 0 && u < 1 ? things.find(z => z.item === o.item && z.shown) : undefined, at = q && !tucked(q) ? thingXY(q) : undefined;
+              return q && at ? <Rays key={"r" + i} x={at.x + fan(q)[0]} y={at.y - fan(q)[1]} p={u} /> : null;
+            })}
+            {[...things.filter(q => q.shown && !tucked(q))].sort((a, b) => Number(!!baseOf(a)) - Number(!!baseOf(b))).map(q => {
               const at = thingXY(q);
               if (!at) return null;
-              const age = t - q.since;
-              return <ThingArt key={"t" + q.item} name={q.item} x={at.x + fan(q)} y={at.y} pop={age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1} held={!!q.holder} />;
+              const age = t - q.since, [fx, up] = fan(q);
+              // about to be eaten: it goes up to the mouth and gets smaller
+              const bite = q.holder ? sw.ops.find(o => o.kind === "eat" && o.item === q.item && t >= o.T - 0.6 && t < o.T) : undefined;
+              const k = bite ? sm((t - (bite.T - 0.6)) / 0.45) : 0;
+              // thrown: for a moment it flies from the thrower's hand to the catcher's, in an arc
+              let spotAt = at;
+              for (const e of scene.events) {
+                if (e.type !== "give" || !e.toss || e.item !== q.item) continue;
+                const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
+                if (u >= 0 && u < 1 && from && to) spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 };
+              }
+              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} seen={seenAs(q.item)} />;
+            })}
+            {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
+            {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (
+              <ThingArt key={"n" + n} name={shot!.item} x={shot!.x + Math.ceil((n + 1) / 2) * 90 * (n % 2 ? -1 : 1)} y={shot!.y} pop={shot!.k} held={!!things.find(q => q.item === shot!.item)?.holder} seen={seenAs(shot!.item)} />
+            ))}
+            {sw.ops.filter(o => o.kind === "eat" && t >= o.T && t < o.T + 0.7).map((o, i) => {
+              const h = hands.get(o.character);
+              return h ? <Crumbs key={"m" + i} x={h.x} y={h.y - 170} p={(t - o.T) / 0.7} /> : null;
             })}
             {sw.ops.filter(o => t >= o.T && t < o.T + 0.45).map((o, i) => {
               const q = things.find(z => z.item === o.item), at = q && thingXY(q);
@@ -329,11 +541,39 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             </div>
           );
         })}
+        {tags.map(g => (
+          // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: g.y, width: 300, textAlign: "center", zIndex: 55, opacity: g.op }}>
+            <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
+          </div>
+        ))}
         {emotes.map(m => <div key={"e" + m.key} style={{ position: "absolute", left: m.x - 95, top: m.y - 95, zIndex: 7 }}><Emote name={m.name} p={m.p} size={190} /></div>)}
+        {/* think event: a bubble with one thing, behind the thinker's back so it does not cover the partner */}
+        {!end && scene.events.map((e, i) => {
+          if (e.type !== "think") return null;
+          const T0 = anchorTime(episode, tl, e.at), len = durOf(e, T0) ?? 2.2;
+          if (t < T0 || t >= T0 + len) return null;
+          const pose = world ? poses.find(q => q.character === e.character) : undefined;
+          const sx = world ? (pose?.visible ? pose.x - (cam ?? 0) : undefined) : stage.x[e.character];
+          if (sx === undefined) return null;
+          let back = world ? (pose?.facing === "left" ? 1 : -1) : sx > 540 ? 1 : -1;
+          if (sx + back * 220 < 160 || sx + back * 220 > 920) back = -back; // no room there
+          const cx = sx + back * 220, top = GROUND - 560;
+          const a = clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.2));
+          const dot = (dx: number, dy: number, d: number) => <div style={{ position: "absolute", left: sx + back * dx - d / 2, top: top + dy, width: d, height: d, borderRadius: "50%", background: "#fffaf0", border: "5px solid #3b2a50", opacity: op, zIndex: 24 }} />;
+          return (
+            <Fragment key={"h" + i}>
+              {dot(100, 300, 46)}{dot(65, 355, 28)}
+              <div style={{ position: "absolute", left: cx - 140, top, width: 280, height: 280, borderRadius: "50%", background: "#fffaf0", border: "8px solid #3b2a50", opacity: op, transform: `scale(${0.7 + 0.3 * a})`, zIndex: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 700, color: "#3b2a50", textAlign: "center" }}>
+                {IMPLEMENTED_ITEMS.includes(e.item) ? <Item name={e.item} size={220} /> : nice(e.item)}
+              </div>
+            </Fragment>
+          );
+        })}
         {scene.props.filter(p => p.slot).map((p, i) => (
           <div key={i} style={{ position: "absolute", left: X[p.slot!] - 90, top: 1280, width: 180, padding: "30px 0", borderRadius: 30, background: PALETTE.cream.base, textAlign: "center", fontSize: 32 }}>{nice(p.name)}</div>
         ))}
-        {sf.layers.map(l => <div key={l.key} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: l.background, opacity: l.opacity, zIndex: 50, pointerEvents: "none" }} />)}
+        {sf.layers.map(l => <div key={l.key} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: litX !== undefined && l.key.startsWith("spotlight@") ? `radial-gradient(circle at ${Math.round(litX)}px 970px, rgba(0,0,0,0) 300px, rgba(0,0,0,0.78) 700px)` : l.background, opacity: l.opacity, zIndex: 50, pointerEvents: "none" }} />)}
         {sf.parts.map(p => <Particles key={p.key} name={p.name} age={p.age} len={p.len} k={p.k} />)}
         {sf.bars > 0 && (
           <>
@@ -343,37 +583,47 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         )}
         {fade > 0 && <AbsoluteFill style={{ background: "#000", opacity: fade, zIndex: 100 }} />}
       </AbsoluteFill>
-      {!end && t <= tl.lines[line.id].end + 0.3 && (
-        <div style={{ position: "absolute", left: 130, right: 300, top: 450, display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+      </AbsoluteFill>
+      {!end && !talker && stillUp && (
+        <div style={{ position: "absolute", left: 130, right: 130, top: 450, display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
           {caption.map(w => {
-            // emphasis (episode.emphasis): the word is bigger / coloured / shaking while it is the one on screen
-            const nw = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
-            const occ = tl.words.filter(x => x.line === w.line && x.index <= w.index && nw(x.text) === nw(w.text)).length;
-            const em = episode.emphasis.find(e => e.line === w.line && nw(e.word) === nw(w.text) && (e.occurrence ?? 1) === occ);
-            const big = em && (em.style === "red_big" || em.style === "yellow_big");
+            const { em, big, move } = look(w);
             const color = em?.style === "red_big" ? "#ff4d4d" : em?.style === "yellow_big" ? "#ffd23f" : w.index === word.index ? "#f4c542" : "#fff";
-            const move = em?.style === "shake_word" ? `translate(${Math.sin(f * 1.7) * 5}px, ${Math.cos(f * 2.3) * 4}px)` : em?.style === "wobble" ? `rotate(${Math.sin(f / 3) * 6}deg)` : undefined;
             return <span key={w.index} style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, display: "inline-block", WebkitTextStroke: "11px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{w.text}</span>;
           })}
+        </div>
+      )}
+      {talker && (
+        <div style={{ position: "absolute", left: shot ? 540 - BUBBLE_W / 2 : bubbleLeft, bottom: 1920 - (shot ? 606 : bubbleBottom), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
+          {(!tag || shot || fade >= 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
+            {tl.words.filter(w => w.line === line.id).map(w => {
+              const { em, big, move } = look(w);
+              const color = em?.style === "red_big" ? "#d92d2d" : em?.style === "yellow_big" ? "#c2620a" : said.tone === "whisper" ? "#6f6880" : "#3b2a50";
+              return <span key={w.index} style={{ fontSize: big ? 68 : said.tone === "shout" ? 62 : said.tone === "whisper" ? 42 : 52, fontWeight: 700, fontStyle: said.tone === "whisper" ? "italic" : undefined, textTransform: said.tone === "shout" ? "uppercase" : undefined, color, transform: move, display: "inline-block", borderRadius: 12, background: w.index === word.index ? "#ffe27a" : "transparent" }}>{w.text}</span>;
+            })}
+          </div>
+          {tag && !shot && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}
         </div>
       )}
       {!end && scene.onScreenText.map((o, i) => {
         // On-screen text (title / chapter / aside / sfx_comic). Pops in over 0.2 s, fades out over 0.25 s; default length 2.2 s.
         const T0 = anchorTime(episode, tl, o.at), len = durOf(o, T0) ?? 2.2;
         if (t < T0 || t >= T0 + len) return null;
-        const a = clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25));
+        // The title is there on the very first frame (it is what a scroller sees); everything else pops in.
+        const a = o.style === "title" && T0 < 0.05 ? 1 : clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25));
         const base: React.CSSProperties = { position: "absolute", left: 120, right: 120, textAlign: "center", opacity: op, transform: `scale(${0.85 + 0.15 * a})`, zIndex: 20 };
-        if (o.style === "chapter") return <div key={i} style={{ ...base, top: 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
+        if (o.style === "chapter") return <div key={i} style={{ ...base, top: talker ? 240 : 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
         if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;
-        if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 700, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
-        return <div key={i} style={{ ...base, top: 320 }}><span style={{ fontSize: 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "12px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{o.text}</span></div>; // title
+        if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 1330, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
+        return <div key={i} style={{ ...base, top: talker ? 240 : 320 }}><span style={{ fontSize: talker ? 64 : 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "12px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{o.text}</span></div>; // title
       })}
       {tr && <TransitionOverlay name={tr.name} u={tr.u} color={PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base} />}
       {end && (
-        <div style={{ position: "absolute", left: 120, right: 120, top: 330, padding: 40, borderRadius: 40, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", textAlign: "center" }}>
-          <div style={{ fontSize: 70, fontWeight: 700 }}>Part {episode.episode.number + 1}</div>
+        <div style={{ position: "absolute", left: 120, right: 120, top: 330, padding: 40, borderRadius: 40, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", textAlign: "center", transform: `scale(${spring({ frame: f - Math.ceil((tl.total - 1.5) * FPS), fps: FPS, config: { damping: 11 } })})` }}>
+          <div style={{ fontSize: 70, fontWeight: 700 }}>{episode.episode.number >= SEASON_EPISODES ? "The End" : `Part ${episode.episode.number + 1}`}</div>
           <div style={{ fontSize: 42 }}>{series.series.title}</div>
-          <div style={{ fontSize: 42 }}>{episode.episode.endCard.nextTeaser}</div>
+          {episode.episode.number < SEASON_EPISODES && <div style={{ fontSize: 42 }}>{episode.episode.endCard.nextTeaser}</div>}
         </div>
       )}
     </AbsoluteFill>

@@ -28,11 +28,43 @@ export const parseLevels = (s: string | undefined): Levels => {
   return p.length === 2 && p.every(x => x.trim() !== "" && Number.isFinite(Number(x))) ? { sfxDb: clampDb(p[0]), musicDb: clampDb(p[1]) } : LEVELS_DEFAULT;
 };
 
-export type SfxHit = { name: string; start: number };
+export type SfxHit = { name: string; start: number; gain?: number }; // gain: 1 = a story sound; the automatic ones sit lower
 export type MusicBed = { track: string; start: number; end: number; gain: number; volume: number };
-export type MixPlan = { total: number; sfx: SfxHit[]; music: MusicBed[] };
+export type MixPlan = { total: number; sfx: SfxHit[]; music: MusicBed[]; auto?: SfxHit[] };
 
-export function mixPlan(episode: EpisodeT, audio?: { file: string; seconds: number }, clips?: Clip[]): MixPlan {
+/** Game-feel sounds nobody has to write (2026-12-24): a babble "voice" per line when there is no recording, footsteps, a whoosh on moving transitions, birds / crickets outdoors.
+ *  Kept apart from `sfx` (the story's own). A sound whose file is not made yet is simply skipped. Numbers are first guesses: nobody has heard them. */
+export function autoSounds(episode: EpisodeT, tl: ReturnType<typeof timelineOf>, voiced: boolean, places: Place[] = []): SfxHit[] {
+  const out: SfxHit[] = [];
+  if (!voiced) {
+    const order: string[] = [], VOICES = ["talk_mid", "talk_high", "talk_low"]; // each speaker keeps one, in order of first line
+    for (const l of episode.voiceover as { id: string; speaker: string; tone?: string }[]) {
+      if (l.speaker === "narrator" || !tl.lines[l.id]) continue;
+      if (!order.includes(l.speaker)) order.push(l.speaker);
+      out.push({ name: VOICES[order.indexOf(l.speaker) % VOICES.length]!, start: tl.lines[l.id]!.start, gain: l.tone === "whisper" ? 0.2 : l.tone === "shout" ? 0.6 : 0.35 });
+    }
+  }
+  episode.scenes.forEach((sc, i) => {
+    for (const e of sc.events as any[]) {
+      if (e.type !== "move" && e.type !== "enter") continue;
+      const how = e.how ?? "walk";
+      if (how === "walk" || how === "run") out.push({ name: how === "run" ? "steps_run" : "steps", start: Math.max(0, anchorTime(episode, tl, e.at) + 0.05), gain: 0.3 });
+    }
+    const t0 = tl.lines[sc.from]!.start, t1 = tl.lines[sc.to]!.end, next = episode.scenes[i + 1];
+    if (next && /wipe|slide|whip|zoom|flip/.test(sc.transitionOut ?? "")) out.push({ name: "whoosh", start: Math.max(0, tl.lines[next.from]!.start - 0.3), gain: 0.4 });
+    // indoors or out is a matter of the BACKDROP; the place's name is only the fallback (a room can be called anything)
+    const backdrop = places.find(p => p.id === sc.location)?.backdrop;
+    const indoor = backdrop ? backdrop === "bakery_inside" || backdrop === "home_living" : /baker|home|house|room|bed|kitchen/.test(sc.location);
+    if (sc.timeOfDay !== "rainy" && !indoor) {
+      for (let at = t0 + 0.8; at < t1 - 1; at += 6.5) out.push({ name: sc.timeOfDay === "night" ? "crickets" : "birds", start: at, gain: 0.18 });
+    }
+  });
+  return out.sort((a, b) => a.start - b.start);
+}
+
+export type Place = { id: string; backdrop: string };
+
+export function mixPlan(episode: EpisodeT, audio?: { file: string; seconds: number }, clips?: Clip[], places?: Place[]): MixPlan {
   const tl = timelineOf(episode, audio, clips);
   const sfx: SfxHit[] = [], cues: { t: number; track: string; volume: number }[] = [];
   for (const sc of episode.scenes) {
@@ -52,9 +84,9 @@ export function mixPlan(episode: EpisodeT, audio?: { file: string; seconds: numb
     const volume = MUSIC_GAIN[c.volume] ? c.volume : 2;
     if (c.track !== "silence" && end - c.t > 0.3) music.push({ track: c.track, start: c.t, end, gain: MUSIC_GAIN[volume], volume });
   });
-  return { total: tl.total, sfx, music };
+  return { total: tl.total, sfx, music, auto: autoSounds(episode, tl, !!audio || !!clips?.length, places) };
 }
 
 /** One line for the creator: what the mix will contain. */
 export const planText = (p: MixPlan): string =>
-  `${p.sfx.length} sound effect(s), ${p.music.length} music bed(s)` + (p.music.length ? ` (${p.music.map(m => `${m.track} ${m.start.toFixed(1)}-${m.end.toFixed(1)} s`).join(", ")})` : "");
+  `${p.sfx.length} sound effect(s)${p.auto?.length ? ` + ${p.auto.length} automatic one(s)` : ""}, ${p.music.length} music bed(s)` + (p.music.length ? ` (${p.music.map(m => `${m.track} ${m.start.toFixed(1)}-${m.end.toFixed(1)} s`).join(", ")})` : "");

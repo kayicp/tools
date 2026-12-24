@@ -23,8 +23,8 @@ export function useSoundFiles(): SoundFiles | undefined {
 }
 
 export const Preview: React.FC<PreviewProps> = ({ sound, ...p }) => {
-  const plan = React.useMemo(() => (sound?.on ? mixPlan(p.episode, p.audio, p.clips) : undefined), [sound?.on, p.episode, p.audio, p.clips]);
-  const voice = !!p.audio;
+  const plan = React.useMemo(() => (sound?.on ? mixPlan(p.episode, p.audio, p.clips, p.series.locations) : undefined), [sound?.on, p.episode, p.audio, p.clips, p.series]);
+  const voice = !!p.audio || !!p.clips?.length; // per-line recordings are a voice too: without this the music played at its solo level over them
   const have = sound?.have;
   // the Effects / Music sliders: a browser cannot play louder than 1.0, so a boost is done by turning the OTHER one (and the master) down; the balance is what counts
   const lv = sound?.levels ?? LEVELS_DEFAULT, boost = Math.max(0, lv.sfxDb, lv.musicDb);
@@ -32,9 +32,9 @@ export const Preview: React.FC<PreviewProps> = ({ sound, ...p }) => {
   return (
     <>
       <Episode {...p} />
-      {plan && have && plan.sfx.map((h, i) => have.sfx.includes(h.name) && (
-        <Sequence key={`s${i}`} from={Math.round(h.start * FPS)} durationInFrames={Math.ceil(3 * FPS)} layout="none">
-          <Html5Audio src={`/api/sound/sfx/${h.name}.wav`} volume={Math.min(1, SFX_GAIN * sfxMul)} />
+      {plan && have && [...plan.sfx, ...(plan.auto ?? [])].map((h, i) => have.sfx.includes(h.name) && (
+        <Sequence key={`s${i}`} from={Math.round(h.start * FPS)} durationInFrames={Math.ceil((h.gain === undefined ? 3 : 2.1) * FPS)} layout="none">
+          <Html5Audio src={`/api/sound/sfx/${h.name}.wav`} volume={Math.min(1, SFX_GAIN * sfxMul * (h.gain ?? 1))} />
         </Sequence>
       ))}
       {plan && have && plan.music.map((b, i) => {

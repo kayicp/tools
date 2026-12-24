@@ -47,15 +47,15 @@ Goal is "same feel", not a copy. Everything must be original.
   harmony but use brisker tempo (100–126 BPM) and clear 4/8-bar phrases.
 
 ## Sound design (decided 2026-12-19; supersedes the old procedural sound plan)
-- HOW IT IS MADE: every tune and most effects are ORIGINAL notes (written in `assets/audio/tools/make_music.py` / `make_sfx.py`) played by real instruments of a General MIDI soundfont through fluidsynth (`midi.py`). Only noise-like effects (whooshes, splash, wind, rain, sizzle, crunch, munch, gasp, record scratch) are made from filtered noise. NO saturation or echo tricks (they made a "buzz"). Needs `fluidsynth` + a `.sf2` (FluidR3_GM). Wavs are rebuilt with `npm run audio`, never committed.
-- NAMING RULE: a sound name says HOW IT SOUNDS or FEELS, never where it belongs (`bell_double_bright`, not `bell_shop`; `cozy_slow`, not `home_cozy`). WAM reads only the names, so a place-name makes it use the sound only there; a sound-name lets it pick by the feeling of the moment in any scene. When adding a sound: name its sound (instrument + shape: `trombone_wah_down`, `ding_rising_pair`) and for tracks its feeling (`tender_sad`). Never name a story event, place or character.
+- HOW IT IS MADE: every tune and most effects are ORIGINAL notes (written in `assets/audio/tools/make_music.py` / `make_sfx.py`) played by real instruments of a General MIDI soundfont through fluidsynth (`midi.py`). Only noise-like effects (wind, rain, sizzle) are made from filtered noise. NO saturation or echo tricks (they made a "buzz"). Needs `fluidsynth` + a `.sf2` (FluidR3_GM). Wavs are rebuilt with `npm run audio`, never committed.
+- NAMING RULE: a sound name says HOW IT SOUNDS or FEELS, never where it belongs (`bell_double_bright`, not `bell_shop`; `cozy_slow`, not `home_cozy`). WAM reads only the names, so a place-name makes it use the sound only there; a sound-name lets it pick by the feeling of the moment in any scene. When adding a sound: name its sound (instrument + shape: `ding_rising_pair`) and for tracks its feeling (`tender_sad`). Never name a story event, place or character.
 
 ## Music (8 loops, `assets/audio/music/`)
 `cozy_slow` (music box, nylon guitar), `bouncy_happy` (marimba), `quirky_playful` (xylophone, glockenspiel), `hopeful_march` (flute, harp), `sneaky_creeping` (pizzicato, clarinet), `tender_sad` (music box, harp, cello), `triumphant_bright` (glockenspiel, flute, timpani), `uneasy_drone` (tremolo strings, celesta), plus `silence` (no file).
 
-## SFX (snapshot of 2026-12-19; the live list is `app/src/menus.ts` SFX, 45+ names; these are the names WAM may use)
-pop, boing, ding, sparkle, shimmer_chime, thud, squeak, tada, ding_rising_pair (right answer), dull_low_pair (wrong answer), trombone_wah_down (funny fail), giggle_tinkle, tiptoe_steps, door_knock, door_open, bell_double_bright, cash_register, bubble, footstep_soft, blip_up, slide_and_thud, crash_small, crash_big, drum_roll, cymbal_hit, heartbeat, phone_ring, click_snap, zip, plop, boom_soft, whoosh_short, whoosh_long, gasp, record_scratch, crunch, munch, splash, sizzle, wind, rain_loop.
-Stings (1-3 s): `sting_rising_bright` (reveal, win), `sting_sliding_down` (funny fail), `sting_dark_hit` (cliffhanger, every episode's last line), `sting_cheerful_close` (end card).
+## SFX (the live list is `app/src/menus.ts` SFX)
+pop, boing, ding, sparkle, shimmer_chime, thud, ding_rising_pair (right answer), giggle_tinkle, door_knock, bell_double_bright, bubble, blip_up, phone_ring, plop, sizzle, wind, rain_loop, clink.
+Stings (1-3 s): `sting_rising_bright` (reveal, win), `sting_cheerful_close` (end card).
 Adding a sound: write it in make_sfx.py, then add its name to `menus.ts` SFX and `implemented.ts` IMPLEMENTED_SFX, run `npm run audio` and `npm run audio-check`.
 
 ## Environment art rules (from creator's Pet Society reference images, 2026-12-17; study only, never copy their art)

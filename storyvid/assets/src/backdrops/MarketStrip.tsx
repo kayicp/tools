@@ -6,7 +6,7 @@ import type { C } from "./style";
 // market side-scrolling strip, 2160x1920 (two screens wide). Ground line (feet) y = 1250. Place `free_cart`: a rickety cart stall on cobbles with a patched striped awning, in front of a row of town houses.
 // Built with the HOUSE RECIPE kit (style.ts), same method as VillageStrip: offset shadow copy + base + light strip, no outlines, scalloped tile roofs, arched windows in thick cream frames with curtains and flower boxes, foliage circles, cobble ellipses.
 // Plain SVG strings built once per time of day; only the swinging lantern, its glow, the night darkness and the rain are React. Pure: no hooks, no Math.random.
-// Spots (spots.ts): cobbles 220, wheel 560, cart 900, ledger_table 1331, hat_shelf 1647, crate_stack 1930. Day = warm and busy, sunset = long orange light, night = blue-dark under ONE lantern.
+// Spots (spots.ts): cobbles 220, wheel 560, cart 900, ledger_table 1331, bakery_door 1670 (the bakery shopfront), crate_stack 1930. Day = warm and busy, sunset = long orange light, night = blue-dark under ONE lantern.
 export const MARKET_W = 2160;
 const GY = 1250;
 type Built = { defs: string; rest: string };
@@ -26,7 +26,7 @@ function build(time: TimeOfDay): Built {
   const hit = cache[time];
   if (hit) return hit;
   const k = kit(11, "mk");
-  const { R, T, raw, box, circ, ell, poly, frect, fcirc, fell, fpath, line, flower, bush, tree, roof, archFrame, bunting } = k;
+  const { R, T, raw, box, circ, ell, poly, frect, fcirc, fell, fpath, line, flower, bush, roof, archFrame, bunting } = k;
   const WD = T("wood");
   const defs =
     `<linearGradient id="mk-sky" x1="0" y1="0" x2="0" y2="1">${SKY[time].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>` +
@@ -79,15 +79,21 @@ function build(time: TimeOfDay): Built {
   house(1000, 500, 600, "cream"); roof(1000, 500, 290, 360, "purple");
   fcirc(1250, 760, 84, "#fff3d6"); fcirc(1250, 760, 62, glass); frect(1241, 698, 18, 124, "#fff3d6"); frect(1188, 751, 124, 18, "#fff3d6");
   box(1160, 842, 180, 54, "wood", 22); for (let i = 0; i < 4; i++) { fcirc(1180 + i * 46, 842, 26, "#5fa83b"); flower(1180 + i * 46, 832, 0.8, ["#ff6f91", "#fff", "#ffd54a", "#ff9f43"][i]!); }
-  // B4 pink / orange
+  // B4 pink / orange = the BAKERY: red door (spot bakery_door), loaf sign, striped awning, bread in the window
   house(1510, 520, 580, "pink"); roof(1510, 520, 260, 370, "orange");
-  win(1580, 690, 150, 240, "teal"); win(1810, 690, 150, 240, "yellow");
+  door(1575, 720, 190, 475, "red");
+  archFrame(1810, 800, 180, 180, 24); fpath(archPath(1810, 800, 180, 180), glass);
+  frect(1810, 912, 180, 12, "#c98d52");
+  const loaf = (x: number, y: number, s: number) => { fell(x + 3, y + 4, 34 * s, 20 * s, "#b8741f"); fell(x, y, 34 * s, 20 * s, "#e8a548"); line(`M${x - 16 * s} ${y - 8 * s}l${8 * s} ${14 * s}M${x} ${y - 12 * s}l${8 * s} ${14 * s}M${x + 16 * s} ${y - 8 * s}l${8 * s} ${14 * s}`, "#fff3d6", 5 * s); };
+  loaf(1854, 892, 1); loaf(1946, 892, 1); loaf(1870, 958, 1.1); loaf(1938, 960, 0.9);
+  box(1786, 980, 228, 28, "wood", 10);
+  for (let i = 0; i < 6; i++) { const cl: C = i % 2 ? "cream" : "red"; box(1792 + i * 36, 752, 36, 34, cl, 2, { sh: 0 }); ell(1810 + i * 36, 786, 18, 13, cl, { sh: 0, light: 0 }); }
+  box(1800, 624, 200, 108, "wood", 22); frect(1814, 636, 172, 82, "#fff3d6", 16); loaf(1900, 678, 2);
   // B5 partly visible at the right edge
   house(2040, 300, 640, "mint"); roof(2040, 300, 320, 370, "red");
 
   // foliage at the foot of the houses and a framing tree on the right
-  bush(470, 1160, 0.75, "#ff6f91"); bush(1000, 1166, 0.7, "#ffd54a"); bush(1500, 1166, 0.7, "#fff"); bush(1990, 1170, 0.7, "#ff9f43");
-  tree(2090, 1190, 0.62);
+  bush(470, 1160, 0.75, "#ff6f91"); bush(1000, 1166, 0.7, "#ffd54a"); bush(1500, 1166, 0.7, "#fff"); bush(2090, 1170, 0.7, "#ff9f43"); // no tree here: it hid the bakery window
 
   // ================= bunting between the posts =================
   const bun: C[] = ["pink", "mint", "yellow", "sky"];
@@ -151,22 +157,6 @@ function build(time: TimeOfDay): Built {
   box(1228, 1090, 206, 26, "yellow", 10);
   box(1372, 1046, 36, 44, "navy", 10, { sh: 3 }); line("M1394 1046C1404 1004 1420 976 1444 960", "#fff", 7); line("M1394 1046C1404 1004 1420 976 1444 960", "#A98F8A", 2);
   for (let p = 0; p < 3; p++) box(1244 + (p % 2) * 4, 1080 - p * 7, 66, 8, "cream", 2, { sh: 2 });
-
-  // ================= hat shelf =================
-  fell(1649, 1254, 150, 14, "#000", 'opacity=".14"');
-  box(1520, 1044, 18, 206, "wood", 6, { sh: 3 }); box(1756, 1044, 18, 206, "wood", 6, { sh: 3 }); box(1538, 1056, 218, 188, "wood", 4, { sh: 0, light: 0 });
-  frect(1538, 1056, 218, 188, "#6b4a30", 4); frect(1538, 1056, 218, 18, "#000", 0, 'opacity=".15"');
-  for (const y of [1048, 1138, 1228]) box(1504, y, 290, 22, "tan", 8, { sh: 4 });
-  const hat = (x: number, y: number, s: number, c: C, tilt = 0) => {
-    raw(`<g transform="rotate(${tilt} ${x} ${y})">`);
-    ell(x, y - 8 * s, 56 * s, 12 * s, c, { sh: 3 }); box(x - 34 * s, y - 100 * s, 68 * s, 94 * s, c, 8 * s, { sh: 4 }); ell(x, y - 100 * s, 34 * s, 9 * s, c, { sh: 0 });
-    frect(x - 34 * s, y - 40 * s, 68 * s, 16 * s, "#fff3d6");
-    line(`M${x + 34 * s} ${y - 20 * s}Q${x + 50 * s} ${y - 4 * s} ${x + 44 * s} ${y + 10 * s}`, "#63676E", 2); box(x + 36 * s, y + 10 * s, 20 * s, 26 * s, "cream", 3, { sh: 2 });
-    raw("</g>");
-  };
-  hat(1580, 1048, 0.8, "iron"); hat(1650, 1048, 0.8, "wood", -3); hat(1722, 1048, 0.8, "leaf");
-  hat(1584, 1138, 0.8, "purple", 2); hat(1704, 1138, 0.8, "navy", -6); hat(1570, 1228, 0.8, "stone");
-  box(1644, 1186, 100, 40, "yellow", 6, { sh: 3 });
 
   // ================= crates, one broken open, at the right edge =================
   const crate = (x: number, y: number, s: number, tilt = 0) => {

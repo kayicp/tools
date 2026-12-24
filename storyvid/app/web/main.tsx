@@ -3,11 +3,12 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import { Preview, useSoundFiles } from "./PreviewSound";
-import { checkPasted, fixAllText, warningsText } from "../src/check";
+import { checkPasted, checkEvery, reportEvery, buildEvery, notesEvery } from "../src/check";
+import { allOf } from "../src/extract";
 import { estimate, FPS } from "../src/timing";
 import type { Clip } from "../src/timing";
 import { Voice } from "./Voice";
-import { Prompts, Gallery, Season, Sounds } from "./Extras";
+import { Prompts, Gallery, Sounds } from "./Extras";
 import { LEVELS_DEFAULT, clampDb } from "../src/mix";
 import type { Levels } from "../src/mix";
 
@@ -21,9 +22,27 @@ function useLevels(): [Levels, (l: Levels) => void] {
 }
 
 type Result = ReturnType<typeof checkPasted>;
+
+/** Only the WAM's first reply carries the series JSON (cast and places). This browser remembers it, so a later "next" reply can be pasted alone. The story itself is not stored. */
+const SERIES_KEY = "storyvid-series";
+function withSeries(text: string): string {
+  if (!text.trim()) return text;
+  try {
+    const own = allOf(text, "series")[0];
+    if (own) { localStorage.setItem(SERIES_KEY, JSON.stringify(own)); return text; }
+    if (/"schemaVersion"/.test(text)) return text; // it brings its own (even a broken one): never swap in an older cast silently
+    const kept = localStorage.getItem(SERIES_KEY);
+    return kept ? `${kept}\n${text}` : text;
+  } catch { return text; } // no storage, or a strange paste: the checker says what is wrong
+}
 const safeCheck = (text: string, ep?: number): Result => {
   try { return checkPasted(text, ep); }
   catch (e) { return { buildList: "", fixed: [], warnings: [], errors: [`Something unexpected broke while checking: ${(e as Error).message}`], series: undefined, episode: undefined }; }
+};
+
+const safeEvery = (text: string): ReturnType<typeof checkEvery> => {
+  try { return checkEvery(text); }
+  catch { return []; } // safeCheck then runs on the whole text and shows what broke
 };
 
 const DARK: Record<string, string> = { "#fff": "#241e1a", "#e6f7e1": "#1f3a24", "#ffe9e6": "#4a2420", "#fff4d6": "#4a3d1a", "#eef3ff": "#1f2a4a" };
@@ -84,8 +103,8 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
     <div style={{ ...box("#fff", "#6b5646"), width: 336, marginTop: 16 }}>
       <div style={{ fontWeight: 700, marginBottom: 8 }}>Make the video</div>
       <button style={{ ...btn, opacity: running ? 0.5 : 1 }} disabled={running} onClick={() => start(true)}>Small preview (fast)</button>
-      <button style={{ ...btn, opacity: running || hasNeeds ? 0.5 : 1 }} disabled={running || hasNeeds} onClick={() => start(false)}>Final 1080p</button>
-      {hasNeeds && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>Final is locked while the BUILD LIST has items (they would be placeholders). The small preview works.</div>}
+      <button style={{ ...btn, opacity: running ? 0.5 : 1 }} disabled={running} onClick={() => start(false)}>Final 1080p</button>
+      {hasNeeds && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>The BUILD LIST has items: those show as placeholders or are left out. Look at the small preview before the final one.</div>}
       {clips.length > 0 && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>{sending ? "Sending your voice clips to the renderer..." : `Your recorded voice (${clips.length} of ${lineCount} lines) goes into the video, and the timing follows it.${clips.length < lineCount ? " Lines without a clip are silent." : ""}`}</div>}
       {err && <div style={{ color: "#ff9d8f", fontSize: 14, marginTop: 8 }}>{err}</div>}
       {job && (
@@ -112,11 +131,25 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
 
 const App: React.FC = () => {
   const [text, setText] = React.useState("");
-  const [epText, setEpText] = React.useState("");
+  const [sel, setSel] = React.useState<number | undefined>();
   const [note, setNote] = React.useState("");
   const [clips, setClips] = React.useState<Clip[]>([]);
-  const ep = /^[1-9]\d*$/.test(epText.trim()) ? Number(epText) : undefined;
-  const res = React.useMemo(() => (text.trim() ? safeCheck(text, ep) : undefined), [text, ep]);
+  // Every episode in the paste is checked; the one shown is the picked one, else the first with errors, else the first.
+  const full = React.useMemo(() => withSeries(text), [text]);
+  const all = React.useMemo(() => (full.trim() ? safeEvery(full) : []), [full]);
+  const shown = all.find(x => x.num === sel) ?? all.find(x => x.errors.length > 0) ?? all[0];
+  const res = React.useMemo(() => (full.trim() ? shown ?? safeCheck(full) : undefined), [full, shown]);
+  const failing = all.filter(x => x.errors.length > 0).length;
+  // Scripts: ONE build list and ONE set of notes for the whole season.
+  const season = React.useMemo(() => {
+    try { return buildEvery(full); }
+    catch (e) { return { list: `Could not make the build list (tell Claude): ${(e as Error).message}`, undescribed: [] as string[], scripts: 0 }; }
+  }, [full]);
+  const notes = season.scripts ? notesEvery(all, season.undescribed) : "";
+  const buildText = season.scripts ? season.list : res?.buildList ?? "";
+  // Errors, warnings and auto-fixes of everything pasted, always copyable.
+  const reports = all.length ? all : res ? [{ ...res, num: undefined }] : [];
+  const errorText = reportEvery(reports, "errors"), warningText = reportEvery(reports, "warnings"), reportText = reportEvery(reports, "all");
   const props = React.useMemo(() => (res?.series && res.episode ? { series: res.series, episode: res.episode, clips } : undefined), [res, clips]);
   const soundFiles = useSoundFiles();
   const [soundOn, setSoundOn] = React.useState(true);
@@ -132,46 +165,49 @@ const App: React.FC = () => {
     <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 1fr) 380px", gap: 28, padding: 24, maxWidth: 1100, margin: "0 auto" }}>
       <div>
         <h1 style={{ margin: "0 0 4px" }}>storyvid</h1>
-        <div style={{ color: "#b9a595", marginBottom: 14 }}>Paste a whole p08 reply. Nothing you paste is saved anywhere: closing this tab forgets it.</div>
-        <textarea value={text} onChange={e => setText(e.target.value)} rows={10} placeholder="Paste the reply here (Ctrl+V)"
+        <div style={{ color: "#b9a595", marginBottom: 14 }}>Paste the WAM's reply here. The story is not saved: closing this tab forgets it (the cast and places are remembered).</div>
+        <textarea value={text} onChange={e => { setText(e.target.value); setSel(undefined); }} rows={10} placeholder="Paste the reply here (Ctrl+V)"
           style={{ width: "100%", boxSizing: "border-box", font: "14px ui-monospace, monospace", padding: 10, borderRadius: 12, border: "2px solid #6b5646", background: "#241e1a", color: "inherit" }} />
         <div style={{ marginTop: 8 }}>
           <button style={btn} onClick={paste}>Paste from clipboard</button>
-          <button style={btn} onClick={() => { setText(""); setNote(""); }}>Clear</button>
-          <label style={{ marginLeft: 6 }}>Episode number (only if you pasted several):{" "}
-            <input value={epText} onChange={e => setEpText(e.target.value)} size={3} style={{ font: "inherit", background: "#241e1a", color: "inherit", border: "2px solid #6b5646", borderRadius: 8 }} /></label>
+          <button style={btn} onClick={() => { setText(""); setNote(""); setSel(undefined); }}>Clear</button>
         </div>
+        {all.length > 1 && (
+          <div style={box("#fff", "#6b5646")}>
+            <div style={{ marginBottom: 8 }}><b>{all.length} episodes found:</b> {failing ? `${failing} with problems.` : "all OK."} Click one to see it.</div>
+            {all.map(x => (
+              <button key={x.num} style={{ ...btn, marginBottom: 6, borderColor: x.errors.length ? "#e0786a" : "#7cc36a", background: x.num === shown?.num ? "#6b5646" : "#2b2420" }} onClick={() => setSel(x.num)}>
+                EP{x.num} {x.errors.length ? `✗ ${x.errors.length}` : x.warnings.length ? `⚠ ${x.warnings.length}` : "✓"}
+              </button>
+            ))}
+          </div>
+        )}
         {note && <div style={box("#fff4d6", "#e0b84a")}>{note}</div>}
 
         {!res && <div style={box("#fff", "#e5d3c4")}>Waiting for a story.</div>}
-        {res && res.fixed.length > 0 && (
-          <details style={box("#e6f7e1", "#7cc36a")}>
-            <summary style={{ cursor: "pointer" }}><b>Auto-fixed {res.fixed.length} small thing{res.fixed.length === 1 ? "" : "s"}</b> (nothing for you to do; click to see what)</summary>
-            <div style={pre}>{res.fixed.map((x, i) => `${i + 1}. ${x}`).join("\n")}</div>
-          </details>
-        )}
         {res && res.errors.length === 0 && <div style={box("#e6f7e1", "#7cc36a")}>OK: no errors.</div>}
-        {res && res.errors.length > 0 && (
-          <div style={box("#ffe9e6", "#e0786a")}>
-            <b>Problems found.</b> Copy this to the WAM chat that wrote the JSON (errors and warnings together, one paste):
-            <div style={pre}>{fixAllText(res.errors, res.warnings)}</div>
-            <Copy text={fixAllText(res.errors, res.warnings)} label="Copy ALL for the WAM" />
+        {reportText && (
+          <div style={box(errorText ? "#ffe9e6" : "#fff", errorText ? "#e0786a" : "#6b5646")}>
+            <b>Errors, warnings and auto-fixes (all episodes)</b>
+            <div style={{ ...pre, maxHeight: 260, overflow: "auto" }}>{reportText}</div>
+            {errorText && <Copy text={errorText} label="Copy errors" />}
+            {warningText && <Copy text={warningText} label="Copy warnings" />}
+            <Copy text={reportText} label="Copy everything" />
           </div>
         )}
-        {res && res.errors.length === 0 && res.warnings.length > 0 && (
+        {notes && (
           <div style={box("#fff4d6", "#e0b84a")}>
-            <div style={pre}>{warningsText(res.warnings)}</div>
-            <Copy text={fixAllText([], res.warnings)} label="Copy warnings for the WAM (optional)" />
+            <b>Notes for the WAM (all episodes, one paste)</b>
+            <div style={pre}>{notes}</div>
+            <Copy text={notes} label="Copy notes for the WAM" />
+            <div style={{ fontSize: 14, marginTop: 8 }}>Paste the WAM's new reply <b>under</b> the old one in the box above. Do not replace it: the newer copy of an episode wins.</div>
           </div>
         )}
-        {res && res.errors.length > 0 && res.warnings.length > 0 && (
-          <details style={box("#fff4d6", "#e0b84a")}><summary style={{ cursor: "pointer" }}>{res.warnings.length} warning(s) (already included in the paste above)</summary><div style={pre}>{warningsText(res.warnings)}</div></details>
-        )}
-        {props && <Voice lines={props.episode.voiceover.map(l => ({ id: l.id, text: l.text }))} clips={clips} onClips={setClips} />}
-        {res && res.buildList && (
+        {props && <Voice key={props.episode.episode.number} lines={props.episode.voiceover.map(l => ({ id: l.id, text: l.text }))} clips={clips} onClips={setClips} />}
+        {buildText && (
           <div style={box("#eef3ff", "#8aa4e0")}>
-            <div style={pre}>{res.buildList}</div>
-            <Copy text={res.buildList} label="Copy build list" />
+            <div style={pre}>{buildText}</div>
+            <Copy text={buildText} label="Copy build list" />
           </div>
         )}
       </div>
@@ -181,7 +217,11 @@ const App: React.FC = () => {
         {props ? (
           <>
             <Player key={`${frames}-${clips.length}`} component={Preview} inputProps={playerProps!} durationInFrames={frames} fps={FPS}
-              compositionWidth={1080} compositionHeight={1920} controls loop style={{ width: 360, height: 640, borderRadius: 12, overflow: "hidden" }} />
+              compositionWidth={1080} compositionHeight={1920} controls loop style={{ width: 360, height: 640, borderRadius: 12, overflow: "hidden" }}
+              // every sound effect is its own <Html5Audio> mounted for 3 s; the player's default limit is small and a busy moment crashed the preview (creator 2026-12-23, at 17 s)
+              numberOfSharedAudioTags={64} // 64: automatic sounds (voices, steps, birds) since 2026-12-24
+              // never a bare warning sign: show what broke so it can be copied
+              errorFallback={({ error }) => <div style={{ padding: 20, color: "#ff9d8f", background: "#2b2420", height: "100%", overflow: "auto", fontSize: 14 }}>The preview broke. Copy this to Claude:<div style={pre}>{error.message}</div></div>} />
             <label style={{ display: "block", marginTop: 8, fontSize: 14 }}>
               <input type="checkbox" checked={soundOn} onChange={e => setSoundOn(e.target.checked)} /> Sound in the preview{" "}
               <span style={{ color: "#b9a595" }}>{!soundFiles ? "(checking the sound files...)" : soundFiles.sfx.length + soundFiles.music.length === 0 ? "(no sound files yet: run npm run audio)" : "(click play on the bar; use its speaker button for volume)"}</span>
@@ -209,7 +249,6 @@ const App: React.FC = () => {
       </div>
 
       <div style={{ gridColumn: "1 / -1" }}>
-        <Season />
         <Prompts />
         <Sounds />
         <Gallery />

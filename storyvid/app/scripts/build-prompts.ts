@@ -12,9 +12,8 @@ import { IMPLEMENTED_BACKDROPS, IMPLEMENTED_HELD, IMPLEMENTED_ITEMS, IMPLEMENTED
 import { IMPLEMENTED_ACTIONS, IMPLEMENTED_CAMERA, IMPLEMENTED_SCREEN } from "../src/effects";
 import { IMPLEMENTED_TRANSITIONS } from "../src/transitions";
 import { ALIASES } from "../src/aliases";
-import { catalogText, LIMITS, PLACES, PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII, KAWAII_STAGING, BEAT_MIX } from "../src/catalog";
+import { catalogText, LIMITS, PLACES } from "../src/catalog";
 import type { Group } from "../src/catalog";
-import { craftText } from "../src/craft";
 
 // WAM is offered the full menus. Unbuilt or missing things become the BUILD LIST (src/needs.ts).
 type Menu = string[] | Record<string, string[]>;
@@ -40,7 +39,8 @@ const builtBy: Partial<Record<Group, readonly string[]>> = {
   props: IMPLEMENTED_ITEMS, actions: IMPLEMENTED_ACTIONS, emotes: IMPLEMENTED_EMOTES, sfx: IMPLEMENTED_SFX, music: IMPLEMENTED_MUSIC, camera_moves: IMPLEMENTED_CAMERA, screen_effects: IMPLEMENTED_SCREEN, transitions: IMPLEMENTED_TRANSITIONS,
 };
 const cat = (gs: Group[]) => catalogText(gs, builtBy);
-const ex = (f: string) => fs.readFileSync(path.join(root, "../SPEC/examples", f), "utf8").trim();
+// SPEC/examples may be absent (2026-12-23): story.md uses no marker, so a missing example must not stop the build.
+const ex = (f: string) => { const p = path.join(root, "../SPEC/examples", f); return fs.existsSync(p) ? fs.readFileSync(p, "utf8").trim() : ""; };
 // SPOTS: the backdrops that have named spots (world mode), with walking seconds between them (no pixel numbers: the WAM never sees coordinates, SPEC/03 principle 1).
 const OFF = 220; // same waiting distance beyond the strip edge as world.ts
 const sec = (px: number, how: keyof typeof SPEED = "walk") => (Math.abs(px) / SPEED[how]).toFixed(1);
@@ -65,10 +65,7 @@ const fill: Record<string, string> = {
   MENUS_PALETTE: paletteMenus.map(([n, xs]) => `${n}: ${xs.join(", ")}`).join("\n"),
   // what the app can and cannot show, and what each name looks like (src/catalog.ts): taught to every prompt that designs or names things
   LIMITS, PLACES,
-  // craft rules (src/catalog.ts): the creator owns the premise, how to decide the open things, what is entertaining, what is kawaii
-  PREMISE_LOCK, DECIDE, ENTERTAIN, KAWAII, KAWAII_STAGING, BEAT_MIX,
-  // proven showable gag/twist/cliffhanger patterns made only of built names (src/craft.ts; `npm run catalog-check` guards the names)
-  CRAFT: craftText(),
+  CATALOG_THINGS: cat(["props"]), // story.md: the things, with what each looks like
   CATALOG_GAGS: cat(["props", "actions"]), // p01, p03, p04: what a story idea or a running gag can be made of
   CATALOG_STORY: cat(["props", "actions", "emotes", "text_styles"]),
   CATALOG_PALETTE: cat(["props", "actions", "emotes", "sfx", "music", "camera_moves", "screen_effects", "transitions"]),

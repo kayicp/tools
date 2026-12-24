@@ -1,0 +1,277 @@
+# WRITE ONE VIDEO FOR MY APP
+
+I make short animated story videos for TikTok with my own app. My idea is at the very bottom, under MY IDEA. Turn it into ONE complete video, in ONE reply. The story is yours to tell. This message only gives you my cast, what the app can draw and the format it reads.
+
+MY IDEA decides the story. However it is written (clumsy, short, or in another language), the script is in simple English. Never ask me anything. (Later I may paste back notes from my app. Then fix only what the notes name and send the whole reply again.)
+
+---------------------------------------------------------------------
+MY CAST
+---------------------------------------------------------------------
+Each video is a new story, and a new viewer knows none of these characters. YOU choose which of them the story uses. Use only those it needs, with at most 3 on screen at once.
+IF MY IDEA SAYS WHO IS IN THE STORY (names, animals, how many, or what they are like), MY IDEA WINS. Use exactly those, and do not add others unless my idea names them. A new character gets a new entry of the same shape and its own way of talking.
+Copy an entry exactly into "cast", unless my idea changes something about that character.
+
+[IF NO CASTS HERE, YOU'RE FREE TO DESIGN THEM AND THEIR SPECIES, COLORS, ACCESSORIES, VOICES]
+
+I record every voice myself, so keep lines easy to say and give each character its own way of speaking.
+
+---------------------------------------------------------------------
+WHAT THE APP CAN DRAW (hard walls)
+---------------------------------------------------------------------
+It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A gift_box (a present) or a box can also be opened, and something taken out of it. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Nothing else can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
+
+ANIMALS: bunny, rat, chimp. No others exist. If my idea has a cat, a human or anything else, turn them into one of these three. An animal never stands for a real person or a group of people.
+
+PLACES. Spot names are the places a character can walk to. Scenery is background only: nothing in it can be used or changed.
+- bakery_inside: warm bakery. Spots: street_door (door), flour_sacks, display_case, counter, oven, kitchen_door (door)
+- burrow_village: village outdoors. Spots: tree_bench, bakery_window, bakery_door (door), well, flower_cart, path, house_door (door), house_window, signpost
+- market: cobbled street with stalls and a bakery shop. Spots: cobbles, wheel, cart, ledger_table, bakery_door (door), crate_stack
+- park: sunny green park. Spots: park_gate (door), oak_tree, park_bench, picnic_blanket, lamp_post, pond
+- home_living: cosy home, living room and bed. Spots: front_door (door), sofa, window, table, bookshelf, bed
+
+THINGS (use these exact names):
+pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon (red), umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, apple, egg, fish, crown (a thing to hold; it cannot be worn), candle, coin_bag, padlock (stays closed), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
+A thing that is not on this list costs new art. Only if my idea is impossible without it, write it as new:name and add the NEW THINGS block described below.
+
+FACES: neutral, happy, laugh, excited, sad, cry, angry, scared, surprised, shy, smug, sleepy, confused, love, mischievous, determined
+MOTIONS: bounce, hop, jump, spin, nod, shake head, wave, point, shiver, tremble, dance, fall over, faint, lean in, back away, look left, look right, droop, somersault, jolt back, slam down, float up, sit (stays until another motion or a walk; no chair appears), bow, clap, shrug, thump chest, idle (stops sit, fall over, faint or float up)
+ICONS beside the head: exclaim, question, heart, sweat drop, anger mark, sparkle, zzz, idea bulb, music note, dots, skull dramatic
+SCREEN effects: vignette, flash_white, flash_red, desaturate, memory_sepia, night_tint, sunset_tint, rain, snow, sparkles, confetti, hearts_float, speed_lines, shock_lines, dizzy_swirl, letterbox, steam, spotlight (needs "on name")
+MUSIC: cozy_slow, bouncy_happy, quirky_playful, hopeful_march, sneaky_creeping, tender_sad, triumphant_bright, uneasy_drone, silence
+SOUNDS: pop, boing, ding, sparkle, shimmer_chime, thud, giggle_tinkle, door_knock, bell_double_bright, sizzle, bubble, wind, rain_loop (with screen rain), blip_up, phone_ring, plop, ding_rising_pair, sting_cheerful_close (a happy little finish), clink
+The app already adds sounds for some moments, such as picking up, giving and laughing. Add at most 6 of your own. After "music tender_sad" the app keeps the ending quiet (no cheerful last chime).
+
+THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions.
+
+---------------------------------------------------------------------
+MAKE IT FUN TO WATCH (like a little game, not a slideshow)
+---------------------------------------------------------------------
+A viewer decides in two seconds and may have the sound off. So the PICTURE must tell the story too.
+- Start in the middle of trouble: line 1 names the problem or shows the thing that matters ("big cake", "cookie breaks").
+- Something visible changes on almost every line: a face, a motion, a walk, a thing. Never two lines in a row where both just stand and talk.
+- Cause, then reaction: after anything happens, the other character reacts (a face, "momo gasps", "momo trips").
+- Give a goal the viewer can follow with their eyes: a thing to find, carry, hide, buy or open.
+- Save one reveal for the second half: a closed gift_box or box, a thing behind a back, a friend behind a door. Put a PAUSE just before it.
+- Use doors and walking to change places inside the story (go into the bakery, come back out with the bread).
+- Move faster for jokes ("runs", "hops", "cut"); slow down for feelings (PAUSE, "zoom on name").
+- End on a picture that answers line 1, then one small surprise.
+
+---------------------------------------------------------------------
+THE EXACT OUTPUT FORMAT (my app reads this text, so copy the shapes)
+---------------------------------------------------------------------
+Your reply has these parts in this order and nothing else. No greeting, no explanation.
+
+PART A. The series block: one JSON object that starts with "schemaVersion", inside a ```json fence, with the characters this video uses. Colors for a new character: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, silver. Accessories, one or two per character, only these: head (bow_red, bow_blue, top_hat, sun_hat, bandana), face (glasses_round), neck (scarf_red, scarf_blue, necklace, bowtie), body (apron, cape), back (backpack). A character may also have "held": carrot, watering_can, magnifier or scroll, a thing they always carry (never name it in SEE, and give that character nothing else to hold). "locations" lists each place you use; its "label" is an optional short place name, shown the first time the camera looks around there.
+
+PART B. The script. These are the line shapes:
+EPISODE 1: title               (the title appears on screen; 2 to 5 words)
+SCENE: place_id | day, sunset, night or rainy | music | transition
+HERE: id, id                   (who is already on screen)
+name: the words they say       (name = a character id, or narrator)
+name (how to say it): words    (the part in brackets guides my voice acting and is not shown; "whispering" or "shouting" there also changes how the speech bubble looks)
+words with a *star* before and after one word show that word BIG on screen ("It was *you*."); at most 5 in a video
+SEE: instruction; instruction  (goes UNDER the line during which it happens)
+PAUSE 1.5                      (silence after the line above; SEE lines under PAUSE happen in the silence)
+
+"SCENE: place_id" uses the "id" from "locations". Use "LATER: place_id | time | music | transition" for a jump in time. Every time you jump, TELL the viewer: best is a short narrator line as the first line of the new scene ("Three hours later, still no cake."). It is shown as a big caption. There is no time card drawn for you.
+
+TRANSITIONS: HOW ONE MOMENT TURNS INTO THE NEXT
+The last part of a SCENE or LATER line says how we get INTO that scene from the one before. Leave it out on the first scene. Pick by what the change MEANS:
+  cut            same place, same moment; or a joke that must land at once
+  fade_black     an ordinary move to another place; something ends, something sad or heavy, night falls
+  time_skip      time passes (a longer fade; what LATER does if you name nothing)
+  fade_white     into or out of a memory or a dream
+  slide_left     meanwhile, somewhere else (slide_right: and back again)
+  slide_up       a fresh start, spirits lift
+  whip_pan       suddenly, a rush, a chase that carries on elsewhere
+  zoom_through   diving closer into a thought, a secret or a plan
+  flip_card      the other side of the story; the truth turns out to be different
+  pop_wipe       playful, light, a cheerful jump
+  star_wipe      a celebration or a big win
+Most changes want cut, fade_black or time_skip. Use at most 2 of the others in one video, and only where their meaning fits. A memory also wants "screen memory_sepia" under its first line, its own HERE line with who is in it, and fade_white with a new HERE line to come back.
+
+OTHER CHANGES HAVE A RIGHT WAY TOO. Plain is the default; save the loud one for the moment that earns it.
+  Someone arrives or goes   walking ("enters", "leaves"); "runs" or "sneaks" when the mood says so; magic only for surprise or comedy (below)
+  The mood turns            "music name" on the line where it turns (the old track fades out, the new one fades in); not on every scene
+  A thing matters           "shows X" or "big X" the first time it matters and at the pay-off, not every time
+  A feeling lands           "zoom on name", once or twice in a video; a PAUSE after it
+  A shock or a crash        "screen shake" or "screen flash_white", rarely
+  A thought or a wish       "name thinks of X"
+
+Characters can come and go in special ways too. Walking is the normal way. A magic one is for surprise or comedy only:
+  momo enters by poof    (a puff of smoke: appears out of nowhere)    momo leaves by poof    (vanishes)
+  momo enters by drop    (falls in from above)                        momo leaves by zoom_up (shoots off into the sky)
+  momo enters by dig     (pops out of the ground)                     momo leaves by dig     (burrows away)
+
+THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated by ";". Begin with the character id. A free description such as "momo looks guilty at the floor" does nothing.
+ momo enters            momo enters from street_door        momo leaves
+ momo goes to oven      momo sneaks to counter              momo runs to well      momo hops to oven
+ momo goes to kiki      (walks up to kiki; also "runs to kiki", "sneaks to kiki"; kiki must be on screen)
+ momo goes to the bench          (one word of a spot name is enough)
+ momo goes into the kitchen      (bakery only: through the kitchen door)
+ momo comes back                 (walks in again)
+ momo comes out of the bakery    (appears at its door, seen from the street)
+ momo walks away        (same as "leaves")
+ momo opens the door    momo waits
+ momo goes into the bakery      (walks through its door and is gone from the street; from the market or the village)
+ momo goes home                 (village only: through the house door)
+ momo goes outside              (from inside a bakery or home: out through its door)
+ momo goes to the bakery        (stops AT the door and stays)
+ momo knocks            momo sits on the bench  (walks there and sits)
+ momo runs off          (leaves in a hurry)
+ momo takes cookie      (a thing already lying around)
+ momo takes out cookie  (from their pocket: for anything that was not there before)
+ momo picks up cookie   (same as "takes")          momo holds up cup   (same as "shows")
+ momo finds key         (it was lying beside momo)
+ momo opens gift_box    (the camera zooms in, it shakes, the lid comes off; also "momo opens box")
+ momo takes flower out of gift_box    (opens it first if needed; also "out of box")
+ gift_box opens         (by itself)
+ momo opens letter      (reads it)
+ momo shows cookie      (holds it up; the camera zooms in on it)
+ momo gives cookie to kiki       momo gives 3 coin to kiki
+ momo buys bread from kiki       (kiki hands it over)
+ momo buys bread                 (nobody is selling: momo just gets it)
+ momo sells bread to kiki        momo hands kiki the bread
+ momo grabs cookie from kiki     (same as "snatches"; also "steals")
+ momo puts cookie down
+ momo wants cake                 (thought bubble; also "dreams of", "remembers", "misses", "worries about")
+ momo thinks of kiki             (a heart)
+ momo turns to kiki
+ momo pays kiki                  (hands over a coin; also "momo pays 3 coin to kiki")
+ momo bakes bread                (at the oven, then holds it)
+ momo throws cookie to kiki      (it flies over in an arc; works from anywhere on screen)
+ momo puts cookie on counter     momo drops cookie (on the floor, right where momo is)
+ momo eats cookie       (gone for good)
+ momo drinks tea        (lifts the cup and sips; the cup stays)
+ momo reads book        (holds it and leans in; also "reads letter", "reads map")
+ momo answers phone     (takes it; also "checks phone")
+ phone rings            (it rings and buzzes; write it before the line that reacts to it)
+ momo hides cookie      (behind their back; "momo shows cookie" brings it out)
+ momo snatches cookie from kiki     (taken against their will; kiki recoils)
+ momo pushes kiki       (kiki jolts back)      momo pushes kiki over    (kiki falls; "kiki idle" gets up)
+ momo chases kiki       (both run across the place)
+ momo hugs kiki         (both lean in and hold)
+ momo sits              "momo stands up" gets up again
+ momo thumps chest
+ momo thinks of cookie  (thought bubble with one thing)
+ momo smug              (any FACE; also blushes, giggles, yawns, winks, sobs, pouts, cheers, freezes)
+ momo jump              (any MOTION; also sighs, celebrates, trips, turns around; after a trip, "momo stands up")
+ momo falls asleep      (sleepy face and zzz)
+ everyone jumps         (everyone on screen; also "momo and kiki smile")
+ momo nods              (also "shakes head", "claps", "shrugs", "bows", "leans in", "backs away", "faints", "slumps", "looks left")
+ momo gasps             (also "looks worried", "nervous", "proud", "puzzled", "grins", "frowns")
+ momo looks at kiki     (turns that way; also "looks at cookie" for a thing lying around)
+ momo points at kiki    (also "waves at", "bows to", "smiles at")
+ momo sweat drop        (any ICON)
+ cookie on counter      (the thing lies there from the start; write it before the first line that needs it)
+ big cookie             (the camera zooms in on the cookie)
+ big 3 coin             momo shows 3 coin      (2 to 5 of one thing)
+ cookie breaks          also: cookie glows, shakes, shrinks, grows, flips, fades, gets dirty, is fixed
+ momo breaks cookie
+ zoom on momo           (the camera pushes in on a face; momo must be on screen)
+ screen shake
+ card NEXT MORNING      (a title card, at most 4 words; a card about time, like this one or "THREE HOURS LATER", also starts a new scene as a time jump)
+ shout CRASH!           (one huge comic word)
+ screen confetti        screen spotlight on momo
+ screen off             (rain, snow, spotlight, letterbox, steam, vignette, night_tint, sunset_tint, desaturate and memory_sepia stay until the scene ends; this stops them sooner)
+ sound ding             music tender_sad
+
+Rules that keep the picture right:
+- Anyone who speaks is on screen. If a character has left, give them "enters" before they speak again.
+- A character holds one thing at a time.
+- Before "puts X on spot" for something that was not lying around, the character needs "takes out X" on an EARLIER line.
+- You only walk to spots of the current place. A door takes you somewhere else only with "goes into", "goes home", "goes outside" or "leaves".
+- GOING INSIDE: write "momo goes into the bakery", then start a new line "SCENE: id_of_the_bakery | day" (list the bakery in "locations"). Momo walks in there by itself. Coming back: "momo goes outside", then a SCENE line for the street.
+- If you say the name of a thing, that thing must appear in some SEE line.
+
+Lengths my app checks:
+- 115 to 145 spoken words, 14 to 22 spoken lines (a video of 65 to 90 seconds).
+- Line 1 is at most 10 words. No line is longer than 12 words.
+- 2 to 4 PAUSE lines, each 0.5 to 2 seconds.
+- Most lines have a SEE line under them.
+- Family friendly: no blood, weapons, romance between adults and children, or real people.
+
+If (and only if) you used new:name, add after the script:
+=== NEW THINGS
+name | LOOKS: shape and colors in one sentence | FOR: what it does in the story
+
+PART C. After the script:
+POST
+Caption: one line, without giving away the ending
+Cover text: 2 to 5 words
+Hashtags: 4 or 5
+Pinned comment: one question
+
+Nothing comes after POST.
+
+---------------------------------------------------------------------
+AN EXAMPLE OF THE FORMAT ONLY
+---------------------------------------------------------------------
+It shows the shapes my app reads. Do not reuse its story, characters, objects, lines or ending.
+
+=== EXAMPLE START ===
+```json
+{"schemaVersion":"1.0","series":{"title":"One Job","slug":"one-job","logline":"Guard the cookie.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"sunset_orange","accent":"sky_blue"}},
+"cast":[{"id":"momo","displayName":"Momo","species":"bunny","colors":{"main":"caramel","belly":"cream","accent":"sky_blue"},"accessories":{"body":"apron"}},
+{"id":"kiki","displayName":"Kiki","species":"bunny","colors":{"main":"lavender","belly":"cream","accent":"rose_red"},"accessories":{"face":"glasses_round"}}],
+"locations":[{"id":"bakery","backdrop":"bakery_inside","label":""}]}
+```
+
+EPISODE 1: You Had One Job
+SCENE: bakery | day | quirky_playful
+HERE: momo, kiki
+narrator: Momo has one job. Do not eat that cookie.
+SEE: cookie on counter; big cookie
+kiki (bright, quick): Guard it till I get back. Be strong!
+SEE: kiki takes out clock
+momo (chest out): Me? Strong? I am a wall.
+SEE: momo smug; kiki leaves
+narrator: The wall lasted about four seconds.
+SEE: momo thinks of cookie; momo sweat drop
+momo: I will simply stand very far away.
+SEE: momo goes to oven
+momo (dreamy): Why does far away smell so good?
+SEE: momo goes to counter; momo lean in
+PAUSE 1
+SEE: momo takes cookie
+momo (very serious): I am only checking it for hidden danger.
+SEE: momo determined
+momo: Sniffing is not eating. Licking is not eating.
+SEE: momo happy
+momo (tiny voice): Oh. No.
+SEE: momo eats cookie
+PAUSE 1.5
+SEE: momo scared
+momo (whispering fast): Quick. I need a very round, very brown flower.
+SEE: momo takes out flower
+narrator: This was his best plan.
+SEE: momo puts flower on counter
+kiki (singing): I'm back! And that is a flower.
+SEE: kiki enters from street_door; kiki confused
+momo (breaking): I ate it. I'm a very small wall.
+SEE: momo cry; music tender_sad
+PAUSE 1.5
+SEE: kiki shows clock
+kiki (thrilled): Forty seconds! Momo, that's a new record!
+SEE: kiki excited; screen confetti; music bouncy_happy
+momo (tiny, hopeful): Wait. Is forty seconds... good?
+SEE: momo confused
+kiki (soft): For you? That's the best wall I ever had.
+SEE: kiki takes out cookie; momo love
+PAUSE 1
+kiki (sweetly): So here's a new one. Guard it.
+SEE: kiki puts cookie on display_case
+momo (doomed): One job.
+SEE: kiki leaves; momo tremble
+
+POST
+Caption: He really did try for almost a whole minute
+Cover text: YOU HAD ONE JOB
+Hashtags: #animatedstory #bunny #cutestory #storytime #cozyanimation
+Pinned comment: Did you spot the clock before the end?
+=== EXAMPLE END ===
+
+---------------------------------------------------------------------
+MY IDEA
+---------------------------------------------------------------------
+[PASTE YOUR STORY IDEA HERE]

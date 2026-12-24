@@ -2,10 +2,14 @@
 // Runs BEFORE validation, on a copy of the pasted JSON. It fixes only MECHANICAL slips, where there is one obviously right answer and the story does not change:
 //   unknown fields, near-miss menu names (case, spaces, one typo, tiptoe -> sneak), ids written in the wrong case, a word that is not quite in its line,
 //   a gap or overlap between scenes, numbers outside their range, a reaction that lands after the next line has started, a missing reaction inside a silence.
-// It never invents story: it never adds characters, props, lines or places. Everything it changes is returned in `fixed`, shown on the page as "auto-fixed", never hidden.
+// It never invents story (no new characters, props, lines or places), but it DOES fix staging: it keeps or walks in cast members who speak or act. Everything it changes is returned in `fixed`, shown on the page as "auto-fixed", never hidden.
 // Anything it cannot fix with certainty stays an error for the WAM. Pure: no node-only code (the page uses it).
 import { Series, Episode } from "./schema";
-import { PROPS } from "./menus";
+import { PROPS, EMOTES, EXPRESSIONS, MAGIC_OUT } from "./menus";
+import { AREAS } from "../../assets/src/backdrops/spots";
+
+/** An icon written as an actor's face -> the closest face. */
+const FACE_FOR_ICON: Record<string, string> = { sparkle: "excited", heart: "love" };
 
 type J = any;
 const isObj = (x: unknown): x is Record<string, J> => !!x && typeof x === "object" && !Array.isArray(x);
@@ -32,6 +36,9 @@ const HOW: Record<string, string> = { tiptoe: "sneak", tiptoes: "sneak", tiptoei
 function nearest(got: string, values: string[]): string | undefined {
   const n = got.trim().toLowerCase().replace(/[\s-]+/g, "_");
   if (values.includes(n)) return n;
+  // Singular / plural of the same word ("slip" -> "slips"): the story says one, the art is named for two.
+  if (values.includes(`${n}s`)) return `${n}s`;
+  if (n.endsWith("s") && values.includes(n.slice(0, -1))) return n.slice(0, -1);
   // No typo guessing for THINGS: "rose" is not a mistyped "rope", nor "corn" a mistyped "coin". An unknown thing stays an error (or new:).
   if (n.length < 4 || values.join() === PROPS.join()) return undefined;
   let best: string | undefined, bd = 99, tie = false;
@@ -55,6 +62,7 @@ function schemaPass(schema: { safeParse: (x: unknown) => J }, raw: J, file: stri
         if (path.length === 1 && path[0] === "schemaVersion" && ["1", "1.0"].includes(String(got))) { setAt(raw, path, "1.0"); fixed.push(`${where}: set to "1.0".`); did = true; continue; }
         if (typeof got !== "string") continue;
         let fix = path[path.length - 1] === "how" ? HOW[got.trim().toLowerCase()] : undefined;
+        if (path[path.length - 1] === "expression") fix = FACE_FOR_ICON[got.trim().toLowerCase()];
         if (!fix || !values.includes(fix)) fix = nearest(got, values);
         if (fix && fix !== got) { setAt(raw, path, fix); fixed.push(`${where}: "${got}" is not a menu name, used "${fix}" (same thing).`); did = true; }
       } else if ((i.code === "too_big" || i.code === "too_small") && i.origin === "number" && typeof got === "number" && i.inclusive !== false) {
@@ -112,6 +120,14 @@ function story(s: J, ep: J, fixed: string[]) {
     (Array.isArray(sc.events) ? sc.events : []).forEach((ev: J, j: number) => {
       if (!isObj(ev)) return;
       const we = `${w}.events[${j}]`;
+      // A face used as an emote ("smug") or an icon used as a face ("sparkle"): the name only exists in the other menu, so the event type is what was wrong.
+      if (ev.type === "emote" && typeof ev.name === "string") {
+        const n = ev.name.trim().toLowerCase();
+        if (!EMOTES.includes(n) && EXPRESSIONS.includes(n)) { ev.type = "expression"; ev.value = n; delete ev.name; delete ev.durationMs; delete ev.durationLines; fixed.push(`${we}: "${n}" is a face, not an emote icon; made it an expression event.`); }
+      } else if (ev.type === "expression" && typeof ev.value === "string") {
+        const n = ev.value.trim().toLowerCase();
+        if (!EXPRESSIONS.includes(n) && EMOTES.includes(n)) { ev.type = "emote"; ev.name = n; delete ev.value; fixed.push(`${we}: "${n}" is an icon, not a face; made it an emote event.`); }
+      }
       snap(ev, "character", cast, `${we}.character`, fixed);
       if (ev.type === "give") snap(ev, "to", cast, `${we}.to`, fixed);
       if (isObj(ev.at)) { snap(ev.at, "line", lines, `${we}.at.line`, fixed); fixWord(ev.at, ev.at, text(ev.at.line), `${we}.at`, true, fixed); }
@@ -131,6 +147,95 @@ function story(s: J, ep: J, fixed: string[]) {
   });
   const last = scenes[scenes.length - 1];
   if (next < lines.length && lines.indexOf(last.to) >= 0) { fixed.push(`scenes[${scenes.length - 1}].to: was ${last.to}, now ${lines[lines.length - 1]} (the last scene must reach the last line).`); last.to = lines[lines.length - 1]; }
+
+  // A thing's "at" must be a spot. A WAM that read "sits on a cookie" writes at: "cookie": use the cookie's own spot.
+  scenes.forEach((sc, i) => {
+    const props: J[] = Array.isArray(sc.props) ? sc.props.filter(isObj) : [];
+    props.forEach(p => {
+      const thing = typeof p.at !== "string" ? undefined : PROPS.includes(p.at) ? p.at : PROPS.includes(`${p.at}s`) ? `${p.at}s` : undefined;
+      if (!thing) return;
+      const real = (h: J) => h !== p && typeof h.at === "string" && !PROPS.includes(h.at) && !PROPS.includes(`${h.at}s`);
+      const host = props.find(h => real(h) && h.name === thing) ?? props.find(real);
+      if (host) { fixed.push(`scenes[${i}].props: ${p.name} was "at" the thing "${p.at}"; put it at "${host.at}".`); p.at = host.at; }
+    });
+  });
+
+  // PRESENCE (creator 2026-12-22: stop sending staging slips back to the WAM). Whoever speaks or acts is on screen, whoever was there stays, and whoever is new walks in.
+  const inWorld = scenes.some(sc => (sc.actors ?? []).some((a: J) => a?.at) || (sc.events ?? []).some((e: J) => e?.type === "move" || e?.type === "enter"));
+  const spotOfChar: Record<string, string> = {}; // character -> the spot they were last at
+  let prev: { loc: string; present: string[] } | undefined, skip = false;
+  scenes.forEach((sc, i) => {
+    const area = AREAS[String((s.locations ?? []).find((l: J) => l?.id === sc.location)?.backdrop)];
+    if (!area || !inWorld) { prev = undefined; skip = sc.transitionOut === "time_skip" || !!scenes[i + 1]?.timeJump; return; }
+    const events: J[] = Array.isArray(sc.events) ? sc.events : (sc.events = []);
+    const actors: J[] = Array.isArray(sc.actors) ? sc.actors : (sc.actors = []);
+    const carried = prev && !skip && prev.loc === sc.location ? prev.present : [];
+    const fresh = i === 0 || skip || scenes[i - 1].location !== sc.location; // people may simply be standing there: a new place is not a "pop-in"
+    const listed = (c: string) => actors.some(a => a?.character === c);
+    const entering = (c: string) => events.some(e => e?.type === "enter" && e.character === c);
+    const freeSpot = () => {
+      const taken = new Set<string>([...actors.map(a => a?.at ?? spotOfChar[a?.character]), ...events.filter(e => e?.type === "enter").map(e => e.to)]);
+      const xs = area.spots.filter(p => taken.has(p.name)).map(p => p.x);
+      const mid = xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : area.width / 2;
+      const ground = area.spots.filter(p => p.kind === "ground").sort((p, q) => Math.abs(p.x - mid) - Math.abs(q.x - mid));
+      return ground.find(p => !taken.has(p.name)) ?? ground[0]!;
+    };
+    // Come in by the shortest way: the nearest door, or the nearer screen edge.
+    const walkIn = (c: string, to: { name: string; x: number }, face?: unknown) => {
+      const at = { line: sc.from, edge: "start" };
+      const side = to.x < area.width / 2 ? "left" : "right", edge = side === "left" ? to.x : area.width - to.x;
+      const door = area.spots.filter(p => p.kind === "door").sort((p, q) => Math.abs(p.x - to.x) - Math.abs(q.x - to.x))[0];
+      const from = door && Math.abs(door.x - to.x) < edge ? door.name : side;
+      events.unshift({ at, type: "enter", character: c, from, to: to.name });
+      if (typeof face === "string") events.unshift({ at, type: "expression", character: c, value: face });
+      fixed.push(`scenes[${i}]: ${c} had no way of being there; they now come in from ${from} to ${to.name}.`);
+    };
+    for (const a of [...actors]) {
+      if (!isObj(a) || fresh || carried.includes(a.character) || entering(a.character) || !cast.includes(a.character)) continue;
+      const to = area.spots.find(p => p.name === a.at && p.kind === "ground") ?? freeSpot();
+      actors.splice(actors.indexOf(a), 1);
+      walkIn(a.character, to, a.expression);
+    }
+    for (const c of carried) if (!listed(c) && !entering(c) && actors.length < 4) { actors.push({ character: c }); fixed.push(`scenes[${i}]: ${c} was still on screen, so they stay.`); }
+    const a0 = lines.indexOf(sc.from), a1 = lines.indexOf(sc.to);
+    const needed = new Set<string>([
+      ...vo.slice(Math.max(a0, 0), a1 + 1).map(l => String(l.speaker)),
+      ...events.flatMap(e => [e?.character, e?.type === "give" ? e.to : undefined, e?.type === "camera" || e?.type === "screen" ? e.target : undefined]),
+    ].filter((c): c is string => typeof c === "string" && cast.includes(c)));
+    for (const c of needed) {
+      if (listed(c) || entering(c)) continue;
+      if (fresh && actors.length < 4) { actors.push({ character: c, at: freeSpot().name }); fixed.push(`scenes[${i}]: ${c} speaks or acts here, so they are on screen.`); }
+      else walkIn(c, freeSpot());
+    }
+    for (const e of events) {
+      // Someone who walks in AND handles a thing in that SAME line sets off when the scene starts, so they have arrived by then. (A later line leaves time to walk, and must not move the entrance the story timed.)
+      if (e?.type === "enter" && events.some(x => x?.character === e.character && x.at?.line === e.at?.line && ["pick_up", "put_down", "give", "reveal", "eat"].includes(x.type))) e.at = { line: sc.from, edge: "start" };
+      // A hand-over comes before either of the two walks away.
+      if (e?.type !== "give") continue;
+      for (const m of events) {
+        const away = m?.type === "move" && (m.to === "exit_left" || m.to === "exit_right" || area.spots.find(p => p.name === m.to)?.kind === "door");
+        if (away && (m.character === e.character || m.character === e.to) && m.at?.line === e.at?.line) { m.at = { line: e.at.line, edge: "end" }; fixed.push(`scenes[${i}]: ${m.character} now walks off after the hand-over, not before it.`); }
+      }
+    }
+    const present: string[] = [];
+    for (const c of new Set<string>([...actors.map(a => a?.character), ...events.filter(e => e?.type === "enter").map(e => e.character)])) {
+      const a = actors.find(x => x?.character === c);
+      if (a?.at) spotOfChar[c] = a.at;
+      const mine = events.filter(e => e?.character === c && (e.type === "move" || e.type === "enter")).sort((p, q) => lines.indexOf(p.at?.line) - lines.indexOf(q.at?.line));
+      const last = mine[mine.length - 1];
+      if (last) spotOfChar[c] = last.to;
+      const gone = last?.type === "move" && (last.to === "exit_left" || last.to === "exit_right" || (MAGIC_OUT as readonly string[]).includes(last.to) || (area.spots.find(p => p.name === last.to)?.kind === "door" && last.inside !== false));
+      if (!gone) present.push(c);
+    }
+    prev = { loc: sc.location, present };
+    skip = sc.transitionOut === "time_skip" || !!scenes[i + 1]?.timeJump;
+  });
+
+  // Exactly one silent beat short (the script's job, but cheap to add): a 1 s breath late in the episode, before the ending.
+  if (vo.length >= 18 && vo.filter(l => typeof l.pause === "number").length === 2) {
+    for (let k = vo.length - 2; k > 0; k--)
+      if (!vo[k]!.pause && !vo[k - 1]!.pause && !vo[k + 1]!.pause) { vo[k]!.pause = 1; fixed.push(`voiceover: added a 1 s silent beat after ${vo[k]!.id}.`); break; }
+  }
 
   const pauseOf = (id: string): number => { const p = vo.find(l => l.id === id)?.pause; return typeof p === "number" ? p : 0; };
   scenes.forEach((sc, i) => {

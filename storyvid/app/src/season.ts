@@ -17,7 +17,7 @@ const MENU: Record<string, readonly string[]> = {
 };
 
 /** The last PALETTE block in the text as { line name -> names }, or undefined if there is none. `notes` = the over_budget sentence(s). `wishes` = the raw text of the wishes: line(s). */
-export function paletteOf(text: string): { lines: Record<string, string[]>; problems: string[]; notes: string[]; wishes: string[] } | undefined {
+export function paletteOf(text: string): { lines: Record<string, string[]>; problems: string[]; notes: string[]; wishes: string[]; moved: string[] } | undefined {
   const blocks = [...text.matchAll(/=== HANDOFF START: PALETTE ===([\s\S]*?)=== HANDOFF END ===/g)];
   const body = blocks.at(-1)?.[1];
   if (body === undefined) return undefined;
@@ -32,7 +32,19 @@ export function paletteOf(text: string): { lines: Record<string, string[]>; prob
     const names = m[2].toLowerCase().replace(/new:\s+/g, "new:").split(/[\s,]+/).map(s => s.replace(/^[`'"]+|[`'".;]+$/g, "")).filter(s => s && s !== "none");
     lines[key] = [...(lines[key] ?? []), ...names];
   }
-  return { lines, problems, notes, wishes };
+  // A real name on the wrong line (dutch_tilt under screen_effects) is moved to its own line, with a note. A name that fits two other lines is not guessed: it stays and is reported.
+  const moved: string[] = [];
+  for (const [key, names] of Object.entries(lines)) {
+    lines[key] = names.filter(n => {
+      if (MENU[key].includes(n)) return true;
+      const homes = Object.keys(MENU).filter(k => MENU[k].includes(n));
+      if (homes.length !== 1) return true;
+      (lines[homes[0]] ??= []).push(n);
+      moved.push(`"${n}" was on the ${key} line; counted as ${homes[0]}.`);
+      return false;
+    });
+  }
+  return { lines, problems, notes, wishes, moved };
 }
 
 const KIND_OF_LINE: Record<string, string> = {
@@ -111,7 +123,7 @@ export function checkSeason(text: string) {
   const merged = [...merge([...fromSeries, ...fromPalette, ...fromEpisodes]).values()];
   const budget = budgetReport(merged);
   return {
-    buildList: buildList(merged), count: merged.length, problems, notes: pal?.notes ?? [], budget, extras,
+    buildList: buildList(merged), count: merged.length, problems, moved: pal?.moved ?? [], notes: pal?.notes ?? [], budget, extras,
     hasSeries: series !== undefined, hasPalette: !!pal, episodes: episodes.length,
     needKeys: merged.map(keyOf).sort(), series,
   };
@@ -134,6 +146,7 @@ export function seasonReport(text: string) {
   if (!r.hasSeries) out.push("I found no series JSON in this text, so cast and places are not counted. (Paste the whole p07 chat: it carries the series JSON.)");
   if (!r.hasPalette) out.push("I found no PALETTE block in this text. It is written at the end of p07 (turn 2). Without it only the series JSON is counted.");
   if (r.problems.length) both("PROBLEMS IN THE PALETTE (ask the p07 chat to fix and write the whole PALETTE again):\n" + r.problems.map((p, i) => `${i + 1}. ${p}`).join("\n"));
+  if (r.moved.length) both("FIXED FOR YOU (nothing to do):\n" + r.moved.map(m => `- ${m}`).join("\n"));
   both(r.buildList || "BUILD LIST: nothing to build: everything this season needs already exists.");
   if (r.extras.length) both(
     "NOT IN THE PALETTE (the episodes needed these extra things; the palette should have listed them):\n"

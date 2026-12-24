@@ -6,7 +6,7 @@
 //   2. same shape, other colour/size  -> give the EXISTING art a parameter (never copy it), then add an alias here.
 //   3. mostly different               -> build new.
 //   4. an existing name is too specific or badly named -> RENAME it to the general word everywhere (menus.ts, implemented.ts, the art, SPEC, prompts, fixtures) and keep NO alias for the old name.
-//      Creator 2026-12-20: old demos/tests/fixtures never block a rename; new story needs come first. BUT a name the SAVED SEASON uses (season/current, checked by `npm run verify`) is NEVER renamed: that story is already written, and the story's names win. (chime -> bell was done and UNDONE on 12-20 for exactly this reason.)
+//      Creator 2026-12-20: old demos/tests/fixtures never block a rename; new story needs come first. BUT a name the SAVED SEASON uses (season/current, checked by `npm run verify`) is NEVER renamed: that story is already written, and the story's names win.
 // Both names must stay valid menu names (menus.ts). The target must be built (implemented.ts / effects.ts / transitions.ts).
 export const ALIASES: Record<string, Record<string, string>> = {
   // example (not active): prop: { handbell: "bell" },

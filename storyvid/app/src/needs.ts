@@ -14,7 +14,7 @@ const k = (menu: readonly string[], stand: string, built: readonly string[] = []
 const KINDS = {
   species: k(M.SPECIES, "bunny", IMPLEMENTED_SPECIES),
   backdrop: k(M.BACKDROPS, "street", IMPLEMENTED_BACKDROPS),
-  prop: k(M.PROPS, "sign_question", IMPLEMENTED_ITEMS, true),
+  prop: k(M.PROPS, "gift_box", IMPLEMENTED_ITEMS, true),
   action: k(M.ACTIONS, "idle", IMPLEMENTED_ACTIONS), // drawn by Episode.tsx through effects.ts
   emote: k(M.EMOTES, "question", IMPLEMENTED_EMOTES),
   expression: k(M.EXPRESSIONS, "neutral", M.EXPRESSIONS),
@@ -80,9 +80,9 @@ export function takeNeeds(rawSeries: unknown, rawEp: unknown) {
   const said = (id: unknown) => String(id);
   const EVENT: Record<string, [string, keyof typeof KINDS]> = {
     expression: ["value", "expression"], action: ["name", "action"], emote: ["name", "emote"], sfx: ["name", "sfx"],
-    screen: ["name", "screen effect"], prop: ["name", "prop"], music: ["track", "music"], camera: ["move", "camera move"],
+    screen: ["name", "screen effect"], prop: ["name", "prop"], music: ["track", "music"], camera: ["move", "camera move"], closeup: ["item", "prop"],
     // SPEC/03 F conventions: the thing that is picked up / put down / given / revealed. Same names and same BUILD LIST as props.
-    pick_up: ["item", "prop"], put_down: ["item", "prop"], give: ["item", "prop"], reveal: ["item", "prop"],
+    pick_up: ["item", "prop"], put_down: ["item", "prop"], give: ["item", "prop"], reveal: ["item", "prop"], think: ["item", "prop"], eat: ["item", "prop"], change: ["item", "prop"],
   };
   // A camera aimed at a prop is a reasonable ask the renderer can't do yet: list it, preview with the whole scene.
   const aim = (o: any, where: string) => {

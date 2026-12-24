@@ -131,6 +131,13 @@ def render_once(song, out_path, trim=1.0, max_sec=2.6, tail=0.08, trim_db=-38, s
     if max_sec: last = min(last, first + int(max_sec * SR))
     finish_once(a[first:last], out_path, trim, soft=soft)
 
+def soft_ceiling(y, knee=0.7):
+    """rounds off only the peaks of a signal that would pass the ceiling; a signal that fits is returned untouched"""
+    a = np.abs(y)
+    if a.max() <= PEAK: return y
+    k = PEAK * knee
+    return np.where(a > k, np.sign(y) * (k + (PEAK - k) * np.tanh((a - k) / (PEAK - k))), y)
+
 def render_loop(song, out_path, lufs_target=MUSIC_LUFS):
     """Seamless loop: render the tune twice in a row, keep the SECOND pass (it starts with the ringing tails of the first,
     so when the file repeats there is no gap, no click, no cut-off note). Filters are circular, so the seam stays clean."""
@@ -142,10 +149,8 @@ def render_loop(song, out_path, lufs_target=MUSIC_LUFS):
     seg[-k:] = seg[-k:] * (1 - w) + a[n - k:n] * w
     seg = hp(seg, 70, 2, circular=True); seg = lp(seg, WARM_HZ, 2, circular=True); seg = small_speaker(seg, circular=True); seg = compress(seg, True)
     g = 10 ** ((lufs_target - lufs(seg, True)) / 20)
-    pk = np.abs(seg).max() * g
-    if pk > PEAK: g *= PEAK / pk          # (a loop that hits the ceiling is quieter than the target: measure.py shows it)
-    write_wav(out_path, seg * g)
+    write_wav(out_path, soft_ceiling(seg * g))   # a peaky tune keeps the target loudness: its peaks are rounded, the whole loop is not turned down
     real = lufs_ffmpeg(out_path)                  # second pass: correct the approximation with ffmpeg's own reading
     if real is not None and abs(real - lufs_target) > 0.15:
         g2 = 10 ** ((lufs_target - real) / 20)
-        if np.abs(seg).max() * g * g2 <= PEAK: write_wav(out_path, seg * g * g2)
+        write_wav(out_path, soft_ceiling(seg * g * g2))

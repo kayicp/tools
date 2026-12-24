@@ -20,8 +20,8 @@ const LEAVES = new Map<string, { to: string; how: How }>([
 const asMove = (e: AnyEvent): AnyEvent => { const l = e.type === "action" && e.name ? LEAVES.get(e.name) : undefined; return l ? { ...e, type: "move", to: l.to, how: l.how } : e; };
 
 // Loose shapes on purpose: EpisodeT / SeriesT fit them, and tests need no schema.
-type AnyEvent = { type: string; at: unknown; character?: string; to?: string; from?: string; how?: string; name?: string };
-export type WorldScene = { id: string; from: string; to: string; location: string; actors: { character: string; at?: string; facing?: string }[]; events: AnyEvent[]; props?: { name: string; at?: string }[]; transitionOut?: string };
+type AnyEvent = { type: string; at: unknown; character?: string; to?: string; from?: string; how?: string; name?: string; inside?: boolean };
+export type WorldScene = { id: string; from: string; to: string; location: string; actors: { character: string; at?: string; facing?: string }[]; events: AnyEvent[]; props?: { name: string; at?: string }[]; transitionOut?: string; timeJump?: boolean };
 export type WorldInput = { voiceover: { id: string; speaker: string }[]; scenes: WorldScene[] };
 export type WorldSeries = { locations: { id: string; backdrop: string }[] };
 export type Timing = { lines: Record<string, { start: number; end: number }>; anchor: (at: any) => number };
@@ -33,7 +33,8 @@ export type SceneWorld = { id: string; location: string; backdrop: string; width
 export type ThingOp = { T: number; kind: Kind; character: string; to?: string; item: string; x?: number };
 export type ThingTrack = { item: string; x0?: number; holder0?: string; ops: ThingOp[] };
 export type ThingPose = { item: string; x?: number; holder?: string; since: number; shown: boolean };
-export type Pose = { character: string; x: number; visible: boolean; facing: Dir; how: How | "idle"; phase: number; appear: "none" | "door" | "window" | "poof" | "drop" | "dig"; leave: "none" | "poof" | "zoom_up" | "dig" };
+// depth = drawing order (whoever set off last is in front). pass = 0..1 while walking past IN FRONT of someone, 0..-1 for the one being passed.
+export type Pose = { character: string; x: number; visible: boolean; facing: Dir; how: How | "idle"; phase: number; appear: "none" | "door" | "window" | "poof" | "drop" | "dig"; leave: "none" | "poof" | "zoom_up" | "dig" | "door"; depth: number; pass: number };
 
 /** Position of a track at time T, following its segments (a new segment cuts the previous one short). */
 function xAt(tr: Track, T: number): number {
@@ -44,6 +45,60 @@ function xAt(tr: Track, T: number): number {
     return s.x0 + (s.x1 - s.x0) * ((T - s.t0) / (s.t1 - s.t0));
   }
   return x;
+}
+
+// SPACING: characters who STAND closer than GAP step apart. A character who is walking takes no part until the last BLEND seconds, so they walk PAST the others.
+// (It used to re-sort everyone by x on every frame: the moment one passed another, both jumped up to GAP px = the "position swap snap".)
+// The side each one ends up on is decided by where they are going, and every change of the step-aside eases in, so x is continuous in time.
+const BLEND = 0.5;
+type Key = { t: number; off: number; set: boolean }; // from time t the step-aside heads for `off`; set = take it at once (they are only just appearing)
+const LANES = new WeakMap<Track[], Map<string, Key[]>>();
+const ease01 = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
+
+/** Where this character counts for spacing at time b (undefined = not there, off screen, or still walking past). `from` = the side they came from (breaks a tie). */
+function restAt(tr: Track, b: number, width: number): { x: number; from: number } | undefined {
+  if (b < tr.spawnT) return undefined;
+  let cur: Seg | undefined;
+  for (const s of tr.segs) if (s.t0 <= b) cur = s;
+  if (cur?.kind === "exit" && b >= cur.t1) return undefined;
+  let x = xAt(tr, b);
+  if (cur && b < cur.t1 && cur.x1 !== cur.x0) { if (b < cur.t1 - BLEND) return undefined; x = cur.x1; }
+  return x >= 0 && x <= width ? { x, from: cur?.x0 ?? tr.x0 } : undefined;
+}
+
+function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
+  const hit = LANES.get(tracks);
+  if (hit) return hit;
+  const out = new Map<string, Key[]>(tracks.map(tr => [tr.character, [] as Key[]]));
+  const times = [...new Set(tracks.flatMap(tr => [tr.spawnT, ...tr.segs.flatMap(s => [s.t0, s.t1, Math.max(s.t0, s.t1 - BLEND)])]))].sort((a, b) => a - b);
+  for (const t of times) {
+    const b = t + 1e-6;
+    const there = tracks.flatMap(tr => { const r = restAt(tr, b, width); return r ? [{ tr, x: r.x, from: r.from, to: r.x }] : []; }).sort((p, q) => p.x - q.x || p.from - q.from);
+    for (let pass = 0; pass < 12; pass++)
+      for (let i = 1; i < there.length; i++) {
+        const a = there[i - 1]!, c = there[i]!, d = GAP - (c.to - a.to);
+        if (d > 0) { a.to -= d / 2; c.to += d / 2; }
+      }
+    for (const tr of tracks) {
+      if (b < tr.spawnT) continue;
+      const me = there.find(p => p.tr === tr), keys = out.get(tr.character)!;
+      keys.push({ t, off: me ? me.to - me.x : 0, set: !keys.length });
+    }
+  }
+  LANES.set(tracks, out);
+  return out;
+}
+
+/** The step-aside at time T: each key eases from wherever the value was towards its own target. */
+function offsetAt(keys: Key[], T: number): number {
+  let from = 0, to = 0, at = -Infinity;
+  for (const k of keys) {
+    if (k.t > T) break;
+    if (!k.set && Math.abs(k.off - to) < 0.5) continue; // same target: let the running ease finish
+    from = k.set ? k.off : from + (to - from) * ease01((k.t - at) / BLEND);
+    to = k.off; at = k.t;
+  }
+  return from + (to - from) * ease01((T - at) / BLEND);
 }
 
 export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, areas: Record<string, AreaInfo> = AREAS): SceneWorld[] {
@@ -84,14 +139,15 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
       let tr = tracks.get(e.character!);
       if (e.type === "move") {
         const magic = (MAGIC_OUT as readonly string[]).includes(e.to ?? "") ? (e.to as Origin) : undefined;
-        const exit = magic !== undefined || e.to === "exit_left" || e.to === "exit_right";
+        const inside = e.inside === true && to?.kind === "door"; // through the door: gone once they reach it
+        const exit = inside || magic !== undefined || e.to === "exit_left" || e.to === "exit_right";
         if (!tr) continue;
         const how = (e.how as How | undefined) ?? "walk", x = xAt(tr, T);
         const toX = magic ? x : e.to === "exit_left" ? -OFF : e.to === "exit_right" ? width + OFF : to?.x;
         if (toX === undefined) continue;
         const prev = tr.segs[tr.segs.length - 1];
         if (prev && prev.t1 > T) { prev.t1 = T; prev.x1 = x; }
-        tr.segs.push({ t0: T, t1: T + (magic ? 0.6 : Math.max(0.3, Math.abs(toX - x) / SPEED[how])), x0: x, x1: toX, how, kind: exit ? "exit" : "move", origin: magic ?? "spot" });
+        tr.segs.push({ t0: T, t1: T + (magic ? 0.6 : Math.max(0.3, Math.abs(toX - x) / SPEED[how])), x0: x, x1: toX, how, kind: exit ? "exit" : "move", origin: magic ?? (inside ? "door" : "spot") });
       } else {
         const f = spot(e.from);
         const magic = (MAGIC_IN as readonly string[]).includes(e.from ?? "") ? (e.from as Origin) : undefined;
@@ -99,19 +155,21 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
         if (fromX === undefined || !to) continue;
         const origin: Origin = magic ?? (f ? (f.kind === "door" ? "door" : f.kind === "window" ? "window" : "spot") : "edge");
         if (!tr) { tr = { character: e.character!, x0: fromX, facing0: to.x >= fromX ? "right" : "left", spawnT: T, segs: [] }; tracks.set(tr.character, tr); }
-        else { tr.x0 = fromX; tr.spawnT = T; tr.segs = []; }
+        else if (tr.segs[tr.segs.length - 1]?.kind !== "exit") { tr.x0 = fromX; tr.spawnT = T; tr.segs = []; }
+        else { const gone = tr.segs[tr.segs.length - 1]!; if (gone.t1 > T) gone.t1 = T; } // left and comes back in the same scene: keep what happened before (it used to erase it, so they were invisible until the return)
         tr.segs.push({ t0: T, t1: T + (magic ? 0.6 : Math.max(0.5, Math.abs(to.x - fromX) / SPEED.walk)), x0: fromX, x1: to.x, how: "walk", kind: "enter", origin });
       }
     }
     const left: Record<string, { x1: number; how: How }> = {};
-    for (const tr of tracks.values()) {
+    const list = [...tracks.values()], lanes = lanesOf(list, width);
+    for (const tr of list) {
       const last = tr.segs[tr.segs.length - 1];
       if (last?.kind === "exit") mem[tr.character] = null;
-      else { mem[tr.character] = xAt(tr, t1); if (last && last.t1 > t1 + 0.05) left[tr.character] = { x1: last.x1, how: last.how }; }
+      else { mem[tr.character] = xAt(tr, t1) + offsetAt(lanes.get(tr.character)!, t1); if (last && last.t1 > t1 + 0.05) left[tr.character] = { x1: last.x1, how: last.how }; } // remembered where they are SEEN, so the next scene starts there
     }
     pending[sc.location] = left;
     prevLoc = sc.location;
-    prevSkip = sc.transitionOut === "time_skip";
+    prevSkip = sc.transitionOut === "time_skip" || !!ep.scenes[si + 1]?.timeJump;
     const st = th.scenes[si], spotX = (n?: string) => spot(n)?.x;
     const ops: ThingOp[] = st.ops.map(o => ({ T: tm.anchor(o.ev.at), kind: o.kind, character: o.character, to: o.to, item: o.item, x: spotX(o.spot) })).sort((p, q) => p.T - q.T);
     const things: ThingTrack[] = [...new Set([...st.start.map(s => s.item), ...st.ops.map(o => o.item)])].map(item => {
@@ -119,7 +177,7 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
       return { item, x0: spotX(s0?.spot), holder0: s0?.holder, ops: ops.filter(o => o.item === item) };
     });
     const talk = ep.voiceover.map(l => ({ t0: tm.lines[l.id]?.start ?? Infinity, speaker: l.speaker })).filter(l => l.t0 <= t1);
-    return { id: sc.id, location: sc.location, backdrop, width, t0, t1, legacy, tracks: [...tracks.values()], things, ops, talk };
+    return { id: sc.id, location: sc.location, backdrop, width, t0, t1, legacy, tracks: list, things, ops, talk };
   });
 }
 
@@ -132,23 +190,26 @@ export function speakerAt(ep: WorldInput, tm: Timing, t: number): string | undef
 
 /** Everyone's pose at time t. `speaker` (from speakerAt) makes idle characters turn toward the talker. */
 export function sample(sw: SceneWorld, t: number, speaker?: string): Pose[] {
+  const lanes = lanesOf(sw.tracks, sw.width);
   const raw = sw.tracks.map(tr => {
-    const x = xAt(tr, t);
+    const x = xAt(tr, t) + offsetAt(lanes.get(tr.character)!, t);
     const started = tr.segs.filter(s => s.t0 <= t);
     const cur = started[started.length - 1];
     const gone = cur?.kind === "exit" && t >= cur.t1;
     const moving = cur && t < cur.t1 ? cur : undefined;
     const lastDir = [...started].reverse().map(s => Math.sign(s.x1 - s.x0)).find(d => d !== 0);
-    return { tr, x, visible: t >= tr.spawnT && !gone, moving, lastDir };
+    const setOff = [...started].reverse().find(s => s.x1 !== s.x0)?.t0 ?? -Infinity;
+    return { tr, x, visible: t >= tr.spawnT && !gone, moving, lastDir, setOff, depth: 0, pass: 0 };
   });
-  // Spread characters that would overlap (only those on screen), keeping their order.
-  const onScreen = raw.filter(r => r.visible && r.x >= 0 && r.x <= sw.width).sort((a, b) => a.x - b.x);
   const px = new Map(raw.map(r => [r.tr.character, r.x]));
-  for (let pass = 0; pass < 12; pass++)
-    for (let i = 1; i < onScreen.length; i++) {
-      const a = onScreen[i - 1], b = onScreen[i], d = GAP - (b.x - a.x);
-      if (d > 0) { a.x -= d / 2; b.x += d / 2; }
-    }
+  // Who is in front: whoever set off last. It only changes when someone starts walking, never in the middle of passing.
+  const order = [...new Set(raw.map(r => r.setOff))].sort((a, b) => a - b);
+  for (const r of raw) r.depth = order.indexOf(r.setOff);
+  for (const a of raw) for (const b of raw) {
+    if (!a.visible || !b.visible || a.depth <= b.depth) continue;
+    const near = 1 - Math.abs(a.x - b.x) / GAP;
+    if (near > 0) { a.pass = Math.max(a.pass, near); b.pass = Math.min(b.pass, -near); }
+  }
   // Whoever is making an entrance or exit right now (0.3 s before to 0.3 s after) is what everyone else looks at. This beats the speaker, and it is the only thing
   // that works on narrator lines, which have no cast speaker (2026-12-18: bunnies looked away while the rat vanished).
   // After the window ends, idle characters KEEP looking at where the last entrance/exit happened, unless a cast member speaks (2026-12-18: they turned away right after the vanish).
@@ -182,8 +243,8 @@ export function sample(sw: SceneWorld, t: number, speaker?: string): Pose[] {
       : sx !== undefined && sx !== r.x ? (sx > r.x ? "right" : "left")
       : r.lastDir ? (r.lastDir > 0 ? "right" : "left") : r.tr.facing0;
     const appear = m?.kind === "enter" && ["door", "window", "poof", "drop", "dig"].includes(m.origin) ? (m.origin as Pose["appear"]) : "none";
-    const leave = m?.kind === "exit" && ["poof", "zoom_up", "dig"].includes(m.origin) ? (m.origin as Pose["leave"]) : "none";
-    return { character: r.tr.character, x: r.x, visible: r.visible, facing, how: m && m.x1 !== m.x0 ? m.how : "idle", phase: m ? (t - m.t0) / (m.t1 - m.t0) : 0, appear, leave };
+    const leave = m?.kind === "exit" && (["poof", "zoom_up", "dig"].includes(m.origin) || (m.origin === "door" && (t - m.t0) / (m.t1 - m.t0) > 0.7)) ? (m.origin as Pose["leave"]) : "none"; // door: only the last steps, so the name tag stays while they walk up
+    return { character: r.tr.character, x: r.x, visible: r.visible, facing, how: m && m.x1 !== m.x0 ? m.how : "idle", phase: m ? (t - m.t0) / (m.t1 - m.t0) : 0, appear, leave, depth: r.depth, pass: r.pass };
   });
 }
 
@@ -193,6 +254,7 @@ export function sampleThings(sw: SceneWorld, t: number): ThingPose[] {
     let x = tt.x0, holder = tt.holder0, since = -Infinity, shown = x !== undefined || holder !== undefined;
     for (const o of tt.ops) {
       if (o.T > t) break;
+      if (o.kind === "eat") { x = undefined; holder = undefined; since = o.T; shown = false; continue; } // gone
       if (o.kind === "put_down") { x = o.x; holder = undefined; } else { holder = o.to ?? o.character; x = undefined; }
       since = o.T; shown = true;
     }

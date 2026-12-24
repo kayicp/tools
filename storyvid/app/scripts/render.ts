@@ -74,7 +74,7 @@ async function run(label: string, scale: number, frames?: number, sound = false)
     onProgress: ({ progress }) => { const p = Math.floor(progress * 100); if (p >= shown + 10) { shown = p; console.log(`  ${label}: ${p}%`); } },
   });
   if (sound) {
-    const plan = mixPlan(episode, audio, clips);
+    const plan = mixPlan(episode, audio, clips, series.locations);
     console.log(`Sound: ${planText(plan)}. Mixing...`);
     for (const note of mixInto(raw, file, plan, n / composition.fps, parseLevels(process.env.STORYVID_LEVELS))) console.log(note);
     fs.rmSync(raw, { force: true });
@@ -96,7 +96,9 @@ if (bench) {
   const r = await run(preview ? "preview" : "final", preview ? 0.5 : 1, undefined, true);
   const cover = episode.episode.coverLine;
   if (cover) {
-    const frame = Math.min(composition.durationInFrames - 1, Math.ceil(timelineOf(episode, audio, clips).lines[cover].start * composition.fps));
+    // one second into the cover line: the title and the close-up have popped in by then (at the very start they are still invisible)
+    const at = timelineOf(episode, audio, clips).lines[cover];
+    const frame = Math.min(composition.durationInFrames - 1, Math.ceil(Math.min(at.start + 1, Math.max(at.start, at.end - 0.1)) * composition.fps));
     const png = path.join(out, `${base}-cover.png`);
     await renderStill({ serveUrl, composition, inputProps, frame, output: png, scale: preview ? 0.5 : 1, browserExecutable, chromeMode });
     console.log(`Cover: ${png}`);

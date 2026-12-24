@@ -25,8 +25,9 @@ export const Character = (props: CharacterProps): React.ReactElement => {
   const [eoL, eoR] = earOffsets(expression);
   const sx = p.squashX ?? 1, sy = p.squashY ?? 1;
   // Rayman-style: no arms or legs, only floating feet and hands
-  const foot = (x: number) => <Shaded shape={ell(x + 9, 466, 30, 14)} tone={c.main} />;
-  const hand = (x: number) => <Shaded shape={ell(x, 402, 19, 21)} tone={c.main} />;
+  const paws = def.faceMask ? patch : c.main;
+  const foot = (x: number) => <Shaded shape={ell(x + 9, 466, 30, 14)} tone={paws} />;
+  const hand = (x: number) => <Shaded shape={ell(x, 402, 19, 21)} tone={paws} />;
   return (
     <svg viewBox="0 0 400 500" width={width} height={height} overflow="visible" xmlns="http://www.w3.org/2000/svg">
       <g transform={`translate(200 480) scale(${sx} ${sy}) translate(-200 -480)`}>
@@ -51,7 +52,7 @@ export const Character = (props: CharacterProps): React.ReactElement => {
             <Shaded shape={def.head} tone={c.main} />
             {furDark && !def.ownMuzzlePatch && <Shaded shape={ell(def.face.mouth[0], def.face.mouth[1] - 8, 50, 38)} tone={patch} shadow={false} />}
             {def.muzzle(c)}
-            <Face expression={expression} blink={blink} mouth={mouth} a={def.face} furDark={furDark} buck={def.buckTeeth} />
+            <Face expression={expression} blink={blink} mouth={mouth} a={def.face} furDark={furDark && !def.faceMask} buck={def.buckTeeth} />
             <FaceAccessory name={accessories.face} def={def} />
             <HeadAccessory name={accessories.head} def={def} />
           </g>

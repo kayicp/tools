@@ -3,7 +3,6 @@ import * as M from "./menus";
 import { Series, Episode, type SeriesT, type EpisodeT } from "./schema";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { continuity } from "./continuity";
-import { trackThings } from "./things";
 import { PACE, WORDS_PER_SECOND } from "./pace";
 
 const fmt = (p: PropertyKey[]) => p.reduce<string>((s, k) => typeof k === "number" ? `${s}[${k}]` : s ? `${s}.${String(k)}` : String(k), "") || "(top level)";
@@ -33,7 +32,7 @@ function zodErrors(file: string, err: z.ZodError, raw: unknown): string[] {
       ? `${where}: this field is missing. Allowed: ${i.values.join(", ")}.`
       : `${where}: ${JSON.stringify(got)} is not allowed. Allowed${label(i.values)}: ${i.values.join(", ")}.${suggest(got, i.values)}`;
     if (i.code === "unrecognized_keys") return `${where}: remove or rename unknown field(s): ${i.keys.join(", ")}.`;
-    if (i.code === "invalid_union" && i.path.at(-1) === "type") return `${where}: ${JSON.stringify(got)} is not an event type. Allowed: expression, action, emote, sfx, camera, screen, prop, music, move, enter, pick_up, put_down, give, reveal.`;
+    if (i.code === "invalid_union" && i.path.at(-1) === "type") return `${where}: ${JSON.stringify(got)} is not an event type. Allowed: expression, action, emote, sfx, camera, screen, prop, music, move, enter, pick_up, put_down, give, reveal, closeup, change, think, eat.`;
     if (got === undefined) return `${where}: this field is missing. Add it.`;
     return `${where}: ${i.message} (you wrote ${JSON.stringify(got)}).`;
   });
@@ -98,7 +97,7 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
     talkers.forEach(t => { if (cast.includes(t) && !here.includes(t)) warnings.push(`${w}: ${t} speaks in this scene but is not on screen. Add them to the scene's actors or give them an enter event.`); });
     const inScene = (where: string, x: string) => {
       if (!cast.includes(x)) ref(where, x, cast, "cast id");
-      else if (!here.includes(x)) errors.push(`${where}: "${x}" is not on screen in this scene. Add them to ${w}.actors or use one of: ${here.join(", ") || "(nobody is on screen)"}.`);
+      else if (!here.includes(x)) warnings.push(`${where}: "${x}" is not on screen in this scene, so this does not show.`);
     };
     if (sc.camera.target !== "scene") inScene(`${w}.camera.target`, sc.camera.target);
     const anchor = (where: string, at: { line: string; word?: string; occurrence?: number }) => {
@@ -172,9 +171,9 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
     return li * 1000 + wi + (at.offsetMs ?? 0) / 1000;
   };
   const cont = continuity(series, ep, order, b => (AREAS[b]?.spots.length ?? 0) > 0, (b, n) => AREAS[b]?.spots.find(s => s.name === n)?.kind);
-  errors.push(...cont.errors); warnings.push(...cont.warnings);
-  // Things (objects) and the pick_up / put_down / give / reveal conventions.
-  const th = trackThings(series, ep, order, AREAS);
-  errors.push(...th.errors); warnings.push(...th.warnings);
+  // STAGING never blocks the video and is not listed (creator 2026-12-22: nothing on that list could be acted on). repair.ts fixes what it can before this;
+  // the renderer skips or fudges an impossible item event.
+  warnings.push(...cont.warnings);
+  // Things (objects): trackThings' own messages are for tests and debugging; only what it DOES matters here (world.ts runs it again to draw).
   return { errors, warnings, series, episode: ep };
 }

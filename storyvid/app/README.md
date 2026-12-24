@@ -5,10 +5,10 @@ Needs Node.js 22, ffmpeg, and for sounds python3 + numpy + fluidsynth + a .sf2 (
 ```bash
 cd ~/Projects/tools/storyvid/app
 npm install            # once
-npm run verify         # health check: typecheck + all fixtures + sound files. Run after any change. Paste red output to the agent.
+npm run verify         # health check: typecheck, self-tests, example episode, sound files. Run after any change.
 npm run app            # the page (paste a story, check, build list, preview with sound, render, season check, prompts, sounds, gallery)
 npm run prompts        # builds ../prompts/dist/ (the prompts you paste into WAM). Re-run whenever prompts/src changed
-npm run audio          # builds 45 sfx + 8 music loops into ../assets/audio (not in git, about 70 MB, ~25 s)
+npm run audio          # builds 20 sfx + 8 music loops into ../assets/audio (not in git)
 npm run audio-check    # every listed sound has its file
 npm run audio-measure  # loudness numbers per sound (advisory)
 npm run voice-check -- clip.m4a   # measures ONE voice recording (format, loudness, room noise, silences). Paste the output.
@@ -20,7 +20,7 @@ npm run bench          # render speed test -> out/benchmark.txt
 # check an episode: copy ONE whole reply from the p08 chat (series JSON + one episode JSON), then
 npm run check -- --clip              # add --ep 3 if the clipboard holds several episodes
 npm run check -- --stdin             # no clipboard tool: paste, Enter, Ctrl+D
-npm run check -- --series ../SPEC/examples/series.world.example.json --episode ../SPEC/examples/episode.sound.test.json
+npm run check -- --series series.json --episode episode.json
 
 # video (540x960 preview; drop --preview for 1080x1920). Same input options as check.
 npm run render -- --clip --preview

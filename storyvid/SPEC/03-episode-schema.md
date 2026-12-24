@@ -88,7 +88,7 @@ voiceover; `posting` block removed (posting kit is plain text from WAM step P10)
         { "at": { "line": "L2", "word": "my" },    "type": "expression", "character": "mimi", "value": "surprised" },
         { "at": { "line": "L2", "word": "my" },    "type": "emote",      "character": "mimi", "name": "exclaim" },
         { "at": { "line": "L2", "word": "it" },    "type": "action",     "character": "mimi", "name": "shiver" },
-        { "at": { "line": "L2", "word": "right" }, "type": "sfx",        "name": "gasp" },
+        { "at": { "line": "L2", "word": "right" }, "type": "sfx",        "name": "pop" },
         { "at": { "line": "L2", "word": "right" }, "type": "camera",     "move": "punch_in", "target": "mimi", "intensity": 2 },
         { "at": { "line": "L2", "edge": "end" },    "type": "screen",     "name": "shock_lines" }
       ],
@@ -174,7 +174,7 @@ more than half of the lines spoken by the narrator, 4 narrator lines in a row.
 Error report format, so the creator can paste it straight to WAM:
 ```
 FIX THESE PROBLEMS IN YOUR JSON, THEN RETURN THE FULL CORRECTED JSON ONLY:
-1. scenes[2].events[1].name: "dramatic_gasp" is not allowed. Allowed sfx: gasp, ... Did you mean "gasp"?
+1. scenes[2].events[1].name: "dramatic_pop" is not allowed. Allowed sfx: pop, ... Did you mean "pop"?
 2. ...
 ```
 
@@ -186,7 +186,7 @@ for validation "on screen" = listed in the scene's actors OR has an `enter` even
 World
 - One backdrop = one separate area = one horizontal strip, 1920 px tall. Width follows what the story needs, not indoors vs outdoors: 2 screens (2160, the default for new places) or 3 screens (3240, burrow_village only so far). The ART BRIEF `width` field says which. Areas are NOT joined into one world; a transition goes between them. Ground line y=1250.
 - Each backdrop declares 5-8 named spots `{ name, x, kind: ground | door | window }` in its own code.
-  burrow_village: tree_bench, bakery_window, bakery_door, well, flower_cart, house_door, house_window, signpost.
+  burrow_village: tree_bench, bakery_window, bakery_door, well, flower_cart, path, house_door, house_window, signpost.
 
 What the WAM writes (menus only, still no coordinates)
 - Actor: `{ "character": "mimi", "at": "well" }`. Used when the character first appears in that area.

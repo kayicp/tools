@@ -10,8 +10,12 @@ const EASE = 4;             // follow speed (1/s); higher = snappier
 const MAXV = 1500;          // camera never moves faster than this (px/s); long pans are quick but not instant
 const LOOK = 1.6;           // the camera starts moving this early (s) toward an entrance or exit that is about to happen, so the viewer sees it
 const PAN = 1.6;            // establishing pan length on the first visit to an area (s)
-const GROUP = 500;          // listeners this close to the speaker are framed together with them
-const FIT = 840;            // if EVERYONE on screen fits in this width, frame them all (same safe band as framing.ts: 120..960)
+const HALF = 125;           // half a character's body width
+const FACE_L = 150, FACE_R = 930; // an opening pan keeps the talker's face inside this band of the frame
+const ZOOM = 1.08;          // the slow zoom at its strongest
+const IN = VIEW / 2 / ZOOM - HALF; // a character this close to the view centre (375 px) is whole, even while zoomed
+const OUT = VIEW / 2 + HALF;       // a character this far away is completely out of the picture
+const FIT = 2 * IN;         // if EVERYONE on screen fits in this width, frame them all
 
 export type CamPath = { t0: number; xs: number[]; establishing: boolean; legacy: boolean };
 
@@ -36,19 +40,31 @@ export function camX(p: CamPath, t: number): number {
 /** Where the view centre should be, and how far off it may rest before the camera moves. */
 type Focus = { x: number; slack: number };
 
+/** Not everyone fits: the view centre that keeps `x` (the speaker) whole and cuts the others in half as little as possible (each is best fully in or fully out). Ties go to the centre nearest `x`. */
+export function speakerCentre(xs: number[], x: number, width: number): number {
+  const clampC = (c: number) => clamp(c, VIEW / 2, Math.max(VIEW / 2, width - VIEW / 2));
+  const cutBy = (c: number) => xs.reduce((s, p) => { const d = Math.abs(p - c); return d > IN && d < OUT ? s + Math.min(d - IN, OUT - d) : s; }, 0);
+  let best = clampC(x), cost = cutBy(best);
+  for (let d = 5; d <= IN && cost > 0; d += 5)
+    for (const c of [clampC(x - d), clampC(x + d)]) { const k = cutBy(c); if (k < cost - 0.5) { best = c; cost = k; } }
+  return best;
+}
+
 function focusOf(sw: SceneWorld, t: number, speaker: string | undefined): Focus | undefined {
-  // A group shot whenever everyone fits: nobody gets sliced by the frame edge while somebody else talks. Otherwise: whoever is near `x`.
+  // A group shot whenever everyone fits. Otherwise the camera stays on `x`, placed so the others are not sliced by the frame edge.
   const shot = (ps: Pose[], x: number): Focus => {
     const xs = ps.map(p => p.x), lo = Math.min(...xs), hi = Math.max(...xs);
     if (hi - lo <= FIT) return { x: (lo + hi) / 2, slack: Math.min(DEAD, (FIT - (hi - lo)) / 2) };
-    const g = ps.filter(p => Math.abs(p.x - x) <= GROUP);
-    return { x: g.reduce((s, p) => s + p.x, 0) / g.length, slack: DEAD };
+    return { x: speakerCentre(xs, x, sw.width), slack: 0 };
   };
   const at = (u: number) => sample(sw, u, speaker).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
   // 1. Entrances and exits (door, window, poof, drop, dig, zoom_up) are THE action: look ahead and frame them before they start.
   for (let d = 0; d <= LOOK + 1e-9; d += 0.2) {
     const ps = at(t + d), fx = ps.find(p => p.appear !== "none" || p.leave !== "none");
-    if (fx) return shot(ps, fx.x);
+    if (!fx) continue;
+    // ...but never turn away from someone who is talking: if both do not fit, stay on the speaker.
+    const talker = speaker ? ps.find(p => p.character === speaker) : undefined;
+    return shot(ps, talker && Math.abs(talker.x - fx.x) > FIT ? talker.x : fx.x);
   }
   // 2. The speaker (with listeners close by).
   const ps = at(t + 0.3), sp = speaker ? ps.find(p => p.character === speaker) : undefined;
@@ -69,7 +85,10 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
     target = all.length ? all.reduce((s, p) => s + p.x, 0) / all.length : sw.width / 2;
   }
   const goal = clamp(target - VIEW / 2, 0, maxCam);
-  const far = goal > mid ? 0 : maxCam;                  // start at the end of the strip away from the action
+  let far = goal > mid ? 0 : maxCam;                    // start at the end of the strip away from the action
+  // ...but never so far that whoever is already talking is out of the picture (the opening seconds are the hook).
+  const talker = speakerFn(sw.t0), sp = talker ? sample(sw, sw.t0, talker).find(p => p.character === talker && p.visible && p.x >= 0 && p.x <= sw.width) : undefined;
+  if (sp) far = far < goal ? clamp(Math.max(far, sp.x - FACE_R), 0, goal) : clamp(Math.min(far, sp.x - FACE_L), goal, maxCam);
   const establishing = first && Math.abs(far - goal) > 300;
   let cam = establishing ? far : goal;
   const xs: number[] = [];

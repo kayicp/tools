@@ -1,8 +1,8 @@
 // Continuity checker (SPEC/03 F): finds pop-ins, vanishings, teleports and time-of-day jumps across scenes.
 // Pure; validate.ts calls it. Checks that need a world (spots) only run in "world mode": at least one scene uses `at`, move or enter.
 import { MAGIC_OUT } from "./menus";
-type Ev = { type: string; at: unknown; character?: string; to?: string; from?: string };
-type Sc = { id: string; location: string; timeOfDay: string; transitionOut?: string; actors: { character: string; at?: string }[]; events: Ev[] };
+type Ev = { type: string; at: unknown; character?: string; to?: string; from?: string; inside?: boolean };
+type Sc = { id: string; location: string; timeOfDay: string; transitionOut?: string; timeJump?: boolean; actors: { character: string; at?: string }[]; events: Ev[] };
 const TOD = ["day", "sunset", "night"]; // rainy sits outside this order
 
 export function continuity(
@@ -49,12 +49,12 @@ export function continuity(
     for (const c of present) {
       const mine = evs.filter(e => e.character === c), last = mine[mine.length - 1];
       const to = last?.type === "move" ? last.to ?? "" : "";
-      const out: "left" | "right" | "door" | "magic" | undefined = to === "exit_left" ? "left" : to === "exit_right" ? "right" : (MAGIC_OUT as readonly string[]).includes(to) ? "magic" : kindOf(bd(sc.location), to) === "door" ? "door" : undefined;
+      const out: "left" | "right" | "door" | "magic" | undefined = to === "exit_left" ? "left" : to === "exit_right" ? "right" : (MAGIC_OUT as readonly string[]).includes(to) ? "magic" : kindOf(bd(sc.location), to) === "door" && last?.inside !== false ? "door" : undefined;
       where.set(c, { loc: sc.location, scene: sc.id, out });
       if (!out) endPresent.push(c);
     }
     prev = { loc: sc.location, id: sc.id, present: endPresent, tod: sc.timeOfDay, modern };
-    skip = sc.transitionOut === "time_skip";
+    skip = sc.transitionOut === "time_skip" || !!ep.scenes[i + 1]?.timeJump;
   });
   return { errors, warnings };
 }

@@ -11,12 +11,13 @@ export function pacingWarnings(ep: EpisodeT, tl: Timeline): string[] {
   if (tl.total < MIN_SECONDS) w.push(`length: about ${sec(tl.total)} (voice, breaths, silences, end card). Aim for about ${TARGET_SECONDS} s (${MIN_SECONDS}-${MAX_SECONDS}): more story beats, not faster speech.`);
   else if (tl.total > MAX_SECONDS) w.push(`length: about ${sec(tl.total)}. Aim for about ${TARGET_SECONDS} s (${MIN_SECONDS}-${MAX_SECONDS}): cut a line, not the breaths.`);
 
-  // Scene length: a scene that is over in a few seconds feels like a cut, and many cuts feel fast.
+  // Scene length: a scene that is over in a few seconds feels like a cut, and many cuts feel fast. ONE short scene is allowed (p08: for a big moment).
+  const short = ep.scenes.filter((sc, i) => i < ep.scenes.length - 1 && (tl.lines[sc.to]?.end ?? 0) - (tl.lines[sc.from]?.start ?? 0) < PACE.scenes.minSeconds).length;
   ep.scenes.forEach((sc, i) => {
     const a = tl.lines[sc.from], b = tl.lines[sc.to];
     if (!a || !b) return;
     const len = b.end - a.start;
-    if (len < PACE.scenes.minSeconds && i < ep.scenes.length - 1) w.push(`scenes[${i}] (${sc.id}): only about ${sec(len)} long. Join it to the scene before or after it (same place and time of day), so the story has room to breathe. Short scenes are for a big moment only.`);
+    if (len < PACE.scenes.minSeconds && i < ep.scenes.length - 1) { if (short > 1) w.push(`scenes[${i}] (${sc.id}): only about ${sec(len)} long. Join it to the scene before or after it (same place and time of day), so the story has room to breathe. Short scenes are for a big moment only.`); }
     else if (len > PACE.scenes.longSeconds) w.push(`scenes[${i}] (${sc.id}): about ${sec(len)} long. Fine if things keep happening; if not, add events or a camera move.`);
   });
 

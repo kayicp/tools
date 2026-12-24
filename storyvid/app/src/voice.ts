@@ -66,6 +66,21 @@ export function trimRange(x: Float32Array, sr: number, a: number, b: number, thr
   return [Math.max(s0, s0 + Math.round(i0 * HOP * sr) - pad), Math.min(s1, s0 + Math.round((i1 + 1) * HOP * sr) + pad)];
 }
 
+/** How loud speech is made in every recording (RMS of the parts that are not silence). A phone take can be 20 dB under the sound effects, and two takes rarely match. */
+export const VOICE_RMS = 0.12;
+
+/** A copy of one line's recording at the same speaking level as every other line. Gain is capped (x16), and by the peaks (all but the loudest 0.1% stay under full scale). Near-silence is left as it is. */
+export function levelled(x: Float32Array, sr: number): Float32Array {
+  const env = envelope(x, sr), thr = threshold(env);
+  let sum = 0, n = 0;
+  for (const v of env) if (v >= thr) { sum += v * v; n++; }
+  const rms = n ? Math.sqrt(sum / n) : 0;
+  if (rms < 0.002) return Float32Array.from(x);
+  const sorted = x.map(Math.abs).sort(), peak = sorted[Math.floor((sorted.length - 1) * 0.999)] || 1e-4;
+  const gain = Math.min(VOICE_RMS / rms, 0.97 / peak, 16);
+  return x.map(v => Math.max(-1, Math.min(1, v * gain)));
+}
+
 /** Average all channels into one. */
 export function mono(b: { numberOfChannels: number; length: number; getChannelData(c: number): Float32Array }): Float32Array {
   const out = new Float32Array(b.length);

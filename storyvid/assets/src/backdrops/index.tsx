@@ -4,11 +4,12 @@ import { VillageStrip } from "./VillageStrip";
 import type { TimeOfDay } from "./VillageStrip";
 import { BakeryStrip } from "./BakeryStrip";
 import { MarketStrip } from "./MarketStrip";
-import { TowerStrip } from "./TowerStrip";
+import { ParkStrip } from "./ParkStrip";
+import { HomeStrip } from "./HomeStrip";
 import { AREAS } from "./spots";
 
 // name -> its side-scrolling strip (SPEC/03 section E). Add a backdrop here, in spots.ts AND in IMPLEMENTED_BACKDROPS (implemented.ts).
-const STRIPS: Record<string, React.FC<{ frame: number; time: TimeOfDay }>> = { burrow_village: VillageStrip, bakery_inside: BakeryStrip, market: MarketStrip, debt_tower: TowerStrip };
+const STRIPS: Record<string, React.FC<{ frame: number; time: TimeOfDay }>> = { burrow_village: VillageStrip, bakery_inside: BakeryStrip, market: MarketStrip, park: ParkStrip, home_living: HomeStrip };
 export const BACKDROP_GROUND_Y = 1250;
 
 /** Whole frame (1080x1920) looking at one strip. `camX` = left edge of the view in strip pixels (clamped to the strip).

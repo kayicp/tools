@@ -14,6 +14,7 @@ export const AREAS: Record<string, AreaInfo> = {
       { name: "bakery_door", x: 1230, kind: "door" },
       { name: "well", x: 1640, kind: "ground" },
       { name: "flower_cart", x: 1975, kind: "ground" },
+      { name: "path", x: 2310, kind: "ground" },
       { name: "house_door", x: 2350, kind: "door" },
       { name: "house_window", x: 2675, kind: "window" },
       { name: "signpost", x: 3061, kind: "ground" },
@@ -31,7 +32,7 @@ export const AREAS: Record<string, AreaInfo> = {
       { name: "kitchen_door", x: 1950, kind: "door" },
     ],
   },
-  // Place free_cart. x = centres of what MarketStrip.tsx draws (barrel+drain ~220, wheel 560, cart counter 606..1196, ledger table 1236..1426, hat shelf 1508..1786, crates 1866..2116).
+  // Place free_cart. x = centres of what MarketStrip.tsx draws (barrel+drain ~220, wheel 560, cart counter 606..1196, ledger table 1236..1426, bakery door 1575..1765 and window 1810..1990, crates 1866..2116).
   market: {
     width: 2160, height: 1920, groundY: 1250,
     spots: [
@@ -39,20 +40,32 @@ export const AREAS: Record<string, AreaInfo> = {
       { name: "wheel", x: 560, kind: "ground" },
       { name: "cart", x: 900, kind: "ground" },
       { name: "ledger_table", x: 1331, kind: "ground" },
-      { name: "hat_shelf", x: 1647, kind: "ground" },
+      { name: "bakery_door", x: 1670, kind: "door" },
       { name: "crate_stack", x: 1930, kind: "ground" },
     ],
   },
-  // Place debt_tower. x = centres of what TowerStrip.tsx draws (door 126..334, ledger stairs 440..1090, portrait shelf 1120..1432, desk 1480..1800, window 1500..1860, bell bracket 2010).
-  debt_tower: {
+  // Place home_living: living room + bed corner. x = centres of what HomeStrip.tsx draws (door 120..340, sofa 410..750, window 780..1080, table 1150..1450, bookshelf 1530..1750, bed 1800..2140).
+  home_living: {
     width: 2160, height: 1920, groundY: 1250,
     spots: [
-      { name: "tower_door", x: 230, kind: "door" },
-      { name: "ledger_stairs", x: 700, kind: "ground" },
-      { name: "bunny_shelf", x: 1275, kind: "ground" },
-      { name: "desk", x: 1635, kind: "ground" },
-      { name: "bell_window", x: 1680, kind: "window" },
-      { name: "bell_bracket", x: 2010, kind: "ground" },
+      { name: "front_door", x: 230, kind: "door" },
+      { name: "sofa", x: 580, kind: "ground" },
+      { name: "window", x: 930, kind: "ground" },
+      { name: "table", x: 1300, kind: "ground" },
+      { name: "bookshelf", x: 1640, kind: "ground" },
+      { name: "bed", x: 1950, kind: "ground" },
+    ],
+  },
+  // Place park. x = centres of what ParkStrip.tsx draws (gate 70..390, oak 560, bench 762..1098, blanket 1096..1476, lamp post 1640, pond 1716..2144).
+  park: {
+    width: 2160, height: 1920, groundY: 1250,
+    spots: [
+      { name: "park_gate", x: 230, kind: "door" },
+      { name: "oak_tree", x: 580, kind: "ground" },
+      { name: "park_bench", x: 930, kind: "ground" },
+      { name: "picnic_blanket", x: 1290, kind: "ground" },
+      { name: "lamp_post", x: 1640, kind: "ground" },
+      { name: "pond", x: 1930, kind: "ground" },
     ],
   },
 };

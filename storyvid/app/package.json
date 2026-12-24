@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "report": "node scripts/report.mjs",
     "verify": "tsx scripts/verify.ts",
     "selftest": "tsx scripts/selftest.ts",
     "style-check": "tsx scripts/style-check.ts",

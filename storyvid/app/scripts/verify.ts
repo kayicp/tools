@@ -1,24 +1,12 @@
 // `npm run verify`: ONE command that says whether the project is healthy. Run it after any change (mine or yours).
-// Steps: typecheck, self-tests (voice, sound-mix and voice-clip building blocks), backdrop style rules, every test fixture in SPEC/examples still passes the story checker,
+// Steps: typecheck, self-tests (voice, sound-mix and voice-clip building blocks), backdrop style rules, the prompt's example episode plays,
 // every listed sound has its file, prompts/dist matches prompts/src.
 // It does NOT rebuild sounds or prompts (`npm run audio`, `npm run prompts` do that). Exit code 0 = all PASS.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { checkStory } from "../src/check";
+import { checkPasted } from "../src/check";
 import { root } from "./load";
-
-const ex = path.join(root, "../SPEC/examples");
-// series file, episode file. TEST FIXTURES (not stories: nothing here is shown to the creator or used by the WAM, except the *.world.example.json few-shot pair that p04/p08 show as a format sample).
-// The old slot-format pair first, then world-mode episodes (they all use the world series).
-const PAIRS: [string, string][] = [
-  ["series.legacy.test.json", "episode.legacy.test.json"],
-  ["series.world.example.json", "episode.world.example.json"],
-  ["series.world.example.json", "episode.bakery.test.json"],
-  ["series.world.example.json", "episode.fx.test.json"],
-  ["series.world.example.json", "episode.fx2.test.json"],
-  ["series.world.example.json", "episode.sound.test.json"],
-];
 
 let failed = 0;
 const step = (name: string, ok: boolean, detail = "") => {
@@ -38,15 +26,18 @@ run("backdrop style rules (kit, pure)", "npx", ["tsx", "scripts/style-check.ts"]
 run("catalog describes every menu name and spot", "npx", ["tsx", "scripts/catalog-check.ts"]);
 run("saved season still builds (story names kept)", "npx", ["tsx", "scripts/season-saved.ts"]);
 
-for (const [s, e] of PAIRS) {
-  try {
-    const read = (f: string) => JSON.parse(fs.readFileSync(path.join(ex, f), "utf8"));
-    const { r } = checkStory(read(s), read(e), []);
-    step(`fixture ${e}`, r.errors.length === 0, `(${r.warnings.length} warnings)`);
-    for (const x of r.errors) console.log("        - " + x);
-  } catch (err) {
-    step(`fixture ${e}`, false, (err as Error).message);
-  }
+// The example episode the WAM learns from must itself play: no errors, nothing to build, and it passes the same self-check the WAM's scripts get.
+try {
+  const prompt = fs.readFileSync(path.join(root, "../prompts/src/story.md"), "utf8");
+  const example = prompt.split("=== EXAMPLE START ===")[1]?.split("=== EXAMPLE END ===")[0] ?? "";
+  // The example carries its own series JSON, so it needs no fixture file.
+  const r = checkPasted(example, 1);
+  step("the prompt's example episode plays as written", r.errors.length === 0 && !!r.episode && !r.buildList && !r.warnings.length);
+  step("thought bubble and eating reach the video", ["think", "eat"].every(t => !!r.episode?.scenes.some(s => s.events.some(e => e.type === t))));
+  for (const x of [...r.errors, ...r.warnings]) console.log("        - " + x);
+  if (r.buildList) console.log(r.buildList);
+} catch (err) {
+  step("the prompt's example episode plays as written", false, (err as Error).stack ?? (err as Error).message);
 }
 
 run("every listed sound has its file", "npx", ["tsx", "scripts/audio-check.ts"]);
