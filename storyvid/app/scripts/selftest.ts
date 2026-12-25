@@ -390,6 +390,28 @@ try {
   }
 } catch (err) { fails++; console.log(`FAIL  wording self-test crashed: ${(err as Error).message}`); }
 
+// ---- acting moves (2026-12-25): cover mouth, lie down, high five, candle. Each sentence is in story.md AND does what it says
+try {
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  const full = { schemaVersion: "1.0", series: { title: "M", slug: "m" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "home", backdrop: "home_living" }] };
+  const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: home | night | cozy_slow\nHERE: momo, kiki\nkiki: Look at this.\nSEE: ${see}`, full)[0]!;
+  const acts = (c: any, name: string) => c.episode.scenes.flatMap((s: any) => s.events).filter((e: any) => e.type === "action" && e.name === name).length;
+  const moves: [string, string, number, boolean][] = [
+    ["momo covers mouth", "cover_mouth", 1, true], ["momo lies down", "lie_down", 1, true], ["momo lies down on the bed", "lie_down", 1, true],
+    ["momo high fives kiki", "high_five", 2, true], ["momo and kiki high five", "high_five", 2, true], ["momo gives kiki a high five", "high_five", 2, false],
+    ["momo blows out candle", "blow", 1, true], ["momo lights candle", "lean_in", 1, true],
+  ];
+  for (const [s, name, n, inPrompt] of moves) {
+    const c = run(s), made = JSON.stringify(c.episode.scenes);
+    t(`move: "${s}"`, !c.wanted.length && !made.includes("new:") && !made.includes("new_") && acts(c, name) === n && validate(full, c.episode).errors.length === 0, c.wanted.join(" | ") || validate(full, c.episode).errors.slice(0, 3).join(" | ") || made);
+    if (inPrompt) t(`prompt: "${s}" is taught in story.md`, md.includes(s));
+  }
+  const out = run("momo blows out candle").episode.scenes[0].events;
+  t("candle: momo has it in hand and the flame goes out", out.some((e: any) => (e.type === "reveal" || e.type === "pick_up") && e.item === "candle") && out.some((e: any) => e.type === "change" && e.to === "out"), JSON.stringify(out));
+  t("candle: it can go out by itself, and only a candle can", !run("candle goes out").wanted.length && run("cake goes out").wanted.length === 1);
+  t("prompt: getting up and the candle going out are taught", md.includes("momo gets up") && md.includes("candle goes out") && acts(run("momo lies down; momo gets up"), "idle") === 1);
+} catch (err) { fails++; console.log(`FAIL  moves self-test crashed: ${(err as Error).message}`); }
+
 // ---- game-feel sounds are added by the app, apart from the story's own
 try {
   const { mixPlan: plan } = await import("../src/mix");

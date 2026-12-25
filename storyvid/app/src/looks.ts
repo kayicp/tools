@@ -1,6 +1,6 @@
 // What can HAPPEN to any thing, with no new art (SPEC/06): each look is only CSS on the drawn item, so it works on every item, present and future.
 // Pure (Remotion renders frames out of order): the look at time t is the latest change before t.
-export const LOOKS = ["broken", "glowing", "shaking", "tiny", "huge", "upside_down", "faded", "dirty", "normal", "hidden", "unhidden", "open"] as const; // hidden/unhidden = behind the holder's back, open = lid off (neither is a look: a broken thing stays broken)
+export const LOOKS = ["broken", "glowing", "shaking", "tiny", "huge", "upside_down", "faded", "dirty", "normal", "hidden", "unhidden", "open", "out", "lit"] as const; // hidden/unhidden = behind the holder's back, open = lid off, out/lit = candle flame (none of these is a look: a broken thing stays broken)
 export type Look = (typeof LOOKS)[number];
 /** Things that have an opened picture (items.tsx OPEN_ART). */
 export const OPENABLE = ["gift_box", "box"];
@@ -18,14 +18,20 @@ export const LOOK_WORDS: Record<string, Look> = {
   shakes: "shaking", rattles: "shaking", wiggles: "shaking",
   shrinks: "tiny", "gets small": "tiny", grows: "huge", "gets big": "huge",
   flips: "upside_down", "turns over": "upside_down", fades: "faded", "turns grey": "faded", "turns gray": "faded",
-  "gets dirty": "dirty", "is fixed": "normal", "is normal": "normal", opens: "open", closes: "normal",
+  "gets dirty": "dirty", "is fixed": "normal", "is normal": "normal", opens: "open", closes: "normal", "goes out": "out", "is lit": "lit",
 };
 
 export type Mark = { T: number; item: string; to: Look };
 export function lookAt(marks: readonly Mark[], item: string, t: number): { look: Look; since: number } {
   let look: Look = "normal", since = -Infinity;
-  for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && m.to !== "hidden" && m.to !== "unhidden" && m.to !== "open") { look = m.to; since = m.T; }
+  for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && m.to !== "hidden" && m.to !== "unhidden" && m.to !== "open" && m.to !== "out" && m.to !== "lit") { look = m.to; since = m.T; }
   return { look, since };
+}
+/** A candle stays blown out until something lights it again. */
+export function unlitAt(marks: readonly Mark[], item: string, t: number): boolean {
+  let on = false, since = -Infinity;
+  for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && (m.to === "out" || m.to === "lit")) { on = m.to === "out"; since = m.T; }
+  return on;
 }
 export function hiddenAt(marks: readonly Mark[], item: string, t: number): boolean {
   let on = false, since = -Infinity;

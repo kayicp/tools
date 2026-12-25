@@ -20,7 +20,7 @@ const STAGE: Record<string, string[]> = {
   home_living: ["sofa", "window", "table"],
 };
 const FACES: Record<string, string> = { mad: "angry", afraid: "scared", nervous: "scared", worried: "scared", shocked: "surprised", proud: "smug", cries: "cry", crying: "cry", laughs: "laugh", laughing: "laugh", puzzled: "confused", sneaky: "mischievous", tired: "sleepy", loving: "love", smiles: "happy", smiling: "happy", grins: "mischievous", frowns: "sad", gasps: "surprised", blushes: "shy", giggles: "laugh", yawns: "sleepy", winks: "mischievous", sobs: "cry", pouts: "sad", freezes: "surprised", cheers: "excited" };
-const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", bows: "bow", claps: "clap", shrugs: "shrug", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
+const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
 const FACE_SOUND: Record<string, string> = { surprised: "pop", laugh: "giggle_tinkle", excited: "sparkle" };
 
 // DOORS. You are inside these; leaving them goes through their door, not off the side of the picture.
@@ -74,6 +74,8 @@ const IDIOMS: [RegExp, string][] = [
   [/^takes a (?:little |deep )?bow$/, "bows"], [/^takes a (?:little |short )?nap$/, "naps"], [/^takes a seat$/, "sits"], [/^takes a step back$/, "steps back"],
   [/^takes a (?:closer )?look(?: at .+)?$/, "leans in"], [/^(?:takes a (?:deep |big )?breath|lets out a (?:long |big )?sigh)$/, "sighs"],
   [/^(?:jumps|hops) (?:up|for joy)$/, "jumps"], [/^nods (?:his|her|their) head$/, "nods"],
+  // high five, said the long way
+  [/^(?:gives|hands) (\w+) a (?:big )?high[ -]?five$/, "high fives $1"], [/^gives (?:a )?(?:big )?high[ -]?five to (?:the )?(\w+)$/, "high fives $1"],
   // one friend to another ("gives kiki a hug" used to invent a thing called hug)
   [/^(?:gives|hands) (\w+) a (?:big |tight |warm )?(?:hug|kiss)$/, "hugs $1"], [/^kisses (\w+)$/, "hugs $1"],
   [/^(?:gives|hands) (\w+) a (?:big |warm |little )?(?:smile|look)$/, "looks at $1"], [/^gives a (?:little |small )?(nod|shrug|wave|bow)$/, "$1s"],
@@ -582,6 +584,12 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
       const see = (clause: string) => {
         const low = clause.toLowerCase().replace(/[.!]+$/, "").trim();
         let m: RegExpMatchArray | null;
+        // one high five takes two: "momo and kiki high five", "they high five"
+        if ((m = low.match(/^(?:(\w+) and (\w+)|they|both|everyone)\s+(?:high[ -]?fives?|share a high[ -]?five)(?: each other)?$/))) {
+          const pair = m[1] ? [m[1], m[2]!] : [...present.keys()];
+          if (pair.length >= 2 && names.has(pair[0]!) && names.has(pair[1]!)) see(`${pair[0]} high fives ${pair[1]}`); else wanted.push(clause);
+          return;
+        }
         // several at once: "everyone jumps", "momo and kiki smile"
         if ((m = low.match(/^(?:everyone|everybody|all|both|they)\s+(.+)$/))) { for (const c of [...present.keys()]) see(`${c} ${m[1]}`); return; }
         if ((m = low.match(/^(\w+) and (\w+)\s+(.+)$/)) && names.has(m[1]!) && names.has(m[2]!)) { const [, one, two, what] = m; see(`${one} ${what}`); see(`${two} ${what}`); return; }
@@ -607,7 +615,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         }
         if (!subject(clause) && (m = low.match(CHANGE)) && has(M.PROPS, thing(m[1]!))) {
           const item = thing(m[1]!), to = LOOK_WORDS[m[2]!]!;
-          if (to === "open" && !OPENABLE.includes(item)) { wanted.push(clause); return; }
+          if ((to === "open" && !OPENABLE.includes(item)) || ((to === "out" || to === "lit") && item !== "candle")) { wanted.push(clause); return; }
           change(item, to); if (to === "open") opened.add(item);
           return;
         }
@@ -663,6 +671,34 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("bell_double_bright", when);
         } else if (/^(waits|stays|stays? here|keeps waiting)$/.test(rest)) {
           return; // standing there is already what the picture shows
+        } else if (/^(?:covers (?:(?:his|her|their|its) )?mouth|(?:puts|claps|holds) (?:(?:a|his|her|their) )?(?:hands?|paws?) (?:over|to) (?:(?:his|her|their) )?mouth)\b/.test(rest)) {
+          ev({ at: at(), type: "action", character: c, name: "cover_mouth" });
+        } else if ((m = rest.match(/^(?:lies|lays|lie)(?: back)? down(?: (?:on|in|under|by|at|next to|beside) (?:the |a )?(.+))?$/)) || (m = rest.match(/^lies (?:on|in) (?:the |a )?(.+)$/))) {
+          const bed = m[1] ? spotLike(m[1]) : undefined, when = bed?.kind === "ground" ? goTo(c, bed.name) : at();
+          ev({ at: when, type: "action", character: c, name: "lie_down" });
+        } else if ((m = rest.match(/^high[ -]?fives?\s+(?:the\s+)?(\w+)$/)) && names.has(m[1]!) && names.get(m[1]!) !== c) {
+          // both raise a hand; Episode.tsx sets the gap so the hands meet
+          const z = names.get(m[1]!)!;
+          enter(z);
+          const near = Math.abs((spot(present.get(c)!)?.x ?? 0) - (spot(present.get(z)!)?.x ?? 0)) <= 460;
+          const when = near || !area ? at() : goTo(c, present.get(z)!);
+          ev({ at: when, type: "action", character: c, name: "high_five" });
+          ev({ at: when, type: "action", character: z, name: "high_five" });
+          sfx("pop", { ...when, offsetMs: Math.min(4000, (when.offsetMs ?? 0) + 450) });
+        } else if (/^(?:blows out (?:(?:the|a|his|her|their) )?(?:birthday )?candles?|blows (?:(?:the|a|his|her|their) )?(?:birthday )?candles? out)$/.test(rest)) {
+          // someone else may be holding it up: then only blow. Otherwise it comes into their own hand first
+          const holder = [...hand].find(([, it]) => it === "candle")?.[0];
+          if (!holder) take(c, "candle", true);
+          const got = [...sc.events].reverse().find((e: any) => e.item === "candle" && (e.type === "pick_up" || e.type === "reveal" || e.type === "give"))?.at;
+          const when = got?.line === id ? { ...got, offsetMs: Math.min(4000, (got.offsetMs ?? 0) + 400) } : at("candle");
+          const out = { ...when, offsetMs: Math.min(4000, (when.offsetMs ?? 0) + 600) };
+          ev({ at: when, type: "action", character: c, name: "blow" });
+          ev({ at: out, type: "change", item: "candle", to: "out" }); sfx("wind", when);
+        } else if (/^(?:lights|relights) (?:(?:the|a|his|her|their) )?(?:birthday )?candles?$/.test(rest)) {
+          if (![...hand.values()].includes("candle") && lying.get("candle")?.loc !== loc.id) take(c, "candle", true);
+          const when = at("candle");
+          ev({ at: when, type: "action", character: c, name: "lean_in" });
+          ev({ at: when, type: "change", item: "candle", to: "lit" }); sfx("ding", when);
         } else if ((m = rest.match(/^buys\s+(.+?)(?:\s+from\s+(?:the\s+)?(.+))?$/))) {
           const item = thing(counted(m[1]!).name), seller = m[2] ? names.get(m[2]) : undefined;
           if (seller && seller !== c) { enter(seller); give(seller, c, item); } else take(c, item, true);

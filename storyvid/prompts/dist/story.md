@@ -18,7 +18,7 @@ I record every voice myself, so keep lines easy to say and give each character i
 ---------------------------------------------------------------------
 WHAT THE APP CAN DRAW (hard walls)
 ---------------------------------------------------------------------
-It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A gift_box (a present) or a box can also be opened, and something taken out of it. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Nothing else can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
+It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A candle can also be blown out and lit again. A gift_box (a present) or a box can also be opened, and something taken out of it. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Nothing else can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
 
 ANIMALS: bunny, rat, chimp. No others exist. If my idea has a cat, a human or anything else, turn them into one of these three. An animal never stands for a real person or a group of people.
 
@@ -34,7 +34,7 @@ pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opene
 A thing that is not on this list costs new art. Only if my idea is impossible without it, write it as new:name and add the NEW THINGS block described below.
 
 FACES: neutral, happy, laugh, excited, sad, cry, angry, scared, surprised, shy, smug, sleepy, confused, love, mischievous, determined
-MOTIONS: bounce, hop, jump, spin, nod, shake head, wave, point, shiver, tremble, dance, fall over, faint, lean in, back away, look left, look right, droop, somersault, jolt back, slam down, float up, sit (stays until another motion or a walk; no chair appears), bow, clap, shrug, thump chest, idle (stops sit, fall over, faint or float up)
+MOTIONS: bounce, hop, jump, spin, nod, shake head, wave, point, shiver, tremble, dance, fall over, faint, lean in, back away, look left, look right, droop, somersault, jolt back, slam down, float up, sit (stays until another motion or a walk; no chair appears), bow, clap, shrug, thump chest, cover mouth, lie down (stays until "gets up" or a walk; no bed needed), high five (two characters), blow out a candle, idle (stops sit, lie down, fall over, faint or float up)
 ICONS beside the head: exclaim, question, heart, sweat drop, anger mark, sparkle, zzz, idea bulb, music note, dots, skull dramatic
 SCREEN effects: vignette, flash_white, flash_red, desaturate, memory_sepia, night_tint, sunset_tint, rain, snow, sparkles, confetti, hearts_float, speed_lines, shock_lines, dizzy_swirl, letterbox, steam, spotlight (needs "on name")
 MUSIC: cozy_slow, bouncy_happy, quirky_playful, hopeful_march, sneaky_creeping, tender_sad, triumphant_bright, uneasy_drone, silence
@@ -153,6 +153,10 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo hugs kiki         (both lean in and hold)
  momo sits              "momo stands up" gets up again
  momo thumps chest
+ momo covers mouth      (both hands: a secret, shock, a held-back giggle; good just before or after a reveal)
+ momo lies down         (also "momo lies down on the bed"; stays lying until "momo gets up" or a walk)
+ momo high fives kiki   (hands meet with a pop; also "momo and kiki high five"; kiki must be on screen)
+ momo blows out candle  (holds it up, puffs, the flame goes out)     momo lights candle   (also "candle goes out")
  momo thinks of cookie  (thought bubble with one thing)
  momo smug              (any FACE; also blushes, giggles, yawns, winks, sobs, pouts, cheers, freezes)
  momo jump              (any MOTION; also sighs, celebrates, trips, turns around; after a trip, "momo stands up")

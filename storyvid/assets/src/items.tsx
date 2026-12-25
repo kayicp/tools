@@ -338,9 +338,19 @@ const OPEN_ART: Record<string, () => React.ReactElement> = {
   </g>,
 };
 
+// The candle with its flame blown out: black wick and a little curl of smoke.
+const UNLIT_ART: Record<string, () => React.ReactElement> = {
+  candle: () => <g>
+    <Shaded shape={ell(100, 176, 54, 9)} tone={T.silver} />
+    <Shaded shape={rrect(80, 90, 40, 86, 8)} tone={T.cream} />
+    {line("M100 90 L102 76", T.charcoal.outline, 5)}
+    {line("M102 66 C88 52 116 44 102 28 C92 18 106 12 104 4", T.silver.shadow, 6, 0.8)}
+  </g>,
+};
+
 /** One item drawn in a size x size box (art is 200x200, floor at 184/200 of the height). Unknown names draw nothing (the renderer then falls back to a chip). */
-export const Item: React.FC<{ name: string; size?: number; open?: boolean }> = ({ name, size = 200, open }) => {
-  const draw = (open ? OPEN_ART[name] : undefined) ?? (ART as Record<string, (() => React.ReactElement) | undefined>)[name];
+export const Item: React.FC<{ name: string; size?: number; open?: boolean; unlit?: boolean }> = ({ name, size = 200, open, unlit }) => {
+  const draw = (open ? OPEN_ART[name] : undefined) ?? (unlit ? UNLIT_ART[name] : undefined) ?? (ART as Record<string, (() => React.ReactElement) | undefined>)[name];
   if (!draw) return null;
   return <svg viewBox="0 0 200 200" width={size} height={size} style={{ overflow: "visible" }}>{draw()}</svg>;
 };

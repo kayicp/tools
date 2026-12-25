@@ -5,7 +5,7 @@
 export const IMPLEMENTED_ACTIONS = ["idle", "bounce", "hop", "jump", "spin", "nod", "shake_head", "wave", "point", "shiver", "tremble", "dance", "fall_over", "faint", "look_left", "look_right", "lean_in", "back_away",
   "walk_out_left", "walk_out_right", "run_across_left", "run_across_right",
   "droop", "somersault", "float_up", "slam_down", "jolt_back", "dragged_back", "lifted_up",
-  "sit", "bow", "clap", "shrug", "thump_chest", "hug"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
+  "sit", "bow", "clap", "shrug", "thump_chest", "hug", "cover_mouth", "lie_down", "high_five", "blow"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
 export const IMPLEMENTED_CAMERA = ["static", "slow_zoom_in", "slow_zoom_out", "punch_in", "punch_out", "shake_small", "shake_big", "dutch_tilt", "pan_left", "pan_right", "pan_up", "pan_down", "whip_left", "whip_right", "follow", "push_to_face"];
 export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox", "rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
 
@@ -16,7 +16,7 @@ const env = (age: number, len: number, up: number, down: number) => Math.min(eas
 
 // ---------- body motion ----------
 /** dx/dy in px (dx: + = forward, the way the character faces), rot in degrees (+ = leaning forward), sx/sy = scale, head in degrees, hands in rig units (rdy < 0 = up). face = turn to look left/right. */
-export type Fx = { dx: number; dy: number; rot: number; sx: number; sy: number; head: number; rdx: number; rdy: number; ldx: number; ldy: number; face?: 1 | -1 };
+export type Fx = { dx: number; dy: number; rot: number; sx: number; sy: number; head: number; rdx: number; rdy: number; ldx: number; ldy: number; face?: 1 | -1; calm?: boolean; mouth?: "open_small" }; // calm = no talking hand gesture on top of this pose
 export const NO_FX: Fx = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, head: 0, rdx: 0, rdy: 0, ldx: 0, ldy: 0 };
 const fx = (o: Partial<Fx>): Fx => ({ ...NO_FX, ...o });
 const P = Math.PI;
@@ -69,6 +69,15 @@ export function actionFx(name: string, age: number): Fx {
     case "thump_chest": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.15, 0.3), w = Math.sin(age * 17); return fx({ ldx: 45 * e * Math.max(0, w), rdx: -45 * e * Math.max(0, -w), ldy: -10 * e, rdy: -10 * e, rot: -5 * e, sy: 1 + 0.05 * e, sx: 1 + 0.03 * e, dy: -8 * e * Math.abs(w) }); }
     // hug: leans in with both arms out and holds, then lets go (the compiler gives it to BOTH characters)
     case "hug": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.4); return fx({ rot: 10 * e, dx: 34 * e, rdx: 50 * e, ldx: 80 * e, rdy: -14 * e, ldy: -14 * e, head: 6 * e }); }
+    // ---- added 2026-12-25 (drawn blind) ----
+    // cover_mouth: both hands come up over the mouth (mouth = 214,292 on every species; hands rest at 145,402 and 255,402)
+    case "cover_mouth": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.2, 0.3); return fx({ ldx: 51 * e, rdx: -23 * e, ldy: -106 * e, rdy: -106 * e, head: 4 * e, calm: true }); }
+    // lie_down: a little sit, then rolls gently onto the back and STAYS. dx moves the body so it lies centred where it stood.
+    case "lie_down": { const k = ease((age - 0.3) / 0.9), s = ease(age / 0.3) * (1 - k); return fx({ rot: -90 * k, dy: -60 * k, dx: 230 * k, sy: 1 - 0.14 * s, sx: 1 + 0.07 * s, ldx: 30 * k, rdx: -30 * k, calm: true }); }
+    // high_five: right hand up high, then forward to meet the other hand at 0.45 s (Episode.tsx keeps the two 390 px apart)
+    case "high_five": { const L = 1.6; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.35), reach = ease((age - 0.25) / 0.2), bump = age > 0.45 && age < 0.65 ? Math.sin(P * (age - 0.45) / 0.2) : 0; return fx({ rdy: -150 * e, rdx: (25 + 55 * reach) * e, rot: 6 * reach * e, dx: 34 * e, dy: -14 * bump, calm: true }); }
+    // blow: the right hand (with the candle) comes up to the mouth, leans in, puffs
+    case "blow": { const L = 1.6; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.35), puff = age > 0.4 && age < 1 ? Math.sin(P * (age - 0.4) / 0.6) : 0; return fx({ rdx: 28 * e, rdy: -55 * e, rot: 7 * e, head: 6 * e, sx: 1 + 0.03 * puff, calm: true, mouth: age > 0.35 && age < 1.1 ? "open_small" : undefined }); }
     default: return NO_FX;
   }
 }

@@ -8,7 +8,10 @@ SEE: momo opens gift_box
 kiki: Look inside. Go on!
 SEE: momo takes flower out of gift_box
 momo: Oh, it is so pretty!
-SEE: momo love
+SEE: momo covers mouth; momo love
+kiki: We did it, high five!
+SEE: momo and kiki high five
+PAUSE 1
 kiki: Now catch this.
 SEE: kiki throws cookie to momo
 PAUSE 1
@@ -36,5 +39,8 @@ HERE: momo
 momo: Time for one cup of tea.
 SEE: momo drinks tea
 momo: And now, goodnight.
-SEE: momo falls asleep
-PAUSE 1
+SEE: momo blows out candle
+PAUSE 1.5
+momo: So very sleepy.
+SEE: momo lies down on the bed; momo falls asleep
+PAUSE 2
