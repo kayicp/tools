@@ -72,9 +72,12 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     thump_chest: "beats the chest with both hands in turn, puffed up: showing off (1.8 s)",
     hug: "leans in with both arms out and holds (2.4 s); use it on two characters standing together",
     cover_mouth: "both hands over the mouth: a secret, shock, a held-back giggle (1.8 s)",
+    cover_eyes: "both hands over the eyes: hiding, don't look, fear (1.8 s)",
     lie_down: "sits a moment, rolls onto the back and STAYS until idle or a walk (no bed needed)",
     high_five: "right hand raised and slapped together with a friend's (1.6 s); give it to two characters",
     blow: "brings the right hand to the mouth, leans in and puffs (1.6 s): blowing out a candle",
+    stretch: "both arms up high, body stretched tall (1.8 s): waking up, tired, relaxed",
+    look_up: "tips the head back to look up (1.8 s): the sky, something high, a thought",
   },
   emotes: {
     exclaim: "big red exclamation mark beside the head: shock, alarm, a discovery",

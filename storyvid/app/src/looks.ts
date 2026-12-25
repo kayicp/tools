@@ -13,7 +13,7 @@ export function openAt(marks: readonly Mark[], item: string, t: number): boolean
 
 /** The words a script may use after a thing ("cookie breaks"). */
 export const LOOK_WORDS: Record<string, Look> = {
-  breaks: "broken", "is broken": "broken", cracks: "broken", snaps: "broken", tears: "broken", rips: "broken",
+  breaks: "broken", "is broken": "broken", cracks: "broken", snaps: "broken", pops: "broken", tears: "broken", rips: "broken",
   glows: "glowing", shines: "glowing", "lights up": "glowing",
   shakes: "shaking", rattles: "shaking", wiggles: "shaking",
   shrinks: "tiny", "gets small": "tiny", grows: "huge", "gets big": "huge",
@@ -25,12 +25,16 @@ export type Mark = { T: number; item: string; to: Look };
 export function lookAt(marks: readonly Mark[], item: string, t: number): { look: Look; since: number } {
   let look: Look = "normal", since = -Infinity;
   for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && m.to !== "hidden" && m.to !== "unhidden" && m.to !== "open" && m.to !== "out" && m.to !== "lit") { look = m.to; since = m.T; }
+  // a shake is a moment, not a state: it used to rattle on for the rest of the video (a rung phone, an opened present)
+  if (look === "shaking" && (t - since > 1.6 || marks.some(m => m.item === item && m.to === "open" && m.T >= since && m.T <= t))) return { look: "normal", since: -Infinity };
   return { look, since };
 }
 /** A candle stays blown out until something lights it again. */
 export function unlitAt(marks: readonly Mark[], item: string, t: number): boolean {
-  let on = false, since = -Infinity;
-  for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && (m.to === "out" || m.to === "lit")) { on = m.to === "out"; since = m.T; }
+  // a candle that the story LIGHTS has no flame before that (it used to be burning already)
+  const flame = marks.filter(m => m.item === item && (m.to === "out" || m.to === "lit")).sort((a, b) => a.T - b.T);
+  let on = flame[0]?.to === "lit";
+  for (const m of flame) if (m.T <= t) on = m.to === "out";
   return on;
 }
 export function hiddenAt(marks: readonly Mark[], item: string, t: number): boolean {

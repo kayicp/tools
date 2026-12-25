@@ -12,7 +12,10 @@ import numpy as np
 from midi import Song, GM, DRUM
 
 SOUNDS = {}
-TRIM = {"rain_loop": .7, "wind": .6, "sizzle": .6, "door_knock": .75, "phone_ring": .8}   # TRIM scales a sound's target level (soft sounds sit lower); the peak ceiling still wins
+# TRIM scales a sound's target level (soft sounds sit lower); the peak ceiling still wins. All effects are matched on their loudest 200 ms, so LONG and BUSY ones
+# (noise beds, rings, stings, runs of notes) felt much louder than a single pop (creator 2026-12-25): they sit lower.
+TRIM = {"rain_loop": .45, "wind": .45, "sizzle": .45, "door_knock": .75, "phone_ring": .55, "sting_rising_bright": .7, "sting_cheerful_close": .7,
+        "sparkle": .75, "giggle_tinkle": .7, "shimmer_chime": .75, "clink": .7, "bell_double_bright": .75, "boing": .8}
 SOFT = {"phone_ring": 3800, "bell_double_bright": 4500, "ding": 4500}   # Playfish-style = soft and round: no sharp top end   # top end tamed (Hz): these GM sounds are metallic / hissy
 KIND = {}   # name -> "gm" or "noise"
 def sfx(name, kind="gm"):

@@ -4,6 +4,8 @@ import * as M from "./menus";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { PACE } from "./pace";
 import { editNotes } from "./edit";
+import { lineSeconds } from "./timing";
+import { SPEED } from "./world";
 import { LOOK_WORDS, OPENABLE } from "./looks";
 import type { Look } from "./looks";
 
@@ -20,7 +22,7 @@ const STAGE: Record<string, string[]> = {
   home_living: ["sofa", "window", "table"],
 };
 const FACES: Record<string, string> = { mad: "angry", afraid: "scared", nervous: "scared", worried: "scared", shocked: "surprised", proud: "smug", cries: "cry", crying: "cry", laughs: "laugh", laughing: "laugh", puzzled: "confused", sneaky: "mischievous", tired: "sleepy", loving: "love", smiles: "happy", smiling: "happy", grins: "mischievous", frowns: "sad", gasps: "surprised", blushes: "shy", giggles: "laugh", yawns: "sleepy", winks: "mischievous", sobs: "cry", pouts: "sad", freezes: "surprised", cheers: "excited" };
-const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
+const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", stretches: "stretch", "looks up": "look_up", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
 const FACE_SOUND: Record<string, string> = { surprised: "pop", laugh: "giggle_tinkle", excited: "sparkle" };
 
 // DOORS. You are inside these; leaving them goes through their door, not off the side of the picture.
@@ -69,9 +71,13 @@ const counted = (s: string): { name: string; count?: number } => {
 };
 
 /** Everyday wording a writer uses around a move. Without this "takes a bow" picked up a thing called bow, and "nods slowly" was not understood. */
-const ADVERB = /\s+(?:slowly|quickly|quietly|happily|sadly|softly|loudly|gently|carefully|suddenly|excitedly|nervously|angrily|proudly|shyly|sleepily|again|tightly|warmly|tearfully|calmly|firmly)$/;
+const ADVERB = /\s+(?:slowly|quickly|quietly|happily|sadly|softly|loudly|gently|carefully|suddenly|excitedly|nervously|angrily|proudly|shyly|sleepily|again|tightly|warmly|tearfully|calmly|firmly|widely|brightly|sweetly)$/;
 const IDIOMS: [RegExp, string][] = [
+  [/^kneels(?: down)?$/, "sits"], [/^ducks(?: down)?$/, "droops"], [/^(?:pats|tickles) (?!the\b)\w+$/, "leans in"], [/^rolls (?:his|her|their) eyes$/, "smug"], [/^crosses (?:his|her|their) arms$/, "pouts"],
   [/^takes a (?:little |deep )?bow$/, "bows"], [/^takes a (?:little |short )?nap$/, "naps"], [/^takes a seat$/, "sits"], [/^takes a step back$/, "steps back"],
+  [/^takes a step (?:closer|forward)$/, "leans in"], [/^takes a (?:moment|pause)$/, "waits"], [/^turns back$/, "turns around"],
+  [/^takes a (?:little |small )?sip(?: of .+)?$/, "drinks"], // used to invent a thing called sip
+  [/^(?:takes|pulls) (?!out\b)(.+?) (?:out of|from) (?:(?:his|her|their|the|a) )?(?:pocket|bag|apron|backpack)$/, "takes out $1"], // used to invent a thing called pocket
   [/^takes a (?:closer )?look(?: at .+)?$/, "leans in"], [/^(?:takes a (?:deep |big )?breath|lets out a (?:long |big )?sigh)$/, "sighs"],
   [/^(?:jumps|hops) (?:up|for joy)$/, "jumps"], [/^nods (?:his|her|their) head$/, "nods"],
   // high five, said the long way
@@ -87,15 +93,29 @@ const IDIOMS: [RegExp, string][] = [
   [/^sits (?:down )?(?:next to|beside) .+$/, "sits"], [/^hides behind (?!(?:his|her|their) back)(.+)$/, "sneaks to $1"],
   [/^(?:starts (?:to cry|crying)|bursts into tears)$/, "cries"], [/^(?:stops crying|calms down|wakes up)$/, "neutral"], [/^panics$/, "scared"], [/^(smiles|waves|bows|nods|laughs|winks|grins) back$/, "$1"],
   [/^(?:stomps(?: (?:his|her|their) (?:foot|feet))?|glares(?: at .+)?)$/, "angry"], [/^(?:wonders|raises an eyebrow|scratches (?:his|her|their) head)$/, "confused"],
-  // from the phrase probe: only the close matches. What has no close move (lies down, high five, pours) stays unknown, so it is still reported
+  [/^splits (?!up\b)(.+?)(?: with \w+)?(?: in (?:two|half))?$/, "breaks $1"], // "in two" is how the app draws a broken thing
+  // from the phrase probe: only the close matches. What has no close move stays unknown, so it is still reported
   [/^(?:looks down|stares|steps closer|looks at (?:the |a )?(?:cookie|cake|cup|bread|letter|box|flower|coin|sign))$/, "leans in"],
-  [/^(?:looks away|turns away)$/, "looks left"], [/^blinks$/, "neutral"], [/^thinks$/, "confused"], [/^wipes (?:a|the|his|her|their) tears?(?: away)?$/, "cries"],
+  [/^(?:looks away|turns away)$/, "looks left"], [/^looks up at (?:the )?(?:sky|stars|moon|clouds|ceiling)$/, "looks up"], [/^stretches (?:(?:his|her|their) (?:arms|paws)|and yawns)$/, "stretches"], [/^blinks$/, "neutral"], [/^thinks$/, "confused"], [/^wipes (?:a|the|his|her|their) tears?(?: away)?$/, "cries"],
   [/^offers (?!to\b)(?:(?:the|a|his|her|their) )?(\w+)$/, "holds up $1"],
   [/^hangs (?:his|her|their) head$/, "droops"], [/^claps (?:his|her|their) (?:hands|paws)$/, "claps"], [/^waves (?:goodbye|back|hello)$/, "waves"], [/^looks around$/, "looks left"],
   [/^picks (?!up\b)(.+) up$/, "picks up $1"], [/^lifts (?:up )?(?!.*\b(?:out of|from)\b)(.+)$/, "holds up $1"],
   [/^shares (.+) with (\w+)$/, "gives $1 to $2"], [/^counts ((?:[2-5]|two|three|four|five) .+)$/, "shows $1"],
   [/^(?:takes a bite (?:of|out of)|tastes) (.+)$/, "eats $1"],
+  // third batch: longer ways to say a move that exists
+  [/^(?:jumps|hops) up and down$/, "bounces"], [/^(?:jumps|hops) with joy$/, "jumps"], [/^spins around$/, "spins"], [/^shakes with (?:fear|fright)$/, "trembles"],
+  [/^claps for (?!the\b)\w+$/, "claps"], [/^laughs out loud$/, "laughs"], [/^bows (?:his|her|their) head$/, "droops"], [/^stands (?:very )?still$/, "waits"],
+  // second batch from the phrase probe (2026-12-26)
+  [/^(?:jumps|leaps) back$/, "jolt back"], [/^freezes (?:in place|solid|up)$/, "freezes"], [/^holds (?:his|her|their) breath$/, "scared"],
+  [/^(?:pats|rubs) (?:his|her|their) (?:tummy|belly)$/, "happy"], [/^wipes (?:(?:the|a) )?(?:table|counter|window|floor)$/, "leans in"], [/^closes (?:his|her|their) eyes$/, "sleepy"],
+  [/^falls (?:down )?(?:to|on) (?:his|her|their) knees$/, "sits"], // used to tip over flat on the back
+  [/^holds (?:hands|paws)(?: with \w+)?$/, "leans in"], [/^counts (?:(?:the|his|her|their) )?(coins?)$/, "shows $1"],
 ];
+
+/** "they go", "momo and kiki leave": each of them then "goes", "leaves". Without this only verbs that happen to be a menu name worked. */
+const forOne = (what: string): string => what
+  .replace(/^(go|walk|run|hop|sneak|creep|step|come|leave|enter|exit|look|turn|sit|stand|point|clap|wave|cheer|shake|nod|start|open|take|hold|fall|lean|back|sing|hum|dig|jump|freeze|cover)\b/, v => (v === "go" ? "goes" : `${v}s`))
+  .replace(/\btheir heads\b/, "their head");
 const plainly = (rest: string): string => {
   const t = rest.replace(/^(?:(?:then|suddenly)\s+)+/, "").replace(/^((?:is|looks|feels) )?(?:very|so|really|a bit|a little) /, "$1").replace(ADVERB, "");
   const hit = IDIOMS.find(([re]) => re.test(t));
@@ -441,6 +461,14 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
     for (const a of sc.actors) { const f = face.get(a.character); if (f) a.expression = f; }
     const declare = (name: string, at: string) => { const f = firstScene.get(loc.id); if (!f.props.some((p: any) => p.name === name)) f.props.push({ name, at }); };
 
+    /** A present, bread for sale, a cup, a candle: the first time the story uses one, it has been lying there to be SEEN, not popped out of a pocket. */
+    const waitingThere = (c: string, item: string, where?: string) => {
+      if (!area || eaten.has(item) || [...hand.values()].includes(item) || lying.get(item)?.loc === loc.id || series.cast.some((x: any) => x.accessories?.held === item)) return;
+      if ([...scenes, sc].some((s: any) => s.events.some((e: any) => e.item === item && e.type !== "think") || s.props.some((p: any) => p.name === item))) return; // seen before: whoever has it brings it
+      const spotName = where && spot(where) ? where : present.get(c);
+      if (spotName) { lying.set(item, { loc: loc.id, spot: spotName }); declare(item, spotName); }
+    };
+
     const arrived = new Set<string>(); // walked in during this scene: what they hold, they brought with them
     for (let bi = 0; bi < rs.beats.length; bi++) {
       const b = rs.beats[bi]!;
@@ -448,9 +476,10 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
       voiceover.push({ id, speaker: b.speaker, text: b.text, ...(b.pause ? { pause: b.pause } : {}), ...(b.tone ? { tone: b.tone } : {}) });
       sc.from ||= id; sc.to = id;
       const ws = b.text.split(/\s+/).map(bare).filter(Boolean);
-      const seconds = ws.length * 0.42 + 0.5;
+      const seconds = lineSeconds(b.text);
       const before = sc.events.length;
       let k = 0, silent = false;
+      const settled = new Map<string, any>(); // character -> when they are done getting somewhere and lying down on this line
       const at = (word?: string): any => {
         if (silent) return { line: id, edge: "end", offsetMs: Math.min(300 + 500 * k++, Math.max(0, b.pause! * 1000 - 100)) };
         const w = word && ws.find(x => x === word || x === `${word}s` || `${x}s` === word);
@@ -464,17 +493,51 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         count.set(name, n + 1); sounds++;
         sc.events.push({ at: when, type: "sfx", name });
       };
-      const ev = (e: any) => sc.events.push(e);
+      // WALK FIRST, THEN ACT. When each walk of this line ends (seconds after the line starts), so nothing is done on the way.
+      const arriving = new Map<string, number>(), ready = new Map<string, number>(); // ready: thing -> when a delayed event on it happens
+      const goneAt = new Map<string, number>(); // character -> when their way out on this line is over
+      const timeOf = (a: any): number => ("word" in a ? (Math.max(0, ws.indexOf(a.word)) / ws.length) * seconds : a.edge === "end" ? seconds : 0) + (a.offsetMs ?? 0) / 1000;
+      const ev = (e: any) => {
+        if (area && (e.type === "move" || e.type === "enter") && !e.inside) {
+          const from = e.type === "move" ? spot(present.get(e.character) ?? "")?.x : spot(e.from)?.x ?? (e.from === "left" ? -220 : e.from === "right" ? area.width + 220 : undefined);
+          const to = spot(e.to)?.x;
+          if (from !== undefined && to !== undefined && from !== to) arriving.set(e.character, timeOf(e.at) + Math.abs(to - from) / SPEED[(e.how ?? "walk") as keyof typeof SPEED]);
+        }
+        sc.events.push(e);
+      };
+      /** After one instruction: if it needs someone who is still walking, everything it added moves to after they arrive (keeping its own order). */
+      const settle = (n0: number, who?: string) => {
+        const added: any[] = sc.events.slice(n0).filter((e: any) => e.type !== "move" && e.type !== "enter");
+        let wait = 0;
+        for (const e of added) {
+          if (!["action", "pick_up", "put_down", "give", "eat", "change", "closeup"].includes(e.type) && !(e.type === "expression" && e.value === "sleepy")) continue;
+          for (const c of [e.character ?? who, e.to]) { const a = arriving.get(c); if (a !== undefined) wait = Math.max(wait, a - timeOf(e.at)); }
+          const r = e.item ? ready.get(e.item) : undefined;
+          if (r !== undefined) wait = Math.max(wait, r + 0.5 - timeOf(e.at));
+        }
+        if (wait <= 0.05) return;
+        const moved = new Map<any, any>();
+        for (const e of added) {
+          if (!moved.has(e.at)) moved.set(e.at, { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((timeOf(e.at) + wait) * 1000)) });
+          e.at = moved.get(e.at);
+          if (e.item) ready.set(e.item, timeOf(e.at));
+        }
+      };
+      const doSee = (clause: string) => { const n0 = sc.events.length; see(clause); settle(n0, subject(clause)?.who); };
       /** It comes out from behind the back (shown, handed over, put down, eaten). */
       const untuck = (item: string, when: any) => { if (tucked.delete(item)) ev({ at: when, type: "change", item, to: "unhidden" }); };
       /** Walk there first if needed; returns when the thing that needs arrival may happen. */
       const goTo = (c: string, to: string, word?: string): any => {
         const from = present.get(c)!;
         if (from === to || !area || !spot(from) || !spot(to)) return at(word);
-        ev({ at: { line: id, edge: "start" }, type: "move", character: c, to, how: "walk" });
+        const far = (a: string, z: string) => Math.abs(spot(z)!.x - spot(a)!.x) / 320 - seconds; // seconds a walk would overrun the line
+        ev({ at: { line: id, edge: "start" }, type: "move", character: c, to, how: far(from, to) > 3 ? "run" : "walk" });
+        const late = far(from, to) > 3 ? Math.abs(spot(to)!.x - spot(from)!.x) / 600 - seconds : far(from, to);
         present.set(c, to); k++;
-        const late = Math.abs(spot(to)!.x - spot(from)!.x) / 320 - seconds;
-        return { line: id, edge: "end", ...(late > 0 ? { offsetMs: Math.min(4000, Math.round(late * 1000) + 100) } : {}) };
+        // a walk longer than the line: hold the silence until they arrive, else what comes next happens mid-walk
+        if (late > 0) { const v = voiceover[voiceover.length - 1]; v.pause = Math.min(4, Math.max(v.pause ?? 0, late + 0.7)); }
+        // a late arrival is counted from the line's START, so it stays right with a shorter or longer voice recording
+        return late > 0 ? { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((late + seconds) * 1000) + 100) } : { line: id, edge: "end" };
       };
       const enter = (c: string, from?: string) => {
         if (present.has(c)) return;
@@ -485,17 +548,38 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         const door = loc.backdrop === "market" ? undefined : area.spots.find(s => s.kind === "door" && Math.abs(s.x - spot(to)!.x) < 800);
         const magic = !!from && has(M.MAGIC_IN, from);
         const src = from && (magic || from === "left" || from === "right" || spot(from)?.kind === "door") ? from : door?.name ?? (spot(to)!.x < area.width / 2 ? "left" : "right");
-        // A magic entrance is over in half a second: on the first line after a transition it waits until the picture is back.
+        // A magic entrance is over in half a second, and a door is easy to miss: after a transition both wait until the picture is back.
         const into: string = sc.from === id ? scenes[scenes.length - 1]?.transitionOut ?? "cut" : "cut";
-        const when = { line: id, edge: "start", ...(magic && into !== "cut" ? { offsetMs: into === "time_skip" ? 900 : 400 } : {}) };
-        ev({ at: when, type: "enter", character: c, from: src, to });
-        if (spot(src)) sfx("bell_double_bright", when); else if (magic) sfx(src === "drop" ? "thud" : "pop", when);
+        const when: any = { line: id, edge: "start", ...((magic || spot(src)?.kind === "door") && into !== "cut" ? { offsetMs: into === "time_skip" ? 900 : magic ? 400 : 500 } : {}) };
+        // Someone else is talking far from here: come in after the words, so the viewer sees both, one after the other.
+        const talker = !silent && c !== b.speaker ? spot(present.get(b.speaker) ?? "")?.x : undefined;
+        const fromX = magic ? spot(to)!.x : spot(src)?.x ?? (src === "left" ? -220 : area.width + 220);
+        if (talker !== undefined && Math.max(Math.abs(fromX - talker), Math.abs(spot(to)!.x - talker)) > 830) when.offsetMs = Math.min(12000, Math.max(when.offsetMs ?? 0, Math.round(seconds * 1000)));
+        // left on this very line and comes back: not before they are gone
+        const gone = goneAt.get(c);
+        if (gone !== undefined) when.offsetMs = Math.min(12000, Math.max(when.offsetMs ?? 0, Math.round((gone + 0.5) * 1000)));
+        // under a PAUSE it happens in the silence, not at the start of the line
+        const start = silent && gone === undefined ? at() : when;
+        ev({ at: start, type: "enter", character: c, from: src, to, ...(magic ? {} : { walkMs: Math.min(12000, Math.round(Math.abs(spot(to)!.x - fromX) / SPEED.walk * 1000)) }) });
+        if (spot(src)) sfx("bell_double_bright", start); else if (magic) sfx(src === "drop" ? "thud" : "pop", start);
       };
       /** Walks to a door and goes through it: gone from this place. */
       const goThrough = (c: string, door: string, how = "walk") => {
-        const when = at(), dx = Math.abs((spot(door)?.x ?? 0) - (spot(present.get(c)!)?.x ?? 0));
-        ev({ at: when, type: "move", character: c, to: door, how, inside: true });
-        if (door === "bakery_door" || door === "street_door") sfx("bell_double_bright", { ...when, offsetMs: Math.min(4000, Math.round(dx / (how === "run" ? 600 : 320) * 1000)) });
+        const dx = Math.abs((spot(door)?.x ?? 0) - (spot(present.get(c)!)?.x ?? 0)), walk = dx / SPEED[how as keyof typeof SPEED];
+        let when: any;
+        if (silent) when = at();
+        else {
+          // After the words, so the viewer (and the camera) sees them go; a long walk starts while they are still talking. Never before what they do first.
+          let begin = walk > 2 && (c === b.speaker || b.speaker === "narrator") ? 0.3 : seconds; // someone else's talk is not walked over
+          for (const e of sc.events.slice(before)) if ((e.character === c || e.to === c) && e.type !== "move" && e.type !== "enter") begin = Math.max(begin, timeOf(e.at) + 0.6);
+          const a = arriving.get(c);
+          if (a !== undefined) begin = Math.max(begin, a + 0.3);
+          k++;
+          when = { line: id, edge: "start", offsetMs: Math.min(12000, Math.round(begin * 1000)) };
+          goneAt.set(c, begin + walk);
+        }
+        ev({ at: when, type: "move", character: c, to: door, how, inside: true, walkMs: Math.min(12000, Math.round(walk * 1000)) });
+        if (door === "bakery_door" || door === "street_door") sfx("bell_double_bright", { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + Math.round(walk * 1000)) });
         present.delete(c);
         const behind = LEADS[`${loc.backdrop}:${door}`];
         if (behind) wentIn.set(c, behind);
@@ -557,13 +641,15 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         const when = at(item.replace(/^new:/, ""));
         const visible = [...hand.values()].includes(item) || lying.get(item)?.loc === loc.id;
         if (!visible) { putInPicture(item); ev({ at: when, type: "closeup", item }); }
-        const then = visible ? when : { ...when, offsetMs: Math.min(4000, (when.offsetMs ?? 0) + 600) }; // the camera gets there first, then it happens
+        const then = visible ? when : { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 600) }; // the camera gets there first, then it happens
         ev({ at: then, type: "change", item, to });
-        if (LOOK_SOUND[to]) sfx(LOOK_SOUND[to]!, then);
+        const noise = to === "broken" && item === "balloon" ? "pop" : LOOK_SOUND[to];
+        if (noise) sfx(noise, then);
       };
 
       /** The box stays where it is (in a hand or on the floor): it shakes, then the lid is off. Returns when it opens. */
       const openUp = (c: string, item: string): any => {
+        waitingThere(c, item);
         const l = lying.get(item);
         let when: any;
         if ([...hand.values()].includes(item)) when = at(item);
@@ -573,12 +659,24 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const got = [...sc.events].reverse().find((e: any) => e.item === item && (e.type === "pick_up" || e.type === "reveal"))?.at;
           when = got ?? at(item);
         }
-        const lid = { ...when, offsetMs: Math.min(4000, (when.offsetMs ?? 0) + 700) };
-        ev({ at: when, type: "closeup", item });
-        ev({ at: when, type: "change", item, to: "shaking" });
+        // closed while the line is SAID ("is that for me?"), then it shakes and the lid comes off as the words end
+        const opens = Math.max(timeOf(when) + 0.7, silent ? 0 : seconds);
+        const shake = { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((opens - 0.7) * 1000)) };
+        const lid = { line: id, edge: "start", offsetMs: Math.min(12000, Math.round(opens * 1000)) };
+        ev({ at: shake, type: "closeup", item });
+        ev({ at: shake, type: "change", item, to: "shaking" });
+        settled.set(c, { ...lid, offsetMs: Math.min(12000, lid.offsetMs + 200) }); // and nobody reacts before it is open
         ev({ at: lid, type: "change", item, to: "open" }); sfx("shimmer_chime", lid);
         opened.add(item);
         return lid;
+      };
+
+      /** Walk up to a thing that lies somewhere else here. */
+      const reachIt = (c: string, item: string) => { const l = lying.get(item); if (l && l.loc === loc.id) goTo(c, l.spot, item); };
+      /** A moment after the hand has the thing (if it only got it on this line). */
+      const onceHeld = (item: string): any => {
+        const got = [...sc.events].reverse().find((e: any) => e.item === item && (e.type === "pick_up" || e.type === "reveal" || e.type === "give"))?.at;
+        return got?.line === id ? { ...got, offsetMs: Math.min(12000, (got.offsetMs ?? 0) + 400) } : at(item);
       };
 
       const see = (clause: string) => {
@@ -591,8 +689,18 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           return;
         }
         // several at once: "everyone jumps", "momo and kiki smile"
-        if ((m = low.match(/^(?:everyone|everybody|all|both|they)\s+(.+)$/))) { for (const c of [...present.keys()]) see(`${c} ${m[1]}`); return; }
-        if ((m = low.match(/^(\w+) and (\w+)\s+(.+)$/)) && names.has(m[1]!) && names.has(m[2]!)) { const [, one, two, what] = m; see(`${one} ${what}`); see(`${two} ${what}`); return; }
+        // one hug takes two, and the one who is far away walks over first
+        if ((m = low.match(/^(?:(\w+) and (\w+)|they|both)\s+(?:hugs?|cuddles?|share a (?:big )?hug)(?: each other)?$/))) {
+          const pair = m[1] ? [m[1], m[2]!] : present.size === 2 ? [...present.keys()] : [];
+          if (pair.length === 2 && names.has(pair[0]!) && names.has(pair[1]!)) { see(`${pair[0]} hugs ${pair[1]}`); return; }
+        }
+        if ((m = low.match(/^(?:everyone|everybody|all|both|they)\s+(.+)$/))) {
+          // "they look at momo": momo is the one looked at, not one of "they" (momo looking at momo was reported as not understood)
+          const what = forOne(m[1]!), aimed = names.get(what.match(/\b(?:at|to|toward|towards|hug|hugs) (\w+)$/)?.[1] ?? "");
+          for (const c of [...present.keys()]) if (c !== aimed) see(`${c} ${what}`);
+          return;
+        }
+        if ((m = low.match(/^(\w+) and (\w+)\s+(.+)$/)) && names.has(m[1]!) && names.has(m[2]!)) { const [, one, two, all] = m, what = forOne(all!); see(`${one} ${what}`); see(`${two} ${what}`); return; }
         // words written on screen: a time card or a huge comic word
         if ((m = low.match(/^(card|shout)\b\s*:?\s*(.+)$/))) {
           const words = clause.replace(/^\s*(card|shout)\b\s*:?\s*/i, "").replace(/^["\u201c]+|["\u201d.]+$/g, "").trim();
@@ -616,7 +724,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if (!subject(clause) && (m = low.match(CHANGE)) && has(M.PROPS, thing(m[1]!))) {
           const item = thing(m[1]!), to = LOOK_WORDS[m[2]!]!;
           if ((to === "open" && !OPENABLE.includes(item)) || ((to === "out" || to === "lit") && item !== "candle")) { wanted.push(clause); return; }
-          change(item, to); if (to === "open") opened.add(item);
+          change(item, to); if (to === "open") opened.add(item); else if (to === "normal") opened.delete(item);
           return;
         }
         // a place is not a thing: "big crate_stack" or a bare spot name must not ask for new art (creator's paste 2026-12-23)
@@ -652,30 +760,102 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const inner = INDOOR.includes(loc.backdrop) && !m[1] ? area?.spots.find(s => s.name === "street_door" || s.name === "front_door")?.name : undefined;
           if (inner) { goThrough(c, inner, rest.startsWith("runs") ? "run" : "walk"); return; }
           const x = spot(present.get(c)!)?.x ?? 0, magic = m[1]?.replace(" ", "_"), when = { line: id, edge: "end" };
-          if (area) ev({ at: when, type: "move", character: c, to: magic ?? (x < area.width / 2 ? "exit_left" : "exit_right"), how: rest.startsWith("runs") ? "run" : "walk" });
+          // off the side of the picture: the scene stays until they are (nearly) out, at most 3 s
+          const off = magic ? 0.6 : Math.min(3, (area && x < area.width / 2 ? x + 220 : (area?.width ?? 0) - x + 220) / SPEED[rest.startsWith("runs") ? "run" : "walk"]);
+          if (area) ev({ at: when, type: "move", character: c, to: magic ?? (x < area.width / 2 ? "exit_left" : "exit_right"), how: rest.startsWith("runs") ? "run" : "walk", walkMs: Math.round(off * 1000) });
+          goneAt.set(c, seconds + off);
           if (area && magic) sfx(magic === "zoom_up" ? "blip_up" : "pop", when);
           present.delete(c);
         } else if ((m = rest.match(/^(goes|walks|runs|hops|sneaks|creeps|steps)\s+(?:over\s+|up\s+)?to\s+(?!sleep$)(?:the\s+)?(.+)$/))) {
           const other = names.get(m[2]!), to = other ? present.get(other) : doorFor(m[2]!, loc.backdrop) ?? spotLike(m[2]!)?.name;
           const how = m[1] === "runs" ? "run" : m[1] === "hops" ? "hop" : m[1] === "sneaks" || m[1] === "creeps" ? "sneak" : "walk";
           // at a door they only stand (inside: false); "goes into" is what takes them through it
-          if (area && to && spot(to)) { const when = at(); ev({ at: when, type: "move", character: c, to, how, ...(spot(to)!.kind === "door" ? { inside: false } : {}) }); present.set(c, to); } else wanted.push(clause);
+          if (area && to && spot(to)) {
+            const when = at(); ev({ at: when, type: "move", character: c, to, how, ...(spot(to)!.kind === "door" ? { inside: false } : {}) });
+            const late = Math.abs(spot(to)!.x - (spot(present.get(c)!)?.x ?? spot(to)!.x)) / ({ walk: 320, run: 600, hop: 380, sneak: 170 }[how]) - seconds;
+            present.set(c, to);
+            // a long walk: the silence covers it, and what they do on this line next (sleep, sit, lie) waits for them to arrive
+            if (late > 0) { const v = voiceover[voiceover.length - 1]; v.pause = Math.min(4, Math.max(v.pause ?? 0, late + 0.7)); settled.set(c, { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((late + seconds) * 1000) + 100) }); }
+          } else wanted.push(clause);
         } else if ((m = rest.match(/^sits(?:\s+down)?\s+(?:on|at|by|in|under)\s+(.+)$/))) {
-          const seat = spotLike(m[1]!), when = seat?.kind === "ground" ? goTo(c, seat.name) : at();
+          const seat = spotLike(m[1]!), when = seat?.kind === "ground" ? goTo(c, seat.name) : settled.get(c) ?? at();
           ev({ at: when, type: "action", character: c, name: "sit" });
         } else if (/^knocks\b/.test(rest)) {
           const when = at();
           ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("door_knock", when);
-        } else if (/^opens\s+(?:the\s+|a\s+)?(?:\w+\s+)?door$/.test(rest)) {
+        } else if (/^(?:opens|closes|shuts)\s+(?:the\s+|a\s+)?(?:\w+\s+)?door$/.test(rest)) {
           const when = at();
           ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("bell_double_bright", when);
         } else if (/^(waits|stays|stays? here|keeps waiting)$/.test(rest)) {
           return; // standing there is already what the picture shows
+        } else if (/^(?:walks|runs|comes|hops) over$/.test(rest)) {
+          const other = [...present.keys()].find(k => k !== c);
+          if (other) see(`${c} ${rest.startsWith("runs") ? "runs" : "walks"} to ${other}`); else wanted.push(clause);
+        } else if ((m = rest.match(/^(?:hands|gives|passes) (?:(.+?) )?back$/))) {
+          const other = [...present.keys()].find(k => k !== c), item = m[1] && m[1] !== "it" ? thing(m[1]) : hand.get(c);
+          if (other && item) give(c, other, item); else wanted.push(clause);
         } else if (/^(?:covers (?:(?:his|her|their|its) )?mouth|(?:puts|claps|holds) (?:(?:a|his|her|their) )?(?:hands?|paws?) (?:over|to) (?:(?:his|her|their) )?mouth)\b/.test(rest)) {
           ev({ at: at(), type: "action", character: c, name: "cover_mouth" });
+        } else if (/^(?:(?:covers|hides)\s+(?:(?:his|her|their|its)\s+)?(?:eyes|face)|(?:puts|claps|holds)\s+(?:(?:his|her|their)\s+)?(?:hands?|paws?)\s+over\s+(?:(?:his|her|their)\s+)?eyes)\b/.test(rest)) {
+          ev({ at: at(), type: "action", character: c, name: "cover_eyes" });
+        } else if ((m = rest.match(/^catches\s+(?:(?:the|a|his|her|their)\s+)?(.+)$/)) && has(M.PROPS, thing(m[1]!))) {
+          // from whoever has it: through the air. Already caught ("throws ... to kiki; kiki catches"): nothing more to do
+          const item = thing(m[1]!), holder = [...hand].find(([w, it]) => it === item && w !== c)?.[0];
+          if (holder) give(holder, c, item, true); else take(c, item, true);
+        } else if ((m = rest.match(/^licks\s+(?:(?:the|a|his|her|their)\s+)?(.+)$/)) && has(M.PROPS, thing(m[1]!))) {
+          const item = thing(m[1]!);
+          waitingThere(c, item); take(c, item);
+          ev({ at: onceHeld(item), type: "action", character: c, name: "lean_in" });
+        } else if ((m = rest.match(/^(?:swings|waves|twirls)\s+(?:(?:the|a|his|her|their)\s+)?(umbrella|flower|balloon|flashlight|pen|key|ticket|letter|map|basket)$/))) {
+          const item = thing(m[1]!);
+          waitingThere(c, item); take(c, item);
+          ev({ at: onceHeld(item), type: "action", character: c, name: "wave" });
+        } else if (/^(?:pops|bursts)\s+(?:(?:the|a|his|her|their)\s+)?balloon$/.test(rest)) {
+          waitingThere(c, "balloon"); reachIt(c, "balloon");
+          ev({ at: at(), type: "action", character: c, name: "lean_in" });
+          change("balloon", "broken");
+        } else if ((m = rest.match(/^(?:closes|shuts|wraps(?:\s+up)?)\s+(?:(?:the|a|his|her|their)\s+)?(gift[ _]box|box|gift|present|parcel|package)$/))) {
+          const item = thing(m[1]!);
+          waitingThere(c, item); reachIt(c, item);
+          const when = settled.get(c) ?? at(item); // after the lid came off, if this same line opened it
+          ev({ at: when, type: "action", character: c, name: "lean_in" });
+          ev({ at: when, type: "change", item, to: "normal" }); sfx("plop", when);
+          opened.delete(item);
+        } else if (/^closes\s+(?:(?:the|a|his|her|their)\s+)?(?:book|letter|map)$/.test(rest)) {
+          ev({ at: at(), type: "action", character: c, name: "lean_in" });
+        } else if ((m = rest.match(/^kicks\s+(?:(?:the|a|his|her|their)\s+)?(.+)$/)) && has(M.PROPS, thing(m[1]!))) {
+          const item = thing(m[1]!);
+          waitingThere(c, item); reachIt(c, item);
+          const when = at(item);
+          ev({ at: when, type: "action", character: c, name: "hop" });
+          ev({ at: when, type: "change", item, to: "shaking" }); sfx("thud", when);
+        } else if ((m = rest.match(/^digs(?:\s+up\s+(?:(?:the|a|his|her|their)\s+)?(.+)|\s+(?:a hole|around|in the (?:ground|dirt|garden)))?$/)) && (!m[1] || has(M.PROPS, thing(m[1])))) {
+          const when = at();
+          ev({ at: when, type: "action", character: c, name: "slam_down" });
+          sfx("thud", { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 450) });
+          if (m[1]) {
+            const item = thing(m[1]);
+            take(c, item, true);
+            const up = [...sc.events].reverse().find((e: any) => e.item === item && e.type === "reveal");
+            if (up) up.at = { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 900) }; // it comes up after the strike
+          }
+        } else if (/^rings\s+(?:(?:the|a|his|her|their)\s+)?(?:door\s?)?bell$/.test(rest)) {
+          const when = at();
+          ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("bell_double_bright", when);
+        } else if (/^(?:sings|hums)(?:\s+(?:a (?:little )?song|a tune|along))?$/.test(rest)) {
+          const when = settled.get(c) ?? at();
+          ev({ at: when, type: "emote", character: c, name: "music_note" });
+          ev({ at: when, type: "action", character: c, name: "nod" });
+        } else if ((m = rest.match(/^cheers\s+(?:for\s+)?(\w+)(?:\s+on)?$/)) && names.has(m[1]!)) {
+          const when = settled.get(c) ?? at();
+          ev({ at: when, type: "expression", character: c, value: "excited" });
+          ev({ at: when, type: "action", character: c, name: "clap" }); sfx("sparkle", when);
         } else if ((m = rest.match(/^(?:lies|lays|lie)(?: back)? down(?: (?:on|in|under|by|at|next to|beside) (?:the |a )?(.+))?$/)) || (m = rest.match(/^lies (?:on|in) (?:the |a )?(.+)$/))) {
-          const bed = m[1] ? spotLike(m[1]) : undefined, when = bed?.kind === "ground" ? goTo(c, bed.name) : at();
+          const bed = m[1] ? spotLike(m[1]) : undefined, when = bed?.kind === "ground" && present.get(c) !== bed.name ? goTo(c, bed.name) : settled.get(c) ?? at();
           ev({ at: when, type: "action", character: c, name: "lie_down" });
+          // a far bed takes longer to reach than the line lasts: hold the silence long enough to arrive and lie down, else the scene ends mid-walk
+          if (when.offsetMs) { const v = voiceover[voiceover.length - 1], beyond = when.offsetMs / 1000 - (when.edge === "start" ? seconds : 0); v.pause = Math.min(4, Math.max(v.pause ?? 0, beyond + 1.8)); }
+          settled.set(c, { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 900) });
         } else if ((m = rest.match(/^high[ -]?fives?\s+(?:the\s+)?(\w+)$/)) && names.has(m[1]!) && names.get(m[1]!) !== c) {
           // both raise a hand; Episode.tsx sets the gap so the hands meet
           const z = names.get(m[1]!)!;
@@ -684,24 +864,25 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const when = near || !area ? at() : goTo(c, present.get(z)!);
           ev({ at: when, type: "action", character: c, name: "high_five" });
           ev({ at: when, type: "action", character: z, name: "high_five" });
-          sfx("pop", { ...when, offsetMs: Math.min(4000, (when.offsetMs ?? 0) + 450) });
+          sfx("pop", { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 450) });
         } else if (/^(?:blows out (?:(?:the|a|his|her|their) )?(?:birthday )?candles?|blows (?:(?:the|a|his|her|their) )?(?:birthday )?candles? out)$/.test(rest)) {
           // someone else may be holding it up: then only blow. Otherwise it comes into their own hand first
           const holder = [...hand].find(([, it]) => it === "candle")?.[0];
-          if (!holder) take(c, "candle", true);
+          if (!holder) { waitingThere(c, "candle"); take(c, "candle", true); }
           const got = [...sc.events].reverse().find((e: any) => e.item === "candle" && (e.type === "pick_up" || e.type === "reveal" || e.type === "give"))?.at;
-          const when = got?.line === id ? { ...got, offsetMs: Math.min(4000, (got.offsetMs ?? 0) + 400) } : at("candle");
-          const out = { ...when, offsetMs: Math.min(4000, (when.offsetMs ?? 0) + 600) };
+          const when = got?.line === id ? { ...got, offsetMs: Math.min(12000, (got.offsetMs ?? 0) + 400) } : at("candle");
+          const out = { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 600) };
           ev({ at: when, type: "action", character: c, name: "blow" });
           ev({ at: out, type: "change", item: "candle", to: "out" }); sfx("wind", when);
         } else if (/^(?:lights|relights) (?:(?:the|a|his|her|their) )?(?:birthday )?candles?$/.test(rest)) {
+          waitingThere(c, "candle");
           if (![...hand.values()].includes("candle") && lying.get("candle")?.loc !== loc.id) take(c, "candle", true);
           const when = at("candle");
           ev({ at: when, type: "action", character: c, name: "lean_in" });
           ev({ at: when, type: "change", item: "candle", to: "lit" }); sfx("ding", when);
         } else if ((m = rest.match(/^buys\s+(.+?)(?:\s+from\s+(?:the\s+)?(.+))?$/))) {
           const item = thing(counted(m[1]!).name), seller = m[2] ? names.get(m[2]) : undefined;
-          if (seller && seller !== c) { enter(seller); give(seller, c, item); } else take(c, item, true);
+          if (seller && seller !== c) { enter(seller); give(seller, c, item); } else { waitingThere(c, item, "counter"); take(c, item, true); }
         } else if ((m = rest.match(/^pays\s+(\w+)(?:\s+(.+))?$/)) && names.has(m[1]!) && names.get(m[1]!) !== c) {
           const q = counted(m[2] ?? "coin");
           if (q.count) ev({ at: at(), type: "closeup", item: "coin", count: q.count });
@@ -716,10 +897,10 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const q = counted(m[1]!), item = thing(q.name);
           if (q.count) ev({ at: at(), type: "closeup", item, count: q.count });
           give(c, names.get(m[2]!)!, item);
-        } else if ((m = rest.match(/^(?:throws|tosses|flings)\s+(.+?)\s+(?:to|at)\s+(?:the\s+)?(.+)$/)) && names.has(m[2]!) && names.get(m[2]!) !== c) {
+        } else if ((m = rest.match(/^(?:throws|tosses|flings|kicks)\s+(.+?)\s+(?:to|at)\s+(?:the\s+)?(.+)$/)) && names.has(m[2]!) && names.get(m[2]!) !== c) {
           give(c, names.get(m[2]!)!, thing(m[1]!), true);
         } else if (/^(sleeps?|falls? asleep|goe?s? to sleep|snores?|naps?)$/.test(rest)) {
-          const when = at();
+          const when = settled.get(c) ?? at(); // eyes close after lying down, not while still walking there
           ev({ at: when, type: "expression", character: c, value: "sleepy" });
           ev({ at: when, type: "emote", character: c, name: "zzz", durationLines: 2 });
         } else if ((m = rest.match(/^(?:breaks|smashes|cracks|tears|rips)(?:\s+(?:up|apart))?\s+(.+?)(?:\s+(?:up|apart|in two|in half))?$/)) && has(M.PROPS, thing(m[1]!))) change(thing(m[1]!), "broken");
@@ -735,22 +916,27 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           else if (/^to\s/.test(what) || what.split(/\s+/).length > 3) wanted.push(clause); // an idea, not a thing
           else { const item = thing(what), when = at(item.replace(/^new:/, "")); ev({ at: when, type: "think", character: c, item }); sfx("blip_up", when); }
         } else if (/^(?:drinks|sips)\b/.test(rest)) { // the cup stays: only food is gone for good
+          waitingThere(c, "cup");
           take(c, "cup", true);
           const got = [...sc.events].reverse().find((e: any) => e.item === "cup" && (e.type === "pick_up" || e.type === "reveal" || e.type === "give"))?.at;
-          const when = got?.line === id ? { ...got, offsetMs: Math.min(4000, (got.offsetMs ?? 0) + 400) } : at("cup");
+          const when = got?.line === id ? { ...got, offsetMs: Math.min(12000, (got.offsetMs ?? 0) + 400) } : at("cup");
           ev({ at: when, type: "action", character: c, name: "nod" }); sfx("bubble", when);
         } else if ((m = rest.match(/^(?:reads|opens(?=\s+(?:(?:the|a|his|her|their)\s+)?(?:letter|map|book)$))(?:\s+(.+))?$/))) {
           const item = m[1] && !/^(it|aloud|out loud)$/.test(m[1]) ? thing(m[1]) : hand.get(c) ?? "book";
+          waitingThere(c, has(M.PROPS, item) ? item : "book");
           take(c, has(M.PROPS, item) ? item : "book", true);
           ev({ at: at(), type: "action", character: c, name: "lean_in" });
         } else if ((m = rest.match(/^(?:eats|gobbles|munches|nibbles|swallows)(?:\s+up)?(?:\s+(.+?))??(?:\s+up)?$/))) {
           const item = m[1] && m[1] !== "it" ? thing(m[1]) : hand.get(c);
           if (!item || !area) { wanted.push(clause); return; }
+          waitingThere(c, item);
           take(c, item);
           // never before the hand has it (it may have had to walk there first)
           const got = [...sc.events].reverse().find((e: any) => e.item === item && (e.type === "pick_up" || e.type === "give" || e.type === "reveal"))?.at;
           const busy: number | undefined = got?.line === id && got.edge === "end" ? got.offsetMs ?? 0 : undefined;
-          const when = busy !== undefined ? { line: id, edge: "end", offsetMs: Math.min(4000, busy + 700) } : silent ? at() : { line: id, edge: "end" };
+          const when = busy !== undefined ? { line: id, edge: "end", offsetMs: Math.min(12000, busy + 700) }
+            : got?.line === id && got.edge === "start" && got.offsetMs ? { line: id, edge: "start", offsetMs: Math.min(12000, got.offsetMs + 700) }
+            : silent ? at() : { line: id, edge: "end" };
           ev({ at: when, type: "eat", character: c, item });
           untuck(item, when);
           hand.delete(c); eaten.add(item); sfx("pop", when);
@@ -759,7 +945,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const item = thing(m[1]!), holder = [...hand].find(([w, it]) => it === item && w !== c)?.[0];
           const named = m[2] ? names.get(m[2]) : undefined;
           const victim = holder ?? (named && named !== c && lying.get(item)?.loc !== loc.id ? named : undefined);
-          if (!victim || !area) { take(c, item); return; }
+          if (!victim || !area) { waitingThere(c, item); take(c, item); return; }
           enter(victim);
           if (hand.get(victim) !== item) { drop(victim, at()); hand.set(victim, item); }
           if (hand.has(c)) drop(c, at());
@@ -786,6 +972,28 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const when = near || !area ? at() : goTo(c, present.get(z)!);
           ev({ at: when, type: "action", character: c, name: "hug" });
           ev({ at: when, type: "action", character: z, name: "hug" });
+        } else if ((m = rest.match(/^(?:pulls|tugs|drags)\s+(?:(?:at|on)\s+)?(?:the\s+)?(\w+)$/)) && names.has(m[1]!) && names.get(m[1]!) !== c) {
+          // a tug: the puller leans back, the other one tips toward them
+          const z = names.get(m[1]!)!;
+          enter(z);
+          const near = Math.abs((spot(present.get(c)!)?.x ?? 0) - (spot(present.get(z)!)?.x ?? 0)) <= 460;
+          const when = near || !area ? at() : goTo(c, present.get(z)!);
+          ev({ at: when, type: "action", character: c, name: "back_away" });
+          ev({ at: when, type: "action", character: z, name: "lean_in" });
+          sfx("boing", when);
+        } else if ((m = rest.match(/^pours\s+(?:(\w+)\s+)??(?:(?:a|some|the|hot|(?:a )?(?:cup|mug|glass) of)\s+)*(?:tea|water|juice|milk|cocoa|coffee|soup)(?:\s+(?:for|to|into(?: the| a)?)\s+(\w+))?$/)) && (!m[1] || names.has(m[1]))) {
+          // drinks only ("pours rain" stays reported): lean over the cup, then hand it over if it is for someone
+          const guest = names.get(m[1] ?? m[2] ?? "");
+          waitingThere(c, "cup");
+          take(c, "cup", true);
+          const when = at("tea");
+          ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("bubble", when);
+          if (guest && guest !== c) give(c, guest, "cup");
+        } else if ((m = rest.match(/^writes(?:\s+(?:(?:in|on)\s+)?(?:(?:a|the|his|her|their)\s+)?(letter|note|book|diary|notebook))?(?:\s+(?:to|for)\s+\w+)?$/))) {
+          const item = m[1] && m[1] !== "letter" && m[1] !== "note" ? "book" : "letter";
+          waitingThere(c, item);
+          take(c, item, true);
+          ev({ at: at(), type: "action", character: c, name: "lean_in" });
         } else if ((m = rest.match(/^(?:chases|runs after)\s+(?:the\s+)?(.+)$/)) && names.has(m[1]!) && names.get(m[1]!) !== c) {
           const z = names.get(m[1]!)!;
           enter(z);
@@ -802,26 +1010,28 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           // out of the box: open it first if nobody has, then the thing appears in their hand
           const box = thing(m[2]!), item = thing(m[1]!);
           const lid = opened.has(box) ? undefined : openUp(c, box);
-          if (lid && hand.get(c) === box) drop(c, { ...lid, offsetMs: Math.min(4000, (lid.offsetMs ?? 0) + 500) });
+          if (lid && hand.get(c) === box) drop(c, { ...lid, offsetMs: Math.min(12000, (lid.offsetMs ?? 0) + 500) });
           take(c, item, true);
           const out = [...sc.events].reverse().find((e: any) => e.item === item && e.type === "reveal");
-          if (lid && out) out.at = { ...lid, offsetMs: Math.min(4000, (lid.offsetMs ?? 0) + 600) };
+          if (lid && out) out.at = { ...lid, offsetMs: Math.min(12000, (lid.offsetMs ?? 0) + 600) };
         } else if ((m = rest.match(/^(?:hides|conceals|tucks)\s+(.+?)(?:\s+(?:behind|from)\s+.+)?$/))) {
           if (!area) { wanted.push(clause); return; }
           const item = thing(m[1]!);
           take(c, item, true);
           // never before the hand has it
           const got = [...sc.events].reverse().find((e: any) => e.item === item && (e.type === "pick_up" || e.type === "give" || e.type === "reveal"))?.at;
-          const when = got?.line === id ? { ...got, offsetMs: Math.min(4000, (got.offsetMs ?? 0) + 500) } : at(item.replace(/^new:/, ""));
+          const when = got?.line === id ? { ...got, offsetMs: Math.min(12000, (got.offsetMs ?? 0) + 500) } : at(item.replace(/^new:/, ""));
           tucked.add(item); ev({ at: when, type: "change", item, to: "hidden" }); sfx("blip_up", when);
         } else if ((m = rest.match(/^(?:takes out|pulls out|takes|picks up|answers|checks|gets|finds|holds up|holds|shows)\s+(.+?)(?:\s+from\s+.+)?$/))) {
           const q = counted(m[1]!), item = thing(q.name);
+          // picked up = it was there to be seen first, even for someone who has only just walked in ("takes out" = from a pocket)
+          if (/^(takes(?! out)|picks up|finds)\b/.test(rest)) waitingThere(c, item);
           take(c, item, /^(shows|holds up|holds|pulls out|takes out)/.test(rest));
           if (hand.get(c) === item && tucked.has(item)) untuck(item, at());
           if (q.count || /^(shows|holds up)/.test(rest)) {
             // the camera goes there once the hand has it (it may have had to walk first)
             const got = [...sc.events].reverse().find((e: any) => e.item === item && (e.type === "pick_up" || e.type === "reveal" || e.type === "give"))?.at;
-            const when = got?.line === id ? { ...got, offsetMs: Math.min(4000, (got.offsetMs ?? 0) + 150) } : at(item.replace(/^new:/, ""));
+            const when = got?.line === id ? { ...got, offsetMs: Math.min(12000, (got.offsetMs ?? 0) + 150) } : at(item.replace(/^new:/, ""));
             ev({ at: when, type: "closeup", item, ...(q.count ? { count: q.count } : {}) });
           }
         } else {
@@ -837,16 +1047,27 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const plain = verb && (MOVES[verb] || FACES[verb] || has(M.EXPRESSIONS, verb) || has(M.ACTIONS, verb)) ? verb : undefined;
           const word = plain ?? rest;
           const face = FACES[word] ?? FACES[`${word}s`] ?? word, act = MOVES[plain ?? s.rest] ?? MOVES[word] ?? MOVES[`${word}s`] ?? slug(word), icon = slug(word.replace(/^(emote|icon)\s+/, ""));
-          if (has(M.EXPRESSIONS, face)) { const when = at(); ev({ at: when, type: "expression", character: c, value: face }); if (FACE_SOUND[face]) sfx(FACE_SOUND[face]!, when); }
-          else if (has(M.ACTIONS, act)) { const when = at(); ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when); }
+          if (has(M.EXPRESSIONS, face)) { const when = settled.get(c) ?? at(); ev({ at: when, type: "expression", character: c, value: face }); if (FACE_SOUND[face]) sfx(FACE_SOUND[face]!, when); }
+          else if (has(M.ACTIONS, act)) { const when = settled.get(c) ?? at(); ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when); }
           else if (has(M.EMOTES, icon)) { const when = at(); ev({ at: when, type: "emote", character: c, name: icon }); if (icon === "idea_bulb") sfx("ding", when); }
           else wanted.push(clause);
         }
       };
 
       if (b.speaker !== "narrator" && !b.see.some(c => { const s = subject(c); return s?.who === b.speaker && ARRIVES.test(s.rest); })) enter(b.speaker);
-      b.see.forEach(see);
-      if (b.pause) { silent = true; k = 0; b.after.forEach(see); silent = false; }
+      b.see.forEach(doSee);
+      if (b.pause) { silent = true; k = 0; b.after.forEach(doSee); silent = false; }
+      // The picture is narrow: if the one who answers next is too far to share it, they come over (unless this line already moves them, or they sit or lie).
+      const next = rs.beats[bi + 1]?.speaker;
+      if (area && next && next !== b.speaker && present.has(next) && present.has(b.speaker)) {
+        const here = spot(present.get(b.speaker)!), there = spot(present.get(next)!);
+        const busy = sc.events.slice(before).some((e: any) => e.character === next || e.to === next);
+        const pose = [...sc.events].reverse().find((e: any) => e.character === next && (e.type === "action" || e.type === "move"));
+        if (here && there && !busy && Math.abs(here.x - there.x) > 750 && !/^(sit|lie_down|fall_over|faint)$/.test(pose?.name ?? "")) {
+          ev({ at: { line: id, edge: "start" }, type: "move", character: next, to: present.get(b.speaker)!, how: "walk" });
+          present.set(next, present.get(b.speaker)!);
+        }
+      }
       // Something should keep moving: after two quiet lines the speaker does a small motion.
       if (sc.events.length === before) {
         if (++quiet >= 2 && present.has(b.speaker)) { ev({ at: { line: id, edge: "start" }, type: "action", character: b.speaker, name: b.text.endsWith("!") ? "bounce" : b.text.endsWith("?") ? "lean_in" : "nod" }); quiet = 0; }
@@ -896,7 +1117,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
 function selfCheck(r: Raw, voiceover: any[], scenes: any[]): string[] {
   const out: string[] = [];
   const texts: string[][] = voiceover.map(v => String(v.text).split(/\s+/).map(bare).filter(Boolean));
-  const words = texts.reduce((t, w) => t + w.length, 0), pauses = voiceover.filter(v => v.pause).length;
+  const words = texts.reduce((t, w) => t + w.length, 0), pauses = r.scenes.flatMap(s => s.beats).filter(b => b.pause).length; // the writer's own PAUSE lines, not silences the app added for a walk
   if (words < PACE.words.min - 10 || words > PACE.words.max + 10) out.push(`${words} words. It must be ${PACE.words.min} to ${PACE.words.max}.`);
   if (voiceover.length < PACE.lines.min || voiceover.length > PACE.lines.max) out.push(`${voiceover.length} spoken lines. It must be ${PACE.lines.min} to ${PACE.lines.max}.`);
   if (pauses < PACE.pauses.min || pauses > PACE.pauses.max) out.push(`${pauses} PAUSE lines. It must be ${PACE.pauses.min} to ${PACE.pauses.max}.`);

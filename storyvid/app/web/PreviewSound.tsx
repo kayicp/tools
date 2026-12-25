@@ -33,7 +33,7 @@ export const Preview: React.FC<PreviewProps> = ({ sound, ...p }) => {
     <>
       <Episode {...p} />
       {plan && have && [...plan.sfx, ...(plan.auto ?? [])].map((h, i) => have.sfx.includes(h.name) && (
-        <Sequence key={`s${i}`} from={Math.round(h.start * FPS)} durationInFrames={Math.ceil((h.gain === undefined ? 3 : 2.1) * FPS)} layout="none">
+        <Sequence key={`s${i}`} from={Math.round(h.start * FPS)} durationInFrames={Math.ceil((h.gain === undefined || h.name === "rain_loop" ? 3 : 2.1) * FPS)} layout="none">
           <Html5Audio src={`/api/sound/sfx/${h.name}.wav`} volume={Math.min(1, SFX_GAIN * sfxMul * (h.gain ?? 1))} />
         </Sequence>
       ))}

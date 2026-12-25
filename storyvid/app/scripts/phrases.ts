@@ -9,7 +9,9 @@ momo tiptoes to the bench|momo rushes to the bench|momo stands by the bench|momo
 momo gasps loudly|momo is very happy|momo looks very sad|momo starts to cry|momo bursts into tears|momo stops crying|momo calms down|momo panics|momo thinks|momo wonders
 momo counts 3 coin|momo drops coin|momo picks cookie up|momo lifts the cup|momo looks at cookie|momo sniffs cookie|momo tastes cake|momo takes a bite of cake|momo blows out candle|momo pours tea
 momo writes letter|momo gives kiki a hug|momo gives kiki a flower|momo kisses kiki|momo pats kiki|momo holds kiki's hand|momo high fives kiki|momo shakes kiki's hand|momo pulls kiki|momo tickles kiki
-momo sits next to kiki|momo lies down|momo wakes up|momo stretches|momo yawns|momo kneels|momo ducks|momo hides behind the bench|momo peeks|momo searches`.split(/[|\n]/);
+momo sits next to kiki|momo lies down|momo wakes up|momo stretches|momo yawns|momo kneels|momo ducks|momo hides behind the bench|momo peeks|momo searches
+momo catches cookie|momo kicks ball|momo rings the bell|momo sings|momo cheers kiki on|momo pats her tummy|momo licks ice_cream|momo closes the box|momo wraps the gift|momo digs
+momo swings the umbrella|momo pops the balloon|momo counts the coins|momo wipes the table|momo holds her breath|momo covers her eyes|momo peeks into the box|momo falls to her knees|momo jumps back|momo freezes in place`.split(/[|\n]/);
 
 const unknown: string[] = [], madeUp: string[] = [];
 for (const see of PHRASES) {

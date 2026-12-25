@@ -34,14 +34,14 @@ pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opene
 A thing that is not on this list costs new art. Only if my idea is impossible without it, write it as new:name and add the NEW THINGS block described below.
 
 FACES: neutral, happy, laugh, excited, sad, cry, angry, scared, surprised, shy, smug, sleepy, confused, love, mischievous, determined
-MOTIONS: bounce, hop, jump, spin, nod, shake head, wave, point, shiver, tremble, dance, fall over, faint, lean in, back away, look left, look right, droop, somersault, jolt back, slam down, float up, sit (stays until another motion or a walk; no chair appears), bow, clap, shrug, thump chest, cover mouth, lie down (stays until "gets up" or a walk; no bed needed), high five (two characters), blow out a candle, idle (stops sit, lie down, fall over, faint or float up)
+MOTIONS: bounce, hop, jump, spin, nod, shake head, wave, point, shiver, tremble, dance, fall over, faint, lean in, back away, look left, look right, droop, somersault, jolt back, slam down, float up, sit (stays until another motion or a walk; no chair appears), bow, clap, shrug, thump chest, cover mouth, cover eyes, lie down (stays until "gets up" or a walk; no bed needed), high five (two characters), blow out a candle, stretch, look up, idle (stops sit, lie down, fall over, faint or float up)
 ICONS beside the head: exclaim, question, heart, sweat drop, anger mark, sparkle, zzz, idea bulb, music note, dots, skull dramatic
 SCREEN effects: vignette, flash_white, flash_red, desaturate, memory_sepia, night_tint, sunset_tint, rain, snow, sparkles, confetti, hearts_float, speed_lines, shock_lines, dizzy_swirl, letterbox, steam, spotlight (needs "on name")
 MUSIC: cozy_slow, bouncy_happy, quirky_playful, hopeful_march, sneaky_creeping, tender_sad, triumphant_bright, uneasy_drone, silence
-SOUNDS: pop, boing, ding, sparkle, shimmer_chime, thud, giggle_tinkle, door_knock, bell_double_bright, sizzle, bubble, wind, rain_loop (with screen rain), blip_up, phone_ring, plop, ding_rising_pair, sting_cheerful_close (a happy little finish), clink
+SOUNDS: pop, boing, ding, sparkle, shimmer_chime, thud, giggle_tinkle, door_knock, bell_double_bright, sizzle, bubble, wind, rain_loop (one extra burst of rain; rain already sounds by itself), blip_up, phone_ring, plop, ding_rising_pair, sting_cheerful_close (a happy little finish), clink
 The app already adds sounds for some moments, such as picking up, giving and laughing. Add at most 6 of your own. After "music tender_sad" the app keeps the ending quiet (no cheerful last chime).
 
-THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions.
+THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; the sound of rain for as long as it is raining (a rainy scene or "screen rain"); butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions.
 
 ---------------------------------------------------------------------
 MAKE IT FUN TO WATCH (like a little game, not a slideshow)
@@ -112,6 +112,11 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo comes back                 (walks in again)
  momo comes out of the bakery    (appears at its door, seen from the street)
  momo walks away        (same as "leaves")
+ momo walks over        (comes up to the other character)
+ momo turns back        (turns around)
+ momo hands cookie back (to the other character)
+ momo kneels            momo ducks              momo pats kiki
+ momo rolls her eyes    momo crosses her arms
  momo opens the door    momo waits
  momo goes into the bakery      (walks through its door and is gone from the street; from the market or the village)
  momo goes home                 (village only: through the house door)
@@ -123,14 +128,14 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo takes out cookie  (from their pocket: for anything that was not there before)
  momo picks up cookie   (same as "takes")          momo holds up cup   (same as "shows")
  momo finds key         (it was lying beside momo)
- momo opens gift_box    (the camera zooms in, it shakes, the lid comes off; also "momo opens box")
+ momo opens gift_box    (it stays closed while the line is said, then shakes and the lid comes off; also "momo opens box")
  momo takes flower out of gift_box    (opens it first if needed; also "out of box")
  gift_box opens         (by itself)
  momo opens letter      (reads it)
  momo shows cookie      (holds it up; the camera zooms in on it)
  momo gives cookie to kiki       momo gives 3 coin to kiki
  momo buys bread from kiki       (kiki hands it over)
- momo buys bread                 (nobody is selling: momo just gets it)
+ momo buys bread                 (nobody is selling: it is on show, momo picks it up)
  momo sells bread to kiki        momo hands kiki the bread
  momo grabs cookie from kiki     (same as "snatches"; also "steals")
  momo puts cookie down
@@ -153,6 +158,8 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo hugs kiki         (both lean in and hold)
  momo sits              "momo stands up" gets up again
  momo thumps chest
+ momo stretches         (both arms up high: waking up, tired, relaxed)
+ momo looks up          (tips the head back: the sky, something high)
  momo covers mouth      (both hands: a secret, shock, a held-back giggle; good just before or after a reveal)
  momo lies down         (also "momo lies down on the bed"; stays lying until "momo gets up" or a walk)
  momo high fives kiki   (hands meet with a pop; also "momo and kiki high five"; kiki must be on screen)
@@ -172,6 +179,25 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  big 3 coin             momo shows 3 coin      (2 to 5 of one thing)
  cookie breaks          also: cookie glows, shakes, shrinks, grows, flips, fades, gets dirty, is fixed
  momo breaks cookie
+ momo splits cookie     (breaks it in two, to share or by accident)
+ momo pours tea         (leans over the cup; "momo pours kiki tea" also hands the cup to kiki)
+ momo writes letter     (holds it and leans in; also "writes in book")
+ momo pulls kiki        (a tug: momo leans back, kiki tips forward; kiki must be on screen)
+ momo covers eyes       (both hands over the eyes: hiding, "don't look", fear)
+ momo catches cookie    (it flies to momo from whoever has it)
+ momo kicks ball        (a hop and a thud, the thing shakes; "momo kicks ball to kiki" sends it flying)
+ momo pops balloon      (it bursts with a pop; also "balloon pops")
+ momo closes box        (the lid goes back on; also "momo wraps gift")
+ momo licks ice_cream   (holds it and leans in; it is not eaten)
+ momo swings umbrella   (holds it and waves it)
+ momo digs              (a hard strike at the ground; "momo digs up key" brings the thing up)
+ momo rings the bell    (a bright ding)
+ momo sings             (a music note and a nod; also "hums")
+ momo cheers kiki on    (excited clapping)
+ momo jumps back        (startled; also "momo freezes in place", "momo holds her breath")
+ momo and kiki hug      (also "they hug"; the far one walks over)
+ momo jumps up and down (bouncing; also "momo spins around", "momo jumps with joy", "momo laughs out loud")
+ momo shakes with fear  (trembles; also "momo bows her head", "momo claps for kiki", "momo stands still")
  zoom on momo           (the camera pushes in on a face; momo must be on screen)
  screen shake
  card NEXT MORNING      (a title card, at most 4 words; a card about time, like this one or "THREE HOURS LATER", also starts a new scene as a time jump)
@@ -183,6 +209,9 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
 Rules that keep the picture right:
 - Anyone who speaks is on screen. If a character has left, give them "enters" before they speak again.
 - A character holds one thing at a time.
+- The picture is narrow, like a phone: it shows about two neighbouring spots. Before two characters talk, bring them together ("momo goes to kiki").
+- The app shows every walk in full and waits for it, so no PAUSE is needed for one. A walk or a door far from whoever is talking happens after their words. So put "leaves", "enters" and door trips under the line that causes them, and let at most one character use a door on a line.
+- A close look at a thing ("shows", "big") is best under a line said by whoever has it.
 - Before "puts X on spot" for something that was not lying around, the character needs "takes out X" on an EARLIER line.
 - You only walk to spots of the current place. A door takes you somewhere else only with "goes into", "goes home", "goes outside" or "leaves".
 - GOING INSIDE: write "momo goes into the bakery", then start a new line "SCENE: id_of_the_bakery | day" (list the bakery in "locations"). Momo walks in there by itself. Coming back: "momo goes outside", then a SCENE line for the street.

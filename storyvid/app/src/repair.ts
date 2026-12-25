@@ -209,12 +209,13 @@ function story(s: J, ep: J, fixed: string[]) {
     }
     for (const e of events) {
       // Someone who walks in AND handles a thing in that SAME line sets off when the scene starts, so they have arrived by then. (A later line leaves time to walk, and must not move the entrance the story timed.)
-      if (e?.type === "enter" && events.some(x => x?.character === e.character && x.at?.line === e.at?.line && ["pick_up", "put_down", "give", "reveal", "eat"].includes(x.type))) e.at = { line: sc.from, edge: "start" };
+      // (Not the compiler's own entrances (walkMs / magic): it has timed them already, and moving them put a door entrance under the fade.)
+      if (e?.type === "enter" && e.walkMs === undefined && !["poof", "drop", "dig"].includes(e.from) && events.some(x => x?.character === e.character && x.at?.line === e.at?.line && ["pick_up", "put_down", "give", "reveal", "eat"].includes(x.type))) e.at = { line: sc.from, edge: "start" };
       // A hand-over comes before either of the two walks away.
       if (e?.type !== "give") continue;
       for (const m of events) {
         const away = m?.type === "move" && (m.to === "exit_left" || m.to === "exit_right" || area.spots.find(p => p.name === m.to)?.kind === "door");
-        if (away && (m.character === e.character || m.character === e.to) && m.at?.line === e.at?.line) { m.at = { line: e.at.line, edge: "end" }; fixed.push(`scenes[${i}]: ${m.character} now walks off after the hand-over, not before it.`); }
+        if (away && m.walkMs === undefined && (m.character === e.character || m.character === e.to) && m.at?.line === e.at?.line) { m.at = { line: e.at.line, edge: "end" }; fixed.push(`scenes[${i}]: ${m.character} now walks off after the hand-over, not before it.`); }
       }
     }
     const present: string[] = [];
@@ -249,7 +250,7 @@ function story(s: J, ep: J, fixed: string[]) {
     });
     // A silence with nothing in it: a small "..." bubble over whoever spoke, so the beat is never empty (a placeholder: a real reaction from the WAM is better).
     const lastId = String(sc.to), pause = pauseOf(lastId);
-    if (pause > 0 && lines.indexOf(lastId) >= 0 && !events.some(ev => isObj(ev?.at) && ev.at.edge === "end" && ev.at.line === lastId && (ev.at.offsetMs ?? 0) > 0)) {
+    if (pause > 0 && lines.indexOf(lastId) >= 0 && !events.some(ev => isObj(ev?.at) && ev.at.line === lastId && (ev.at.edge === "end" ? (ev.at.offsetMs ?? 0) > 0 : (ev.at.offsetMs ?? 0) > 1500))) {
       const here = [...(Array.isArray(sc.actors) ? sc.actors : []).map((a: J) => a?.character), ...events.filter(ev => ev?.type === "enter").map(ev => ev.character)].filter((x): x is string => typeof x === "string");
       const speaker = vo.find(l => l.id === lastId)?.speaker as string | undefined;
       const who = speaker && here.includes(speaker) ? speaker : here[0];

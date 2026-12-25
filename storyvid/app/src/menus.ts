@@ -19,7 +19,7 @@ export const EXPRESSIONS = m(`neutral happy laugh excited sad cry angry scared s
 export const ENTER = m("none pop_in hop_in_left hop_in_right walk_in_left walk_in_right drop_in peek_up fade_in");
 export const ACTIONS = m(`idle bounce hop jump spin nod shake_head wave point shiver tremble dance fall_over
   faint run_across_left run_across_right walk_out_left walk_out_right vanish_poof look_left look_right lean_in back_away
-  droop somersault float_up slam_down jolt_back dragged_back lifted_up sit bow clap shrug thump_chest hug cover_mouth lie_down high_five blow`);
+  droop somersault float_up slam_down jolt_back dragged_back lifted_up sit bow clap shrug thump_chest hug cover_mouth cover_eyes lie_down high_five blow stretch look_up`);
 export const EMOTES = m(`exclaim question heart sweat_drop anger_mark sparkle zzz idea_bulb music_note dots
   skull_dramatic`);
 export const PROPS = m(`pie cake bread cookie key letter map gift_box balloon umbrella flower coin gem

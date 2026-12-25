@@ -16,7 +16,8 @@ import { speakerCentre, buildCameras, camX } from "../src/camera";
 import { sample } from "../src/world";
 import { looseHeld, trackThings } from "../src/things";
 import { editNotes } from "../src/edit";
-import { estimate, END_HOLD } from "../src/timing";
+import { estimate, END_HOLD, lineSeconds } from "../src/timing";
+import { lookAt, unlitAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
 
 let fails = 0;
@@ -356,13 +357,18 @@ try {
   const cast = { cast: [{ id: "momo" }, { id: "kiki" }] };
   const compile = (place: string, see: string) => compileScripts(`EPISODE 1: T\nSCENE: ${place} | day | cozy_slow\nHERE: kiki\nkiki: One.\nSEE: ${see}`, cast)[0]!;
   const taught: [string, string[]][] = [
-    ["park", ["momo goes to the bench", "momo sits on the bench", "momo knocks", "momo waits", "momo walks away", "momo comes back"]],
+    ["park", ["momo goes to the bench", "momo sits on the bench", "momo knocks", "momo waits", "momo walks away", "momo comes back",
+      "momo walks over", "momo hands cookie back", "momo turns back", "momo kneels", "momo ducks", "momo pats kiki", "momo rolls her eyes", "momo crosses her arms"]],
     ["bakery_inside", ["momo goes into the kitchen", "momo goes outside", "momo bakes bread", "momo opens the door"]],
     ["burrow_village", ["momo goes home"]],
     ["market", ["momo goes into the bakery", "momo goes to the bakery", "momo comes out of the bakery", "momo picks up cookie", "momo holds up cup", "momo finds key",
       "momo opens gift_box", "momo opens box", "momo takes flower out of gift_box", "gift_box opens", "momo opens letter", "momo buys bread from kiki", "momo buys bread",
       "momo sells bread to kiki", "momo hands kiki the bread", "momo grabs cookie from kiki", "momo puts cookie down", "momo wants cake", "momo thinks of kiki",
-      "momo turns to kiki", "momo pays kiki", "momo pays 3 coin to kiki", "momo nods", "momo gasps"]],
+      "momo turns to kiki", "momo pays kiki", "momo pays 3 coin to kiki", "momo nods", "momo gasps",
+      "momo splits cookie", "momo pours tea", "momo pours kiki tea", "momo writes letter", "momo pulls kiki",
+      "momo covers eyes", "momo catches cookie", "momo kicks ball", "momo kicks ball to kiki", "momo pops balloon", "balloon pops", "momo closes box", "momo wraps gift", "momo licks ice_cream",
+      "momo swings umbrella", "momo digs", "momo digs up key", "momo rings the bell", "momo sings", "momo cheers kiki on", "momo jumps back", "momo freezes in place", "momo holds her breath", "momo and kiki hug", "they hug",
+      "momo jumps up and down", "momo spins around", "momo jumps with joy", "momo laughs out loud", "momo shakes with fear", "momo bows her head", "momo claps for kiki", "momo stands still"]],
   ];
   for (const [place, list] of taught) for (const s of list) {
     const c = compile(place, s);
@@ -400,6 +406,7 @@ try {
     ["momo covers mouth", "cover_mouth", 1, true], ["momo lies down", "lie_down", 1, true], ["momo lies down on the bed", "lie_down", 1, true],
     ["momo high fives kiki", "high_five", 2, true], ["momo and kiki high five", "high_five", 2, true], ["momo gives kiki a high five", "high_five", 2, false],
     ["momo blows out candle", "blow", 1, true], ["momo lights candle", "lean_in", 1, true],
+    ["momo stretches", "stretch", 1, true], ["momo looks up", "look_up", 1, true], ["momo looks up at the sky", "look_up", 1, false],
   ];
   for (const [s, name, n, inPrompt] of moves) {
     const c = run(s), made = JSON.stringify(c.episode.scenes);
@@ -410,7 +417,131 @@ try {
   t("candle: momo has it in hand and the flame goes out", out.some((e: any) => (e.type === "reveal" || e.type === "pick_up") && e.item === "candle") && out.some((e: any) => e.type === "change" && e.to === "out"), JSON.stringify(out));
   t("candle: it can go out by itself, and only a candle can", !run("candle goes out").wanted.length && run("cake goes out").wanted.length === 1);
   t("prompt: getting up and the candle going out are taught", md.includes("momo gets up") && md.includes("candle goes out") && acts(run("momo lies down; momo gets up"), "idle") === 1);
+  const sleepy = run("momo lies down on the bed; momo falls asleep").episode, ev = sleepy.scenes[0].events;
+  const lie = ev.find((e: any) => e.name === "lie_down"), shut = ev.find((e: any) => e.type === "expression" && e.value === "sleepy");
+  t("lie down: a far bed holds the silence until momo is there, then the eyes close", !!lie && !!shut && sleepy.voiceover.at(-1).pause >= 1.8 && (shut.at.offsetMs ?? 0) >= (lie.at.offsetMs ?? 0), JSON.stringify([sleepy.voiceover.at(-1), lie, shut]));
 } catch (err) { fails++; console.log(`FAIL  moves self-test crashed: ${(err as Error).message}`); }
+
+// ---- camera and staging (2026-12-25): the camera keeps filming through a silence, and a split conversation comes back together
+try {
+  const { buildCameras, camX } = await import("../src/camera");
+  const sw: any = { location: "home", width: 2160, t0: 0, t1: 2, legacy: false, talk: [], tracks: [{ character: "momo", x0: 580, facing0: "right", spawnT: 0, segs: [{ t0: 0, t1: 4.3, x0: 580, x1: 1950, how: "walk", kind: "move", origin: "spot" }] }] };
+  const at6 = camX(buildCameras([sw], () => "momo")[0]!, 6);
+  t("camera: still follows a walk after the last spoken word", at6 > 900, String(at6));
+  const c = compileScripts("EPISODE 1: T\nSCENE: home | day | cozy_slow\nHERE: momo, kiki\nkiki: Hello.\nSEE: momo goes to bed\nmomo: Come here.\nkiki: Why?", { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "home", backdrop: "home_living" }] })[0]!;
+  const moves = c.episode.scenes[0].events.filter((e: any) => e.type === "move" && e.character === "kiki");
+  t("staging: the one who answers next comes over when too far to share the picture", moves.length === 1, JSON.stringify(c.episode.scenes[0].events));
+} catch (err) { fails++; console.log(`FAIL  camera self-test crashed: ${(err as Error).message}`); }
+
+// ---- walk first, then act; the camera goes with the walker in a silence and keeps the listener (2026-12-25)
+try {
+  const cast = { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "home", backdrop: "home_living" }] };
+  const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: home | day | cozy_slow\nHERE: momo, kiki\nkiki: Hello.\nSEE: ${see}\nmomo: Bye.`, cast)[0]!.episode;
+  for (const [then, type] of [["momo waves", "action"], ["momo puts flower down", "put_down"], ["momo opens gift_box", "change"]] as const) {
+    const ep = run(`momo goes to bed; ${then}`), evs: any[] = ep.scenes[0].events;
+    const walk = evs.find(e => e.type === "move" && e.character === "momo"), did = evs.find(e => e.type === type);
+    const tl = estimate(ep), when = (did.at.edge === "end" ? tl.lines.L1!.end : 0) + (did.at.offsetMs ?? 0) / 1000;
+    t(`walk first: "${then}" waits until momo is at the bed`, !!walk && when >= 4 && tl.lines.L2!.start >= when, JSON.stringify([did.at, tl.lines.L2]));
+  }
+  const sw = (tracks: any[], talk: any[]): any => ({ location: "home", width: 2160, t0: 0, t1: 6, legacy: false, talk, tracks });
+  const stay = (character: string, x: number) => ({ character, x0: x, facing0: "right", spawnT: 0, segs: [] });
+  const walker = { character: "momo", x0: 580, facing0: "right", spawnT: 0, segs: [{ t0: 1, t1: 5.3, x0: 580, x1: 1950, how: "walk", kind: "move", origin: "spot" }] };
+  const gone = camX(buildCameras([sw([walker, stay("kiki", 300)], [])], () => "kiki", u => u > 1)[0]!, 6);
+  t("camera: in a silence it goes with the walker, not the last talker", gone > 800, String(gone));
+  const talk = [{ t0: 0, speaker: "kiki" }, { t0: 2, speaker: "momo" }];
+  const three = camX(buildCameras([sw([stay("momo", 900), stay("kiki", 1650), stay("lulu", 150)], talk)], () => "momo")[0]!, 5);
+  t("camera: speaker and listener both stay in the picture", 900 - three >= 110 && 1650 - three <= 970, String(three));
+} catch (err) { fails++; console.log(`FAIL  walk-first self-test crashed: ${(err as Error).message}`); }
+
+// ---- nothing has happened before it happens (creator 2026-12-25): bread and presents are seen first, shakes end, a door exit holds the camera
+try {
+  const cast = { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "b", backdrop: "bakery_inside" }] };
+  const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: b | day | cozy_slow\nHERE: momo, kiki\nmomo: Is that for me?\nSEE: ${see}`, cast)[0]!.episode.scenes[0];
+  for (const [see, item] of [["momo buys bread", "bread"], ["momo opens gift_box", "gift_box"], ["momo drinks tea", "cup"], ["momo blows out candle", "candle"]] as const) {
+    const sc: any = run(see);
+    t(`seen first: "${see}"`, sc.props.some((p: any) => p.name === item) && !sc.events.some((e: any) => e.type === "reveal" && e.item === item), JSON.stringify([sc.props, sc.events]));
+  }
+  const lid = (run("momo opens gift_box") as any).events.find((e: any) => e.to === "open");
+  t("present: still closed while the question is asked", lid.at.edge === "start" && lid.at.offsetMs >= lineSeconds("Is that for me?") * 1000 - 1, JSON.stringify(lid.at));
+  t("a shake ends by itself", lookAt([{ T: 1, item: "phone", to: "shaking" }], "phone", 2).look === "shaking" && lookAt([{ T: 1, item: "phone", to: "shaking" }], "phone", 4).look === "normal");
+  t("a candle that gets lit is not burning before", unlitAt([{ T: 5, item: "candle", to: "lit" }], "candle", 1) && !unlitAt([{ T: 5, item: "candle", to: "lit" }], "candle", 6) && !unlitAt([{ T: 5, item: "candle", to: "out" }], "candle", 1));
+  const sw: any = { location: "market", width: 2160, t0: 0, t1: 6, legacy: false, talk: [{ t0: 0, speaker: "momo" }], tracks: [
+    { character: "momo", x0: 1331, facing0: "right", spawnT: 0, segs: [{ t0: 1, t1: 2.1, x0: 1331, x1: 1670, how: "walk", kind: "exit", origin: "door" }] },
+    { character: "kiki", x0: 900, facing0: "right", spawnT: 0, segs: [] }] };
+  const left = camX(buildCameras([sw], () => "momo")[0]!, 6);
+  t("camera: stays on the door after someone goes through it", left < 1670 && left + 1080 > 1670, String(left));
+  // only just walked in, then takes it: it was lying there, not popped out of a pocket
+  for (const [see, item] of [["kiki picks up cake", "cake"], ["kiki grabs cookie", "cookie"], ["kiki eats cake", "cake"], ["kiki takes flower", "flower"]] as const) {
+    const sc: any = compileScripts(`EPISODE 1: T\nSCENE: b | day | cozy_slow\nHERE: momo\nmomo: Come in.\nSEE: kiki enters; ${see}`, cast)[0]!.episode.scenes[0];
+    t(`walked in, seen first: "${see}"`, sc.props.some((p: any) => p.name === item) && !sc.events.some((e: any) => e.type === "reveal"), JSON.stringify([sc.props, sc.events]));
+  }
+  for (const see of ["kiki walks over", "kiki turns back", "kiki hands cookie back", "kiki takes a sip of tea", "kiki takes a coin out of her pocket", "kiki takes a step closer", "kiki takes a moment"]) {
+    const c = compileScripts(`EPISODE 1: T\nSCENE: b | day | cozy_slow\nHERE: momo, kiki\nmomo: Well?\nSEE: ${see}`, cast)[0]!;
+    t(`wording: "${see}"`, !c.wanted.length && !/new[:_](sip|pocket|moment|step)/.test(JSON.stringify(c.episode)), c.wanted.join(" | ") || JSON.stringify(c.episode.scenes[0]));
+  }
+} catch (err) { fails++; console.log(`FAIL  seen-first self-test crashed: ${(err as Error).message}`); }
+
+// ---- every trip through a door is SEEN (creator 2026-12-25): the walker is inside the picture while going in and coming out, and no scene cuts them off
+try {
+  const { buildWorld } = await import("../src/world");
+  const { anchorTime } = await import("../src/timing");
+  const full = { schemaVersion: "1.0", series: { title: "D", slug: "d" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "market", backdrop: "market" }, { id: "bakery", backdrop: "bakery_inside" }] };
+  const ep: any = compileScripts("EPISODE 1: T\nSCENE: market | day | cozy_slow\nHERE: momo, kiki\nmomo: I smell warm bread.\nSEE: momo goes into the bakery\nSCENE: bakery | day\nmomo: One loaf, please!\nSEE: momo buys bread\nmomo: Thank you so much.\nSEE: momo goes outside\nSCENE: market | day\nkiki: That was quick.\nSEE: kiki waves", full)[0]!.episode;
+  const tl = estimate(ep), tm = { lines: tl.lines, anchor: (a: any) => anchorTime(ep, tl, a) };
+  const worlds = buildWorld(full as any, ep, tm);
+  const talking = (u: number) => [...ep.voiceover].reverse().find((l: any) => tl.lines[l.id]!.start <= u)?.speaker as string | undefined;
+  const quiet = (u: number) => !Object.values(tl.lines).some(l => u >= l.start - 0.8 && u < l.end + 0.25);
+  const cams = buildCameras(worlds, talking, quiet);
+  let trips = 0;
+  worlds.forEach((w, i) => {
+    const next = worlds[i + 1];
+    for (const tr of w.tracks) for (const s of tr.segs) {
+      if (s.origin !== "door") continue;
+      trips++;
+      const what = `${w.id} ${tr.character} ${s.kind} through a door`;
+      for (const part of s.kind === "exit" ? [0.1, 0.5, 0.75] : [0.15, 0.5, 0.9]) {
+        const u = s.t0 + (s.t1 - s.t0) * part, p = sample(w, u, talking(u)).find(q => q.character === tr.character)!;
+        const x = p.x - camX(cams[i]!, u);
+        t(`door seen: ${what} at ${part}`, p.visible && x >= 60 && x <= 1020, `x ${Math.round(x)} at ${u.toFixed(1)} s`);
+      }
+      if (next) t(`door finished: ${what} before the next scene`, s.t1 <= next.t0 - 0.3, `walk ends ${s.t1.toFixed(1)}, next scene ${next.t0.toFixed(1)}`);
+    }
+  });
+  t("door seen: in, inside, out, back", trips === 4, String(trips));
+
+  // the repair step must not drag a compiled entrance back under the fade (she also handles bread on that line)
+  const kept = (repair(full as any, ep) as any).episode.scenes[1].events.find((e: any) => e.type === "enter");
+  t("door: repair keeps the entrance after the fade", kept?.at.offsetMs === 500, JSON.stringify(kept?.at));
+
+  // the one talking stays in the picture; a friend leaving far away is shown after the words
+  const far: any = compileScripts("EPISODE 1: T\nSCENE: bakery | day | cozy_slow\nHERE: momo, kiki\nmomo: I will wait right here for you.\nSEE: kiki leaves", full)[0]!.episode;
+  const ft = estimate(far), fw = buildWorld(full as any, far, { lines: ft.lines, anchor: (a: any) => anchorTime(far, ft, a) })[0]!;
+  const L = Object.values(ft.lines)[0]!;
+  const fc = buildCameras([fw], () => "momo", u => !(u >= L.start - 0.8 && u < L.end + 0.25), u => u >= L.start && u < L.end)[0]!;
+  const inFrame = (who: string, u: number) => { const p = sample(fw, u, "momo").find(q => q.character === who)!, x = p.x - camX(fc, u); return p.visible && x >= 60 && x <= 1020; };
+  t("camera: the talker stays in the picture while a friend leaves", [0.1, 0.5, 0.95].every(k => inFrame("momo", L.start + (L.end - L.start) * k)), "");
+  const out = fw.tracks.find(tr => tr.character === "kiki")!.segs.find(s => s.kind === "exit")!;
+  t("camera: the friend is then seen going out", out.t0 >= L.end - 0.05 && [0.5, 0.75].every(k => inFrame("kiki", out.t0 + (out.t1 - out.t0) * k)), `walk ${out.t0.toFixed(1)}-${out.t1.toFixed(1)}, line ends ${L.end.toFixed(1)}`);
+} catch (err) { fails++; console.log(`FAIL  door-camera self-test crashed: ${(err as Error).message}`); }
+
+// ---- second batch of phrases (2026-12-26): plural verbs, catch, pop, close
+try {
+  const full = { schemaVersion: "1.0", series: { title: "P", slug: "p" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
+  const run = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo: Look at this.\n${body}`, full)[0]!;
+  const all = (c: any): any[] => c.episode.scenes.flatMap((s: any) => s.events);
+  const ok = (c: any) => !c.wanted.length && !/new[:_]/.test(JSON.stringify(c.episode.scenes)) && validate(full, c.episode).errors.length === 0;
+  const why = (c: any) => c.wanted.join(" | ") || validate(full, c.episode).errors.slice(0, 3).join(" | ") || JSON.stringify(all(c));
+  for (const see of ["momo and kiki leave", "they go to the bench", "momo and kiki walk to the pond", "they look at momo", "momo and kiki hold hands"]) {
+    const c = run(`SEE: ${see}`);
+    t(`plural: "${see}"`, ok(c), why(c));
+  }
+  const thrown = run("SEE: momo throws cookie to kiki; kiki catches cookie");
+  t("catch: a thrown thing is caught once", ok(thrown) && all(thrown).filter(e => e.type === "give").length === 1, why(thrown));
+  const pop = run("SEE: momo pops balloon");
+  t("balloon: bursts with a pop, not a thud", ok(pop) && all(pop).some(e => e.type === "change" && e.to === "broken") && !all(pop).some(e => e.name === "thud"), why(pop));
+  const lid = run("SEE: momo opens box\nkiki: Shut it.\nSEE: momo closes box\nmomo: Once more.\nSEE: momo takes flower out of box");
+  t("box: closed again, so it opens again for the flower", ok(lid) && all(lid).filter(e => e.type === "change" && e.to === "open").length === 2, why(lid));
+} catch (err) { fails++; console.log(`FAIL  second-batch self-test crashed: ${(err as Error).message}`); }
 
 // ---- game-feel sounds are added by the app, apart from the story's own
 try {
@@ -422,6 +553,29 @@ try {
   const room = plan(c.episode, undefined, undefined, [{ id: c.episode.scenes[0].location, backdrop: "home_living" }]).auto ?? [];
   t("sound: no birds in a room, whatever the room is called", !room.some(h => h.name === "birds"), JSON.stringify(room));
 } catch (err) { fails++; console.log(`FAIL  auto-sound self-test crashed: ${(err as Error).message}`); }
+
+// ---- several zooms in a row are one camera move (creator 2026-12-25: it snapped back to wide before zooming in again)
+try {
+  const { closeupAt, heldZooms, originAt } = await import("../src/zoom");
+  const { cameraFx } = await import("../src/effects");
+  const cues = [{ t0: 1, len: 2, x: 200 }, { t0: 2.5, len: 2, x: 800 }, { t0: 5, len: 2, x: 400 }];
+  const at = (u: number) => closeupAt(cues, u, c => ({ x: c.x, y: 900, most: 0.9 }));
+  let dips = 0, jump = 0, was = at(1.4)!.aim.x;
+  for (let u = 1.4; u < 6.6; u += 1 / 30) { const s = at(u); if (!s || s.k < 0.999) dips++; else { jump = Math.max(jump, Math.abs(s.aim.x - was)); was = s.aim.x; } }
+  t("zoom: close-ups in a row stay zoomed in", dips === 0, `${dips} frames zoomed out`);
+  t("zoom: the picture glides from one thing to the next", jump > 0 && jump < 80, `biggest step ${jump.toFixed(0)} px`);
+  t("zoom: zooms out at the end", at(6.99)!.k < 0.05 && at(7.01) === undefined);
+  const evs = [{ move: "push_to_face", t0: 1, dur: 1.8, intensity: 1, x: 300 }, { move: "push_to_face", t0: 3, dur: 1.8, intensity: 1, x: 800 }];
+  let low = 9, high = 0, step = 0, o = 540;
+  for (let u = 0; u < 7; u += 1 / 30) {
+    const z = cameraFx(evs, u).zoom, x = originAt(heldZooms(evs), u, e => e.x);
+    if (u > 1.7 && u < 4.7) { low = Math.min(low, z); high = Math.max(high, z); }
+    step = Math.max(step, Math.abs(x - o)); o = x;
+  }
+  t("zoom: face to face without zooming out or stacking", low > 1.17 && high < 1.19, `${low.toFixed(3)}..${high.toFixed(3)}`);
+  t("zoom: the face zoom glides", step < 60, `biggest step ${step.toFixed(0)} px`);
+  t("zoom: punch_out lets go without a second jump", Math.abs(cameraFx([{ move: "punch_in", t0: 0, intensity: 2 }, { move: "punch_out", t0: 2, intensity: 2 }], 2).zoom - 1.16) < 0.01);
+} catch (err) { fails++; console.log(`FAIL  zoom self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

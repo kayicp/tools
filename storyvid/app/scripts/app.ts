@@ -222,7 +222,25 @@ function tryListen(port: number): Promise<boolean> {
   });
 }
 
+/** Sounds are built files (not in git). After a change to the tunes or effects they used to stay old until `npm run audio` was typed:
+ *  now `npm run app` rebuilds a kind whose scripts are newer than its .wav files (about a minute). A failure never stops the page. */
+function refreshSounds(): void {
+  const tools = path.join(AUDIO_DIR, "tools");
+  const changed = (f: string) => { try { return fs.statSync(path.join(tools, f)).mtimeMs; } catch { return 0; } };
+  for (const [kind, script] of [["sfx", "make_sfx.py"], ["music", "make_music.py"]] as const) {
+    const dir = path.join(AUDIO_DIR, kind);
+    // the OLDEST wav counts: a rebuild that stopped halfway is then tried again next time
+    const times = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".wav")).map(f => fs.statSync(path.join(dir, f)).mtimeMs) : [];
+    const built = times.length ? Math.min(...times) : 0;
+    if (built >= Math.max(...[script, "midi.py", "dsp.py"].map(changed))) continue;
+    console.log(`The ${kind === "sfx" ? "sound effects" : "music"} changed: rebuilding, about a minute...`);
+    const r = spawnSync("python3", [path.join(tools, script)], { stdio: "inherit" });
+    if (r.status !== 0) console.log("Rebuilding did not work, so the old sounds stay. Copy the lines above to Claude.");
+  }
+}
+
 console.log("Building the page (first time takes a few seconds)...");
+refreshSounds();
 try { await bundle(); }
 catch (e) { console.log("PAGE BUILD FAILED. Copy this to Claude:\n" + (e as Error).message); process.exit(1); }
 for (let port = 4310; port < 4330; port++) {

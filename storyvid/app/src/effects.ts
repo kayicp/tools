@@ -1,11 +1,12 @@
 // Body motions, camera moves and screen effects that Episode.tsx really draws (creator-approved priority 2026-12-19: every episode has a title text,
 // a cliffhanger punch_in and reactions, so these come before more art). All pure functions of time: Remotion renders frames out of order.
 // needs.ts reads the IMPLEMENTED_* lists, so the BUILD LIST only shows what is still missing.
+import { heldZooms, holdAt } from "./zoom";
 
 export const IMPLEMENTED_ACTIONS = ["idle", "bounce", "hop", "jump", "spin", "nod", "shake_head", "wave", "point", "shiver", "tremble", "dance", "fall_over", "faint", "look_left", "look_right", "lean_in", "back_away",
   "walk_out_left", "walk_out_right", "run_across_left", "run_across_right",
   "droop", "somersault", "float_up", "slam_down", "jolt_back", "dragged_back", "lifted_up",
-  "sit", "bow", "clap", "shrug", "thump_chest", "hug", "cover_mouth", "lie_down", "high_five", "blow"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
+  "sit", "bow", "clap", "shrug", "thump_chest", "hug", "cover_mouth", "cover_eyes", "lie_down", "high_five", "blow", "stretch", "look_up"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
 export const IMPLEMENTED_CAMERA = ["static", "slow_zoom_in", "slow_zoom_out", "punch_in", "punch_out", "shake_small", "shake_big", "dutch_tilt", "pan_left", "pan_right", "pan_up", "pan_down", "whip_left", "whip_right", "follow", "push_to_face"];
 export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox", "rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
 
@@ -72,12 +73,19 @@ export function actionFx(name: string, age: number): Fx {
     // ---- added 2026-12-25 (drawn blind) ----
     // cover_mouth: both hands come up over the mouth (mouth = 214,292 on every species; hands rest at 145,402 and 255,402)
     case "cover_mouth": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.2, 0.3); return fx({ ldx: 51 * e, rdx: -23 * e, ldy: -106 * e, rdy: -106 * e, head: 4 * e, calm: true }); }
+    // cover_eyes: the same hands, up to the eyes (158,252 and 262,252 on every species). Added 2026-12-26, drawn blind
+    case "cover_eyes": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.2, 0.3); return fx({ ldx: 13 * e, rdx: 7 * e, ldy: -150 * e, rdy: -150 * e, head: 5 * e, calm: true }); }
     // lie_down: a little sit, then rolls gently onto the back and STAYS. dx moves the body so it lies centred where it stood.
     case "lie_down": { const k = ease((age - 0.3) / 0.9), s = ease(age / 0.3) * (1 - k); return fx({ rot: -90 * k, dy: -60 * k, dx: 230 * k, sy: 1 - 0.14 * s, sx: 1 + 0.07 * s, ldx: 30 * k, rdx: -30 * k, calm: true }); }
     // high_five: right hand up high, then forward to meet the other hand at 0.45 s (Episode.tsx keeps the two 390 px apart)
     case "high_five": { const L = 1.6; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.35), reach = ease((age - 0.25) / 0.2), bump = age > 0.45 && age < 0.65 ? Math.sin(P * (age - 0.45) / 0.2) : 0; return fx({ rdy: -150 * e, rdx: (25 + 55 * reach) * e, rot: 6 * reach * e, dx: 34 * e, dy: -14 * bump, calm: true }); }
     // blow: the right hand (with the candle) comes up to the mouth, leans in, puffs
     case "blow": { const L = 1.6; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.35), puff = age > 0.4 && age < 1 ? Math.sin(P * (age - 0.4) / 0.6) : 0; return fx({ rdx: 28 * e, rdy: -55 * e, rot: 7 * e, head: 6 * e, sx: 1 + 0.03 * puff, calm: true, mouth: age > 0.35 && age < 1.1 ? "open_small" : undefined }); }
+    // ---- added 2026-12-25 session 53 (drawn blind) ----
+    // stretch: both arms reach up past the ears and the body grows tall, then relaxes
+    case "stretch": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.45, 0.45); return fx({ ldx: -26 * e, rdx: 26 * e, ldy: -165 * e, rdy: -165 * e, sy: 1 + 0.09 * e, sx: 1 - 0.04 * e, head: -7 * e, calm: true, mouth: age > 0.4 && age < 1.3 ? "open_small" : undefined }); }
+    // look_up: head tipped back, the body leans back a little with it
+    case "look_up": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.4); return fx({ head: -18 * e, rot: -4 * e }); }
     default: return NO_FX;
   }
 }
@@ -89,13 +97,22 @@ export type CamFx = { zoom: number; ox: number; oy: number; rot: number; blur: n
 
 export function cameraFx(evs: CamEv[], t: number, maxPunch = Infinity): CamFx {
   let zoom = 1, ox = 0, oy = 0, rot = 0, blur = 0;
+  // Zoom-ins never stack or drop out between each other: the strongest one wins (zoom.ts).
+  const held = heldZooms(evs);
+  let push = 1;
+  for (const z of held) {
+    if (t < z.t0) continue;
+    const k = holdAt(z.until, t), age = t - z.t0;
+    push = Math.max(push, z.move === "punch_in" ? Math.min(maxPunch, 1 + 0.08 * z.intensity * ease(age / 0.2) * k) : 1 + 0.18 * z.intensity * ease(age / 0.6) * k); // maxPunch: do not push people off the frame
+  }
+  zoom *= push;
   for (const e of evs) {
     if (t < e.t0) continue;
     const age = t - e.t0, i = e.intensity;
     const hold = e.dur === undefined || age <= e.dur ? 1 : 1 - ease((age - e.dur) / 0.3); // released after dur
     switch (e.move) {
-      case "punch_in": zoom *= Math.min(maxPunch, 1 + 0.08 * i * ease(age / 0.2) * hold); break; // maxPunch: do not push people off the frame
-      case "punch_out": zoom *= 1 + 0.08 * i * (1 - ease(age / 0.35)); break;
+      // punch_in and push_to_face are handled above. punch_out after a zoom-in just lets it go (no second jump of its own).
+      case "punch_out": if (!held.some(z => z.t0 < e.t0 && z.until >= e.t0)) zoom *= 1 + 0.08 * i * (1 - ease(age / 0.35)); break;
       case "shake_small": case "shake_big": {
         const len = e.dur ?? 0.6;
         if (age >= len) break;
@@ -113,7 +130,6 @@ export function cameraFx(evs: CamEv[], t: number, maxPunch = Infinity): CamFx {
         const w = Math.sin(P * age / 0.4), s = (e.move === "whip_left" ? 1 : -1) * 90 * i * w; ox += s; zoom *= 1 + 2 * Math.abs(s) / 1080; blur = Math.max(blur, 10 * w); break;
       }
       case "follow": zoom *= 1 + 0.05 * ease(age / 0.5) * hold; break; // the camera engine (camera.ts) already follows the speaker in world scenes; this just leans in a little
-      case "push_to_face": zoom *= 1 + 0.18 * i * ease(age / 0.6) * hold; break;
     }
   }
   return { zoom, ox, oy, rot, blur };

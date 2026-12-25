@@ -22,6 +22,15 @@ export function syllables(word: string): number {
 // Extra time a speaker takes after punctuation, in weight units.
 const pauseAfter = (w: string) => /[.!?\u2026]["')\]\u201d\u2019]*$/.test(w) ? 1.2 : /[,;:\u2014\u2013-]["')\]\u201d\u2019]*$/.test(w) ? 0.6 : 0;
 
+/** Estimated spoken length of a line (seconds). compile.ts uses the same number, so a walk is measured against what is really played. */
+export function lineSeconds(text: string): number {
+  const ws = words(text);
+  return ws.reduce((t, w, i) => t + 0.6 + syllables(w) + (i < ws.length - 1 ? pauseAfter(w) : 0), 0) * UNIT;
+}
+// Events that may be pushed late because a character has to get somewhere first (compile.ts anchors them from the line's START).
+const WAITS = ["action", "expression", "pick_up", "put_down", "give", "eat", "change", "closeup"];
+const AFTER_LATE = 0.9; // seconds the picture stays after such an event, so it is seen
+
 /**
  * Timeline of the voiceover.
  * - `audio` is a Record (line id -> clip seconds): every line that has a clip starts/ends exactly there; words inside it are spread by syllables and punctuation.
@@ -36,6 +45,10 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
   // lines that end a scene which fades through black always get a silent beat
   // (so does a scene that time passes after, whatever its transition)
   const darkEnd = new Set(ep.scenes.filter((s, i) => s.transitionOut === "fade_black" || s.transitionOut === "time_skip" || ep.scenes[i + 1]?.timeJump).map(s => s.to));
+  // The next line waits for an event that happens late on this one, however short the recorded voice clip is.
+  const late: Record<string, number> = {};
+  for (const s of ep.scenes) for (const ev of ((s as any).events ?? []) as any[])
+    if (ev.at?.edge === "start" && ev.at.offsetMs > 0 && WAITS.includes(ev.type)) late[ev.at.line] = Math.max(late[ev.at.line] ?? 0, ev.at.offsetMs / 1000);
   const all: Word[] = [];
   const lines: Record<string, { start: number; end: number }> = {};
   for (const l of ep.voiceover) {
@@ -54,7 +67,18 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
       u += pause[index];
     });
     lines[l.id] = { start, end: t + dur };
-    t += dur + (/\?["')\]\u201d\u2019]*$/.test(l.text.trim()) ? GAP_AFTER_QUESTION : GAP) + Math.max(l.pause ?? 0, darkEnd.has(l.id) ? DARK_BEAT : 0); // the breath + the story's silent beat
+    const breath = /\?["')\]\u201d\u2019]*$/.test(l.text.trim()) ? GAP_AFTER_QUESTION : GAP;
+    const wait = late[l.id] === undefined ? 0 : late[l.id]! + AFTER_LATE + (darkEnd.has(l.id) ? 0.7 : 0) - dur - breath; // 0.7 = the fade must not cover it
+    // Nobody is cut off on the way through a door: the picture stays until they are through (not a story pause: it is not in the voiceover).
+    let walked = 0;
+    for (const s of ep.scenes) for (const ev of ((s as any).events ?? []) as any[]) {
+      if (!ev.walkMs || ev.at?.line !== l.id) continue;
+      // walking IN may overlap the talk, except as a scene ends or when it was held until the words were over
+      if (ev.type === "enter" && s.to !== l.id && ev.at.edge !== "end" && (ev.at.offsetMs ?? 0) / 1000 < dur - 0.1) continue;
+      const done = (ev.at.edge === "end" ? dur : 0) + (ev.at.offsetMs ?? 0) / 1000 + ev.walkMs / 1000;
+      walked = Math.max(walked, done + (darkEnd.has(l.id) ? 1.2 : 0.5) - dur - breath); // the fade or wipe comes after
+    }
+    t += dur + breath + Math.max(l.pause ?? 0, darkEnd.has(l.id) ? DARK_BEAT : 0, wait, walked); // the breath + the story's silent beat (or the walk still going on)
   }
   let speech = t;
   if (stretchTo) {

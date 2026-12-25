@@ -31,11 +31,11 @@ export const Series = z.strictObject({
   locations: z.array(z.strictObject({ id, backdrop: e(M.BACKDROPS), label: z.string().default("") })).min(1),
 });
 
-const offsetMs = z.number().min(-200).max(4000).optional(); // up to 4000 so an event can land inside a silent beat (voiceover `pause`) after edge "end"
+const offsetMs = z.number().min(-200).max(12000).optional(); // long enough for a silent beat (voiceover `pause`) after edge "end", or a walk right across a place after edge "start"
 const at = z.union([
   z.strictObject({ line: z.string(), word: z.string().min(1), occurrence: z.number().int().min(1).optional(), offsetMs }),
   z.strictObject({ line: z.string(), edge: e(["start", "end"]), offsetMs }),
-], { error: 'must look like {"line":"L3","word":"pie"} or {"line":"L3","edge":"start"} (edge: start or end; offsetMs: -200 to 4000)' });
+], { error: 'must look like {"line":"L3","word":"pie"} or {"line":"L3","edge":"start"} (edge: start or end; offsetMs: -200 to 12000)' });
 const dur = { durationLines: z.number().int().min(1).optional(), durationMs: z.number().positive().optional() };
 const target = z.string().default("scene");
 
@@ -53,8 +53,8 @@ const Event = z.discriminatedUnion("type", [
   z.strictObject({ at, type: z.literal("prop"), name: propName, op: e(["show", "hide"]), slot: e(M.SLOTS).optional(), enter: e(M.PROP_ENTER).optional() }),
   z.strictObject({ at, type: z.literal("music"), track: e(M.MUSIC), volume: intensity.optional() }),
   // SPEC/03 E (v1.1). Spot names depend on the location's backdrop, so validate.ts checks them, not zod.
-  z.strictObject({ at, type: z.literal("move"), character: z.string(), to: z.string(), how: e(M.MOVE_HOW).default("walk"), inside: z.boolean().optional() }), // inside: on a door spot, true = they go through it and are gone; false = they only stand at it
-  z.strictObject({ at, type: z.literal("enter"), character: z.string(), from: z.string(), to: z.string() }),
+  z.strictObject({ at, type: z.literal("move"), character: z.string(), to: z.string(), how: e(M.MOVE_HOW).default("walk"), inside: z.boolean().optional(), walkMs: z.number().int().min(0).max(12000).optional() }), // walkMs: how long the walk takes; timing.ts does not cut away before it is over // inside: on a door spot, true = they go through it and are gone; false = they only stand at it
+  z.strictObject({ at, type: z.literal("enter"), character: z.string(), from: z.string(), to: z.string(), walkMs: z.number().int().min(0).max(12000).optional() }),
   // SPEC/03 F conventions: the four light cheats. The item snaps to its new place at the anchor; the app plays the reach and the sparkle.
   z.strictObject({ at, type: z.literal("pick_up"), character: z.string(), item: propName }),
   z.strictObject({ at, type: z.literal("put_down"), character: z.string(), item: propName }),

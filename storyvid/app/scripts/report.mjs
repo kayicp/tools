@@ -1,5 +1,6 @@
-// `npm run report`: every step the agent is waiting on, in one command. The results go to app/out/report.txt, which the agent reads by itself:
-// no pasting. A failing step does not stop the others. Plain node (no tsx), so it still runs when the TypeScript is broken.
+// `npm run report`: the checks the agent is waiting on, in one command (about half a minute). The results go to app/out/report.txt, which the agent reads
+// by itself: no pasting. A failing step does not stop the others. Plain node (no tsx), so it still runs when the TypeScript is broken.
+// NO video (creator 2026-12-25: too slow): paste scripts/showcase.txt into the page (`npm run app`) to watch. `npm run report -- --sounds` rebuilds and measures the sounds.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -7,14 +8,13 @@ import { fileURLToPath } from "node:url";
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(app, "out"), file = path.join(out, "report.txt");
+const sounds = process.argv.includes("--sounds"); // needed after a change to make_sfx.py / make_music.py
 const steps = [
-  ["sounds", "npm", ["run", "audio"]],
+  ...(sounds ? [["sounds", "npm", ["run", "audio"]]] : []),
   ["prompts", "npm", ["run", "prompts"]],
   ["verify (typecheck + tests)", "npm", ["run", "verify"]],
-  ["sound numbers", "npm", ["run", "audio-measure"]],
+  ...(sounds ? [["sound numbers", "npm", ["run", "audio-measure"]]] : []),
   ["phrase probe (a to-do list, always passes)", "npx", ["tsx", "scripts/phrases.ts"]],
-  // typecheck and tests never draw a frame: this does, with every newer ability in one short video (scripts/showcase.txt) for the creator to watch
-  ["test video: app/out/showcase/showcase-ep01-preview.mp4", "npx", ["tsx", "scripts/render.ts", "--file", "scripts/showcase.txt", "--preview", "--out", "out/showcase"]],
   ["changed files", "git", ["status", "--short", "--", ".."]],
 ];
 fs.mkdirSync(out, { recursive: true });

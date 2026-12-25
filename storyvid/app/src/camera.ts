@@ -16,18 +16,22 @@ const ZOOM = 1.08;          // the slow zoom at its strongest
 const IN = VIEW / 2 / ZOOM - HALF; // a character this close to the view centre (375 px) is whole, even while zoomed
 const OUT = VIEW / 2 + HALF;       // a character this far away is completely out of the picture
 const FIT = 2 * IN;         // if EVERYONE on screen fits in this width, frame them all
+const PAIR = 800;           // speaker and listener this close (px) can both be shown whole, even when a third one cannot
 
 export type CamPath = { t0: number; xs: number[]; establishing: boolean; legacy: boolean };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 /** One path per scene. `speakerFn(t)` = who talks at t (undefined = narrator). First scene in an area gets an establishing pan. */
-export function buildCameras(worlds: SceneWorld[], speakerFn: (t: number) => string | undefined): CamPath[] {
+export function buildCameras(worlds: SceneWorld[], speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean = () => false,
+  talkingFn: (t: number) => boolean = t => !quietFn(t) && speakerFn(t) !== undefined): CamPath[] { // talkingFn: words are being said right now
   const seen = new Set<string>();
-  return worlds.map(sw => {
+  return worlds.map((sw, i) => {
     const first = !seen.has(sw.location);
     seen.add(sw.location);
-    return planScene(sw, speakerFn, first);
+    // keep filming through the silence after the last line (until the next scene starts; the video's end has no next scene).
+    // It used to stop at the last spoken word, so whoever walked during a PAUSE left the picture.
+    return planScene(sw, speakerFn, quietFn, talkingFn, first, Math.max(sw.t1, worlds[i + 1]?.t0 ?? sw.t1 + 8));
   });
 }
 
@@ -50,7 +54,16 @@ export function speakerCentre(xs: number[], x: number, width: number): number {
   return best;
 }
 
-function focusOf(sw: SceneWorld, t: number, speaker: string | undefined): Focus | undefined {
+/** Who the speaker is talking with: the last other one who spoke, else the next one, else the nearest. */
+function listener(sw: SceneWorld, t: number, ps: Pose[], sp: Pose): Pose | undefined {
+  const others = ps.filter(p => p.character !== sp.character);
+  const find = (id: string) => others.find(p => p.character === id);
+  const before = [...sw.talk].reverse().find(l => l.t0 <= t && find(l.speaker)), after = sw.talk.find(l => l.t0 > t && find(l.speaker));
+  const hit = before ?? after;
+  return hit ? find(hit.speaker) : [...others].sort((a, b) => Math.abs(a.x - sp.x) - Math.abs(b.x - sp.x))[0];
+}
+
+function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet = false, talking = speaker !== undefined): Focus | undefined {
   // A group shot whenever everyone fits. Otherwise the camera stays on `x`, placed so the others are not sliced by the frame edge.
   const shot = (ps: Pose[], x: number): Focus => {
     const xs = ps.map(p => p.x), lo = Math.min(...xs), hi = Math.max(...xs);
@@ -62,22 +75,39 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined): Focus 
   for (let d = 0; d <= LOOK + 1e-9; d += 0.2) {
     const ps = at(t + d), fx = ps.find(p => p.appear !== "none" || p.leave !== "none");
     if (!fx) continue;
-    // ...but never turn away from someone who is talking: if both do not fit, stay on the speaker.
-    const talker = speaker ? ps.find(p => p.character === speaker) : undefined;
-    return shot(ps, talker && Math.abs(talker.x - fx.x) > FIT ? talker.x : fx.x);
+    // WHOEVER IS TALKING IS IN THE PICTURE, always. The door too when both fit; when they do not, the door gets the camera once the words are over
+    // (compile.ts times walks for that). While nobody is talking the door is never left out.
+    const talker = talking && speaker ? ps.find(p => p.character === speaker) : undefined;
+    if (talker && Math.abs(talker.x - fx.x) > FIT) return Math.abs(talker.x - fx.x) <= VIEW - 2 * HALF ? { x: (talker.x + fx.x) / 2, slack: 0 } : shot(ps, talker.x);
+    return shot(ps, fx.x);
   }
-  // 2. The speaker (with listeners close by).
   const ps = at(t + 0.3), sp = speaker ? ps.find(p => p.character === speaker) : undefined;
-  if (sp) return shot(ps, sp.x);
-  // 3. Narrator or nobody talking: follow whoever moves, else hold.
   const mv = ps.filter(p => p.how !== "idle");
-  return mv.length ? shot(ps, mv.reduce((s, p) => s + p.x, 0) / mv.length) : undefined;
+  const follow = () => shot(ps, mv.reduce((s, p) => s + p.x, 0) / mv.length);
+  // 2. A silence: the talker is done. Go with whoever set off during that line, and stay with them after they arrive (lying down, sitting...).
+  if (quiet) {
+    const since = [...sw.talk].reverse().find(l => l.t0 <= t)?.t0 ?? sw.t0;
+    const went = ps.filter(p => sw.tracks.find(tr => tr.character === p.character)?.segs.some(s => s.kind !== "exit" && s.t0 >= since - 0.01 && s.t0 <= t + 0.3));
+    if (went.length && !went.some(p => p.character === speaker)) return shot(ps, went.reduce((s, p) => s + p.x, 0) / went.length);
+  }
+  // 3. The speaker, with the one they talk to.
+  if (sp) {
+    const mate = listener(sw, t, ps, sp), xs = ps.map(p => p.x);
+    if (mate && Math.max(...xs) - Math.min(...xs) > FIT && Math.abs(mate.x - sp.x) <= PAIR) return { x: (sp.x + mate.x) / 2, slack: 0 };
+    return shot(ps, sp.x);
+  }
+  // 4. Narrator or nobody talking: follow whoever moves; else hold, but not on empty ground if everyone fits in one picture.
+  if (mv.length) return follow();
+  // Someone went out through a door or off the side: keep looking where they went. (It snapped to whoever was left.)
+  if (sw.tracks.some(tr => tr.segs.some(s => s.kind === "exit" && s.t0 <= t + 0.3))) return undefined;
+  const xs = ps.map(p => p.x);
+  return ps.length && Math.max(...xs) - Math.min(...xs) <= FIT ? shot(ps, xs[0]!) : undefined;
 }
 
-function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, first: boolean): CamPath {
+function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean, talkingFn: (t: number) => boolean, first: boolean, end: number): CamPath {
   const maxCam = Math.max(0, sw.width - VIEW), mid = maxCam / 2;
   if (sw.legacy || maxCam === 0) return { t0: sw.t0, xs: [mid], establishing: false, legacy: sw.legacy };
-  const n = Math.max(1, Math.ceil((sw.t1 - sw.t0) / STEP)) + 1;
+  const n = Math.max(1, Math.ceil((end - sw.t0) / STEP)) + 1;
   const start = focusOf(sw, sw.t0, speakerFn(sw.t0));
   let target = start?.x, slack = start?.slack ?? DEAD;
   if (target === undefined) {
@@ -89,12 +119,16 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
   // ...but never so far that whoever is already talking is out of the picture (the opening seconds are the hook).
   const talker = speakerFn(sw.t0), sp = talker ? sample(sw, sw.t0, talker).find(p => p.character === talker && p.visible && p.x >= 0 && p.x <= sw.width) : undefined;
   if (sp) far = far < goal ? clamp(Math.max(far, sp.x - FACE_R), 0, goal) : clamp(Math.min(far, sp.x - FACE_L), goal, maxCam);
-  const establishing = first && Math.abs(far - goal) > 300;
+  // No pan when someone comes or goes in these first seconds: the camera was still travelling while they walked through the door.
+  const busy = sw.tracks.some(tr => tr.segs.some(s => s.kind !== "move" && s.t0 < sw.t0 + PAN));
+  const establishing = first && !busy && Math.abs(far - goal) > 300;
   let cam = establishing ? far : goal;
   const xs: number[] = [];
   for (let i = 0; i < n; i++) {
     const s = i * STEP, t = sw.t0 + s;
-    const f = focusOf(sw, t, speakerFn(t));
+    const talking = talkingFn(t), quiet = quietFn(t);
+    // just before a line, set off for whoever says it, so their first word is in the picture
+    const f = focusOf(sw, t, speakerFn(!talking && !quiet ? t + 0.4 : t), quiet, talking);
     if (f !== undefined) { target = f.x; slack = f.slack; }
     if (establishing && s < PAN) {
       const u = s / PAN, k = u * u * (3 - 2 * u);
