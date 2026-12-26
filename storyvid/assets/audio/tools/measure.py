@@ -23,11 +23,11 @@ def measure(kind, name):
     hit = float(peak_loudness(x, 0.2 if kind == "sfx" else 3.0))   # how loud the loudest moment FEELS (ear-weighted; sfx: 200 ms, music: 3 s). Effects should all be close to each other.
     flags = []
     if clip: flags.append("CLIP")
-    if act < .05: flags.append("QUIET")
+    if act < .02: flags.append("QUIET")   # the files are quiet on purpose since 2026-12-26
     if act > .25: flags.append("LOUD")
     if bright < 45: flags.append("BASSY")
     if harsh > 40: flags.append("HARSH")
-    if kind == "sfx" and len(x) / sr > 2.65 and not name.endswith("_loop"): flags.append("LONG")
+    if kind == "sfx" and len(x) / sr > 2.65 and not name.endswith("_loop") and not name.startswith("talk_"): flags.append("LONG")
     if kind == "music" and seam > 1.0: flags.append("SEAM")
     try: nums, notes = audit(x, sr, kind, loop=name.endswith("_loop")) if audit else ({}, [])
     except Exception as e: nums, notes = {}, [f"AUDIT-ERR({type(e).__name__})"]

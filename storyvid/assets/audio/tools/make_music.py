@@ -1,187 +1,189 @@
 #!/usr/bin/env python3
-"""storyvid: background music. ORIGINAL melodies (written here as notes), played by a General MIDI soundfont through fluidsynth (midi.py),
-finished by dsp.py (small-speaker treatment, loudness). Each track loops seamlessly. Names say HOW THE MUSIC FEELS, not where it belongs.
-Usage: python3 make_music.py              -> writes ../music/NAME.wav for every track
-       python3 make_music.py cozy_slow    -> only that one
-       python3 make_music.py --stats      -> no audio: note density per track
-Needs: fluidsynth + a .sf2 (sudo apt install fluidsynth fluid-soundfont-gm) and numpy. Other soundfont: STORYVID_SF2=/path/file.sf2
-
-WHERE THE STYLE COMES FROM (session 54, 2026-12-25): the creator's 5 reference files, measured (tempo, harmony, texture, loop length).
-Only those traits are reused. No reference melody is copied. The instruments are the engineer's choice (they could not be identified).
-  Pet Society shop    96 bpm, C, I-I-IV-IV, long held notes, no drums          -> cozy_slow
-  Pet Society theme  120 bpm, C, I-V-vi, short bouncy notes, light drums       -> bouncy_happy
-  Pet Society indoor 108 bpm, C minor/dorian, off-beat chord stabs, percussion -> quirky_playful, sneaky_creeping
-  Pet Society fishing 116 bpm, a 2-bar idea that steps down, lots of space     -> tender_sad
-  Restaurant City     120 bpm, 16 bars, I <-> bVI, held chords, then keys a third apart -> hopeful_march, triumphant_bright, uneasy_drone
-HOW TO WRITE A TUNE: chords = bars separated by "|" ("C", or "F G7" for half a bar each). melody = bars separated by "|",
- tokens "note/beats" (C4 = middle C, r = rest); each bar adds up to 4 beats."""
+"""storyvid: background music. ORIGINAL tunes, every tone generated HERE in code (no soundfont, no fluidsynth).
+THE SOUND (creator 2026-12-26: "instruments dirty, too loud"): as plain and quiet as possible. Almost pure sine tones, a small tune on top and
+one gentle layer under it (a low note, then two soft chord notes). No drums, no echo, no pad, nothing below ~170 Hz (laptop speakers rattle there).
+Loudness is MUSIC_LUFS in dsp.py. Do not add layers to make it "richer": richer was what sounded dirty.
+Usage: python3 make_music.py [name ...]   -> writes ../music/NAME.wav      python3 make_music.py --stats -> no audio
+Chords: one per bar. Melody: bars split by "|", tokens "note/beats" (C4 = middle C, r = rest), each bar 4 beats."""
 import os, re, sys
-from midi import Song, GM, DRUM
+import numpy as np
+from dsp import SR, PEAK, MUSIC_LUFS, hp, lp, lufs, lufs_ffmpeg, write_wav
 
-GM.update(epiano=4, organ=16)
 PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-QUAL = {"": [0, 4, 7], "6": [0, 4, 7, 9], "maj7": [0, 4, 7, 11], "m7": [0, 3, 7, 10], "7": [0, 4, 7, 10], "m": [0, 3, 7]}
+ACC = {"#": 1, "b": -1, "": 0}
+QUAL = {"": [0, 4, 7], "6": [0, 4, 7], "maj7": [0, 4, 7], "m": [0, 3, 7], "m6": [0, 3, 7], "m7": [0, 3, 7], "7": [0, 4, 7]}
 TRACKS = {}
 def track(f): TRACKS[f.__name__] = f; return f
-def pc(letter, acc): return (PC[letter] + {"#": 1, "b": -1, "": 0}[acc]) % 12
-def chord(sym):
+
+# name: (partials [(multiple of the pitch, loudness, fade time s)], attack s, release s, vibrato depth in semitones, melody loudness)
+INSTRUMENTS = {
+    "marimba":  ([(1, 1.0, .30), (2, .05, .10)], .008, .08, 0, .40),
+    "vibes":    ([(1, 1.0, .55), (2, .05, .20)], .012, .10, 0, .36),
+    "musicbox": ([(1, 1.0, .45), (3, .03, .08)], .008, .10, 0, .36),
+    "keys":     ([(1, 1.0, .55), (2, .07, .20)], .012, .10, 0, .36),
+    "whistle":  ([(1, 1.0, 9.0)], .050, .10, .10, .20),
+    "clarinet": ([(1, 1.0, 9.0), (3, .05, 9.0)], .040, .09, 0, .20),
+    "soft":     ([(1, 1.0, .28)], .012, .08, 0, 0),   # everything under the tune
+}
+
+def tone(kind, midi, dur):
+    """one note: dur = how long it is held, in seconds; returns mono samples (starts and ends at zero: no clicks)"""
+    partials, attack, release, vib, _ = INSTRUMENTS[kind]
+    f0 = 440.0 * 2 ** ((midi - 69) / 12)
+    n = int((dur + release) * SR); t = np.arange(n) / SR
+    pitch = f0 * 2 ** (vib / 12 * np.sin(2 * np.pi * 5.0 * t) * np.clip((t - .2) / .3, 0, 1)) if vib else np.full(n, f0)
+    phase = 2 * np.pi * np.cumsum(pitch) / SR
+    y = sum(a * np.exp(-t / tau) * np.sin(m * phase) for m, a, tau in partials)
+    a, r = max(1, int(attack * SR)), max(1, int(release * SR))
+    env = np.ones(n)
+    env[:a] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(a) / a)
+    env[-r:] *= 0.5 + 0.5 * np.cos(np.pi * np.arange(1, r + 1) / r)
+    return y * env
+
+def parse(sym):
     m = re.fullmatch(r"([A-G])([#b]?)(.*)", sym)
-    return pc(m[1], m[2]), QUAL[m[3]]
-def parse_bar(bar):
-    out, t = [], 0.0
+    return (PC[m[1]] + ACC[m[2]]) % 12, QUAL[m[3]]
+def notes(bar):
+    t = 0.0
     for tk in bar.split():
-        n, du = tk.split("/"); du = float(du)
+        n, d = tk.split("/"); d = float(d)
         if n != "r":
             m = re.fullmatch(r"([A-G])([#b]?)(\d)", n)
-            out.append((t, 12 * (int(m[3]) + 1) + PC[m[1]] + {"#": 1, "b": -1, "": 0}[m[2]] - 12, du))   # -12: the references keep their melody around the middle-C octave; ours sat one higher and pushed forward
-        t += du
+            yield t, 12 * (int(m[3]) + 1) + PC[m[1]] + ACC[m[2]], d
+        t += d
     assert abs(t - 4) < 1e-6, f"melody bar '{bar}' adds up to {t} beats"
-    return out
 
-# chord patterns inside one bar: (beat, length, loudness). "roll" walks through the chord in eighth notes.
-COMP = {"hold": [(0, 3.9, 36)], "pulse": [(0, 1.8, 40), (2, 1.8, 34)], "off": [(.5, .25, 46), (1.5, .25, 50), (2.5, .25, 46), (3.5, .25, 50)],
-        "stab": [(1, .3, 48), (2.5, .25, 38), (3, .3, 48)]}
-# bass patterns: (beat, length, which note: 0 root, 2 the chord's fifth, loudness)
-BASS = {"held": [(0, 1.9, 0, 82), (2, 1.9, 2, 66)], "bounce": [(0, .7, 0, 86), (1.5, .4, 2, 62), (2, .7, 2, 74), (3.5, .4, 0, 58)],
-        "one": [(0, 2.5, 0, 80), (3, .8, 2, 56)], "pedal": [(0, 3.8, 0, 72)], "tiptoe": [(0, .35, 0, 84), (1.5, .3, 2, 54), (2.5, .35, 0, 68)]}
+class Tune:
+    def __init__(self, bpm, chords, melody, *, lead, slow=False, swing=0.0, legato=.9):
+        self.bpm, self.lead, self.slow, self.swing, self.legato = bpm, lead, slow, swing, legato
+        self.chords = chords.split(); self.melody = [b.strip() for b in melody.split("|")]
+        assert len(self.chords) == len(self.melody), f"{len(self.chords)} chords but {len(self.melody)} melody bars"
+    def seconds(self): return len(self.chords) * 4 * 60.0 / self.bpm
 
-def build(bpm, chords, tune, *, lead, comp, style, bass_style, second=None, drums=None, bass_vol=108, pad=None, swing=0.0, legato=.95, seed=1, vel=74, reverb=45):
-    """A-section is bars 1-8, B-section bars 9-16; the second instrument joins the long notes in B. Bass is loud on purpose: the references are bass-led."""
-    chords = [b.split() for b in chords.split("|")]; tune = [b.strip() for b in tune.split("|")]
-    assert len(chords) == len(tune), f"{len(chords)} chord bars but {len(tune)} melody bars"
-    n = len(chords); s = Song(bpm, bars=n, seed=seed)
-    vel = int(vel * .85)   # melody sits IN the bed, not on top of it (creator 2026-12-25: "too invasive")
-    s.instrument(0, GM[lead], 78, 60, 28, 15)
-    s.instrument(1, GM[comp], 66, 80, 35, 20)
-    s.instrument(2, GM["acoustic_bass"], bass_vol, 64, 15)
-    if second: s.instrument(4, GM[second], 58, 44, reverb, 20)
-    if pad: s.instrument(3, GM[pad], 40, 64, 60, 30)
-    if drums: s.instrument(9, 40, 54, 64, 20)
-    sw = lambda t: swing if abs(t % 1 - .5) < 1e-6 else 0.0
-    for b in range(n):
-        half = 4 / len(chords[b])
-        for k, sym in enumerate(chords[b]):
-            r, iv = chord(sym); t0 = b * 4 + k * half
-            v = sorted({55 + ((r + i - 55) % 12) for i in iv}); root = 40 + ((r - 40) % 12); fifth = root + (7 if root < 45 else -5)
-            for bt, du, which, ve in BASS[bass_style]:
-                if bt < half: s.note(2, t0 + bt + sw(bt), min(du, half - bt), fifth if which else root, ve, .006)
-            if pad:
-                for m in v: s.note(3, t0, half - .05, m, 30)
-            if style == "roll":
-                for j in range(int(half * 2)): s.note(1, t0 + j * .5 + sw(j * .5), .9, v[[0, 1, 2, 1][j % 4] % len(v)], 34 + (8 if j % 4 == 0 else 0), .006)
-            elif style == "spread":      # three harp notes one after another, then one more late in the half bar: moving, but with air around it
-                for bt, j, ve in ((0, 0, 42), (.5, 1, 36), (1, 2, 36), (2.5, 1, 30)):
-                    if bt < half: s.note(1, t0 + bt, 1.5, v[j % len(v)], ve, .012)
-            else:
-                for bt, du, ve in COMP[style]:
-                    if bt < half:
-                        for m in v: s.note(1, t0 + bt + sw(bt), min(du, half - bt), m, ve, .006)
-        for t, m, du in parse_bar(tune[b]):
-            s.note(0, b * 4 + t + sw(t), du * legato, m, vel, .008)
-            if second and b >= n // 2 and du >= 1.5: s.note(4, b * 4 + t + sw(t), du * .9, m - 12, vel - 22, .008)
-        hit = lambda t, what, ve: s.note(9, b * 4 + t + sw(t), .1, DRUM[what], ve, .006)
-        if drums == "light":
-            for t in (1, 3): hit(t, "side_stick", 30)
-            for j in range(8): hit(j * .5, "maracas", 26 if j % 2 == 0 else 18)
-            hit(0, "bass_drum", 40)
-        if drums == "bongos":
-            for t, what, ve in ((0, "bass_drum", 42), (.5, "hi_woodblock", 16), (1, "side_stick", 34), (1.5, "low_bongo", 32), (2, "bass_drum", 34), (2.5, "hi_bongo", 30), (3, "side_stick", 34), (3.5, "lo_woodblock", 16)):
-                hit(t, what, ve)
-        if drums == "soft":
-            hit(0, "bass_drum", 34); hit(2, "pedal_hat", 24)
-    return s
+    def render(self):
+        beat = 60.0 / self.bpm
+        total = int(round(self.seconds() * SR))
+        out = np.zeros(total)
+
+        def play(kind, midi, at_beat, beats, vol):
+            if abs(at_beat % 1 - .5) < 1e-6: at_beat += self.swing   # the off-beat comes late: that is the bounce
+            y = tone(kind, midi, beats * beat) * vol
+            start = int(round(at_beat * beat * SR)) % total
+            np.add.at(out, (start + np.arange(len(y))) % total, y)   # a tail past the end continues at the start: seamless loop
+
+        for b, sym in enumerate(self.chords):
+            root, iv = parse(sym)
+            low = 55 + ((root - 55) % 12)                              # G3..F#4
+            other = low + 7 if low <= 59 else low - 5                  # the fifth, kept in the same range
+            chord = [57 + ((root + i - 57) % 12) for i in iv[1:3]]     # third + fifth only: no clashing notes
+            for at, what in ([(0, "low"), (2, "chord")] if self.slow else [(0, "low"), (1, "chord"), (2, "other"), (3, "chord")]):
+                if what == "chord":
+                    for m in chord: play("soft", m, b * 4 + at, .5, .06)
+                else:
+                    play("soft", low if what == "low" else other, b * 4 + at, .7, .15)
+            vol = INSTRUMENTS[self.lead][4]
+            for at, m, d in notes(self.melody[b]):
+                play(self.lead, m, b * 4 + at, d * self.legato, vol * (1.0 if at in (0, 2) else .88))
+        return np.stack([out, out], axis=1)
 
 @track
 def cozy_slow():
-    """held vibraphone over rolling electric piano, no drums. Home, comfort, a lazy afternoon."""
-    return build(96, "C|C|F|F|C|C|F|G7|C|C|F|F|Am|Em|F|G7",
-        "E5/3 D5/1 | C5/4 | A4/2.5 C5/1.5 | F5/2 E5/1 C5/1 | G5/3 E5/1 | D5/1 E5/3 | F5/2 A5/2 | G5/3 r/1 |"
-        "E5/1.5 G5/1.5 C6/1 | B5/1 G5/3 | A5/1.5 F5/1.5 C5/1 | D5/1 C5/3 | E5/2 C5/2 | B4/1.5 D5/1.5 G5/1 | A5/2 F5/1 D5/1 | D5/3 r/1",
-        lead="vibraphone", comp="epiano", style="roll", bass_style="held", bass_vol=76, second="flute", legato=1.0, seed=31, vel=70)
+    """soft keys, a slow swung stroll. Home, comfort."""
+    return Tune(84, "F Dm Gm C7 F Dm Gm C7  Bb Am Gm C7 Bb C7 F F",
+        "A4/1.5 C5/.5 A4/1 F4/1 | D4/1 F4/.5 A4/.5 F4/2 | Bb4/1.5 A4/.5 G4/1 D4/1 | E4/1 G4/1 C4/1 r/1 |"
+        "A4/1.5 C5/.5 D5/1 C5/1 | A4/1 F4/.5 D4/.5 F4/2 | G4/1 Bb4/.5 D5/.5 C5/1 Bb4/1 | G4/2 E4/1 r/1 |"
+        "D5/1 C5/.5 Bb4/.5 F4/2 | C5/1 A4/.5 G4/.5 E4/2 | Bb4/1 G4/.5 F4/.5 D4/1 G4/1 | E4/1 G4/1 Bb4/1 r/1 |"
+        "D5/1.5 Bb4/.5 A4/1 F4/1 | G4/1 C5/1 Bb4/.5 G4/.5 E4/1 | F4/1 A4/1 D5/1 C5/1 | F4/2 r/2",
+        lead="keys", swing=.10)
 
 @track
 def bouncy_happy():
-    """marimba and plucked strings, light drums. Cheerful, out and about."""
-    return build(120, "C G|C|Am|Am|C Em|C|Am Em|Am|Am7|Fmaj7|D7 Am|Dm7 D7|C G|G|C|C",
-        "E5/.5 G5/.5 r/.5 C5/.5 D5/1 B4/1 | C5/.5 r/.5 E5/.5 G5/.5 E5/1 C5/1 | A4/.5 C5/.5 E5/1 r/.5 A5/.5 G5/1 | E5/1 r/1 C5/.5 D5/.5 E5/1 |"
-        "G5/.5 E5/.5 r/.5 C5/.5 B4/.5 E5/.5 G5/1 | E5/.5 r/.5 C5/.5 E5/.5 G5/2 | A5/1 E5/1 G5/.5 E5/.5 B4/1 | A4/2 r/2 |"
-        "C5/1 E5/.5 G5/1.5 E5/1 | F5/1 A5/.5 C6/1.5 A5/1 | F#5/.5 A5/.5 r/.5 D5/.5 C5/1 E5/1 | F5/1 D5/1 F#5/1 A5/1 |"
-        "G5/.5 E5/.5 C5/1 D5/.5 B4/.5 G4/1 | B4/.5 D5/.5 G5/1 r/.5 F5/.5 D5/1 | E5/.5 r/.5 G5/.5 r/.5 C6/2 | C5/1 r/3",
-        lead="marimba", comp="pizzicato", style="off", bass_style="bounce", second="clarinet", drums="light", swing=.08, legato=.6, seed=32, vel=80)
+    """a marimba tune that skips. Cheerful, out and about."""
+    return Tune(112, "C Am Dm G7 C Am Dm G7  F Fm Em Am Dm G7 C C",
+        "E4/.5 G4/.5 A4/.5 G4/.5 C5/1 r/1 | A4/.5 C5/.5 A4/.5 G4/.5 E4/1 r/1 | F4/.5 A4/.5 D5/.5 C5/.5 A4/1 F4/1 | G4/.5 B4/.5 D5/1 B4/.5 G4/.5 r/1 |"
+        "E4/.5 G4/.5 A4/.5 G4/.5 E5/1 D5/.5 C5/.5 | A4/1 C5/.5 E5/.5 C5/1 r/1 | D5/.5 C5/.5 A4/.5 F4/.5 D4/1 F4/1 | G4/.5 A4/.5 B4/.5 D5/.5 G4/1 r/1 |"
+        "A4/1 C5/.5 A4/.5 F4/1 A4/1 | Ab4/1 C5/.5 Ab4/.5 F4/2 | G4/.5 B4/.5 E5/1 D5/.5 B4/.5 G4/1 | A4/.5 C5/.5 E5/1 C5/1 r/1 |"
+        "F4/.5 A4/.5 C5/.5 D5/.5 C5/.5 A4/.5 F4/1 | B4/.5 D5/.5 B4/.5 G4/.5 A4/1 B4/1 | C5/1 G4/.5 A4/.5 C5/1 E5/1 | C5/1 r/1 G4/.5 A4/.5 r/1",
+        lead="marimba", swing=.13, legato=.8)
 
 @track
 def quirky_playful():
-    """vibraphone over guitar stabs and bongos, C minor with a sideways step. Silly moments, browsing, busy places."""
-    return build(108, "Cm|F7|Cm|Ebmaj7 F|Cm|Bb|Gm|G7|Ab|Ab7|C|Ebm F|C|Ebm F|Cm|G7",
-        "G4/.5 C5/.5 r/.5 Eb5/.5 D5/.5 r/.5 C5/1 | A4/.5 C5/.5 r/.5 Eb5/.5 F5/2 | G5/.5 r/.5 Eb5/.5 r/.5 C5/.5 D5/.5 Eb5/1 | G5/1 Bb5/1 A5/1 r/1 |"
-        "G4/.5 C5/.5 r/.5 Eb5/.5 D5/.5 r/.5 C5/1 | D5/.5 F5/.5 r/.5 Bb5/.5 F5/2 | D5/.5 r/.5 Bb4/.5 r/.5 D5/.5 G5/.5 r/1 | F5/.5 D5/.5 B4/1 r/2 |"
-        "C5/.5 Eb5/.5 Ab5/1 G5/.5 Eb5/.5 r/1 | Gb5/1.5 Eb5/.5 C5/1 r/1 | E5/.5 G5/.5 r/.5 C6/.5 G5/2 | Gb5/1 Eb5/1 F5/1 A5/1 |"
-        "G5/.5 E5/.5 r/.5 C5/.5 E5/2 | Bb4/.5 Eb5/.5 Gb5/1 A5/.5 F5/.5 r/1 | Eb5/.5 r/.5 C5/.5 r/.5 G4/2 | B4/1 D5/1 r/2",
-        lead="vibraphone", comp="nylon_guitar", style="off", bass_style="one", bass_vol=90, second="clarinet", drums="bongos", swing=.1, legato=.55, seed=33, vel=78)
+    """hollow clarinet hops. Silly moments, puzzling."""
+    return Tune(104, "F D7 G7 C7 F D7 G7 C7  Bb Bm F D7 Gm C7 F F",
+        "C4/.5 F4/.5 r/.5 A4/.5 C5/.5 r/.5 A4/1 | F#4/.5 A4/.5 r/.5 C5/.5 D5/.5 r/.5 r/1 | B4/.5 G4/.5 r/.5 D4/.5 F4/1 G4/1 | E4/.5 G4/.5 Bb4/.5 r/.5 C4/.5 r/1.5 |"
+        "C4/.5 F4/.5 r/.5 A4/.5 D5/.5 r/.5 C5/1 | A4/.5 F#4/.5 r/.5 D4/.5 F#4/2 | G4/.5 B4/.5 D5/.5 r/.5 F5/1 D5/1 | C5/.5 Bb4/.5 G4/.5 E4/.5 r/2 |"
+        "D5/1 Bb4/.5 F4/.5 D5/1 Bb4/1 | D5/1 B4/.5 F#4/.5 D4/2 | C4/.5 F4/.5 A4/.5 C5/.5 A4/1 F4/1 | F#4/.5 r/.5 A4/.5 r/.5 D4/1 r/1 |"
+        "Bb4/.5 r/.5 D5/.5 r/.5 Bb4/.5 G4/.5 r/1 | C5/.5 r/.5 E4/.5 r/.5 G4/1 Bb4/1 | A4/.5 F4/.5 C4/.5 F4/.5 A4/1 G4/1 | F4/1 r/1 C4/.5 r/.5 F4/.5 r/.5",
+        lead="clarinet", swing=.14, legato=.7)
 
 @track
 def sneaky_creeping():
-    """pizzicato and marimba on tiptoe, minor. Sneaking, suspicion, a plan."""
-    return build(108, "Am|Am|Dm|E7|Am|F|Dm E7|Am|Fm|Fm|Am|Am|Dm|Bb|E7|E7",
-        "A4/.5 r/.5 C5/.5 r/.5 E5/.5 r/1.5 | D#5/.5 E5/.5 r/1 C5/.5 r/1.5 | D5/.5 r/.5 F5/.5 r/.5 A5/.5 r/1.5 | G#5/.5 E5/.5 r/3 |"
-        "A4/.5 r/.5 C5/.5 r/.5 E5/.5 r/1.5 | F5/.5 r/.5 A5/.5 r/.5 C6/.5 r/1.5 | A5/.5 F5/.5 r/1 G#5/.5 E5/.5 r/1 | A4/1 r/3 |"
-        "C5/.5 r/.5 F5/.5 r/.5 Ab5/1.5 r/.5 | G5/.5 F5/.5 r/3 | C5/.5 r/.5 E5/.5 r/.5 A5/1.5 r/.5 | G#5/.5 A5/.5 r/3 |"
-        "F5/.5 r/.5 D5/.5 r/.5 A4/.5 r/1.5 | Bb4/.5 r/.5 D5/.5 r/.5 F5/.5 r/1.5 | E5/.5 G#5/.5 r/1 B5/.5 r/1.5 | G#4/1 r/3",
-        lead="marimba", comp="pizzicato", style="stab", bass_style="tiptoe", second="bassoon", swing=.1, legato=.6, seed=34, vel=74)
+    """short plucks with gaps. Sneaking, a plan."""
+    return Tune(96, "Am Am Dm E7 Am F E7 Am  Dm Dm Am Am F E7 Am E7",
+        "A4/.5 r/.5 C5/.5 r/.5 E5/.5 r/.5 r/1 | r/1 E4/.5 F#4/.5 A4/1 r/1 | D4/.5 r/.5 F4/.5 r/.5 A4/.5 r/.5 B4/.5 r/.5 | G#4/1 r/1 E4/.5 r/1.5 |"
+        "A4/.5 r/.5 C5/.5 r/.5 E5/.5 D#5/.5 E5/.5 r/.5 | C5/1 A4/.5 r/.5 F4/1 r/1 | E4/.5 F4/.5 F#4/.5 G#4/.5 B4/1 r/1 | A4/1 r/3 |"
+        "F4/.5 r/.5 A4/.5 r/.5 D5/1 r/1 | B4/.5 A4/.5 F4/.5 r/.5 D4/1 r/1 | E4/.5 r/.5 A4/.5 r/.5 C5/1 r/1 | F#4/.5 E4/.5 C4/.5 r/.5 E4/1 r/1 |"
+        "F4/.5 r/.5 A4/.5 r/.5 C5/1 r/1 | D5/.5 r/.5 B4/.5 r/.5 G#4/1 r/1 | A4/.5 r/.5 E4/.5 r/.5 A4/.5 r/1.5 | r/2 G#4/.5 r/.5 B4/.5 r/.5",
+        lead="marimba", swing=.12, legato=.6)
 
 @track
 def tender_sad():
-    """music box and harp with lots of space: one small idea that keeps stepping down. Missing someone, a quiet end."""
-    return build(96, "C|C|Bb|Bb|Ab|Ab|G|G7|C|Bb|Ab|Fm|C|Am|Dm7 G7|C",
-        "G5/3 E5/1 | D5/2 r/2 | F5/3 D5/1 | C5/2 r/2 | Eb5/3 C5/1 | Bb4/2 r/2 | D5/2 B4/2 | F5/2 r/2 |"
-        "G5/1.5 E5/.5 C6/2 | F5/1.5 D5/.5 Bb5/2 | Eb5/1.5 C5/.5 Ab5/2 | Ab5/2 F5/2 | E5/3 G5/1 | C5/2 E5/2 | F5/2 D5/2 | C5/3 r/1",
-        lead="music_box", comp="harp", style="spread", bass_style="pedal", second="cello", pad="warm_pad", legato=1.0, seed=35, vel=78, reverb=60)
+    """a slow music box. Missing someone."""
+    return Tune(70, "Am F C G Am F Dm E7  F C Dm Am F G C C",
+        "E4/2 A4/1 B4/1 | C5/3 A4/1 | G4/2 E4/1 G4/1 | D4/3 r/1 | E4/2 C5/1 B4/1 | A4/3 E4/1 | F4/2 A4/1 D4/1 | E4/3 r/1 |"
+        "A4/2 C5/1 E5/1 | E5/2 G4/2 | F4/1 A4/1 D5/1 C5/1 | B4/1 A4/3 | C5/2 A4/1 F4/1 | B4/2 D5/1 B4/1 | C5/3 G4/1 | E4/3 r/1",
+        lead="musicbox", slow=True, legato=1.0)
 
 @track
 def hopeful_march():
-    """flute over held electric piano that swings between two far-apart chords. Setting off, a journey, 'let's go'."""
-    return build(120, "D|Bb|D|Bb|Dm|Bb F|Dm|Bb F|G|Em7|D|Bm7|G|A7|D|D",
-        "A4/.5 A4/.5 A4/1 D5/.5 F#5/1.5 | F5/.5 F5/.5 F5/1 D5/2 | A4/.5 A4/.5 A4/1 F#5/.5 A5/1.5 | Bb5/1 F5/1 D5/2 |"
-        "F5/.5 F5/.5 F5/.5 E5/.5 D5/2 | D5/1 F5/1 A5/1 C6/1 | F5/.5 F5/.5 F5/.5 E5/.5 D5/1 A4/1 | Bb4/1 D5/1 C5/2 |"
-        "B4/1 D5/1 G5/2 | G5/.5 F#5/.5 E5/1 B4/2 | A4/1 D5/1 F#5/2 | F#5/.5 E5/.5 D5/1 B4/2 |"
-        "D5/1 G5/1 B5/2 | A5/1 G5/1 E5/1 C#5/1 | D5/.5 D5/.5 D5/1 F#5/1 A5/1 | D5/2 r/2",
-        lead="flute", comp="epiano", style="pulse", bass_style="bounce", second="french_horn", drums="soft", legato=.85, seed=36, vel=80)
+    """a whistled tune climbing step by step. Setting off, a plan."""
+    return Tune(104, "D Em F#m G D Em G A7  G A7 F#m Bm Em A7 D D",
+        "D4/1 F#4/.5 A4/.5 A4/1 r/1 | E4/1 G4/.5 B4/.5 B4/1 r/1 | F#4/1 A4/.5 C#5/.5 C#5/1 A4/1 | B4/1.5 A4/.5 G4/1 r/1 |"
+        "D4/1 F#4/.5 A4/.5 D5/1 A4/1 | B4/1 G4/.5 E4/.5 G4/2 | B4/1 D5/.5 B4/.5 G4/1 B4/1 | C#5/1.5 B4/.5 A4/1 r/1 |"
+        "D5/1 B4/.5 G4/.5 B4/1 D5/1 | E5/1 C#5/.5 A4/.5 C#5/2 | C#5/1 A4/.5 F#4/.5 A4/1 C#5/1 | D5/1.5 B4/.5 F#4/2 |"
+        "E4/.5 G4/.5 B4/1 D5/1 B4/1 | A4/.5 C#5/.5 E5/1 C#5/1 A4/1 | D5/1 A4/.5 B4/.5 A4/1 F#4/1 | D4/2 r/2",
+        lead="whistle", swing=.10, legato=.85)
 
 @track
 def triumphant_bright():
-    """vibraphone and horn, keys a third apart. A win, a party, 'we did it'."""
-    return build(120, "C|Ab|C|Ab|C|Ab Eb|F|G7|E|C|G|Eb|F|Db|Dm7 G7|C",
-        "G5/.5 G5/.5 G5/.5 E5/.5 C6/2 | C6/.5 C6/.5 C6/.5 Ab5/.5 Eb5/2 | G5/.5 G5/.5 G5/.5 E5/.5 G5/1 C6/1 | Eb6/1.5 C6/.5 Ab5/2 |"
-        "E5/1 G5/1 C6/1 E6/1 | Eb6/1 C6/1 Bb5/1 G5/1 | A5/.5 C6/.5 F6/1 E6/1 C6/1 | D6/2 B5/1 G5/1 |"
-        "G#5/1.5 B5/.5 E6/2 | E6/1 C6/1 G5/2 | B5/1.5 D6/.5 G6/2 | G6/1 Eb6/1 Bb5/2 |"
-        "A5/1 C6/1 F6/2 | F6/1 Db6/1 Ab5/2 | D6/1 A5/1 B5/1 D6/1 | C6/3 r/1",
-        lead="vibraphone", comp="epiano", style="pulse", bass_style="bounce", bass_vol=72, second="french_horn", drums="light", legato=.85, seed=37, vel=80)
+    """a quick glad music box. A win, a party."""
+    return Tune(120, "G Em C D7 G Em C D7  C D7 Bm Em C D7 G G",
+        "D4/.5 G4/.5 B4/.5 D5/.5 B4/1 D5/1 | E5/1 D5/.5 B4/.5 G4/2 | C5/.5 E5/.5 C5/.5 G4/.5 E4/1 G4/1 | A4/.5 D5/.5 A4/.5 F#4/.5 A4/1 r/1 |"
+        "D4/.5 G4/.5 B4/.5 D5/.5 E5/1 D5/1 | B4/1 G4/.5 E4/.5 G4/2 | E5/.5 D5/.5 C5/.5 G4/.5 C5/1 E5/1 | D5/1.5 C5/.5 A4/1 r/1 |"
+        "G4/.5 C5/.5 E5/1 C5/.5 G4/.5 E5/1 | F#4/.5 A4/.5 D5/1 C5/.5 A4/.5 D5/1 | B4/.5 D5/.5 F#4/1 B4/1 D5/1 | E5/1 B4/.5 G4/.5 B4/2 |"
+        "C5/.5 D5/.5 E5/.5 C5/.5 G4/1 C5/1 | A4/.5 B4/.5 C5/.5 A4/.5 F#4/1 A4/1 | B4/.5 D5/.5 G4/.5 B4/.5 D5/1 E5/1 | G4/1 r/1 D4/.5 G4/.5 r/1",
+        lead="musicbox", swing=.11, legato=.85)
 
 @track
 def uneasy_drone():
-    """held organ that slides to a far chord, a few celesta notes. A mystery, something is about to happen. Not scary-loud."""
-    return build(72, "Dm|Dm|Bbm|Bbm|Dm|Dm|F#m|F#m|Gm|Ebm|Gm|Ebm|Bbm|Bbm|A|A",
-        "r/2 A4/1 F4/1 | E4/3 r/1 | r/2 Bb4/1 F4/1 | r/4 | r/2 D5/2 | C#5/1 A4/3 | r/2 C#5/1 A4/1 | r/4 |"
-        "Bb4/2 D5/2 | Gb4/3 r/1 | r/2 G4/1 Bb4/1 | r/4 | F5/2 Db5/2 | r/4 | E5/2 C#5/2 | r/4",
-        lead="celesta", comp="organ", style="hold", bass_style="pedal", legato=1.2, seed=38, vel=60, reverb=75)
+    """a slow question on soft keys. A mystery."""
+    return Tune(72, "Dm Dm Gm A7 Dm Bb A7 Dm  Gm Gm Dm Dm Bb A7 Dm A7",
+        "r/2 A4/1 F4/1 | E4/1 F4/3 | r/2 D4/1 G4/1 | C#4/3 r/1 | r/2 A4/1 D5/1 | D5/1 Bb4/3 | r/1 G4/1 E4/2 | D4/3 r/1 |"
+        "r/2 Bb4/1 G4/1 | D4/3 r/1 | r/2 F4/1 A4/1 | D5/2 A4/2 | r/2 F4/1 D4/1 | A4/3 r/1 | F4/1 E4/1 D4/2 | C#4/2 E4/2",
+        lead="keys", slow=True, legato=.95)
 
-def stats(s):
-    """note moments per second (moments with at least one note, drums left out)"""
-    ons = {round(t / 480 * 12) for (t, o, b) in s.events if o == 2 and (b[0] & 0xF0) == 0x90 and (b[0] & 0x0F) != 9}
-    return len(ons) / s.seconds(), len(ons)
+def finish(x, out_path):
+    """gentle filters (circular, so the loop seam stays clean), then ONE fixed gain to MUSIC_LUFS. Peaks are never reshaped."""
+    x = hp(x, 130, 2, circular=True)
+    x = lp(x, 5000, 2, circular=True)
+    ceiling = PEAK / (np.abs(x).max() + 1e-12)
+    g = min(10 ** ((MUSIC_LUFS - lufs(x, True)) / 20), ceiling)
+    write_wav(out_path, x * g)
+    real = lufs_ffmpeg(out_path)                  # second pass: correct the approximation with ffmpeg's own reading
+    if real is not None and abs(real - MUSIC_LUFS) > 0.15:
+        write_wav(out_path, x * min(g * 10 ** ((MUSIC_LUFS - real) / 20), ceiling))
 
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "music")
     names = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--stats" in sys.argv:
         for n in (names or list(TRACKS)):
-            s = TRACKS[n](); r, c = stats(s); print(f"{n:20s} {s.beats // 4:2d} bars {s.bpm:3d} bpm {s.seconds():5.1f} s  {r:4.1f} note moments/s  ({c} moments)")
+            s = TRACKS[n](); print(f"{n:20s} {len(s.chords):2d} bars {s.bpm:3d} bpm {s.seconds():5.1f} s")
         sys.exit()
-    from dsp import render_loop
     os.makedirs(out, exist_ok=True)
-    if not names:   # full run: remove files of sounds that no longer exist (renamed or dropped)
+    if not names:   # full run: remove files of sounds that no longer exist
         for f in os.listdir(out):
             if f.endswith(".wav") and f[:-4] not in TRACKS: os.remove(os.path.join(out, f)); print("removed old", f)
     for name in (names or list(TRACKS)):
         if name not in TRACKS: print("unknown track:", name, "| available:", ", ".join(TRACKS)); continue
-        render_loop(TRACKS[name](), os.path.join(out, name + ".wav")); print("wrote", name + ".wav")
+        finish(TRACKS[name]().render(), os.path.join(out, name + ".wav")); print("wrote", name + ".wav")

@@ -7,18 +7,16 @@ MY IDEA decides the story. However it is written (clumsy, short, or in another l
 ---------------------------------------------------------------------
 MY CAST
 ---------------------------------------------------------------------
-Each video is a new story, and a new viewer knows none of these characters. YOU choose which of them the story uses. Use only those it needs, with at most 3 on screen at once.
-IF MY IDEA SAYS WHO IS IN THE STORY (names, animals, how many, or what they are like), MY IDEA WINS. Use exactly those, and do not add others unless my idea names them. A new character gets a new entry of the same shape and its own way of talking.
-Copy an entry exactly into "cast", unless my idea changes something about that character.
-
-[IF NO CASTS HERE, YOU'RE FREE TO DESIGN THEM AND THEIR SPECIES, COLORS, ACCESSORIES, VOICES]
+There is no fixed cast. YOU design the characters for each video: their names, animals, colors, accessories and ways of talking. A new viewer knows none of them. Use only those the story needs, with at most 3 on screen at once.
+IF MY IDEA SAYS WHO IS IN THE STORY (names, animals, how many, or what they are like), MY IDEA WINS. Use exactly those, and do not add others unless my idea names them.
+Write one "cast" entry for each character, in the shape shown in the example below.
 
 I record every voice myself, so keep lines easy to say and give each character its own way of speaking.
 
 ---------------------------------------------------------------------
 WHAT THE APP CAN DRAW (hard walls)
 ---------------------------------------------------------------------
-It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A candle can also be blown out and lit again. A gift_box (a present) or a box can also be opened, and something taken out of it. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Nothing else can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
+It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A candle can also be blown out and lit again. Some things have a second picture, and the story can switch between the two: gift_box, box, letter, map, book, coin_bag, padlock and umbrella (open or closed), flashlight (on or off), flower (fresh or wilted), cup (full or empty), basket (empty or full), balloon (inflated or flat), ice_cream (can melt), banana (can be peeled), egg (can hatch into a chick), cake (can be cut). Something can be taken out of a gift_box or box. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Apart from what the SEE list below shows, nothing can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
 
 ANIMALS: bunny, rat, chimp. No others exist. If my idea has a cat, a human or anything else, turn them into one of these three. An animal never stands for a real person or a group of people.
 
@@ -30,8 +28,8 @@ PLACES. Spot names are the places a character can walk to. Scenery is background
 - home_living: cosy home, living room and bed. Spots: front_door (door), sofa, window, table, bookshelf, bed
 
 THINGS (use these exact names):
-pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon (red), umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, apple, egg, fish, crown (a thing to hold; it cannot be worn), candle, coin_bag, padlock (stays closed), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
-A thing that is not on this list costs new art. Only if my idea is impossible without it, write it as new:name and add the NEW THINGS block described below.
+pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon (red), umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, apple, egg, fish, crown (a thing to hold; it cannot be worn), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
+This list is all there is. If my idea needs another thing, use the closest one on this list and call it by that name in the lines.
 
 FACES: neutral, happy, laugh, excited, sad, cry, angry, scared, surprised, shy, smug, sleepy, confused, love, mischievous, determined
 MOTIONS: bounce, hop, jump, spin, nod, shake head, wave, point, shiver, tremble, dance, fall over, faint, lean in, back away, look left, look right, droop, somersault, jolt back, slam down, float up, sit (stays until another motion or a walk; no chair appears), bow, clap, shrug, thump chest, cover mouth, cover eyes, lie down (stays until "gets up" or a walk; no bed needed), high five (two characters), blow out a candle, stretch, look up, idle (stops sit, lie down, fall over, faint or float up)
@@ -41,7 +39,7 @@ MUSIC: cozy_slow, bouncy_happy, quirky_playful, hopeful_march, sneaky_creeping, 
 SOUNDS: pop, boing, ding, sparkle, shimmer_chime, thud, giggle_tinkle, door_knock, bell_double_bright, sizzle, bubble, wind, rain_loop (one extra burst of rain; rain already sounds by itself), blip_up, phone_ring, plop, ding_rising_pair, sting_cheerful_close (a happy little finish), clink
 The app already adds sounds for some moments, such as picking up, giving and laughing. Add at most 6 of your own. After "music tender_sad" the app keeps the ending quiet (no cheerful last chime).
 
-THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; the sound of rain for as long as it is raining (a rainy scene or "screen rain"); butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions.
+THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; the sound of rain for as long as it is raining (a rainy scene or "screen rain"); butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions; little hearts floating up from a hug; a star pop when a high five lands; an ear flick now and then while someone is quiet; a heart when a treat or a present is given to a friend; the body following the face (sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited bounces, laughing jiggles, love sways, shy dips the head).
 
 ---------------------------------------------------------------------
 MAKE IT FUN TO WATCH (like a little game, not a slideshow)
@@ -68,12 +66,12 @@ EPISODE 1: title               (the title appears on screen; 2 to 5 words)
 SCENE: place_id | day, sunset, night or rainy | music | transition
 HERE: id, id                   (who is already on screen)
 name: the words they say       (name = a character id, or narrator)
-name (how to say it): words    (the part in brackets guides my voice acting and is not shown; "whispering" or "shouting" there also changes how the speech bubble looks)
+name (how to say it): words    (the part in brackets guides my voice acting and is not shown; a feeling there, such as "crying" or "excited", also gives the face; "whispering" or "shouting" changes how the speech bubble looks)
 words with a *star* before and after one word show that word BIG on screen ("It was *you*."); at most 5 in a video
 SEE: instruction; instruction  (goes UNDER the line during which it happens)
 PAUSE 1.5                      (silence after the line above; SEE lines under PAUSE happen in the silence)
 
-"SCENE: place_id" uses the "id" from "locations". Use "LATER: place_id | time | music | transition" for a jump in time. Every time you jump, TELL the viewer: best is a short narrator line as the first line of the new scene ("Three hours later, still no cake."). It is shown as a big caption. There is no time card drawn for you.
+"SCENE: place_id" uses the "id" from "locations". Use "LATER: place_id | time | music | transition" for a jump in time. Every time you jump, TELL the viewer: best is a short narrator line as the first line of the new scene ("Three hours later, still no cake."). It is shown as a big caption. If nothing tells it (no such line, and the time of day does not change), the app can only write a plain "LATER".
 
 TRANSITIONS: HOW ONE MOMENT TURNS INTO THE NEXT
 The last part of a SCENE or LATER line says how we get INTO that scene from the one before. Leave it out on the first scene. Pick by what the change MEANS:
@@ -103,7 +101,7 @@ Characters can come and go in special ways too. Walking is the normal way. A mag
   momo enters by drop    (falls in from above)                        momo leaves by zoom_up (shoots off into the sky)
   momo enters by dig     (pops out of the ground)                     momo leaves by dig     (burrows away)
 
-THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated by ";". Begin with the character id. A free description such as "momo looks guilty at the floor" does nothing.
+THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated by ";". Begin with the character id. A free description such as "momo seems to carry the whole world" does nothing. Use ONLY the shapes below, with names from the lists above. Never invent a thing, motion, icon, sound, place or instruction. If nothing fits, leave it out or change the story. Nobody looks at or talks to the camera. To tap or work a thing, write "reads" ("momo reads calculator").
  momo enters            momo enters from street_door        momo leaves
  momo goes to oven      momo sneaks to counter              momo runs to well      momo hops to oven
  momo goes to kiki      (walks up to kiki; also "runs to kiki", "sneaks to kiki"; kiki must be on screen)
@@ -131,7 +129,17 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo opens gift_box    (it stays closed while the line is said, then shakes and the lid comes off; also "momo opens box")
  momo takes flower out of gift_box    (opens it first if needed; also "out of box")
  gift_box opens         (by itself)
- momo opens letter      (reads it)
+ momo opens letter      (opens it and reads it; also "momo opens map", "momo opens book")
+ momo opens coin_bag    (the coins show)
+ momo opens padlock     (also "momo unlocks padlock")
+ momo closes book       (also letter, map, coin_bag, padlock)
+ momo opens umbrella    momo closes umbrella
+ momo turns on flashlight    momo turns off flashlight
+ flower wilts           flower blooms          momo waters flower
+ ice_cream melts        egg hatches            momo peels banana      momo cuts cake
+ momo deflates balloon  momo blows up balloon  momo fills basket      momo empties cup
+ umbrella starts open   (how it is from the very beginning; also "box starts open", "flashlight starts on", "cup starts empty", "flower starts wilted", "basket starts full")
+ cup is empty           (it changes now; also "flower is fresh", "padlock is locked")
  momo shows cookie      (holds it up; the camera zooms in on it)
  momo gives cookie to kiki       momo gives 3 coin to kiki
  momo buys bread from kiki       (kiki hands it over)
@@ -173,7 +181,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo gasps             (also "looks worried", "nervous", "proud", "puzzled", "grins", "frowns")
  momo looks at kiki     (turns that way; also "looks at cookie" for a thing lying around)
  momo points at kiki    (also "waves at", "bows to", "smiles at")
- momo sweat drop        (any ICON)
+ momo sweat drop        (any ICON: the id, then the icon's name, as in "kiki question"; never "question icon")
  cookie on counter      (the thing lies there from the start; write it before the first line that needs it)
  big cookie             (the camera zooms in on the cookie)
  big 3 coin             momo shows 3 coin      (2 to 5 of one thing)
@@ -207,6 +215,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  sound ding             music tender_sad
 
 Rules that keep the picture right:
+- A thing with a second picture can start either way. If the story needs it a certain way at first, say so before the first line that needs it ("umbrella starts open"). Drinking empties the cup by itself; an umbrella in the rain is up by itself.
 - Anyone who speaks is on screen. If a character has left, give them "enters" before they speak again.
 - A character holds one thing at a time.
 - The picture is narrow, like a phone: it shows about two neighbouring spots. Before two characters talk, bring them together ("momo goes to kiki").
@@ -215,7 +224,7 @@ Rules that keep the picture right:
 - Before "puts X on spot" for something that was not lying around, the character needs "takes out X" on an EARLIER line.
 - You only walk to spots of the current place. A door takes you somewhere else only with "goes into", "goes home", "goes outside" or "leaves".
 - GOING INSIDE: write "momo goes into the bakery", then start a new line "SCENE: id_of_the_bakery | day" (list the bakery in "locations"). Momo walks in there by itself. Coming back: "momo goes outside", then a SCENE line for the street.
-- If you say the name of a thing, that thing must appear in some SEE line.
+- SAY IT = SEE IT. If a line says the name of a thing, a SEE line must name that thing too (see CHECK BEFORE YOU ANSWER).
 
 Lengths my app checks:
 - 115 to 145 spoken words, 14 to 22 spoken lines (a video of 65 to 90 seconds).
@@ -223,10 +232,6 @@ Lengths my app checks:
 - 2 to 4 PAUSE lines, each 0.5 to 2 seconds.
 - Most lines have a SEE line under them.
 - Family friendly: no blood, weapons, romance between adults and children, or real people.
-
-If (and only if) you used new:name, add after the script:
-=== NEW THINGS
-name | LOOKS: shape and colors in one sentence | FOR: what it does in the story
 
 PART C. After the script:
 POST
@@ -303,6 +308,36 @@ Cover text: YOU HAD ONE JOB
 Hashtags: #animatedstory #bunny #cutestory #storytime #cozyanimation
 Pinned comment: Did you spot the clock before the end?
 === EXAMPLE END ===
+
+---------------------------------------------------------------------
+CHECK BEFORE YOU ANSWER (do it silently, do not write it out)
+---------------------------------------------------------------------
+Write a draft in your thinking first. Then check it against my app's rules, one check at a time, in this order. When a check fails, fix the draft, then continue. After the last fix, do checks 2 and 3 once more, because fixes change them.
+
+CHECK 1, SHAPE: the reply is PART A, PART B, PART C and nothing else. Every "SCENE" and "LATER" place is an "id" from "locations". Every speaker is "narrator" or an "id" from "cast". Every id in HERE and SEE is from "cast".
+
+CHECK 2, COUNT (really count, do not guess): 14 to 22 spoken lines. 115 to 145 spoken words: add up the words line by line. Line 1 has 10 words or fewer. Every other line has 12 words or fewer. 2 to 4 PAUSE lines.
+
+CHECK 3, SEE LINES: take each instruction between the ";" signs on its own. It must have the same shape as one in THE ONLY SEE INSTRUCTIONS, with one action only, and every name in it spelled as in my lists. If you cannot find its shape there, replace it or delete it.
+
+CHECK 4, WHO AND WHERE: go down the script and keep track of who is on screen, at which spot, and what each one holds.
+  - A speaker is on screen. Someone who left has "enters" or "comes back" before speaking.
+  - A walk goes only to a spot of the current place.
+  - Nobody gives, eats, drops or puts down a thing they do not have.
+  - Never more than 3 characters on screen.
+
+CHECK 5, LIMITS: at most 2 special transitions, 6 "sound" instructions and 5 starred words.
+
+CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 shows the trouble. Never two lines in a row with nothing new to see. The ending answers line 1.
+
+CHECK 7, SAY IT = SEE IT: read the words line by line, the narrator too. Each time the words name a thing from THINGS (coin, box, key, map and so on), look for a SEE line that names the SAME thing. If there is none anywhere, add one under that line:
+  words "I saved one coin."       add   SEE: momo shows coin
+  words "Where is my key?"        add   SEE: momo thinks of key
+  words "What is in the box?"     add   SEE: big box
+A thing that is lost, wished for or not there is shown with "thinks of". Use one name in both places: do not say "box" and draw something else. If a thing does not matter to the story, do not name it: say "it".
+
+CHECK 8, TIME: find every LATER line, and every SCENE line with a new time of day. The first line under it says when we are:
+  narrator: That night, still no cake.
 
 ---------------------------------------------------------------------
 MY IDEA

@@ -45,10 +45,11 @@ function art(name: EmoteName, p: number): React.ReactElement {
     case "anger_mark": {
       const s = 1 + 0.08 * Math.sin(p * Math.PI * 8);
       return <g transform={at(100, 100, s, wob * 3)}>
-        <Ink d="M42 78 C42 58 58 44 78 42" tone={T.rose_red} w={17} />
-        <Ink d="M122 42 C142 44 158 58 158 78" tone={T.rose_red} w={17} />
-        <Ink d="M42 122 C42 142 58 156 78 158" tone={T.rose_red} w={17} />
-        <Ink d="M158 122 C158 142 142 156 122 158" tone={T.rose_red} w={17} />
+        {/* four strokes that bow TOWARD the empty centre (a popped vein); bowing outward reads as a broken ring */}
+        <Ink d="M76 32 C78 62 62 78 32 76" tone={T.rose_red} w={17} />
+        <Ink d="M124 32 C122 62 138 78 168 76" tone={T.rose_red} w={17} />
+        <Ink d="M32 124 C62 122 78 138 76 168" tone={T.rose_red} w={17} />
+        <Ink d="M168 124 C138 122 122 138 124 168" tone={T.rose_red} w={17} />
       </g>;
     }
     case "sparkle": {
@@ -99,6 +100,7 @@ function art(name: EmoteName, p: number): React.ReactElement {
         <ellipse cx={77} cy={92} rx={15} ry={19} fill={T.charcoal.outline} />
         <ellipse cx={123} cy={92} rx={15} ry={19} fill={T.charcoal.outline} />
         <path d="M100 112 L92 130 L108 130 Z" fill={T.charcoal.outline} />
+        {[60, 140].map(x => <ellipse key={x} cx={x} cy={118} rx={12} ry={7} fill={T.bubblegum_pink.base} opacity={0.75} />)}
         {[84, 100, 116].map(x => <path key={x} d={`M${x} 140 L${x} 164`} stroke={T.charcoal.base} strokeWidth={4} strokeLinecap="round" />)}
       </g>;
     }

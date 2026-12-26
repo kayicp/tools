@@ -155,13 +155,13 @@ const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, a
         const u = (age - 0.35 - j * 0.3) / 1.2;
         if (u < 0 || u >= 1) return null;
         return <path key={j} d={HEART} fill="#ff7fa8" stroke="#fffaf0" strokeWidth={4} opacity={Math.min(1, (1 - u) * 3)}
-          transform={`translate(${(j - 1) * 42 + Math.sin(u * 6 + j * 2) * 20} ${-430 - u * 250}) scale(${1.7 * Math.min(1, u * 5)})`} />;
+          transform={`translate(${(j - 1) * 42 + Math.sin(u * 6 + j * 2) * 20} ${-420 - u * 160}) scale(${1.7 * Math.min(1, u * 5)})`} />;
       })}
       {name === "gift" && got >= 0 && got < 1 && <path d={HEART} fill="#ff7fa8" stroke="#fffaf0" strokeWidth={4} opacity={Math.min(1, (1 - got) * 3)}
         transform={`translate(${Math.sin(got * 6) * 14} ${-250 - got * 180}) scale(${2 * Math.min(1, got * 5)})`} />}
       {name === "high_five" && hit >= 0 && hit < 1 && [0, 1, 2, 3, 4, 5, 6, 7].map(j => {
-        const a = j * Math.PI / 4, r = 20 + hit * 80;
-        return <circle key={j} cx={Math.cos(a) * r} cy={-265 + Math.sin(a) * r} r={13 * (1 - hit) + 2} fill={j % 2 ? "#fff6d8" : "#ffd23f"} opacity={1 - hit} />;
+        const a = j * Math.PI / 4, r = 35 + hit * 95;
+        return <circle key={j} cx={Math.cos(a) * r} cy={-265 + Math.sin(a) * r} r={21 * (1 - hit) + 5} fill={j % 2 ? "#fff6d8" : "#ffd23f"} stroke="#d98a00" strokeWidth={3} opacity={Math.min(1, (1 - hit) * 2)} />;
       })}
     </svg>
   );

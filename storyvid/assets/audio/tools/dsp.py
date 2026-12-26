@@ -3,7 +3,7 @@
 What it does to every sound, in this order:
  1. small_speaker(): laptop and phone speakers play almost nothing below ~300 Hz, so a sound that is mostly bass is inaudible there.
     Part of the low energy is turned into harmonics (saturation) that a small speaker CAN play. Sounds that are already bright are left alone.
- 2. music loops only: compress(), a gentle compressor so a plucked tune sits as a steady bed (the "bed" must not swing 10 dB from note to note).
+ 2. music loops skip step 1 and are not compressed: they only get a gentle high-pass and low-pass, so they stay clean.
  3. level. Sound effects: every effect's loudest 200 ms (ear-weighted) is the same, so they all hit equally hard (TRIM in make_sfx.py makes chosen ones softer).
     Music loops: the same integrated loudness (-17 LUFS, corrected with ffmpeg's own reading), so a "volume 2" means the same for every track.
  4. a peak ceiling (-1 dBFS) applied BEFORE writing, so nothing can clip.
@@ -16,9 +16,9 @@ except ImportError:
 from midi import fluid_render, SR
 
 PEAK = 0.89            # -1 dBFS ceiling
-SFX_LUFS = -15.5       # loudest 200 ms of a sound effect (ear-weighted); every effect hits about equally hard
-MUSIC_LUFS = -17.0     # loudness of a music loop (the gains in app/src/mix.ts are set for this)
-WARM_HZ = 3200         # music loops: gentle low-pass. The creator's reference tracks have almost no energy above 3 kHz (cozy, mellow); raw General MIDI is brighter
+SFX_LUFS = -20.0       # loudest 200 ms of a sound effect (ear-weighted); every effect hits about equally hard (was -15.5; creator: too loud)
+MUSIC_LUFS = -16.0     # loudness of a music loop (-24 was inaudible in the preview under effects and talk; creator 2026-12-26)
+WARM_HZ = 9000         # music loops: default low-pass; each tune sets its own (make_music.py BRIEFS, from the creator's Gemini briefs)
 
 def read_wav(path):
     with wave.open(path) as w:
@@ -112,14 +112,12 @@ def peak_loudness(x, win=0.2):
 
 def finish_once(x, out_path, trim=1.0, target=SFX_LUFS, fout=0.03, soft=None):
     """x: float array (frames, channels). trim scales the TARGET (soft sounds < 1); soft = optional low-pass cutoff in Hz (tames hissy sounds).
-    Peaks above the -1 dBFS ceiling are rounded off by a soft limiter (at most ~6 dB of it), never hard-clipped."""
-    x = hp(x, 70, 2); x = small_speaker(x); x = fades(x, 0.002, fout)
+    One plain gain, capped at the ceiling: no saturation and no limiter (both added dirt: small_speaker turned a clean 250 Hz tone into 72% added tones)."""
+    x = hp(x, 70, 2); x = fades(x, 0.002, fout)
     if soft: x = lp(x, soft, 2)
     g = 10 ** ((target - peak_loudness(x)) / 20) * trim
-    g = min(g, 2.0 * PEAK / (np.abs(x).max() + 1e-12))
-    y = x * g
-    if np.abs(y).max() > PEAK: y = PEAK * np.tanh(y / PEAK)
-    write_wav(out_path, y)
+    g = min(g, PEAK / (np.abs(x).max() + 1e-12))
+    write_wav(out_path, x * g)
 
 def render_once(song, out_path, trim=1.0, max_sec=2.6, tail=0.08, trim_db=-38, soft=None):
     """one-shot from a Song: cut silence at both ends, then finish_once"""
@@ -138,19 +136,28 @@ def soft_ceiling(y, knee=0.7):
     k = PEAK * knee
     return np.where(a > k, np.sign(y) * (k + (PEAK - k) * np.tanh((a - k) / (PEAK - k))), y)
 
+def _clean_gain(x, g):
+    """never more than fits under the ceiling: music is turned down, its peaks are NOT reshaped (that sounds distorted)"""
+    return min(g, PEAK / (np.abs(x).max() + 1e-12))
+
 def render_loop(song, out_path, lufs_target=MUSIC_LUFS):
     """Seamless loop: render the tune twice in a row, keep the SECOND pass (it starts with the ringing tails of the first,
     so when the file repeats there is no gap, no click, no cut-off note). Filters are circular, so the seam stays clean."""
     tmp = out_path + ".tmp.wav"
-    fluid_render(song.to_bytes(repeat=2, tail_beats=8), tmp)
+    fluid_render(song.to_bytes(repeat=2, tail_beats=8), tmp, gain=0.35)   # headroom: nothing may clip inside fluidsynth
     a, _ = read_wav(tmp); os.unlink(tmp)
     n = int(round(song.seconds() * SR)); seg = a[n:2 * n].copy()
     k = int(0.01 * SR); w = np.linspace(0, 1, k)[:, None]      # last 10 ms: fade into the audio that really precedes the loop start, so the join has no step
     seg[-k:] = seg[-k:] * (1 - w) + a[n - k:n] * w
-    seg = hp(seg, 70, 2, circular=True); seg = lp(seg, WARM_HZ, 2, circular=True); seg = small_speaker(seg, circular=True); seg = compress(seg, True)
-    g = 10 ** ((lufs_target - lufs(seg, True)) / 20)
-    write_wav(out_path, soft_ceiling(seg * g))   # a peaky tune keeps the target loudness: its peaks are rounded, the whole loop is not turned down
+    seg = hp(seg, 90, 2, circular=True)   # music stays CLEAN: no bass saturation, no compressor (creator 2026-12-26)
+    cut = getattr(song, "lp", WARM_HZ)
+    if getattr(song, "breathe", False):   # the filter opens and closes twice per loop, so the seam stays clean
+        sweep = (0.5 - 0.5 * np.cos(4 * np.pi * np.arange(len(seg)) / len(seg)))[:, None]
+        seg = lp(seg, cut * .65, 2, circular=True) * (1 - sweep) + lp(seg, cut * 1.35, 2, circular=True) * sweep
+    else:
+        seg = lp(seg, cut, 2, circular=True)
+    g = _clean_gain(seg, 10 ** ((lufs_target - lufs(seg, True)) / 20))
+    write_wav(out_path, seg * g)
     real = lufs_ffmpeg(out_path)                  # second pass: correct the approximation with ffmpeg's own reading
     if real is not None and abs(real - lufs_target) > 0.15:
-        g2 = 10 ** ((lufs_target - real) / 20)
-        write_wav(out_path, soft_ceiling(seg * g * g2))
+        write_wav(out_path, seg * _clean_gain(seg, g * 10 ** ((lufs_target - real) / 20)))

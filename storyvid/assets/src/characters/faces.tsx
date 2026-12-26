@@ -20,7 +20,7 @@ const SPECS: Record<Expression, Spec> = {
   excited:     { eye: "sparkle", closed: "smile_wide", rest: "open_small", mood: "pos", blush: 0.8, brows: { l: -6, r: 6, dyl: -10, dyr: -10 }, ears: [10, -8] },
   sad:         { eye: "dot", look: [0, 3], brows: { l: -20, r: 20, dyl: 0, dyr: 0 }, closed: "frown", rest: "frown", mood: "neg", ears: [-30, 30] },
   cry:         { eye: "squint", brows: { l: -22, r: 22, dyl: 2, dyr: 2 }, closed: "frown", rest: "open_wide", mood: "neg", tears: "cry", blush: 0, ears: [-34, 34] },
-  angry:       { eye: "dot", brows: { l: 24, r: -24, dyl: 4, dyr: 4 }, closed: "flat", rest: "flat", mood: "neg", ears: [-14, -12] },
+  angry:       { eye: "dot", brows: { l: 24, r: -24, dyl: 4, dyr: 4 }, closed: "flat", rest: "flat", mood: "neg", blush: 0.8, ears: [-14, -12] }, // rosy = pouty, not fierce
   scared:      { eye: "wide", brows: { l: -14, r: 14, dyl: -10, dyr: -10 }, closed: "wobbly", rest: "wobbly", mood: "neu", ears: [-20, -14] },
   surprised:   { eye: "big_wide", brows: { l: 0, r: 0, dyl: -16, dyr: -16 }, closed: "tiny", rest: "open_small", mood: "neu", ears: [8, -8] },
   shy:         { eye: "dot", look: [-6, 6], closed: "wobbly", rest: "wobbly", mood: "pos", blush: 1, ears: [-22, 22] },

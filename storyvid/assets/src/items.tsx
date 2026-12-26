@@ -94,13 +94,11 @@ const ART: Record<ItemName, () => React.ReactElement> = {
   </g>,
 
   umbrella: () => <g>
-    <Ink d="M100 100 L100 162 Q100 184 80 178" tone={T.cocoa_brown} w={9} />
-    <Shaded shape={rrect(97, 8, 6, 16, 3)} tone={T.silver} />
-    <Shaded shape={path("M16 104 C16 50 56 20 100 20 C144 20 184 50 184 104 C166 92 148 92 132 104 C120 92 108 92 100 104 C92 92 80 92 68 104 C52 92 34 92 16 104 Z", [16, 20, 168, 84])} tone={T.grape_purple} />
-    {line("M100 24 L68 100", T.grape_purple.shadow, 3, 0.7)}
-    {line("M100 24 L132 100", T.grape_purple.shadow, 3, 0.7)}
-    {line("M100 24 L34 96", T.grape_purple.shadow, 3, 0.7)}
-    {line("M100 24 L166 96", T.grape_purple.shadow, 3, 0.7)}
+    <Ink d="M100 146 L100 166 Q100 184 80 178" tone={T.cocoa_brown} w={9} />
+    <Shaded shape={rrect(97, 12, 6, 24, 3)} tone={T.silver} />
+    <Shaded shape={path("M100 28 C122 64 128 112 116 148 Q108 142 100 150 Q92 142 84 148 C72 112 78 64 100 28 Z", [74, 28, 52, 122])} tone={T.grape_purple} />
+    {line("M100 36 L92 142 M100 36 L108 142", T.grape_purple.shadow, 3, 0.7)}
+    <Shaded shape={rrect(80, 104, 40, 11, 5)} tone={T.honey_yellow} light={false} />
   </g>,
 
   flower: () => <g>
@@ -221,6 +219,7 @@ const ART: Record<ItemName, () => React.ReactElement> = {
     <Shaded shape={ell(90, 150, 66, 34)} tone={T.sky_blue} />
     <Shaded shape={ell(56, 142, 9, 9)} tone={T.charcoal} light={false} shadow={false} />
     <ellipse cx={59} cy={139} rx={3} ry={3} fill="#fff" />
+    <ellipse cx={66} cy={160} rx={9} ry={5} fill={T.bubblegum_pink.base} opacity={0.8} />
     {line("M80 124 Q96 150 80 176", T.ocean_blue.base, 5, 0.7)}
     {line("M28 156 Q38 162 46 158", T.ocean_blue.outline, 3)}
   </g>,
@@ -312,7 +311,7 @@ const ART: Record<ItemName, () => React.ReactElement> = {
 };
 
 const glint = (x: number, y: number, r: number) => <Shaded shape={path(star(x, y, r, r * 0.35, 4), [x - r, y - r, 2 * r, 2 * r])} tone={T.honey_yellow} light={false} shadow={false} />;
-// The same thing OPENED (the story verb "opens"; looks.ts OPENABLE). Only things listed here can be opened.
+// The SECOND picture of a thing: opened (looks.ts OPENABLE) or switched/changed (looks.ts STATES). The story decides which one it starts with.
 const OPEN_ART: Record<string, () => React.ReactElement> = {
   gift_box: () => <g>
     <Shaded shape={ell(100, 114, 56, 14)} tone={T.charcoal} light={false} />
@@ -335,6 +334,135 @@ const OPEN_ART: Record<string, () => React.ReactElement> = {
     <Shaded shape={rrect(40, 112, 120, 72, 6)} tone={T.caramel} />
     <Shaded shape={path("M40 112 L160 112 L152 134 L48 134 Z", [40, 112, 120, 22])} tone={T.caramel} />
     <Shaded shape={rrect(88, 112, 24, 22, 2)} tone={T.cream} light={false} shadow={false} />
+  </g>,
+
+  letter: () => <g>
+    <Shaded shape={path("M30 112 L100 56 L170 112 Z", [30, 56, 140, 56])} tone={T.cream} light={false} />
+    <Shaded shape={rrect(50, 76, 100, 84, 6)} tone={T.snow_white} />
+    {line("M64 96 H136 M64 110 H136 M64 124 H112", T.cocoa_brown.base, 5, 0.6)}
+    <Shaded shape={path("M30 112 L100 152 L170 112 L170 174 Q170 184 160 184 L40 184 Q30 184 30 174 Z", [30, 112, 140, 72])} tone={T.cream} />
+  </g>,
+
+  map: () => <g>
+    <Shaded shape={rrect(8, 72, 184, 112, 8)} tone={T.cream} />
+    {line("M54 74 L54 182 M100 74 L100 182 M146 74 L146 182", T.cream.outline, 3, 0.45)}
+    {line("M28 164 Q50 112 82 134 T130 106 T156 120", T.rose_red.base, 6, 1, "1 13")}
+    {line("M154 112 L176 134 M176 112 L154 134", T.rose_red.shadow, 9)}
+    <Shaded shape={path("M62 94 L76 72 L90 94 Z", [62, 72, 28, 22])} tone={T.leaf_green} light={false} />
+    <Shaded shape={ell(128, 160, 22, 10)} tone={T.sky_blue} light={false} />
+  </g>,
+
+  book: () => <g>
+    <Shaded shape={path("M10 92 Q56 80 100 100 Q144 80 190 92 L190 176 Q144 166 100 184 Q56 166 10 176 Z", [10, 84, 180, 100])} tone={T.rose_red} />
+    <Shaded shape={path("M20 86 Q62 72 100 96 L100 172 Q62 154 20 164 Z", [20, 76, 80, 96])} tone={T.cream} />
+    <Shaded shape={path("M180 86 Q138 72 100 96 L100 172 Q138 154 180 164 Z", [100, 76, 80, 96])} tone={T.cream} />
+    {line("M34 104 Q60 98 86 110 M34 122 Q60 116 86 128 M34 140 Q60 134 86 146", T.cocoa_brown.base, 4, 0.55)}
+    <Shaded shape={path(star(140, 124, 22, 10), [118, 102, 44, 44])} tone={T.honey_yellow} light={false} />
+  </g>,
+
+  coin_bag: () => <g>
+    <Shaded shape={path("M66 108 C38 126 30 150 36 166 C42 182 58 184 100 184 C142 184 158 182 164 166 C170 150 162 126 134 108 Z", [32, 108, 136, 76])} tone={T.caramel} />
+    <Shaded shape={ell(100, 108, 42, 13)} tone={T.cocoa_brown} light={false} />
+    {[[78, 102], [122, 102], [100, 94]].map(([x, y]) => <Shaded key={x} shape={ell(x, y, 17, 15)} tone={T.honey_yellow} />)}
+    <Shaded shape={path("M58 108 Q100 136 142 108 L136 126 Q100 144 64 126 Z", [58, 108, 84, 36])} tone={T.caramel} light={false} />
+    {line("M66 126 Q48 138 52 156 M134 126 Q152 138 148 156", T.rose_red.base, 6)}
+    <Shaded shape={ell(100, 160, 17, 17)} tone={T.honey_yellow} />
+    <Shaded shape={path(star(100, 161, 9, 4), [91, 152, 18, 18])} tone={T.caramel} light={false} />
+    {glint(150, 74, 13)}{glint(52, 82, 9)}
+  </g>,
+
+  padlock: () => <g>
+    <Ink d="M70 118 L70 62 C70 22 130 22 130 62 L130 76" tone={T.silver} w={14} />
+    <Shaded shape={rrect(52, 108, 96, 76, 14)} tone={T.honey_yellow} />
+    <Shaded shape={ell(130, 112, 10, 5)} tone={T.charcoal} light={false} shadow={false} />
+    <Shaded shape={ell(100, 138, 10, 10)} tone={T.charcoal} light={false} shadow={false} />
+    <Shaded shape={rrect(95, 140, 10, 24, 4)} tone={T.charcoal} light={false} shadow={false} />
+    {glint(160, 66, 14)}
+  </g>,
+
+  umbrella: () => <g>
+    <Ink d="M100 100 L100 162 Q100 184 80 178" tone={T.cocoa_brown} w={9} />
+    <Shaded shape={rrect(97, 8, 6, 16, 3)} tone={T.silver} />
+    <Shaded shape={path("M16 104 C16 50 56 20 100 20 C144 20 184 50 184 104 C166 92 148 92 132 104 C120 92 108 92 100 104 C92 92 80 92 68 104 C52 92 34 92 16 104 Z", [16, 20, 168, 84])} tone={T.grape_purple} />
+    {line("M100 24 L68 100", T.grape_purple.shadow, 3, 0.7)}
+    {line("M100 24 L132 100", T.grape_purple.shadow, 3, 0.7)}
+    {line("M100 24 L34 96", T.grape_purple.shadow, 3, 0.7)}
+    {line("M100 24 L166 96", T.grape_purple.shadow, 3, 0.7)}
+  </g>,
+
+  flashlight: () => <g>
+    <path d="M70 50 L14 -14 Q100 -34 186 -14 L130 50 Z" fill="#FFF3A0" opacity={0.6} />
+    <path d="M82 48 L58 -8 Q100 -18 142 -8 L118 48 Z" fill="#FFFBE0" opacity={0.75} />
+    {ART.flashlight()}
+    {glint(48, 44, 11)}{glint(156, 30, 14)}
+  </g>,
+
+  flower: () => <g>
+    <Ink d="M96 184 C92 128 104 92 132 96 Q146 100 148 116" tone={T.leaf_green} w={9} />
+    <Shaded shape={path("M95 156 C74 152 54 164 50 180 C72 184 90 174 95 156 Z", [50, 152, 45, 32])} tone={T.leaf_green} />
+    {[115, 150, 180, 210, 245].map(a => <g key={a} transform={`rotate(${a} 148 122)`}><Shaded shape={ell(148, 102, 11, 19)} tone={T.bubblegum_pink} /></g>)}
+    <Shaded shape={ell(148, 122, 13, 12)} tone={T.honey_yellow} />
+    <g transform="rotate(-24 148 178)"><Shaded shape={ell(148, 178, 16, 7)} tone={T.bubblegum_pink} /></g>
+  </g>,
+
+  ice_cream: () => <g>
+    <Shaded shape={ell(100, 180, 60, 8)} tone={T.bubblegum_pink} />
+    <Shaded shape={path("M70 122 L130 122 L100 184 Z", [70, 122, 60, 62])} tone={T.caramel} />
+    {line("M84 136 L108 164 M116 136 L92 164", T.cocoa_brown.base, 2.5, 0.45)}
+    <Shaded shape={path("M58 124 C56 100 76 88 100 88 C126 88 146 100 142 124 C142 136 130 136 130 126 C130 140 120 160 112 154 C106 148 114 130 102 130 C92 130 96 146 84 146 C72 146 80 126 72 128 C66 134 58 134 58 124 Z", [56, 88, 90, 70])} tone={T.bubblegum_pink} />
+    <Shaded shape={ell(122, 94, 11, 11)} tone={T.rose_red} />
+  </g>,
+
+  banana: () => <g>
+    <Shaded shape={path("M82 150 C78 100 84 58 102 52 C120 58 124 100 118 150 Z", [78, 52, 46, 98])} tone={T.cream} />
+    <Shaded shape={path("M82 118 C50 96 34 116 30 148 C48 130 66 138 82 156 Z", [30, 100, 52, 56])} tone={T.honey_yellow} />
+    <Shaded shape={path("M118 118 C150 96 166 116 170 148 C152 130 134 138 118 156 Z", [118, 100, 52, 56])} tone={T.honey_yellow} />
+    <Shaded shape={path("M80 130 Q100 152 120 130 L116 172 Q100 188 84 172 Z", [80, 130, 40, 54])} tone={T.honey_yellow} />
+    <Shaded shape={ell(100, 181, 8, 5)} tone={T.cocoa_brown} light={false} />
+  </g>,
+
+  egg: () => <g>
+    <Shaded shape={ell(100, 106, 40, 38)} tone={T.honey_yellow} />
+    <Shaded shape={ell(86, 100, 5.5, 7)} tone={T.charcoal} light={false} shadow={false} />
+    <Shaded shape={ell(114, 100, 5.5, 7)} tone={T.charcoal} light={false} shadow={false} />
+    <ellipse cx={88} cy={97} rx={2} ry={2.5} fill="#fff" /><ellipse cx={116} cy={97} rx={2} ry={2.5} fill="#fff" />
+    <ellipse cx={74} cy={114} rx={8} ry={5} fill={T.bubblegum_pink.base} opacity={0.75} /><ellipse cx={126} cy={114} rx={8} ry={5} fill={T.bubblegum_pink.base} opacity={0.75} />
+    <Shaded shape={path("M91 110 L109 110 L100 122 Z", [91, 110, 18, 12])} tone={T.sunset_orange} light={false} />
+    <Shaded shape={path("M50 130 L66 142 L82 126 L100 142 L118 126 L134 142 L150 130 C152 164 128 184 100 184 C72 184 48 164 50 130 Z", [48, 126, 104, 58])} tone={T.cream} />
+    <g transform="rotate(16 112 62)"><Shaded shape={path("M82 76 C88 52 100 44 114 44 C130 46 140 58 144 76 L130 68 L118 80 L104 68 L94 80 Z", [82, 44, 62, 36])} tone={T.cream} /></g>
+  </g>,
+
+  cake: () => <g>
+    <Shaded shape={rrect(20, 126, 104, 58, 12)} tone={T.bubblegum_pink} />
+    <Shaded shape={rrect(14, 118, 116, 22, 11)} tone={T.snow_white} />
+    <Shaded shape={rrect(40, 82, 66, 40, 10)} tone={T.bubblegum_pink} />
+    <Shaded shape={rrect(34, 74, 78, 20, 10)} tone={T.snow_white} />
+    <Shaded shape={ell(74, 62, 12, 12)} tone={T.rose_red} />
+    <Shaded shape={path("M140 140 L188 156 L188 182 L140 182 Z", [140, 140, 48, 42])} tone={T.bubblegum_pink} />
+    <Shaded shape={path("M140 134 L188 150 L188 160 L140 148 Z", [140, 134, 48, 26])} tone={T.snow_white} light={false} />
+    {line("M144 166 L184 170", T.cream.base, 6)}
+  </g>,
+
+  balloon: () => <g>
+    {line("M62 170 C84 160 96 188 122 180 S160 176 176 184", T.silver.shadow, 4)}
+    <Shaded shape={path("M20 176 C18 156 40 150 52 156 C60 144 82 150 80 164 C92 172 76 184 60 182 C44 188 22 186 20 176 Z", [18, 146, 70, 40])} tone={T.rose_red} />
+    {line("M36 166 Q48 172 60 164", T.rose_red.shadow, 3, 0.8)}
+  </g>,
+
+  cup: () => <g>
+    <Ink d="M138 116 Q174 114 170 140 Q166 162 132 160" tone={T.mint} w={13} />
+    <Shaded shape={path("M50 98 L142 98 L136 166 Q134 184 114 184 L78 184 Q58 184 56 166 Z", [50, 98, 92, 86])} tone={T.mint} />
+    <Shaded shape={ell(96, 99, 46, 11)} tone={T.snow_white} light={false} />
+    <Shaded shape={ell(96, 101, 37, 7)} tone={T.silver} light={false} />
+    <Shaded shape={path("M96 154 C72 138 80 120 96 132 C112 120 120 138 96 154 Z", [78, 124, 36, 30])} tone={T.bubblegum_pink} light={false} />
+  </g>,
+
+  basket: () => <g>
+    {ART.basket()}
+    <Shaded shape={ell(68, 92, 20, 19)} tone={T.rose_red} />
+    <Shaded shape={ell(134, 93, 19, 18)} tone={T.honey_yellow} />
+    <Shaded shape={path("M82 104 Q80 74 102 74 Q124 74 122 104 Z", [80, 74, 44, 30])} tone={T.caramel} />
+    <Shaded shape={rrect(28, 100, 144, 16, 8)} tone={T.caramel} />
   </g>,
 };
 
