@@ -3,7 +3,7 @@ import { validate } from "./validate";
 import type { Result } from "./validate";
 import { takeNeeds, buildList } from "./needs";
 import { pick, episodesIn, allOf } from "./extract";
-import { compileScripts, newThings } from "./compile";
+import { compileScripts } from "./compile";
 import { timelineOf, anchorTime } from "./timing";
 import { buildWorld, thingProblems, speakerAt } from "./world";
 import { buildCameras } from "./camera";
@@ -37,44 +37,17 @@ export const fixText = (errors: string[]) =>
 export const fixAllText = (errors: string[], warnings: string[]) =>
   (errors.length ? "CHANGE THESE IN YOUR JSON. WRITE THIS EPISODE'S WHOLE JSON AGAIN.\nMUST FIX (the program cannot build the video until these are fixed):\n" + errors.map((x, i) => `${i + 1}. ${x}`).join("\n") : "OPTIONAL NOTES. The video builds as it is: nothing has to be sent to the WAM.") + (warnings.length ? (errors.length ? "\nSHOULD FIX (the video builds, but it is weaker):\n" : "\n") + warnings.map((x, i) => `${errors.length + i + 1}. ${x}`).join("\n") : "");
 
-/** ONE build list for every episode script in the text. The builder has never read the story, so each item carries the WAM's description and the lines that use it. */
+/** Scripts have NO build list (creator 2026-12-26: the writer uses only what the app has). What it cannot do is a note back to the writer: see checkPasted. */
 export function buildEvery(text: string): { list: string; undescribed: string[]; scripts: number } {
-  const series = allOf(text, "series")[0];
-  const scripts = compileScripts(text, series).filter(c => c.episode), described = newThings(text);
-  const found = new Map<string, { name: string; uses: Set<string> }>();
-  const add = (key: string, name: string, use: string) => {
-    const n = found.get(key) ?? { name, uses: new Set<string>() };
-    n.uses.add(use);
-    found.set(key, n);
-  };
-  for (const c of scripts) {
-    const quote = (l: NonNullable<typeof c.lines>[number]) => `EP${c.num} ${l.id} ${l.who}: "${l.text}"${l.see.length ? ` | SEE: ${l.see.join("; ")}` : ""}`;
-    for (const n of takeNeeds(series, c.episode).needs)
-      for (const where of n.uses) {
-        const l = c.lines?.find(x => x.id === where.match(/\bL\d+$/)?.[0]);
-        add(`${n.kind}: ${n.name}`, n.name, l ? quote(l) : where);
-      }
-    for (const w of c.wanted) {
-      const l = c.lines?.find(x => x.see.includes(w));
-      add(`move or effect: ${w}`, w, l ? quote(l) : `EP${c.num}`);
-    }
-  }
-  const undescribed: string[] = [];
-  const items = [...found].map(([title, n]) => {
-    const key = `_${n.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_`;
-    const about = [...described].find(([k]) => key.includes(`_${k}_`) || key.includes(`_${k}s_`))?.[1];
-    if (!about) undescribed.push(n.name);
-    return `${title}\n  ${about ?? "(the writer gave no description)"}\n` + [...n.uses].slice(0, 4).map(u => `  ${u}`).join("\n");
-  });
-  const list = items.length ? `BUILD LIST for ${scripts.length} episode(s) (paste this to Claude. Not errors: the videos build without these.)\n\n${items.join("\n\n")}\n` : "";
-  return { list, undescribed, scripts: scripts.length };
+  const scripts = compileScripts(text, allOf(text, "series")[0]).filter(c => c.episode).length;
+  return { list: "", undescribed: [], scripts };
 }
 
 /** ONE paste back to the WAM: every episode's problems, and the new things it forgot to describe. "" if there is nothing to say. */
 export function notesEvery(all: { num: number; errors: string[]; warnings: string[] }[], undescribed: string[]): string {
   const eps = all.filter(a => a.errors.length + a.warnings.length > 0);
   if (!eps.length && !undescribed.length) return "";
-  return "Fix all of this in one reply, in the same format. Write each episode named below again, whole. Change nothing else."
+  return "Fix all of this and send your whole reply again, in the same format. Change nothing else."
     + eps.map(a => `\n\nEPISODE ${a.num}\n` + [...a.errors, ...a.warnings].map(x => `- ${x}`).join("\n")).join("")
     + (undescribed.length ? `\n\nAlso add a NEW THINGS block with one line for each of: ${undescribed.join(", ")}.` : "");
 }
@@ -86,6 +59,15 @@ export function reportEvery(all: { num?: number; errors: string[]; warnings: str
     const body = (part !== "warnings" ? sec("ERRORS", a.errors) : "") + (part !== "errors" ? sec("WARNINGS", a.warnings) : "") + (part === "all" ? sec("AUTO-FIXED (nothing to do)", a.fixed) : "");
     return body ? (a.num === undefined ? "THE PASTE" : `EPISODE ${a.num}`) + body : "";
   }).filter(Boolean).join("\n\n");
+}
+
+/** The posting text the writer puts after the script, ready to copy. The newest copy of each line wins. */
+export function postKit(text: string): { label: string; value: string }[] {
+  const plain = text.replace(/\*\*/g, "");
+  return ["Caption", "Hashtags", "Pinned comment", "Cover text"].flatMap(label => {
+    const hit = [...plain.matchAll(new RegExp(`^[\\s>#*\\-•]*${label}[ \\t]*:[ \\t]*(.+)$`, "gim"))].at(-1);
+    return hit ? [{ label, value: hit[1]!.trim() }] : [];
+  });
 }
 
 /** Every episode in the text, each checked on its own (one p08 reply holds all 8). Empty if there is no numbered episode. */
@@ -110,16 +92,19 @@ export function checkPasted(text: string, ep?: number) {
   };
   const s = get("series"), e = get("episode");
   const { t, r, fixed } = checkStory(s, e, bad);
-  // A script (p07) was compiled: show what was left out, and what it wanted to show that the app cannot (yet).
+  // A script was compiled: a SEE the app cannot read is left out of the video. Nobody has to act on that, so it is listed as fixed, not as a warning.
+  // A thing with no art is visible in the video (a labelled card), so that one stays a warning.
   const script = compileScripts(text, allOf(text, "series")[0]).find(c => c.num === (e as any)?.episode?.number);
-  const wanted = script?.wanted.length
-    ? "\nWANTED TO SHOW, but the app cannot yet (paste to Claude: built if buildable, otherwise the video goes without it)\n" + script.wanted.map(w => `- ${w}`).join("\n") + "\n"
-    : "";
+  const leftOut = (script?.wanted ?? []).map(w => {
+    const l = script?.lines?.find(x => x.see.includes(w));
+    return `${l ? `Line ${l.id.slice(1)}: ` : ""}the app cannot do "${w}", so it was left out.`;
+  });
+  const noArt = script ? t.needs.map(n => `The app has no ${n.kind} "${n.name}". Use one from the list, or leave it out.`) : [];
   return {
-    buildList: (t.needs.length ? buildList(t.needs) : wanted ? "BUILD LIST (not errors. The video builds without these.)\n" : "") + wanted,
-    fixed: [...(script?.notes ?? []), ...fixed],
+    buildList: !script && t.needs.length ? buildList(t.needs) : "",
+    fixed: [...(script?.notes ?? []), ...fixed, ...leftOut],
     // For a script, the JSON-level notes mean nothing to the WAM: it gets the script's own self-check instead (compile.ts).
-    warnings: script?.fix ?? r.warnings,
+    warnings: script?.fix ? [...script.fix, ...noArt] : r.warnings,
     errors: r.errors,
     series: r.errors.length ? undefined : r.series,
     episode: r.errors.length ? undefined : r.episode,

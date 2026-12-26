@@ -3,17 +3,17 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import { Preview, useSoundFiles } from "./PreviewSound";
-import { checkPasted, checkEvery, reportEvery, buildEvery, notesEvery } from "../src/check";
+import { checkPasted, checkEvery, reportEvery, buildEvery, notesEvery, postKit } from "../src/check";
 import { allOf } from "../src/extract";
 import { estimate, FPS } from "../src/timing";
 import type { Clip } from "../src/timing";
 import { Voice } from "./Voice";
 import { Prompts, Gallery, Sounds } from "./Extras";
-import { LEVELS_DEFAULT, clampDb } from "../src/mix";
+import { LEVELS_DEFAULT, clampDb, mixPlan } from "../src/mix";
 import type { Levels } from "../src/mix";
 
 /** Effects / Music balance sliders (dB). Remembered in this browser only (a convenience; it can come back empty). */
-const LEVELS_KEY = "storyvid-levels";
+const LEVELS_KEY = "storyvid-levels-2"; // 2 = 2026-12-26: louder music files, so a remembered "+12" must not carry over into the video
 function useLevels(): [Levels, (l: Levels) => void] {
   const [lv, set] = React.useState<Levels>(() => {
     try { const j = JSON.parse(localStorage.getItem(LEVELS_KEY) ?? ""); return { sfxDb: clampDb(j.sfxDb), musicDb: clampDb(j.musicDb) }; } catch { return LEVELS_DEFAULT; }
@@ -147,6 +147,9 @@ const App: React.FC = () => {
   }, [full]);
   const notes = season.scripts ? notesEvery(all, season.undescribed) : "";
   const buildText = season.scripts ? season.list : res?.buildList ?? "";
+  const post = React.useMemo(() => postKit(text), [text]);
+  // TikTok has one caption field: the caption and the hashtags go in together.
+  const postBoth = post.filter(p => p.label === "Caption" || p.label === "Hashtags").map(p => p.value).join("\n");
   // Errors, warnings and auto-fixes of everything pasted, always copyable.
   const reports = all.length ? all : res ? [{ ...res, num: undefined }] : [];
   const errorText = reportEvery(reports, "errors"), warningText = reportEvery(reports, "warnings"), reportText = reportEvery(reports, "all");
@@ -165,7 +168,9 @@ const App: React.FC = () => {
     <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 1fr) 380px", gap: 28, padding: 24, maxWidth: 1100, margin: "0 auto" }}>
       <div>
         <h1 style={{ margin: "0 0 4px" }}>storyvid</h1>
-        <div style={{ color: "#b9a595", marginBottom: 14 }}>Paste the WAM's reply here. The story is not saved: closing this tab forgets it (the cast and places are remembered).</div>
+        <div style={{ color: "#b9a595", marginBottom: 14 }}>Type your idea, then paste DeepSeek's reply. The story is not saved: closing this tab forgets it (the cast and places are remembered).</div>
+        <Prompts />
+        <div style={{ fontWeight: 700 }}>2. DeepSeek's reply</div>
         <textarea value={text} onChange={e => { setText(e.target.value); setSel(undefined); }} rows={10} placeholder="Paste the reply here (Ctrl+V)"
           style={{ width: "100%", boxSizing: "border-box", font: "14px ui-monospace, monospace", padding: 10, borderRadius: 12, border: "2px solid #6b5646", background: "#241e1a", color: "inherit" }} />
         <div style={{ marginTop: 8 }}>
@@ -197,10 +202,18 @@ const App: React.FC = () => {
         )}
         {notes && (
           <div style={box("#fff4d6", "#e0b84a")}>
-            <b>Notes for the WAM (all episodes, one paste)</b>
+            <b>Notes for DeepSeek (one paste)</b>
             <div style={pre}>{notes}</div>
-            <Copy text={notes} label="Copy notes for the WAM" />
-            <div style={{ fontSize: 14, marginTop: 8 }}>Paste the WAM's new reply <b>under</b> the old one in the box above. Do not replace it: the newer copy of an episode wins.</div>
+            <Copy text={notes} label="Copy notes for DeepSeek" />
+            <div style={{ fontSize: 14, marginTop: 8 }}>Paste DeepSeek's new reply <b>under</b> the old one in the box above. Do not replace it: the newer copy of an episode wins.</div>
+          </div>
+        )}
+        {post.length > 0 && (
+          <div style={box("#fff", "#6b5646")}>
+            <b>For posting</b>
+            <div style={pre}>{post.map(p => `${p.label}: ${p.value}`).join("\n")}</div>
+            {postBoth && <Copy text={postBoth} label="Copy caption + hashtags" />}
+            {post.filter(p => p.label !== "Caption" && p.label !== "Hashtags").map(p => <Copy key={p.label} text={p.value} label={`Copy ${p.label.toLowerCase()}`} />)}
           </div>
         )}
         {props && <Voice key={props.episode.episode.number} lines={props.episode.voiceover.map(l => ({ id: l.id, text: l.text }))} clips={clips} onClips={setClips} />}
@@ -226,6 +239,9 @@ const App: React.FC = () => {
               <input type="checkbox" checked={soundOn} onChange={e => setSoundOn(e.target.checked)} /> Sound in the preview{" "}
               <span style={{ color: "#b9a595" }}>{!soundFiles ? "(checking the sound files...)" : soundFiles.sfx.length + soundFiles.music.length === 0 ? "(no sound files yet: run npm run audio)" : "(click play on the bar; use its speaker button for volume)"}</span>
             </label>
+            <div style={{ color: "#b9a595", marginTop: 6, fontSize: 14 }}>
+              Music in this episode: {mixPlan(props.episode, undefined, clips, props.series.locations).music.map(m => `${m.track} ${Math.round(m.start)}-${Math.round(m.end)} s${soundFiles && !soundFiles.music.includes(m.track) ? " (FILE MISSING)" : ""}`).join(", ") || "none (the script asks for silence)"}
+            </div>
             <div style={{ ...box("#fff", "#6b5646"), margin: "10px 0", fontSize: 14 }}>
               <div style={{ fontWeight: 700, marginBottom: 4 }}>Balance (use your ears)</div>
               {([["sfxDb", "Effects"], ["musicDb", "Music"]] as const).map(([k, label]) => (
@@ -236,6 +252,7 @@ const App: React.FC = () => {
                 </label>
               ))}
               <button style={btn} onClick={() => setLevels(LEVELS_DEFAULT)}>Reset</button>
+              <div style={{ color: "#b9a595", margin: "4px 0" }}>The preview cannot go past the file's own loudness: above about +3 (effects) or +4 (music) only the rendered video gets louder.</div>
               <span style={{ color: "#b9a595" }}>Tell Claude: effects {levels.sfxDb}, music {levels.musicDb}. The rendered video uses these too.</span>
             </div>
             <div style={{ color: "#b9a595", marginTop: 8, fontSize: 14 }}>{clips.length ? "Timing follows your recorded clips." : "Timing is estimated (no voiceover yet)."} Use the bar to scrub.</div>
@@ -249,7 +266,6 @@ const App: React.FC = () => {
       </div>
 
       <div style={{ gridColumn: "1 / -1" }}>
-        <Prompts />
         <Sounds />
         <Gallery />
       </div>

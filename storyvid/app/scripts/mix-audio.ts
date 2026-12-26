@@ -27,7 +27,7 @@ export function mixInto(raw: string, final: string, plan: MixPlan, seconds: numb
   };
   const voice = hasAudioStream(raw);
   const missing = new Set<string>();
-  const sfx = [...plan.sfx, ...(plan.auto ?? [])].flatMap(h => { const f = have("sfx", h.name); if (!f) { missing.add(`sfx ${h.name}`); return []; } return [{ f, start: h.start, gain: h.gain }]; });
+  const sfx = [...plan.sfx, ...(plan.auto ?? [])].flatMap(h => { const f = have("sfx", h.name); if (!f) { missing.add(`sfx ${h.name}`); return []; } return [{ f, start: h.start, gain: h.gain, dur: h.dur }]; });
   // with a voice the music sits far under it (plan gain); alone it is the main sound, but still a bed under the effects (MUSIC_GAIN_ALONE)
   const music = plan.music.flatMap(m => { const f = have("music", m.track); if (!f) { missing.add(`music ${m.track}`); return []; } return [{ f, start: m.start, end: m.end, gain: (voice ? m.gain : (MUSIC_GAIN_ALONE[m.volume] ?? MUSIC_GAIN_ALONE[2])) * dbToGain(levels.musicDb) }]; });
   if (missing.size) notes.push(`No sound file for: ${[...missing].join(", ")} (skipped; run npm run audio-check to see which, or they are on the BUILD LIST).`);

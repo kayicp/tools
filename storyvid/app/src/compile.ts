@@ -4,13 +4,16 @@ import * as M from "./menus";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { PACE } from "./pace";
 import { editNotes } from "./edit";
+import { showSpoken, seenIn, unshown } from "./shown";
+import type { Spoken } from "./shown";
+import { MORE_FACES, twoMoves, addPauses, untoldJumps, named, moodOf, splitPeople } from "./phrasing";
 import { lineSeconds } from "./timing";
 import { SPEED } from "./world";
-import { LOOK_WORDS, OPENABLE } from "./looks";
+import { LOOK_WORDS, OPENABLE, STATES, parseState, parseAdj } from "./looks";
 import type { Look } from "./looks";
 
 export type Compiled = { num: number; episode?: any; notes: string[]; wanted: string[]; fix?: string[]; error?: string; lines?: { id: string; who: string; text: string; see: string[] }[] };
-type Beat = { speaker: string; text: string; pause?: number; see: string[]; after: string[]; strong?: string[]; tone?: "whisper" | "shout" };
+type Beat = { speaker: string; text: string; pause?: number; see: string[]; after: string[]; strong?: string[]; tone?: "whisper" | "shout"; mood?: string };
 type RScene = { place: string; time: string; music: string; later: boolean; here: string[]; beats: Beat[]; trans?: string; carry?: boolean };
 type Raw = { num: number; title: string; teaser: string; scenes: RScene[]; notes: string[]; guessed?: boolean };
 
@@ -21,7 +24,7 @@ const STAGE: Record<string, string[]> = {
   park: ["park_bench", "picnic_blanket", "oak_tree"],
   home_living: ["sofa", "window", "table"],
 };
-const FACES: Record<string, string> = { mad: "angry", afraid: "scared", nervous: "scared", worried: "scared", shocked: "surprised", proud: "smug", cries: "cry", crying: "cry", laughs: "laugh", laughing: "laugh", puzzled: "confused", sneaky: "mischievous", tired: "sleepy", loving: "love", smiles: "happy", smiling: "happy", grins: "mischievous", frowns: "sad", gasps: "surprised", blushes: "shy", giggles: "laugh", yawns: "sleepy", winks: "mischievous", sobs: "cry", pouts: "sad", freezes: "surprised", cheers: "excited" };
+const FACES: Record<string, string> = { ...MORE_FACES, mad: "angry", afraid: "scared", nervous: "scared", worried: "scared", shocked: "surprised", proud: "smug", cries: "cry", crying: "cry", laughs: "laugh", laughing: "laugh", puzzled: "confused", sneaky: "mischievous", tired: "sleepy", loving: "love", smiles: "happy", smiling: "happy", grins: "mischievous", frowns: "sad", gasps: "surprised", blushes: "shy", giggles: "laugh", yawns: "sleepy", winks: "mischievous", sobs: "cry", pouts: "sad", freezes: "surprised", cheers: "excited" };
 const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", stretches: "stretch", "looks up": "look_up", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
 const FACE_SOUND: Record<string, string> = { surprised: "pop", laugh: "giggle_tinkle", excited: "sparkle" };
 
@@ -86,6 +89,9 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:gives|hands) (\w+) a (?:big |tight |warm )?(?:hug|kiss)$/, "hugs $1"], [/^kisses (\w+)$/, "hugs $1"],
   [/^(?:gives|hands) (\w+) a (?:big |warm |little )?(?:smile|look)$/, "looks at $1"], [/^gives a (?:little |small )?(nod|shrug|wave|bow)$/, "$1s"],
   [/^(?:holds|takes|shakes|grabs|squeezes) \w+(?:'|\u2019)s (?:hand|paw)$/, "leans in"],
+  // nobody can face the viewer (side view), and tapping a thing is drawn like reading it
+  [/^(winks|grins|smiles|waves) (?:at|to) (?:the )?(?:camera|viewer|audience)$/, "$1"], [/^(?:turns|looks|faces|stares|glances)(?: (?:to|at|toward|towards))? (?:the )?(?:camera|viewer|audience)$/, "waits"],
+  [/^(?:taps|types on|presses)(?: on)? (?:(?:the|a|his|her|their) )?(calculator|phone|clock)$/, "reads $1"],
   // the nearest thing the app can show
   [/^(?:reaches (?:for|out)|sniffs|peeks|searches)\b.*$/, "leans in"],
   [/^(?:tiptoes|creeps up) (to .+)$/, "sneaks $1"], [/^(?:rushes|hurries) (to .+)$/, "runs $1"], [/^heads (?:back )?(to .+)$/, "walks $1"],
@@ -125,8 +131,6 @@ const plainly = (rest: string): string => {
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 /** Words a writer uses for a transition that is named otherwise in the menu. An unknown word used to be dropped without a sound. */
 const TRANS_WORDS: Record<string, string> = { fade: "fade_black", fade_out: "fade_black", fade_to_black: "fade_black", black_fade: "fade_black", fade_to_white: "fade_white", white_fade: "fade_white", hard_cut: "cut", jump_cut: "cut", timeskip: "time_skip", time_jump: "time_skip", whip: "whip_pan", zoom: "zoom_through", flip: "flip_card", pop: "pop_wipe", wipe: "pop_wipe", star: "star_wipe", slide: "slide_left" };
-/** Words that tell a viewer time has passed. */
-const TIME_TOLD = /\b(later|tomorrow|tonight|morning|noon|afternoon|evening|night|midnight|dawn|sunset|next|after|soon|finally|eventually|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b/i;
 const PLAIN_TRANSITIONS = ["cut", "fade_black", "time_skip"];
 const has = (xs: readonly string[], x: string) => xs.includes(x);
 // Models decorate headings and lines: **bold**, ## , === EPISODE 1 ===, [SEE: ...], (SEE: ...). All of that is noise here.
@@ -137,7 +141,7 @@ const OPENER = /^(SCENE|SETTING|LATER)\b\s*(?:\d+\s*)?[:\-–—.]?\s*(.*)$/i;
 const bare = (w: string) => w.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
 
 /** Other words for a thing that is drawn. */
-const SAME: Record<string, string> = { gift: "gift_box", present: "gift_box", parcel: "box", package: "box", mug: "cup", teacup: "cup", telephone: "phone", cellphone: "phone", smartphone: "phone", storybook: "book", notebook: "book", diary: "book" };
+const SAME: Record<string, string> = { loaf: "bread", bun: "bread", muffin: "cake", cupcake: "cake", donut: "cookie", biscuit: "cookie", coffee: "cup", tea: "cup", cocoa: "cup", note: "letter", envelope: "letter", card: "letter", money: "coin", penny: "coin", purse: "coin_bag", wallet: "coin_bag", jewel: "gem", diamond: "gem", treasure: "gem", watch: "clock", torch: "flashlight", torchlight: "flashlight", lantern: "flashlight", rose: "flower", daisy: "flower", pencil: "pen", medal: "trophy", prize: "trophy", lock: "padlock", icecream: "ice_cream", gift: "gift_box", present: "gift_box", parcel: "box", package: "box", mug: "cup", teacup: "cup", telephone: "phone", cellphone: "phone", smartphone: "phone", storybook: "book", notebook: "book", diary: "book" };
 /** Words a writer uses for the one home room. */
 const HOMES = ["home", "house", "home_bedroom", "bedroom", "living_room", "home_room"];
 /** "the honey jar" -> jar. A thing with no art -> new:<name> (BUILD LIST). */
@@ -271,11 +275,13 @@ function read(text: string, names: Map<string, string>): Raw[] {
     // *word* = the writer wants that word big
     const strong = [...words.matchAll(/\*([\p{L}\p{N}'\u2019]+)/gu)].map(x => x[1]!);
     const tone = /whisper|quiet|hush|tiny voice|under (his|her) breath/i.test(how) ? "whisper" : /shout|yell|scream|roar/i.test(how) ? "shout" : undefined;
-    beat = { speaker, tone, text: words.replace(/\*/g, "").trim().replace(/^["\u201c](.*)["\u201d]$/, "$1"), see: early, after: [], strong };
+    beat = { speaker, tone, mood: moodOf(how, FACES, M.EXPRESSIONS), text: words.replace(/\*/g, "").trim().replace(/^["\u201c](.*)["\u201d]$/, "$1"), see: early, after: [], strong };
     early = []; afterPause = false; waiting = ""; s.beats.push(beat);
   };
   const see = (list: string) => {
-    const parts = list.split(";").map(x => x.replace(/[\])]+$/, "").trim()).filter(Boolean);
+    // two characters in one instruction are two instructions; a curly apostrophe (momo’s) reads like a straight one. Card words stay as typed.
+    const parts = list.split(";").flatMap(x => splitPeople(x, [...names.keys()]))
+      .map(x => (/^\s*(?:card|shout)\b/i.test(x) ? x : x.replace(/\u2019/g, "'")).replace(/[\])]+$/, "").trim()).filter(Boolean);
     if (!beat) early.push(...parts); else (afterPause ? beat.after : beat.see).push(...parts);
   };
   const speakerOf = (n: string) => (n.toLowerCase() === "narrator" ? "narrator" : names.get(n.toLowerCase()));
@@ -383,7 +389,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
   const tucked = new Set<string>(); // things held behind a back right now
   const firstScene = new Map<string, any>(), count = new Map<string, number>(); // firstScene: location -> first scene there since time last passed
   const face = new Map<string, string>(); // the face each character last made: it stays on through a change of scene
-  const voiceover: any[] = [], scenes: any[] = [], emphasis: any[] = [];
+  const voiceover: any[] = [], scenes: any[] = [], emphasis: any[] = [], spoken: Spoken[] = [], filled = new Set<string>(); // filled: lines the app gave a motion itself
   let loc = locs[0], time = "day", quiet = 0, sounds = 0, lineNo = 0, mood = "";
   const total = r.scenes.reduce((t, s) => t + s.beats.length, 0);
 
@@ -637,13 +643,12 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
       };
 
       /** Something happens to a thing. If nobody holds it and it does not lie here, zoom on it first, or nobody would see the change. */
-      const change = (item: string, to: Look) => {
+      const change = (item: string, to: Look, noise = to === "broken" && item === "balloon" ? "pop" : LOOK_SOUND[to]) => {
         const when = at(item.replace(/^new:/, ""));
         const visible = [...hand.values()].includes(item) || lying.get(item)?.loc === loc.id;
         if (!visible) { putInPicture(item); ev({ at: when, type: "closeup", item }); }
         const then = visible ? when : { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 600) }; // the camera gets there first, then it happens
         ev({ at: then, type: "change", item, to });
-        const noise = to === "broken" && item === "balloon" ? "pop" : LOOK_SOUND[to];
         if (noise) sfx(noise, then);
       };
 
@@ -721,10 +726,22 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           if (present.has(who)) ev({ at: at(), type: "camera", move: "push_to_face", target: who, intensity: 1, durationMs: 1800 }); else wanted.push(clause);
           return;
         }
+        // a thing with two pictures: "umbrella starts open", "the cup is empty", "egg hatches"
+        if (!subject(clause)) {
+          const adj = parseAdj(low, thing, OPENABLE), st = adj ?? parseState(low, "thing", thing);
+          if (st) {
+            if (adj?.start) {
+              if (![...hand.values()].includes(st.item) && lying.get(st.item)?.loc !== loc.id) putInPicture(st.item);
+              ev({ at: at(), type: "change", item: st.item, to: st.on ? "starts_open" : "starts_closed" });
+            } else change(st.item, st.on ? "open" : "closed", STATES[st.item]?.sound ?? (st.on ? "shimmer_chime" : "plop"));
+            if (st.on) opened.add(st.item); else opened.delete(st.item);
+            return;
+          }
+        }
         if (!subject(clause) && (m = low.match(CHANGE)) && has(M.PROPS, thing(m[1]!))) {
           const item = thing(m[1]!), to = LOOK_WORDS[m[2]!]!;
           if ((to === "open" && !OPENABLE.includes(item)) || ((to === "out" || to === "lit") && item !== "candle")) { wanted.push(clause); return; }
-          change(item, to); if (to === "open") opened.add(item); else if (to === "normal") opened.delete(item);
+          change(item, to); if (to === "open") opened.add(item); else if (to === "normal" || to === "closed") opened.delete(item);
           return;
         }
         // a place is not a thing: "big crate_stack" or a bare spot name must not ask for new art (creator's paste 2026-12-23)
@@ -738,7 +755,11 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           return;
         }
         const s = subject(clause);
-        if (!s) { // "<thing> on <spot>": it lies there
+        if (!s) {
+          // "question icon" with no name in front: it belongs to whoever is talking
+          const sign = has(M.EMOTES, slug(low)) ? low : low.replace(/^(?:icon|emote)\s+|\s+(?:icon|emote|mark|face)$/g, "");
+          if (b.speaker !== "narrator" && (has(M.EMOTES, slug(sign)) || (sign !== low && has(M.EXPRESSIONS, sign)))) { see(`${b.speaker} ${sign}`); return; }
+          // "<thing> on <spot>": it lies there
           m = low.match(/^(.+?)\s+(?:is\s+|lies\s+|sits\s+)?(?:on|at)\s+(?:the\s+)?(.+)$/);
           const where = m ? spotLike(m[2]!) : undefined;
           if (m && where) {
@@ -749,6 +770,20 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         }
         s.rest = plainly(s.rest);
         const c = s.who, rest = s.rest.replace(/^(is |looks |feels |gets |then |suddenly )+/, "");
+        // "opens the umbrella", "turns on flashlight", "waters flower"
+        const flip = parseState(rest, "verb", thing);
+        if (flip) {
+          const { item, on } = flip;
+          waitingThere(c, item);
+          const lies = lying.get(item);
+          let walked: any;
+          if (![...hand.values()].includes(item)) { if (lies && lies.loc === loc.id) walked = goTo(c, lies.spot, item); else take(c, item, true); }
+          const when = walked ?? onceHeld(item);
+          if (item !== "umbrella" && item !== "flashlight") ev({ at: when, type: "action", character: c, name: "lean_in" });
+          ev({ at: when, type: "change", item, to: on ? "open" : "closed" }); sfx(STATES[item]!.sound, when);
+          if (on) opened.add(item); else opened.delete(item);
+          return;
+        }
         if ((m = rest.match(/^(?:enters|comes in|arrives|walks in|runs in|sneaks in)(?:\s+(?:by|with|in)\s+(?:a\s+)?(poof|drop|dig))$/))) { enter(c, m[1]); return; }
         if ((m = rest.match(/^(?:enters|comes in|comes back|returns|arrives|walks in|runs in|sneaks in)(?:\s+(?:the\s+)?(?:room|bakery|shop|house|market|park))?(?:\s+from\s+(?:the\s+)?(.+))?$/)) && !(through(rest) && doorFor(through(rest)!, loc.backdrop))) { enter(c, m[1] ? doorFor(m[1], loc.backdrop) ?? slug(m[1]) : undefined); return; }
         // "comes out of the bakery": from the street, they appear at its door
@@ -814,15 +849,13 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           waitingThere(c, "balloon"); reachIt(c, "balloon");
           ev({ at: at(), type: "action", character: c, name: "lean_in" });
           change("balloon", "broken");
-        } else if ((m = rest.match(/^(?:closes|shuts|wraps(?:\s+up)?)\s+(?:(?:the|a|his|her|their)\s+)?(gift[ _]box|box|gift|present|parcel|package)$/))) {
+        } else if ((m = rest.match(/^(?:closes|shuts|locks|folds(?:\s+up)?|wraps(?:\s+up)?)\s+(?:(?:the|a|his|her|their)\s+)?(gift[ _]box|box|gift|present|parcel|package|letter|map|book|coin[ _]bag|purse|padlock|lock)$/))) {
           const item = thing(m[1]!);
           waitingThere(c, item); reachIt(c, item);
           const when = settled.get(c) ?? at(item); // after the lid came off, if this same line opened it
           ev({ at: when, type: "action", character: c, name: "lean_in" });
-          ev({ at: when, type: "change", item, to: "normal" }); sfx("plop", when);
+          ev({ at: when, type: "change", item, to: "closed" }); sfx("plop", when);
           opened.delete(item);
-        } else if (/^closes\s+(?:(?:the|a|his|her|their)\s+)?(?:book|letter|map)$/.test(rest)) {
-          ev({ at: at(), type: "action", character: c, name: "lean_in" });
         } else if ((m = rest.match(/^kicks\s+(?:(?:the|a|his|her|their)\s+)?(.+)$/)) && has(M.PROPS, thing(m[1]!))) {
           const item = thing(m[1]!);
           waitingThere(c, item); reachIt(c, item);
@@ -865,7 +898,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           ev({ at: when, type: "action", character: c, name: "high_five" });
           ev({ at: when, type: "action", character: z, name: "high_five" });
           sfx("pop", { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 450) });
-        } else if (/^(?:blows out (?:(?:the|a|his|her|their) )?(?:birthday )?candles?|blows (?:(?:the|a|his|her|their) )?(?:birthday )?candles? out)$/.test(rest)) {
+        } else if (/^(?:blows? out (?:(?:the|a|his|her|their) )?(?:birthday )?candles?|blows (?:(?:the|a|his|her|their) )?(?:birthday )?candles? out)$/.test(rest)) {
           // someone else may be holding it up: then only blow. Otherwise it comes into their own hand first
           const holder = [...hand].find(([, it]) => it === "candle")?.[0];
           if (!holder) { waitingThere(c, "candle"); take(c, "candle", true); }
@@ -921,11 +954,17 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const got = [...sc.events].reverse().find((e: any) => e.item === "cup" && (e.type === "pick_up" || e.type === "reveal" || e.type === "give"))?.at;
           const when = got?.line === id ? { ...got, offsetMs: Math.min(12000, (got.offsetMs ?? 0) + 400) } : at("cup");
           ev({ at: when, type: "action", character: c, name: "nod" }); sfx("bubble", when);
-        } else if ((m = rest.match(/^(?:reads|opens(?=\s+(?:(?:the|a|his|her|their)\s+)?(?:letter|map|book)$))(?:\s+(.+))?$/))) {
-          const item = m[1] && !/^(it|aloud|out loud)$/.test(m[1]) ? thing(m[1]) : hand.get(c) ?? "book";
-          waitingThere(c, has(M.PROPS, item) ? item : "book");
-          take(c, has(M.PROPS, item) ? item : "book", true);
+          // the tea is gone after the sip (a second sip means it was topped up)
+          if (opened.has("cup")) ev({ at: when, type: "change", item: "cup", to: "closed" });
+          ev({ at: { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 900) }, type: "change", item: "cup", to: "open" }); opened.add("cup");
+        } else if ((m = rest.match(/^reads(?:\s+(.+))?$/))) {
+          const named = m[1] && !/^(it|aloud|out loud)$/.test(m[1]) ? thing(m[1]) : hand.get(c) ?? "book";
+          const item = has(M.PROPS, named) ? named : "book";
+          waitingThere(c, item);
+          take(c, item, true);
           ev({ at: at(), type: "action", character: c, name: "lean_in" });
+          // nobody reads a sealed letter or a shut book: it is open in the hand (no shake, that is for "opens")
+          if (["letter", "map", "book"].includes(item) && !opened.has(item)) { ev({ at: onceHeld(item), type: "change", item, to: "open" }); opened.add(item); }
         } else if ((m = rest.match(/^(?:eats|gobbles|munches|nibbles|swallows)(?:\s+up)?(?:\s+(.+?))??(?:\s+up)?$/))) {
           const item = m[1] && m[1] !== "it" ? thing(m[1]) : hand.get(c);
           if (!item || !area) { wanted.push(clause); return; }
@@ -988,6 +1027,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           take(c, "cup", true);
           const when = at("tea");
           ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("bubble", when);
+          ev({ at: when, type: "change", item: "cup", to: "closed" }); opened.delete("cup"); // full (and empty before, if this is the first we hear of it)
           if (guest && guest !== c) give(c, guest, "cup");
         } else if ((m = rest.match(/^writes(?:\s+(?:(?:in|on)\s+)?(?:(?:a|the|his|her|their)\s+)?(letter|note|book|diary|notebook))?(?:\s+(?:to|for)\s+\w+)?$/))) {
           const item = m[1] && m[1] !== "letter" && m[1] !== "note" ? "book" : "letter";
@@ -1004,8 +1044,9 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           ev({ at: start, type: "move", character: z, to: far.name, how: "run" });
           ev({ at: { ...start, offsetMs: 300 }, type: "move", character: c, to: far.name, how: "run" });
           present.set(z, far.name); present.set(c, far.name); sfx("boing", start);
-        } else if ((m = rest.match(/^(?:opens|unwraps|unpacks)\s+(.+)$/)) && OPENABLE.includes(thing(m[1]!))) {
-          openUp(c, thing(m[1]!));
+        } else if ((m = rest.match(/^(?:opens|unwraps|unpacks|unlocks|unfolds)\s+(.+)$/)) && OPENABLE.includes(thing(m[1]!))) {
+          const item = thing(m[1]!), lid = openUp(c, item);
+          if (item === "letter" || item === "map" || item === "book") ev({ at: { ...lid, offsetMs: Math.min(12000, lid.offsetMs + 300) }, type: "action", character: c, name: "lean_in" }); // then they read it
         } else if ((m = rest.match(/^(?:takes|pulls|lifts|gets|finds)\s+(?:out\s+)?(.+?)\s+(?:out of|from inside|from|inside|in)\s+(?:(?:the|a|his|her|their)\s+)?(gift[ _]box|box|gift|present|parcel|package)$/)) && thing(m[1]!) !== thing(m[2]!)) {
           // out of the box: open it first if nobody has, then the thing appears in their hand
           const box = thing(m[2]!), item = thing(m[1]!);
@@ -1046,7 +1087,8 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const verb = aim?.[1]!.replace(/^(is|looks) /, "");
           const plain = verb && (MOVES[verb] || FACES[verb] || has(M.EXPRESSIONS, verb) || has(M.ACTIONS, verb)) ? verb : undefined;
           const word = plain ?? rest;
-          const face = FACES[word] ?? FACES[`${word}s`] ?? word, act = MOVES[plain ?? s.rest] ?? MOVES[word] ?? MOVES[`${word}s`] ?? slug(word), icon = slug(word.replace(/^(emote|icon)\s+/, ""));
+          const face = FACES[word] ?? FACES[`${word}s`] ?? word, act = MOVES[plain ?? s.rest] ?? MOVES[word] ?? MOVES[`${word}s`] ?? slug(word), named = slug(word.replace(/^(emote|icon)\s+/, ""));
+          const icon = has(M.EMOTES, named) ? named : named.replace(/_(icon|emote|mark)$/, ""); // "kiki question icon"
           if (has(M.EXPRESSIONS, face)) { const when = settled.get(c) ?? at(); ev({ at: when, type: "expression", character: c, value: face }); if (FACE_SOUND[face]) sfx(FACE_SOUND[face]!, when); }
           else if (has(M.ACTIONS, act)) { const when = settled.get(c) ?? at(); ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when); }
           else if (has(M.EMOTES, icon)) { const when = at(); ev({ at: when, type: "emote", character: c, name: icon }); if (icon === "idea_bulb") sfx("ding", when); }
@@ -1054,9 +1096,27 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         }
       };
 
-      if (b.speaker !== "narrator" && !b.see.some(c => { const s = subject(c); return s?.who === b.speaker && ARRIVES.test(s.rest); })) enter(b.speaker);
-      b.see.forEach(doSee);
-      if (b.pause) { silent = true; k = 0; b.after.forEach(doSee); silent = false; }
+      if (b.speaker !== "narrator" && !b.see.some(c => { const s = subject(named(c, b.speaker)); return s?.who === b.speaker && ARRIVES.test(s.rest); })) enter(b.speaker);
+      const before_see = [...present.keys()];
+      /** "walks in and waves" = two instructions, "she waves" = the one just spoken of (phrasing.ts). What is still not understood is reported once, as written. */
+      let last = b.speaker === "narrator" ? undefined : b.speaker;
+      const doAll = (list: string[]) => list.forEach(x => {
+        const clause = named(x, last), s = subject(clause), parts = s ? twoMoves(s.rest, [...present.keys()].find(k => k !== s.who)) : undefined;
+        const n = wanted.length;
+        if (s) last = s.who;
+        if (s && parts) for (const p of parts) doSee(`${s.who} ${p}`); else doSee(clause);
+        if (wanted.length > n) wanted.splice(n, wanted.length - n, x); // as written, so check.ts can name the line, and "everyone ..." is reported once
+      });
+      doAll(b.see);
+      if (b.pause) { silent = true; k = 0; doAll(b.after); silent = false; }
+      // the feeling in "momo (crying):" is the face, unless a SEE line already gave one
+      if (b.mood && present.has(b.speaker) && !sc.events.slice(before).some((e: any) => e.type === "expression" && e.character === b.speaker)) {
+        ev({ at: { line: id, edge: "start" }, type: "expression", character: b.speaker, value: b.mood });
+        filled.add(id);
+      }
+      // who is on screen for the whole line (else whoever is there now): a thought bubble can go over them (shown.ts)
+      const stayed_on = before_see.filter(c => present.has(c));
+      spoken.push({ line: id, words: ws, speaker: b.speaker, stage: stayed_on.length ? stayed_on : [...present.keys()], events: sc.events });
       // The picture is narrow: if the one who answers next is too far to share it, they come over (unless this line already moves them, or they sit or lie).
       const next = rs.beats[bi + 1]?.speaker;
       if (area && next && next !== b.speaker && present.has(next) && present.has(b.speaker)) {
@@ -1068,14 +1128,20 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           present.set(next, present.get(b.speaker)!);
         }
       }
-      // Something should keep moving: after two quiet lines the speaker does a small motion.
+      // Something should keep moving: a quiet first line, or two quiet lines, get a small motion from the speaker (narrator: from someone there).
+      // Never from someone sitting or lying: a new motion would stand them up.
+      const posed = (c: string) => /^(sit|lie_down|fall_over|faint|float_up)$/.test([...scenes.flatMap(s => s.events), ...sc.events].reverse().find((e: any) => e.character === c && (e.type === "action" || e.type === "move"))?.name ?? "");
       if (sc.events.length === before) {
-        if (++quiet >= 2 && present.has(b.speaker)) { ev({ at: { line: id, edge: "start" }, type: "action", character: b.speaker, name: b.text.endsWith("!") ? "bounce" : b.text.endsWith("?") ? "lean_in" : "nod" }); quiet = 0; }
+        const mover = [b.speaker, ...present.keys()].find(c => present.has(c) && !posed(c));
+        if ((++quiet >= 2 || lineNo === 1) && mover) {
+          ev({ at: { line: id, edge: "start" }, type: "action", character: mover, name: b.text.endsWith("!") ? "bounce" : b.text.endsWith("?") ? "lean_in" : "nod" });
+          filled.add(id); quiet = 0;
+        }
       } else quiet = 0;
 
       if (lineNo === 1) {
         sc.onScreenText.push({ at: { line: id, edge: "start" }, text: r.title || series.series.title, style: "title" });
-        if (!sc.events.some((e: any) => e.at.line === id)) ev({ at: { line: id, edge: "start" }, type: "camera", move: "punch_in", target: "scene" });
+        if (filled.has(id) || !sc.events.some((e: any) => e.at.line === id)) ev({ at: { line: id, edge: "start" }, type: "camera", move: "punch_in", target: "scene" });
       }
       if (lineNo === total) {
         ev({ at: { line: id, edge: "start" }, type: "camera", move: r.num >= 8 ? "slow_zoom_in" : "punch_in", target: "scene" });
@@ -1102,8 +1168,28 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
     scenes.push(sc);
   }
   const recap = r.num > 1 && voiceover[1]?.speaker === "narrator" ? voiceover[1].text : "";
+  // A thing that is talked about and never drawn gets a thought bubble, so the writer is not asked to fix it.
+  const carried: string[] = series.cast.flatMap((c: any) => (c.accessories?.held ? [c.accessories.held] : []));
+  const bubbles = showSpoken(spoken, M.PROPS, seenIn(scenes, carried));
+  for (const x of bubbles) notes.push(`EP${r.num}: line ${x.line.slice(1)} says "${x.word}" and no SEE line showed it, so ${x.who} now has a thought bubble of it.`);
+  // Slips the app mends itself instead of asking the writer: too many special transitions, too few silences.
+  let special = 0;
+  scenes.forEach((s, i) => {
+    if (PLAIN_TRANSITIONS.includes(s.transitionOut) || ++special <= 2) return;
+    const was = s.transitionOut, after = scenes[i + 1];
+    s.transitionOut = after && after.location !== s.location ? "fade_black" : "cut";
+    notes.push(`EP${r.num}: a third special transition (${was}) was made a plain ${s.transitionOut}.`);
+  });
+  const added = addPauses(voiceover, r.scenes.flatMap(s => s.beats).filter(b => b.pause).length, PACE.pauses.min);
+  for (const n of added) notes.push(`EP${r.num}: added a short silence after line ${n}.`);
+  // A jump in time the viewer cannot see or hear about gets a small label on its first line, so nobody has to fix the script.
+  for (const i of untoldJumps(scenes, voiceover)) {
+    const s = scenes[i];
+    s.onScreenText.push({ at: { line: s.from, edge: "start" }, text: "LATER", style: "chapter" });
+    notes.push(`EP${r.num}: line ${s.from.slice(1)} comes after a jump in time and nothing said so: "LATER" is shown on screen.`);
+  }
   return {
-    num: r.num, notes, wanted, fix: selfCheck(r, voiceover, scenes),
+    num: r.num, notes, wanted, fix: selfCheck(r, voiceover, scenes, carried, new Set([...filled, ...bubbles.map(x => x.line)]), added.length),
     lines: r.scenes.flatMap(s => s.beats).map((b, i) => ({ id: `L${i + 1}`, who: b.speaker, text: b.text, see: [...b.see, ...b.after] })),
     episode: {
       schemaVersion: "1.0",
@@ -1114,33 +1200,23 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
 }
 
 /** What the WAM can fix itself (the creator pastes these back): length, the hook, and words that talk about a thing the picture never shows. */
-function selfCheck(r: Raw, voiceover: any[], scenes: any[]): string[] {
+function selfCheck(r: Raw, voiceover: any[], scenes: any[], carried: string[], shownByApp: Set<string>, pausesAdded: number): string[] {
   const out: string[] = [];
   const texts: string[][] = voiceover.map(v => String(v.text).split(/\s+/).map(bare).filter(Boolean));
   const words = texts.reduce((t, w) => t + w.length, 0), pauses = r.scenes.flatMap(s => s.beats).filter(b => b.pause).length; // the writer's own PAUSE lines, not silences the app added for a walk
   if (words < PACE.words.min - 10 || words > PACE.words.max + 10) out.push(`${words} words. It must be ${PACE.words.min} to ${PACE.words.max}.`);
-  if (voiceover.length < PACE.lines.min || voiceover.length > PACE.lines.max) out.push(`${voiceover.length} spoken lines. It must be ${PACE.lines.min} to ${PACE.lines.max}.`);
-  if (pauses < PACE.pauses.min || pauses > PACE.pauses.max) out.push(`${pauses} PAUSE lines. It must be ${PACE.pauses.min} to ${PACE.pauses.max}.`);
-  if ((texts[0]?.length ?? 0) > 10) out.push("Line 1: at most 10 words.");
-  texts.forEach((w, i) => { if (w.length > (i === 1 && r.num > 1 ? 15 : 12)) out.push(`Line ${i + 1} is too long to say in one breath. At most 12 words.`); });
-  const seen = new Set<string>(scenes.flatMap(s => [...s.props.map((p: any) => p.name), ...s.events.flatMap((e: any) => (e.item ? [e.item] : []))]));
-  const told = new Set<string>();
-  texts.forEach((w, i) => w.forEach(x => {
-    const p = M.PROPS.find(n => n === x || n === `${x}s`);
-    if (p && !seen.has(p) && !told.has(p)) { told.add(p); out.push(`Line ${i + 1} talks about the ${x}, but no SEE line ever shows it. Show it, or change the words.`); }
-  }));
+  // Only what is far off is reported: a line or a word too many does not hurt the video.
+  if (voiceover.length < PACE.lines.min - 2 || voiceover.length > PACE.lines.max + 2) out.push(`${voiceover.length} spoken lines. It must be ${PACE.lines.min} to ${PACE.lines.max}.`);
+  if (pauses + pausesAdded < PACE.pauses.min || pauses > PACE.pauses.max + 1) out.push(`${pauses} PAUSE lines. It must be ${PACE.pauses.min} to ${PACE.pauses.max}.`);
+  if ((texts[0]?.length ?? 0) > 12) out.push("Line 1: at most 10 words.");
+  texts.forEach((w, i) => { if (w.length > (i === 1 && r.num > 1 ? 17 : 14)) out.push(`Line ${i + 1} is too long to say in one breath. At most 12 words.`); });
+  // only what the app could not show by itself (nobody was on screen for that line)
+  for (const u of unshown(texts, M.PROPS, seenIn(scenes, carried))) out.push(`Line ${u.at + 1} talks about the ${u.word}, but no SEE line ever shows it. Show it, or change the words.`);
   const beats = r.scenes.flatMap(s => s.beats), bare2 = beats.filter(b => !b.see.length && !b.after.length).length;
   if (bare2 * 2 > beats.length) out.push("Most lines have no SEE line under them. Show what happens and how they feel.");
-  // After a jump in time the viewer has to be told: by the line just before, one of the first two lines, or a card. (A white fade or card flip is a memory or another side, not a jump.)
-  scenes.forEach((s, i) => {
-    if (!s.timeJump || ["fade_white", "flip_card"].includes(scenes[i - 1]?.transitionOut)) return;
-    const at = voiceover.findIndex(v => v.id === s.from);
-    const told = voiceover.slice(Math.max(0, at - 1), at + 2).some(v => TIME_TOLD.test(v.text)) || s.onScreenText.some((o: any) => o.style === "chapter");
-    if (!told) out.push(`Line ${at + 1} comes after a jump in time, but nothing says so. Make it a short narrator line that tells how much time passed.`);
-  });
   const fancy = scenes.map(s => s.transitionOut).filter(x => !PLAIN_TRANSITIONS.includes(x));
   if (fancy.length > 2) out.push(`${fancy.length} special transitions (${fancy.join(", ")}). Keep at most 2; make the others cut, fade_black or time_skip.`);
-  out.push(...editNotes(beats.map(b => ({ who: b.speaker, text: b.text, see: [...b.see, ...b.after] }))));
+  out.push(...editNotes(beats.map((b, i) => ({ who: b.speaker, text: b.text, see: [...b.see, ...b.after, ...(shownByApp.has(`L${i + 1}`) ? ["shown by the app"] : [])] }))));
   return out;
 }
 

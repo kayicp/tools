@@ -7,10 +7,10 @@ import type { EpisodeT } from "./schema";
 
 /** Music UNDER a voice. Event/scene volume 1..3 -> gain on a track file (the files are all about the same loudness). Steps are about 4 dB.
  *  Session 16: raised by about 3.5 dB (was 0.07 / 0.12 / 0.20) and the duck is gentler (ffmpeg-mix.ts): the old values plus a ratio-8 duck probably left the music 25-30 dB under the voice (my estimate: no voice has been measured yet), and with only 0.15 s between lines the duck never released. Nobody has heard the new values with a real voice yet: tune with the Music slider, then put the number here. */
-export const MUSIC_GAIN: Record<number, number> = { 1: 0.10, 2: 0.18, 3: 0.30 };
+export const MUSIC_GAIN: Record<number, number> = { 1: 0.08, 2: 0.14, 3: 0.24 }; // 2026-12-26: for music files at -16 LUFS (dsp.py MUSIC_LUFS)
 /** Music with NO voice (silent episode, page preview): a bed under the babble and the effects. Steps are 3 dB.
- *  (Computed from the levels, not heard: at volume 2 the bed is about -26 LUFS, effects about -18.5, babble about -22.) */
-export const MUSIC_GAIN_ALONE: Record<number, number> = { 1: 0.25, 2: 0.355, 3: 0.5 };
+ *  (Computed from the levels, not heard: at volume 2 the bed is about -31 LUFS, effects about -18.5, babble about -22.) */
+export const MUSIC_GAIN_ALONE: Record<number, number> = { 1: 0.45, 2: 0.63, 3: 0.9 }; // 2026-12-26 (creator: inaudible, files raised to -16): at volume 2 about -20 LUFS, 3 dB over the effects; +4 dB of slider room in the preview
 // 2026-12-25 (creator: unbalanced): the old solo table (0.6 / 0.84 / 1.19) put the music 6 dB OVER the babble voices. Order now, loudest first: effects, babble, music.
 /** The sfx files are leveled so every effect's loudest 200 ms is the same (-15.5 LUFS, see assets/audio/tools/dsp.py), so they all play at the same gain. */
 export const SFX_GAIN = 0.7;
@@ -31,9 +31,28 @@ export const parseLevels = (s: string | undefined): Levels => {
 
 /** s two music beds overlap; the same as the fade-out in ffmpeg-mix.ts and the page preview. */
 export const CROSSFADE = 0.9;
-export type SfxHit = { name: string; start: number; gain?: number }; // gain: 1 = a story sound; the automatic ones sit lower
+export type SfxHit = { name: string; start: number; gain?: number; dur?: number }; // gain: 1 = a story sound; the automatic ones sit lower. dur: cut the file after this many s
 export type MusicBed = { track: string; start: number; end: number; gain: number; volume: number };
 export type MixPlan = { total: number; sfx: SfxHit[]; music: MusicBed[]; auto?: SfxHit[] };
+
+/** Length of one babble take; the same number as TALK_SECONDS in make_sfx.py. A longer line goes quiet after it. */
+export const TALK_SECONDS = 8;
+/** face -> how the babble sounds (the file is <voice><mood>.wav; any other face = the plain voice) */
+const MOOD: Record<string, string> = {
+  happy: "_happy", laugh: "_happy", excited: "_happy", love: "_happy", smug: "_happy", mischievous: "_happy",
+  sad: "_sad", cry: "_sad", shy: "_sad", sleepy: "_sad", angry: "_angry", determined: "_angry",
+  surprised: "_wow", scared: "_wow", confused: "_wow",
+};
+/** the face the speaker has while saying this line: the scene's starting face, then every change up to the end of the line */
+function faceAt(episode: EpisodeT, tl: ReturnType<typeof timelineOf>, speaker: string, line: { start: number; end: number }): string {
+  const sc = episode.scenes.find(s => tl.lines[s.from]!.start <= line.start + 0.001 && line.start < tl.lines[s.to]!.end);
+  if (!sc) return "neutral";
+  let face: string = sc.actors.find(a => a.character === speaker)?.expression ?? "neutral";
+  const changes = (sc.events as any[]).filter(e => e.type === "expression" && e.character === speaker)
+    .map(e => ({ t: anchorTime(episode, tl, e.at), v: e.value as string })).sort((a, b) => a.t - b.t);
+  for (const c of changes) if (c.t < line.end + 0.3) face = c.v;
+  return face;
+}
 
 /** Game-feel sounds nobody has to write (2026-12-24): a babble "voice" per line when there is no recording, footsteps, a whoosh on moving transitions, birds / crickets outdoors.
  *  Kept apart from `sfx` (the story's own). A sound whose file is not made yet is simply skipped. Numbers are first guesses: nobody has heard them. */
@@ -44,7 +63,8 @@ export function autoSounds(episode: EpisodeT, tl: ReturnType<typeof timelineOf>,
     for (const l of episode.voiceover as { id: string; speaker: string; tone?: string }[]) {
       if (l.speaker === "narrator" || !tl.lines[l.id] || recorded.has(l.id)) continue; // a recorded line has its own voice; the others keep the babble
       if (!order.includes(l.speaker)) order.push(l.speaker);
-      out.push({ name: VOICES[order.indexOf(l.speaker) % VOICES.length]!, start: tl.lines[l.id]!.start, gain: l.tone === "whisper" ? 0.4 : l.tone === "shout" ? 0.95 : 0.7 });
+      const span = tl.lines[l.id]!, mood = MOOD[faceAt(episode, tl, l.speaker, span)] ?? (l.tone === "shout" ? "_wow" : "");
+      out.push({ name: VOICES[order.indexOf(l.speaker) % VOICES.length]! + mood, start: span.start, dur: Math.min(TALK_SECONDS, span.end - span.start), gain: l.tone === "whisper" ? 0.4 : l.tone === "shout" ? 0.95 : 0.7 });
     }
   }
   episode.scenes.forEach((sc, i) => {

@@ -8,8 +8,6 @@ import { FPS } from "../src/timing";
 import { mixPlan, MUSIC_GAIN_ALONE, SFX_GAIN, LEVELS_DEFAULT, dbToGain } from "../src/mix";
 import type { Levels } from "../src/mix";
 
-/** Browsers cap an <audio> volume at 1.0 and the loudest music level is +1.5 dB, so everything is 3 dB lower here (balance unchanged). Use the player's volume knob for the rest. */
-const MASTER = 0.7;
 export type SoundFiles = { sfx: string[]; music: string[] };
 export type PreviewProps = Props & { sound?: { on: boolean; have: SoundFiles; levels?: Levels } };
 
@@ -26,14 +24,15 @@ export const Preview: React.FC<PreviewProps> = ({ sound, ...p }) => {
   const plan = React.useMemo(() => (sound?.on ? mixPlan(p.episode, p.audio, p.clips, p.series.locations) : undefined), [sound?.on, p.episode, p.audio, p.clips, p.series]);
   const voice = !!p.audio || !!p.clips?.length; // per-line recordings are a voice too: without this the music played at its solo level over them
   const have = sound?.have;
-  // the Effects / Music sliders: a browser cannot play louder than 1.0, so a boost is done by turning the OTHER one (and the master) down; the balance is what counts
-  const lv = sound?.levels ?? LEVELS_DEFAULT, boost = Math.max(0, lv.sfxDb, lv.musicDb);
-  const sfxMul = MASTER * dbToGain(lv.sfxDb - boost), musicMul = MASTER * dbToGain(lv.musicDb - boost);
+  // the Effects / Music sliders, applied directly: + is louder until the browser's limit of 1.0.
+  // (2026-12-26: a boost used to turn the OTHER one down instead, so "Music +12" never made the music any louder.)
+  const lv = sound?.levels ?? LEVELS_DEFAULT;
+  const sfxMul = dbToGain(lv.sfxDb), musicMul = dbToGain(lv.musicDb);
   return (
     <>
       <Episode {...p} />
       {plan && have && [...plan.sfx, ...(plan.auto ?? [])].map((h, i) => have.sfx.includes(h.name) && (
-        <Sequence key={`s${i}`} from={Math.round(h.start * FPS)} durationInFrames={Math.ceil((h.gain === undefined || h.name === "rain_loop" ? 3 : 2.1) * FPS)} layout="none">
+        <Sequence key={`s${i}`} from={Math.round(h.start * FPS)} durationInFrames={h.dur ? Math.max(1, Math.round(h.dur * FPS)) : Math.ceil((h.gain === undefined || h.name === "rain_loop" ? 3 : 2.1) * FPS)} layout="none">
           <Html5Audio src={`/api/sound/sfx/${h.name}.wav`} volume={Math.min(1, SFX_GAIN * sfxMul * (h.gain ?? 1))} />
         </Sequence>
       ))}

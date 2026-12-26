@@ -6,7 +6,7 @@
 // It is NOT ffmpeg's loudnorm: in its one-pass mode loudnorm keeps changing the gain while the sound plays (music swells between effects, dips on hits = "some loud, some quiet"),
 // and on a short clip its meter reads about 1.5 LU off.
 export type MixFiles = {
-  sfx: { f: string; start: number; gain?: number }[];
+  sfx: { f: string; start: number; gain?: number; dur?: number }[]; // dur: only the first `dur` seconds of the file
   music: { f: string; start: number; end: number; gain: number }[]; // gain = final linear gain (the caller picks the with-voice or no-voice table)
 };
 
@@ -38,7 +38,8 @@ export function mixArgs(raw: string, final: string, files: MixFiles, seconds: nu
   }
   for (const h of files.sfx) {
     const ms = Math.round(h.start * 1000);
-    chains.push(`${taps.get(h.f)!.shift()}${std},volume=${h.gain === undefined ? sfxGain : (sfxGain * h.gain).toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${l}]`);
+    const cut = h.dur ? `atrim=duration=${h.dur.toFixed(3)},afade=t=out:st=${Math.max(0, h.dur - 0.06).toFixed(3)}:d=0.06,` : "";
+    chains.push(`${taps.get(h.f)!.shift()}${std},${cut}volume=${h.gain === undefined ? sfxGain : (sfxGain * h.gain).toFixed(4)},adelay=${ms}|${ms},apad=whole_dur=${T}[a${l}]`);
     labels.push(`[a${l}]`); l++;
   }
   for (const m of files.music) {

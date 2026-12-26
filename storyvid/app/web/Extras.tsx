@@ -82,9 +82,12 @@ export const Season: React.FC = () => {
 };
 
 // ---- the WAM prompts (prompts/src filled with the live menus and spots: the server runs scripts/build-prompts.ts) ----
+// Where story.md leaves room for the idea. split/join, so a "$" in the idea stays as typed.
+const IDEA_SLOT = "[PASTE YOUR STORY IDEA HERE]";
 export const Prompts: React.FC = () => {
   const [files, setFiles] = React.useState<{ name: string; text: string }[]>();
   const [err, setErr] = React.useState("");
+  const [idea, setIdea] = React.useState("");
   const load = async () => {
     setErr("");
     try {
@@ -94,19 +97,19 @@ export const Prompts: React.FC = () => {
       if (j.error) setErr(j.error);
     } catch (e) { setErr(`Could not reach the page's server: ${(e as Error).message}`); }
   };
+  React.useEffect(() => { void load(); }, []); // ready before the first click
+  const story = files?.find(f => f.name === "story.md" && f.text.includes(IDEA_SLOT));
   return (
     <div style={frame}>
-      <b>Prompt for the WAM</b>
-      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Built fresh each time you click, so it always matches the app's things and places. Paste it into a new WAM chat with your story idea where it says MY STORY IDEA.</div>
-      <button style={btn} onClick={load}>{files ? "Rebuild prompts" : "Load prompts"}</button>
+      <b>1. Your story idea</b>
+      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Type it here (any wording, any language), copy, and paste into a new DeepSeek chat. The idea is not saved.</div>
+      <textarea value={idea} onChange={e => setIdea(e.target.value)} rows={3} placeholder="My story idea"
+        style={{ width: "100%", boxSizing: "border-box", font: "14px ui-monospace, monospace", padding: 10, borderRadius: 12, border: "2px solid #6b5646", background: "#241e1a", color: "inherit", marginBottom: 8 }} />
+      {story && idea.trim()
+        ? <><CopyBtn text={story.text.split(IDEA_SLOT).join(idea.trim())} /> the whole prompt with your idea in it</>
+        : <span style={{ color: dim, fontSize: 14 }}>{files ? "The Copy button appears when you have typed an idea." : "Loading the prompt..."}</span>}
       {err && <div style={{ color: "#ff9d8f", whiteSpace: "pre-wrap", fontSize: 14, marginTop: 8 }}>{err}</div>}
-      {files?.map(f => (
-        <div key={f.name} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
-          <span style={{ width: 230, fontFamily: "ui-monospace, monospace", fontSize: 14 }}>{f.name.replace(/\.md$/, "")}</span>
-          <span style={{ width: 60, color: dim, fontSize: 14 }}>{Math.round(f.text.length / 1024)} KB</span>
-          <CopyBtn text={f.text} />
-        </div>
-      ))}
+      <div style={{ marginTop: 8 }}><button style={btn} onClick={load}>Rebuild prompt</button></div>
     </div>
   );
 };

@@ -1,0 +1,71 @@
+// What a weak writer actually writes, turned into what the app reads; and small pacing slips the app mends itself (creator 2026-12-26: no more notes to pass on). Pure, no imports.
+
+/** Feeling words with no face of their own -> the nearest face. "looks guilty", "is relieved", "looks guilty at the floor" all end up here. */
+export const MORE_FACES: Record<string, string> = {
+  guilty: "shy", ashamed: "shy", embarrassed: "shy", bashful: "shy", sheepish: "shy", relieved: "happy", glad: "happy", joyful: "happy", delighted: "happy", cheerful: "happy", content: "happy", beams: "happy",
+  thrilled: "excited", eager: "excited", hopeful: "excited", amazed: "surprised", stunned: "surprised", startled: "surprised", astonished: "surprised", terrified: "scared", frightened: "scared", anxious: "scared", horrified: "scared",
+  furious: "angry", annoyed: "angry", grumpy: "angry", jealous: "angry", frustrated: "angry", upset: "sad", hurt: "sad", lonely: "sad", disappointed: "sad", gloomy: "sad", sorry: "sad", miserable: "sad", pouting: "sad", frowning: "sad",
+  heartbroken: "cry", tearful: "cry", sobbing: "cry", suspicious: "confused", thoughtful: "confused", unsure: "confused", dizzy: "confused", doubtful: "confused", serious: "determined", brave: "determined", stubborn: "determined", focused: "determined",
+  bored: "sleepy", exhausted: "sleepy", sleeping: "sleepy", greedy: "mischievous", playful: "mischievous", cheeky: "mischievous", smirks: "smug", smirking: "smug", pleased: "smug", calm: "neutral", blushing: "shy", grinning: "mischievous",
+};
+
+const VERB = "(?:smiles|frowns|nods|waves|points|looks|gasps|cries|laughs|sits|stands|leaves|runs|walks|goes|hugs|takes|eats|gives|shows|holds|puts|opens|closes|covers|jumps|hops|bows|claps|shrugs|blushes|grins|winks|sighs|turns|leans|backs|drops|picks|reads|drinks|freezes|trembles|shivers|dances|spins|falls|faints|giggles|yawns|hides|throws|catches|pushes|pats|kneels|stares|smirks|beams|sneaks|hurries|rushes|pulls|chases)";
+const JOIN = new RegExp(`(?:\\s*,\\s*(?:and\\s+|then\\s+)?|\\s+and\\s+then\\s+|\\s+and\\s+|\\s+then\\s+)(?=${VERB}\\b)`);
+
+/** "walks in and waves" is two instructions. Only splits before a verb, so "jumps up and down" and "a cookie and a key" stay whole. `other` answers "hugs her". */
+export function twoMoves(rest: string, other?: string): string[] | undefined {
+  const parts = rest.split(JOIN);
+  if (parts.length < 2) return undefined;
+  return parts.map(p => (other ? p.replace(/^(hugs|pats|pushes|chases|pulls|(?:looks|points|smiles|waves|bows|turns|runs|walks|goes|stares) (?:at|to)) (?:him|her|them)$/, `$1 ${other}`) : p));
+}
+
+/** "momo smiles, kiki waves" is one instruction each. A comma or full stop splits before "name word", "and" only before "name verb", and something must stand before it,
+ *  so "momo and kiki hug" and "looks at kiki and lulu" stay whole. Words on a card are never cut. */
+export function splitPeople(clause: string, names: string[]): string[] {
+  if (!names.length || /^\s*(?:card|shout)\b/i.test(clause)) return [clause];
+  const who = `(?:${names.map(n => n.replace(/[^\w ]/g, ".")).join("|")})`;
+  return clause.split(new RegExp(`(?<=\\S\\s+\\S+?)(?:\\s*[,.]\\s*(?:(?:and|then)\\s+)?(?=${who}\\s+[a-z])|\\s+(?:and\\s+then|and|then|while)\\s+(?=${who}\\s+${VERB}\\b))`, "i"));
+}
+
+/** Too few silences: add them where a beat helps (before the ending, two thirds in, one third in). Returns the line numbers. Short test scripts are left alone. */
+export function addPauses(lines: { pause?: number }[], have: number, min: number): number[] {
+  const n = lines.length, out: number[] = [];
+  if (n < 8) return out;
+  for (const i of [n - 2, Math.round(n * 0.65), Math.round(n * 0.35)]) {
+    if (have + out.length >= min) break;
+    const l = lines[i - 1];
+    if (l && !l.pause) { l.pause = 0.8; out.push(i); }
+  }
+  return out;
+}
+
+/** Words that tell a viewer time has passed. */
+export const TIME_TOLD = /\b(later|tomorrow|tonight|yesterday|morning|noon|afternoon|evening|night|midnight|dawn|sunrise|sunset|bedtime|breakfast|lunch(?:time)?|dinner(?:time)?|weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)day|next|after|soon|finally|eventually|at last|by now|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b/i;
+const SKIES = ["day", "sunset", "night"];
+type Jumpy = { from: string; timeOfDay: string; timeJump?: boolean; transitionOut?: string; onScreenText: { style: string }[] };
+
+/** Scenes after a jump in time that nothing tells the viewer about: no words near it, no card, and the sky looks the same. (A white fade or card flip is a memory or another side, not a jump.) */
+export function untoldJumps(scenes: Jumpy[], lines: { id: string; text: string }[]): number[] {
+  return scenes.flatMap((s, i) => {
+    const prev = scenes[i - 1];
+    if (!prev || !s.timeJump || ["fade_white", "flip_card"].includes(prev.transitionOut ?? "")) return [];
+    if (prev.timeOfDay !== s.timeOfDay && SKIES.includes(prev.timeOfDay) && SKIES.includes(s.timeOfDay)) return []; // the viewer sees it get dark or light
+    const at = lines.findIndex(l => l.id === s.from);
+    const told = lines.slice(Math.max(0, at - 1), at + 2).some(l => TIME_TOLD.test(l.text)) || s.onScreenText.some(o => o.style === "chapter");
+    return told ? [] : [i];
+  });
+}
+
+/** "she waves" = whoever the last instruction was about (else the one speaking). */
+export const named = (clause: string, who: string | undefined) => (who ? clause.replace(/^\s*(?:he|she)\b/i, who) : clause);
+
+/** "momo (crying): ..." gives momo that face. The first feeling word in the brackets counts; "not happy" is left alone. */
+export function moodOf(how: string, faces: Record<string, string>, menu: readonly string[]): string | undefined {
+  const words = how.toLowerCase().split(/[^a-z]+/);
+  if (words.some(w => w === "not" || w === "no" || w === "never")) return undefined;
+  for (const w of words) {
+    const f = menu.includes(w) ? w : Object.prototype.hasOwnProperty.call(faces, w) ? faces[w] : undefined;
+    if (f && f !== "neutral") return f;
+  }
+  return undefined;
+}

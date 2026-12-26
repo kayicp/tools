@@ -11,13 +11,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { repair } from "../src/repair";
 import { validate } from "../src/validate";
-import { checkEvery, fixEveryText } from "../src/check";
+import { checkEvery, fixEveryText, postKit } from "../src/check";
 import { speakerCentre, buildCameras, camX } from "../src/camera";
 import { sample } from "../src/world";
 import { looseHeld, trackThings } from "../src/things";
 import { editNotes } from "../src/edit";
 import { estimate, END_HOLD, lineSeconds } from "../src/timing";
-import { lookAt, unlitAt } from "../src/looks";
+import { lookAt, unlitAt, openAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
 
 let fails = 0;
@@ -306,7 +306,11 @@ try {
   const appear = skips("LATER: bakery_inside\nmomo: Two.\nSEE: kiki leaves\nLATER: bakery_inside\nmomo: Three.\nSEE: kiki enters by poof").at(-1).events.find((e: any) => e.type === "enter");
   t("magic entrance waits for the picture after a time skip", appear?.at.offsetMs === 900, JSON.stringify(appear));
   const told = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\n${body}`, series)[0]!.fix!.some(x => x.includes("jump in time"));
-  t("time skip: silence about it is noted", told("LATER: bakery_inside\nkiki: Two."));
+  const labelled = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\n${body}`, series)[0]!;
+  const silent = labelled("LATER: bakery_inside\nkiki: Two.");
+  t("time skip: silence about it gets a label, not a warning", silent.episode.scenes[1].onScreenText.some((o: any) => o.text === "LATER") && !told("LATER: bakery_inside\nkiki: Two."), JSON.stringify(silent.fix));
+  t("time skip: a dark sky needs no label", !labelled("LATER: bakery_inside | night\nkiki: Two.").episode.scenes[1].onScreenText.length);
+  t("she = the one just spoken of", !labelled("SEE: kiki waves; she nods").wanted.length);
   t("time skip: a narrator line is enough", !told("LATER: bakery_inside\nnarrator: One hour later."));
   const big = skips("kiki: Two.\nSEE: big letter")[0];
   t("zoom: a thing the camera goes to is in the picture", big.props.some((p: any) => p.name === "letter") && big.events.some((e: any) => e.type === "closeup" && e.item === "letter"), JSON.stringify(big.props));
@@ -356,13 +360,16 @@ try {
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
   const cast = { cast: [{ id: "momo" }, { id: "kiki" }] };
   const compile = (place: string, see: string) => compileScripts(`EPISODE 1: T\nSCENE: ${place} | day | cozy_slow\nHERE: kiki\nkiki: One.\nSEE: ${see}`, cast)[0]!;
+  // said by real writers (2026-12-26): must be read, not reported back
+  for (const s of ["question icon", "kiki question icon", "momo taps calculator", "momo turns to camera", "momo winks at the camera"])
+    t(`reader: "${s}" is understood`, !compile("park", s).wanted.length, compile("park", s).wanted.join(" | "));
   const taught: [string, string[]][] = [
     ["park", ["momo goes to the bench", "momo sits on the bench", "momo knocks", "momo waits", "momo walks away", "momo comes back",
       "momo walks over", "momo hands cookie back", "momo turns back", "momo kneels", "momo ducks", "momo pats kiki", "momo rolls her eyes", "momo crosses her arms"]],
     ["bakery_inside", ["momo goes into the kitchen", "momo goes outside", "momo bakes bread", "momo opens the door"]],
     ["burrow_village", ["momo goes home"]],
     ["market", ["momo goes into the bakery", "momo goes to the bakery", "momo comes out of the bakery", "momo picks up cookie", "momo holds up cup", "momo finds key",
-      "momo opens gift_box", "momo opens box", "momo takes flower out of gift_box", "gift_box opens", "momo opens letter", "momo buys bread from kiki", "momo buys bread",
+      "momo opens gift_box", "momo opens box", "momo takes flower out of gift_box", "gift_box opens", "momo opens letter", "momo opens map", "momo opens book", "momo opens coin_bag", "momo opens padlock", "momo unlocks padlock", "momo closes book", "momo opens umbrella", "momo closes umbrella", "momo turns on flashlight", "momo turns off flashlight", "flower wilts", "flower blooms", "momo waters flower", "ice_cream melts", "egg hatches", "momo peels banana", "momo cuts cake", "momo deflates balloon", "momo blows up balloon", "momo fills basket", "momo empties cup", "umbrella starts open", "box starts open", "flashlight starts on", "cup starts empty", "flower starts wilted", "basket starts full", "cup is empty", "flower is fresh", "padlock is locked", "momo buys bread from kiki", "momo buys bread",
       "momo sells bread to kiki", "momo hands kiki the bread", "momo grabs cookie from kiki", "momo puts cookie down", "momo wants cake", "momo thinks of kiki",
       "momo turns to kiki", "momo pays kiki", "momo pays 3 coin to kiki", "momo nods", "momo gasps",
       "momo splits cookie", "momo pours tea", "momo pours kiki tea", "momo writes letter", "momo pulls kiki",
@@ -381,6 +388,15 @@ try {
   t("gift: opened once, then the flower comes out", ev.filter(e => e.type === "change" && e.to === "open").length === 1 && ev.some(e => e.type === "reveal" && e.item === "flower"), JSON.stringify(ev));
   t("gift: the episode is valid", validate(full, g.episode).errors.length === 0, validate(full, g.episode).errors.slice(0, 3).join(" | "));
 } catch (err) { fails++; console.log(`FAIL  prompt self-test crashed: ${(err as Error).message}`); }
+
+// ---- two pictures, neither is the fixed first one (creator 2026-12-26)
+try {
+  const at = (tos: any[], time: number) => openAt(tos.map(([T, to]) => ({ T, item: "box", to })), "box", time);
+  t("states: first opened means it was closed", !at([[5, "open"]], 0) && at([[5, "open"]], 6));
+  t("states: first closed means it was open", at([[5, "closed"]], 0) && !at([[5, "closed"]], 6));
+  t("states: the story can say how it starts", at([[1, "starts_open"]], 0) && !at([[1, "starts_closed"], [5, "closed"]], 0));
+  t("states: eating or fixing does not imply a start", !at([[5, "normal"]], 0));
+} catch (err) { fails++; console.log(`FAIL  states self-test crashed: ${(err as Error).message}`); }
 
 // ---- everyday wording around a move (2026-12-24): never a made-up thing, never dropped
 try {
@@ -550,6 +566,17 @@ try {
   const auto = plan(c.episode).auto ?? [], names = auto.map(h => h.name);
   t("sound: voices, steps and birds come by themselves, quietly", ["talk_mid", "talk_high", "steps", "birds"].every(n => names.includes(n)) && auto.every(h => (h.gain ?? 1) < 1), JSON.stringify(auto));
   t("sound: no babble when there is a recorded voice", !(plan(c.episode, { file: "v.wav", seconds: 9 }).auto ?? []).some(h => h.name.startsWith("talk_")));
+  const chat = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo\nmomo: One.", { cast: [{ id: "momo" }] })[0]!;
+  const babbleOf = (face?: string) => {
+    const ep: any = JSON.parse(JSON.stringify(chat.episode));
+    if (face) ep.scenes[0].actors[0].expression = face;
+    return (plan(ep).auto ?? []).find(h => h.name.startsWith("talk_"))!;
+  };
+  t("sound: the babble follows the face", babbleOf().name === "talk_mid" && babbleOf("cry").name === "talk_mid_sad" && babbleOf("angry").name === "talk_mid_angry", [babbleOf().name, babbleOf("cry").name].join());
+  const one = babbleOf(), line = estimate(chat.episode).lines.L1!;
+  t("sound: the babble lasts as long as the line", near(one.dur ?? 0, line.end - line.start, 1e-6), `${one.dur} vs ${line.end - line.start}`);
+  const cut = mixArgs("raw.mp4", "final.mp4", { sfx: [{ f: "a.wav", start: 1, dur: 2 }], music: [] }, 10, false, false, 1, "measure");
+  t("sound: the mix cuts the babble there", !!cut && graph(cut).includes("atrim=duration=2.000"));
   const room = plan(c.episode, undefined, undefined, [{ id: c.episode.scenes[0].location, backdrop: "home_living" }]).auto ?? [];
   t("sound: no birds in a room, whatever the room is called", !room.some(h => h.name === "birds"), JSON.stringify(room));
 } catch (err) { fails++; console.log(`FAIL  auto-sound self-test crashed: ${(err as Error).message}`); }
@@ -576,6 +603,89 @@ try {
   t("zoom: the face zoom glides", step < 60, `biggest step ${step.toFixed(0)} px`);
   t("zoom: punch_out lets go without a second jump", Math.abs(cameraFx([{ move: "punch_in", t0: 0, intensity: 2 }, { move: "punch_out", t0: 2, intensity: 2 }], 2).zoom - 1.16) < 0.01);
 } catch (err) { fails++; console.log(`FAIL  zoom self-test crashed: ${(err as Error).message}`); }
+
+// ---- say it = see it (creator 2026-12-26): a thing that is talked about and never drawn gets a thought bubble, not a warning
+try {
+  const full = { schemaVersion: "1.0", series: { title: "S", slug: "s" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
+  const run = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\n${body}`, full)[0]!;
+  const c = run("narrator: Momo has one coin.\nkiki: What is in the box?\nSEE: kiki confused"), ev: any[] = c.episode.scenes[0].events;
+  const thinks = ev.filter(e => e.type === "think").map(e => `${e.character}:${e.item}`).join();
+  t("say it, see it: a bubble for the coin and the box", thinks === "momo:coin,kiki:box", thinks);
+  t("say it, see it: no warning is left for the writer", !c.fix!.some(x => /no SEE line/.test(x)), c.fix!.join(" | "));
+  t("say it, see it: the episode is valid", validate(full, c.episode).errors.length === 0, validate(full, c.episode).errors.slice(0, 3).join(" | "));
+  const gift = run("momo: The box is mine.\nSEE: momo opens gift_box").episode.scenes[0].events;
+  t("say it, see it: a gift_box on screen answers 'box'", !gift.some((e: any) => e.type === "think"), JSON.stringify(gift));
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  for (const s of ["momo shows coin", "momo thinks of key", "big box"]) {
+    const x = run(`momo: One.\nSEE: ${s}`);
+    t(`prompt: "${s}" is understood and taught`, !x.wanted.length && md.includes(s), x.wanted.join(" | "));
+  }
+} catch (err) { fails++; console.log(`FAIL  say-it-see-it self-test crashed: ${(err as Error).message}`); }
+
+// ---- slips the app mends itself (creator 2026-12-26): two moves in one, feeling words, a third special transition, too few silences, a nod that stood a sleeper up
+try {
+  const full = { schemaVersion: "1.0", series: { title: "F", slug: "f" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
+  const run = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\n${body}`, full)[0]!;
+  const all = (c: any): any[] => c.episode.scenes.flatMap((s: any) => s.events);
+  const two = run("momo: Oh.\nSEE: momo looks guilty at the floor; kiki gasps and covers mouth; momo walks to kiki and hugs her");
+  t("two moves in one, and feeling words, are read", !two.wanted.length && all(two).some(e => e.value === "shy") && all(two).some(e => e.name === "cover_mouth") && all(two).some(e => e.name === "hug") && validate(full, two.episode).errors.length === 0, two.wanted.join(" | ") || JSON.stringify(all(two)));
+  const fancy = run("momo: A.\nSCENE: park | day | star_wipe\nmomo: B.\nSCENE: park | day | pop_wipe\nmomo: C.\nSCENE: park | day | flip_card\nmomo: D.");
+  t("a third special transition is made plain", fancy.episode.scenes.map((s: any) => s.transitionOut).join() === "star_wipe,pop_wipe,cut,cut" && !fancy.fix!.some(x => x.includes("special transitions")), fancy.episode.scenes.map((s: any) => s.transitionOut).join());
+  const quiet = run(Array.from({ length: 10 }, (_, i) => `momo: Line ${i}.`).join("\n"));
+  t("too few silences are added", quiet.episode.voiceover.filter((l: any) => l.pause).length >= 2 && !quiet.fix!.some(x => x.includes("PAUSE lines") || x.includes("nothing new happens") || x.includes("Line 1 has no SEE")), quiet.fix!.join(" | "));
+  const nap = run("momo: Night.\nSEE: momo lies down\nmomo: Mm.\nmomo: Zz.\nmomo: Zz.");
+  t("a sleeper is not stood up by a filler motion", all(nap).filter(e => e.type === "action" && e.character === "momo").map(e => e.name).join() === "lie_down", JSON.stringify(all(nap)));
+} catch (err) { fails++; console.log(`FAIL  self-mending self-test crashed: ${(err as Error).message}`); }
+
+// ---- a feeling in the brackets gives the face; a SEE line the app cannot read is listed as fixed, not as a warning (2026-12-26)
+try {
+  const script = "EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo (crying): It is gone.\nkiki (not happy): Oh.\nSEE: kiki juggles the moon";
+  const c = compileScripts(script, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;
+  const faces = c.episode.scenes[0].events.filter((e: any) => e.type === "expression").map((e: any) => `${e.character}:${e.value}`).join();
+  t("brackets: crying gives the face, 'not happy' gives none", faces === "momo:cry", faces);
+  // the paste carries its own cast: without it, a speaker with one line is not known
+  const r = checkEvery(`{"schemaVersion":"1.0","series":{"title":"T"},"cast":[{"id":"momo"},{"id":"kiki"}],"locations":[{"id":"park","backdrop":"park"}]}\n${script}`)[0]!;
+  const kit = postKit("POST\n**Caption:** He tried\nHashtags: #a #b\nCover text:\n");
+  t("posting text is read, an empty line is skipped", kit.map(p => `${p.label}=${p.value}`).join("|") === "Caption=He tried|Hashtags=#a #b", JSON.stringify(kit));
+  t("left out SEE: listed as fixed, not as a warning", r.fixed.some(x => x.includes("juggles")) && !r.warnings.some(x => x.includes("juggles")), JSON.stringify([r.fixed, r.warnings]));
+} catch (err) { fails++; console.log(`FAIL  brackets/left-out self-test crashed: ${(err as Error).message}`); }
+
+// ---- every name story.md lists is one the app reads (2026-12-26: it offered "blow out a candle", the app only read "blows out")
+try {
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8").split(/\r?\n/);
+  const at = (label: string) => md.findIndex(l => l.startsWith(label));
+  const list = (line: string) => line.replace(/\([^)]*\)/g, "").split(",").map(x => x.trim().replace(/\.$/, "")).filter(Boolean);
+  const after = (label: string) => list((md[at(label)] ?? "").slice(label.length));
+  const things = list(md[at("THINGS (use these exact names)") + 1] ?? "");
+  const all: string[] = [
+    ...["FACES:", "MOTIONS:", "ICONS beside the head:"].flatMap(l => after(l).map(x => `momo ${x}`)),
+    ...after("SOUNDS:").map(x => `sound ${x}`), ...after("MUSIC:").map(x => `music ${x}`),
+    ...after("SCREEN effects:").map(x => (x === "spotlight" ? "screen spotlight on momo" : `screen ${x}`)),
+    ...things.map(x => `big ${x}`),
+  ];
+  t("prompt lists were found", all.length > 120 && things.length > 30, `${all.length} names, ${things.length} things`);
+  for (const see of all) {
+    const c = compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: ${see}`, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;
+    t(`prompt list: "${see}"`, !c.wanted.length && !/new[:_]/.test(JSON.stringify(c.episode.scenes)), c.wanted.join(" | "));
+  }
+} catch (err) { fails++; console.log(`FAIL  prompt-list self-test crashed: ${(err as Error).message}`); }
+
+// ---- two characters in one instruction, and curly apostrophes (2026-12-26)
+try {
+  const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: ${see}`, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;
+  for (const see of ["momo smiles, kiki waves", "momo waves. kiki nods", "momo jumps and kiki laughs", "momo and kiki smile", "momo looks at kiki and kiki waves", "zoom on momo\u2019s face"]) {
+    const c = run(see);
+    t(`one line, two people: "${see}"`, !c.wanted.length, c.wanted.join(" | "));
+  }
+  const card = run("card SORRY, momo waits").episode.scenes[0];
+  t("a card keeps its comma", card.onScreenText.some((o: any) => o.text === "SORRY, MOMO WAITS"), JSON.stringify(card.onScreenText));
+} catch (err) { fails++; console.log(`FAIL  two-people self-test crashed: ${(err as Error).message}`); }
+
+// ---- cute extras the app adds by itself (2026-12-26): the prompt must say so
+try {
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  t("prompt: hug hearts, high-five star, ear flick", ["hearts floating up from a hug", "a star pop when a high five lands", "an ear flick", "a heart when a treat or a present is given", "the body following the face"].every(s => md.includes(s)), "sentence missing in story.md");
+} catch (err) { fails++; console.log(`FAIL  cute-extras self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

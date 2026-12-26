@@ -15,7 +15,7 @@ import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
 import { SITS_ON, looseHeld } from "./things";
-import { lookAt, lookCss, hiddenAt, openAt, unlitAt } from "./looks";
+import { lookAt, lookCss, hiddenAt, openAt, unlitAt, OPENABLE } from "./looks";
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { closeupAt, heldZooms, originAt, lineWeight, lerp } from "./zoom";
@@ -143,6 +143,30 @@ const Crumbs: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
   </svg>
 );
 
+// Two characters together: little hearts float up out of a hug, a star pops where the hands of a high five meet. x = between the two, `age` = seconds since the move began.
+const HEART = "M0 14 C-28 -4 -15 -28 0 -11 C15 -28 28 -4 0 14 Z";
+const GIFTS = ["flower", "cake", "cookie", "pie", "bread", "gift_box", "ice_cream", "balloon", "apple", "banana"]; // handing one of these to a friend gets a heart (a coin or a key does not)
+const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, age }) => {
+  const hit = (age - 0.45) / 0.5; // the hands meet at 0.45 s (effects.ts high_five)
+  const got = (age - 0.35) / 1.1; // the gift has landed
+  return (
+    <svg style={{ position: "absolute", left: x - 200, top: GROUND - 800, width: 400, height: 700, pointerEvents: "none", zIndex: 6 }} viewBox="-200 -800 400 700">
+      {name === "hug" && [0, 1, 2].map(j => {
+        const u = (age - 0.35 - j * 0.3) / 1.2;
+        if (u < 0 || u >= 1) return null;
+        return <path key={j} d={HEART} fill="#ff7fa8" stroke="#fffaf0" strokeWidth={4} opacity={Math.min(1, (1 - u) * 3)}
+          transform={`translate(${(j - 1) * 42 + Math.sin(u * 6 + j * 2) * 20} ${-430 - u * 250}) scale(${1.7 * Math.min(1, u * 5)})`} />;
+      })}
+      {name === "gift" && got >= 0 && got < 1 && <path d={HEART} fill="#ff7fa8" stroke="#fffaf0" strokeWidth={4} opacity={Math.min(1, (1 - got) * 3)}
+        transform={`translate(${Math.sin(got * 6) * 14} ${-250 - got * 180}) scale(${2 * Math.min(1, got * 5)})`} />}
+      {name === "high_five" && hit >= 0 && hit < 1 && [0, 1, 2, 3, 4, 5, 6, 7].map(j => {
+        const a = j * Math.PI / 4, r = 20 + hit * 80;
+        return <circle key={j} cx={Math.cos(a) * r} cy={-265 + Math.sin(a) * r} r={13 * (1 - hit) + 2} fill={j % 2 ? "#fff6d8" : "#ffd23f"} opacity={1 - hit} />;
+      })}
+    </svg>
+  );
+};
+
 // Art comes from assets/. Species that aren't drawn yet show up as a bunny in their own colors.
 export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const f = useCurrentFrame(), t = f / FPS;
@@ -202,9 +226,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const things = world ? sampleThings(sw, t) : [];
   // what has happened to each thing so far (the whole video: a broken thing stays broken; an eaten one that comes back is whole again)
   // A lid never comes off before the words of its line are said ("is that for me?"). compile.ts times it from an ESTIMATE; a recorded voice can be longer.
-  const afterWords = (T: number, line: string, to: string) => to === "open" ? Math.max(T, tl.lines[line]!.end) : T;
-  const marks: Mark[] = episode.scenes.flatMap(sc => sc.events.flatMap((e): Mark[] => e.type === "change" ? [{ T: afterWords(anchorTime(episode, tl, e.at), e.at.line, e.to), item: e.item, to: e.to as Look }] : e.type === "eat" ? [{ T: anchorTime(episode, tl, e.at) + 0.01, item: e.item, to: "normal" }] : []));
-  const seenAs = (item: string): Seen => { const s = lookAt(marks, item, t), open = openAt(marks, item, t), unlit = unlitAt(marks, item, t); return s.look === "normal" ? { ...NORMAL, open, unlit } : { look: s.look, age: t - s.since, f, open, unlit }; };
+  const afterWords = (T: number, line: string, to: string, item: string) => to === "open" && OPENABLE.includes(item) ? Math.max(T, tl.lines[line]!.end) : T;
+  const marks: Mark[] = episode.scenes.flatMap(sc => sc.events.flatMap((e): Mark[] => e.type === "change" ? [{ T: afterWords(anchorTime(episode, tl, e.at), e.at.line, e.to, e.item), item: e.item, to: e.to as Look }] : e.type === "eat" ? [{ T: anchorTime(episode, tl, e.at) + 0.01, item: e.item, to: "normal" }] : []));
+  // an umbrella in the rain is up, unless the story says anything about it
+  const rainy = scene.timeOfDay === "rainy" || scene.events.some(e => e.type === "screen" && e.name === "rain");
+  const rainUp = (item: string) => item === "umbrella" && rainy && !marks.some(m => m.item === item && ["open", "closed", "starts_open", "starts_closed"].includes(m.to));
+  const seenAs = (item: string): Seen => { const s = lookAt(marks, item, t), open = openAt(marks, item, t) || rainUp(item), unlit = unlitAt(marks, item, t); return s.look === "normal" ? { ...NORMAL, open, unlit } : { look: s.look, age: t - s.since, f, open, unlit }; };
   // impact: a crash or a thud jolts the whole picture for a quarter second, dying away
   let jolt = 0;
   for (const T of [...marks.filter(m => m.to === "broken").map(m => m.T), ...scene.events.flatMap(e => e.type === "sfx" && e.name === "thud" ? [anchorTime(episode, tl, e.at)] : [])]) {
@@ -332,11 +359,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     let afx = fxOf(p.character);
     // a hug or a high five turns to the partner (else the nearest neighbour) and closes (or opens) the gap: 270 px for a hug, 390 px so two raised hands meet
     const paired = actionOf(p.character)?.name, gapWant = paired === "hug" ? 270 : paired === "high_five" ? 390 : 0;
+    let meet: number | undefined; // between the two, for PairFx (only one of the pair draws it)
     if (!rc && gapWant) {
       const rank = (q: { character: string; x: number }) => (actionOf(q.character)?.name === paired ? 0 : 10000) + Math.abs(q.x - p.x);
       const other = poses.filter(q => q.character !== p.character && q.visible && Math.abs(q.x - p.x) <= 460).sort((a, b) => rank(a) - rank(b))[0];
       const k = afx.dx / 34; // 0..1, the pose's own ease in and out
       if (other) afx = { ...afx, face: other.x > p.x ? 1 : -1, dx: k * (Math.abs(other.x - p.x) - gapWant) / 2 };
+      if (other && (p.x < other.x || actionOf(other.character)?.name !== paired)) meet = (p.x + other.x) / 2 - (cam ?? 0);
     }
     // covering the mouth with something in the hand would put the thing over the face: that hand stays down
     if ((paired === "cover_mouth" || paired === "cover_eyes") && things.some(q => q.holder === p.character && q.shown)) afx = { ...afx, rdx: 0, rdy: 0 };
@@ -348,7 +377,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       if (was) flat = was.facing === "left" ? -1 : 1;
     }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
-    const breathe = Math.sin(f / 14 + i * 2) * 0.015, bob = talking ? Math.sin(f / 3) : 0;
+    // the feeling shows in the whole body: sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
+    const mood = expr[p.character], sleepy = mood === "sleepy";
+    const free = !rate && !rc && afx.rot === 0 && afx.dy === 0 && afx.sy === 1; // not walking, reaching, jumping, sitting or lying
+    const droop = !free ? 0 : sleepy ? 8 : mood === "sad" || mood === "cry" ? 6 : mood === "shy" ? 7 + Math.sin(f / 11 + i) * 3 : 0;
+    const perk = !free || talking ? 0 : mood === "excited" ? Math.abs(Math.sin(f / 5 + i)) * 10 : mood === "laugh" ? Math.abs(Math.sin(f / 2.5 + i)) * 5 : 0; // laughing jiggles
+    const quiver = !free ? 0 : mood === "scared" ? Math.sin(f * 2.1 + i) * 2.5 : mood === "love" ? Math.sin(f / 16 + i) * 7 : 0; // love sways
+    const blinkAt = (f + i * 37) % 105, blinking = blinkAt < 4 || (blinkAt >= 8 && blinkAt < 11 && Math.floor((f + i * 37) / 105) % 3 === 0); // every third time a double blink
+    const breathe = Math.sin(f / (sleepy ? 26 : 14) + i * 2) * (sleepy ? 0.028 : 0.015), bob = talking ? Math.sin(f / 3) : 0;
+    const tick = (f + i * 53) % 131, flick = !talking && tick < 12 ? Math.sin(tick / 12 * Math.PI * 2) * 10 : 0; // a quiet character flicks one ear now and then
     const shadowW = w * 0.7 * Math.max(0, shade) * (1 - bounce / 200);
     // Hands (viewBox units of the rig, forward = +x): swing while travelling, a small gesture while talking, a slow float when idle, a reach toward an item.
     const U = 1.12, sway = rate ? step : 0, still = !rate;
@@ -358,7 +395,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (rc) { rdx += rc.ext * rc.k / U; rdy += rc.down * rc.k / U; }
     rdx += afx.rdx; rdy += afx.rdy; ldx += afx.ldx; ldy += afx.ldy;
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
-    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir, lift = dy - bounce + afx.dy + near;
+    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near;
     const bodyDir = rc || afx.face !== undefined || flat !== undefined ? dir : turns.get(p.character) ?? dir; // -1..1: in between = half way through a turn
     const th = lean2 * Math.PI / 180;
     const vx = dir * sc * (255 + rdx - 200) * U, vy = (402 + rdy) * U * sc * sy - feet * sc * sy;
@@ -384,8 +421,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={worn as CharacterProps["accessories"]}
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
-          blink={(f + i * 37) % 105 < 4}
-          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head, earLRot: bob * 4, earRRot: bob * -4, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy }} />
+          blink={blinking}
+          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop, earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy }} />
       </div>
     );
     return {
@@ -395,6 +432,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       body: clip ? <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: GROUND, overflow: "hidden" }}>{body}</div> : body,
       fx: (
         <Fragment>
+          {meet !== undefined && paired && <PairFx name={paired} x={meet} age={t - (actionOf(p.character)?.T0 ?? t)} />}
           {puff >= 0 && puff < 1 && <Puff x={sx} y={GROUND - h * 0.4} p={puff} />}
           {(p.how === "run" || p.how === "hop") && p.appear === "none" && p.leave === "none" && <Dust x={sx} p={((f + i * 5) % 10) / 10} dir={dir} />}
           {p.appear === "drop" && ph > 0.8 && ph < 1 && <Dust x={sx} p={(ph - 0.8) / 0.2} dir={0} />}
@@ -534,7 +572,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               {worldBits.map(b => b && <Fragment key={"f" + b.key}>{b.fx}</Fragment>)}
             </div>
             {/* something just came out of a pocket or a box, or a lid came off: rays behind it */}
-            {[...sw.ops.filter(o => o.kind === "reveal").map(o => ({ item: o.item, T: o.T })), ...marks.filter(m => m.to === "open").map(m => ({ item: m.item, T: m.T }))].map((o, i) => {
+            {[...sw.ops.filter(o => o.kind === "reveal").map(o => ({ item: o.item, T: o.T })), ...marks.filter(m => m.to === "open" && ["gift_box", "box", "coin_bag", "egg"].includes(m.item)).map(m => ({ item: m.item, T: m.T }))].map((o, i) => {
               const u = (t - o.T) / 1.1, q = u >= 0 && u < 1 ? things.find(z => z.item === o.item && z.shown) : undefined, at = q && !tucked(q) ? thingXY(q) : undefined;
               return q && at ? <Rays key={"r" + i} x={at.x + fan(q)[0]} y={at.y - fan(q)[1]} p={u} /> : null;
             })}
@@ -561,6 +599,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             {sw.ops.filter(o => o.kind === "eat" && t >= o.T && t < o.T + 0.7).map((o, i) => {
               const h = hands.get(o.character);
               return h ? <Crumbs key={"m" + i} x={h.x} y={h.y - 170} p={(t - o.T) / 0.7} /> : null;
+            })}
+            {/* a treat or a present changes paws: one heart between the two. A snatch (the victim jolts back) gets none. */}
+            {sw.ops.map((o, i) => {
+              if (o.kind !== "give" || !o.to || !GIFTS.includes(o.item) || t < o.T || t >= o.T + 1.5) return null;
+              if (scene.events.some(e => e.type === "action" && e.name === "jolt_back" && e.character === o.character && Math.abs(anchorTime(episode, tl, e.at) - o.T) < 0.3)) return null;
+              const from = hands.get(o.character), to = hands.get(o.to);
+              return from && to ? <PairFx key={"g" + i} name="gift" x={(from.x + to.x) / 2} age={t - o.T} /> : null;
             })}
             {sw.ops.filter(o => t >= o.T && t < o.T + 0.45).map((o, i) => {
               const q = things.find(z => z.item === o.item), at = q && thingXY(q);
