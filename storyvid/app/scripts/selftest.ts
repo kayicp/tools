@@ -433,6 +433,11 @@ try {
   t("candle: momo has it in hand and the flame goes out", out.some((e: any) => (e.type === "reveal" || e.type === "pick_up") && e.item === "candle") && out.some((e: any) => e.type === "change" && e.to === "out"), JSON.stringify(out));
   t("candle: it can go out by itself, and only a candle can", !run("candle goes out").wanted.length && run("cake goes out").wanted.length === 1);
   t("prompt: getting up and the candle going out are taught", md.includes("momo gets up") && md.includes("candle goes out") && acts(run("momo lies down; momo gets up"), "idle") === 1);
+  const woke = run("momo lies down; momo falls asleep; momo gets up").episode.scenes[0].events;
+  t("prompt: waking and getting up are taught", md.includes("momo wakes up") && md.includes("getting up opens them"));
+  t("waking up: momo rises and the eyes open", woke.some((e: any) => e.type === "action" && e.name === "idle") && woke.filter((e: any) => e.type === "expression").at(-1)?.value === "neutral", JSON.stringify(woke));
+  const { getUpFx } = await import("../src/effects");
+  t("get up: starts lying, ends standing", getUpFx(5, 0).rot === -90 && Math.abs(getUpFx(5, 1).rot) < 1e-9 && Math.abs(getUpFx(5, 1).sy - 1) < 1e-9 && getUpFx(5, 0.5).rot > -90);
   const sleepy = run("momo lies down on the bed; momo falls asleep").episode, ev = sleepy.scenes[0].events;
   const lie = ev.find((e: any) => e.name === "lie_down"), shut = ev.find((e: any) => e.type === "expression" && e.value === "sleepy");
   t("lie down: a far bed holds the silence until momo is there, then the eyes close", !!lie && !!shut && sleepy.voiceover.at(-1).pause >= 1.8 && (shut.at.offsetMs ?? 0) >= (lie.at.offsetMs ?? 0), JSON.stringify([sleepy.voiceover.at(-1), lie, shut]));

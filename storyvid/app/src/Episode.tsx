@@ -10,7 +10,7 @@ import { buildWorld, sample, sampleThings, speakerAt } from "./world";
 import type { SceneWorld, Timing, ThingPose } from "./world";
 import { buildCameras, camX } from "./camera";
 import type { CamPath } from "./camera";
-import { actionFx, cameraFx, screenFx, NO_FX } from "./effects";
+import { actionFx, getUpFx, cameraFx, screenFx, NO_FX } from "./effects";
 import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
@@ -309,7 +309,28 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     }
     return undefined;
   };
+  // Lying down, and getting up again: T0 = when they lay down, up = when they started to rise ("gets up", or a walk), dur = how long the rise takes.
+  const lieOf = (id: string): { T0: number; up?: number; dur: number } | undefined => {
+    let k0 = idx;
+    while (k0 > 0 && episode.scenes[k0 - 1].transitionOut === "cut" && episode.scenes[k0 - 1].location === scene.location) k0--;
+    const acts = episode.scenes.slice(k0, idx + 1).flatMap(sc => sc.events).flatMap(e => e.type === "action" && e.character === id ? [{ T0: anchorTime(episode, tl, e.at), name: e.name }] : []).filter(a => a.T0 <= t).sort((a, b) => a.T0 - b.T0);
+    let lie: number | undefined, up: number | undefined, dur = 0.7;
+    for (const a of acts) {
+      if (a.name === "lie_down") { lie = a.T0; up = undefined; }
+      else if (a.name !== "idle") lie = undefined; // another motion replaces the lying pose at once
+      else if (lie !== undefined) up ??= a.T0;
+    }
+    if (lie === undefined) return undefined;
+    const from = lie, walk = plan.worlds.slice(k0, idx + 1).flatMap(w => w.tracks.find(tr => tr.character === id)?.segs ?? []).find(s => s.t0 > from && s.t0 <= t);
+    if (walk && (up === undefined || walk.t0 < up)) { up = walk.t0; dur = 0.35; } // already walking: rise quickly
+    return { T0: lie, up, dur };
+  };
+  // where a riser was lying (they may be walking already)
+  const xAt = (id: string, u: number) => sample(sw, Math.max(s0, u - 0.01), speakerAt(episode, tm, Math.max(s0, u - 0.01))).find(q => q.character === id)?.x;
+  const rising = (id: string) => { const l = lieOf(id); return l?.up !== undefined && t - l.up < l.dur ? { T0: l.T0, up: l.up, u: (t - l.up) / l.dur } : undefined; };
   const fxOf = (id: string): Fx => {
+    const r = world ? rising(id) : undefined;
+    if (r) return getUpFx(r.up - r.T0, r.u);
     const best = actionOf(id);
     if (!best) return NO_FX;
     // a pose (sitting, lying, fallen, a look to one side) ends for good once the character has started to walk somewhere: else they slide along in it or walk backwards
@@ -359,15 +380,17 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   if (world && loc.backdrop === "home_living") {
     // 0..1: how much the bed is taken. When the sleeper walks off, it drains over 0.6 s, so friends drift back instead of jumping
     const bedK = Math.max(0, ...poses.map(q => {
-      const down = actionOf(q.character);
-      if (!q.visible || down?.name !== "lie_down") return 0;
-      const up = sw.tracks.find(tr => tr.character === q.character)?.segs.find(s => s.t0 > down.T0 && s.t0 <= t);
-      const at = up ? sample(sw, up.t0 - 0.01, speakerAt(episode, tm, up.t0 - 0.01)).find(o => o.character === q.character) : q;
-      if (!at || Math.abs(at.x - 1950) >= 140) return 0;
-      return up ? 1 - sm((t - up.t0) / 0.6) : Math.min(1, -fxOf(q.character).rot / 90);
+      const l = q.visible ? lieOf(q.character) : undefined;
+      if (!l) return 0;
+      const x = l.up === undefined ? q.x : xAt(q.character, l.up);
+      if (x === undefined || Math.abs(x - 1950) >= 140) return 0;
+      if (l.up === undefined) return Math.min(1, -fxOf(q.character).rot / 90);
+      // after "gets up" the friends stay back (moving home would cover the riser) until that one walks off; then they drift home
+      const up = l.up, off = l.dur > 0.5 ? sw.tracks.find(tr => tr.character === q.character)?.segs.find(g => g.t0 >= up && g.t0 <= t)?.t0 : up;
+      return off === undefined ? 1 : 1 - sm((t - off) / 0.6);
     }));
     // each friend gets their own place (1450, 1220, ...), keeping their left-to-right order
-    if (bedK > 0) poses.filter(q => q.visible && q.x > 1450 - 230 && actionOf(q.character)?.name !== "lie_down").sort((a, b) => b.x - a.x).forEach((q, n) => { q.x += (Math.min(q.x, 1450 - n * 230) - q.x) * bedK; });
+    if (bedK > 0) poses.filter(q => q.visible && q.x > 1450 - 230 && !lieOf(q.character)).sort((a, b) => b.x - a.x).forEach((q, n) => { q.x += (Math.min(q.x, 1450 - n * 230) - q.x) * bedK; });
   }
   const worldBits = poses.map((p, i) => {
     const c = series.cast.find(c => c.id === p.character);
@@ -406,13 +429,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if ((paired === "cover_mouth" || paired === "cover_eyes") && things.some(q => q.holder === p.character && q.shown)) afx = { ...afx, rdx: 0, rdy: 0 };
     // someone lying down keeps the side they fell to: turning to whoever talks next flipped the whole body across the floor
     let flat: number | undefined;
-    const down = actionOf(p.character);
+    const up = world ? rising(p.character) : undefined;
+    const down = up ? { T0: up.T0, name: "lie_down" } : actionOf(p.character);
     if (world && !rc && afx.rot !== 0 && down && ["lie_down", "fall_over", "faint"].includes(down.name)) {
       const u = Math.max(s0, down.T0 + 0.01), was = sample(sw, u, speakerAt(episode, tm, u)).find(q => q.character === p.character);
       if (was) flat = was.facing === "left" ? -1 : 1;
     }
     // lying down at the bed: up on the mattress, head on the pillow (the headboard is on the right, bed spot x = 1950)
-    const inBed = world && down?.name === "lie_down" && Math.abs(p.x - 1950) < 140 && loc.backdrop === "home_living";
+    const inBed = world && down?.name === "lie_down" && Math.abs((up ? xAt(p.character, up.up) ?? p.x : p.x) - 1950) < 140 && loc.backdrop === "home_living";
     if (inBed) { flat = -1; afx = { ...afx, dy: afx.dy + 100 * (afx.rot / 90) }; }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
     // the feeling shows in the whole body: sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
@@ -434,7 +458,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     rdx += afx.rdx; rdy += afx.rdy; ldx += afx.ldx; ldy += afx.ldy;
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
     const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near;
-    const bodyDir = rc || afx.face !== undefined || flat !== undefined ? dir : turns.get(p.character) ?? dir; // -1..1: in between = half way through a turn
+    const facing = turns.get(p.character) ?? dir;
+    // half way up, turn smoothly from the side they lay on to the way they face now
+    const bodyDir = up && !rc ? dir + (facing - dir) * sm(up.u * 5 - 4) : rc || afx.face !== undefined || flat !== undefined ? dir : facing; // -1..1: in between = half way through a turn
     const th = lean2 * Math.PI / 180;
     const vx = dir * sc * (255 + rdx - 200) * U, vy = (402 + rdy) * U * sc * sy - feet * sc * sy;
     hands.set(p.character, {
@@ -474,7 +500,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
           {inBed && (
             // tucked in: a little blanket over the body, rising and falling with the breath
-            <svg style={{ position: "absolute", left: sx - 315, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: 4, opacity: clamp01(-afx.rot / 90 * 3 - 2) }} viewBox="0 0 250 240">
+            <svg style={{ position: "absolute", left: sx - 315, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: 4, opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
               <g transform={`translate(125 225) scale(1 ${1 + breathe}) translate(-125 -225)`}>
                 <path d="M20 225 C6 120 40 55 130 50 C205 46 228 90 228 225 Z" fill="#8fc7ee" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
                 <path d="M196 62 C232 92 236 150 232 222 L200 222 C204 150 196 100 172 56 Z" fill="#fffaf0" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />

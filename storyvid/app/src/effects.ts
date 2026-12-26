@@ -90,6 +90,12 @@ export function actionFx(name: string, age: number): Fx {
   }
 }
 
+/** Getting up from lying: `lain` = how long the character had been lying down, u = 0..1 through the get-up. The lying pose unwinds gently, with a small stretch on the way. */
+export function getUpFx(lain: number, u: number): Fx {
+  const a = actionFx("lie_down", lain), g = ease(u), k = 1 - g, s = Math.sin(P * g);
+  return fx({ rot: a.rot * k, dx: a.dx * k, dy: a.dy * k, ldx: a.ldx * k, rdx: a.rdx * k, ldy: -24 * s, rdy: -24 * s, sx: 1 + (a.sx - 1) * k - 0.02 * s, sy: 1 + (a.sy - 1) * k + 0.05 * s, calm: true });
+}
+
 // ---------- camera ----------
 /** One camera event: `t0` = when it starts (s), `dur` = how long it holds (s; undefined = until the scene ends), intensity 1..3. */
 export type CamEv = { move: string; t0: number; dur?: number; intensity: number };

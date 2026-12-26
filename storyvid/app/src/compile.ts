@@ -1090,7 +1090,11 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const face = FACES[word] ?? FACES[`${word}s`] ?? word, act = MOVES[plain ?? s.rest] ?? MOVES[word] ?? MOVES[`${word}s`] ?? slug(word), named = slug(word.replace(/^(emote|icon)\s+/, ""));
           const icon = has(M.EMOTES, named) ? named : named.replace(/_(icon|emote|mark)$/, ""); // "kiki question icon"
           if (has(M.EXPRESSIONS, face)) { const when = settled.get(c) ?? at(); ev({ at: when, type: "expression", character: c, value: face }); if (FACE_SOUND[face]) sfx(FACE_SOUND[face]!, when); }
-          else if (has(M.ACTIONS, act)) { const when = settled.get(c) ?? at(); ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when); }
+          else if (has(M.ACTIONS, act)) { const when = settled.get(c) ?? at();
+            // getting up from a sleep opens the eyes (a SEE line can still make them sleepy again)
+            const before = [...scenes.flatMap(s => s.events), ...sc.events].reverse() as any[], mine = (type: string) => before.find(e => e.character === c && e.type === type);
+            if (act === "idle" && mine("expression")?.value === "sleepy" && mine("action")?.name === "lie_down") ev({ at: { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 350) }, type: "expression", character: c, value: "neutral" });
+            ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when); }
           else if (has(M.EMOTES, icon)) { const when = at(); ev({ at: when, type: "emote", character: c, name: icon }); if (icon === "idea_bulb") sfx("ding", when); }
           else wanted.push(clause);
         }
