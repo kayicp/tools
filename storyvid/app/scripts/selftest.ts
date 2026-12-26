@@ -200,6 +200,17 @@ if (haveEx) try {
   }
 }
 
+// ---- the hook (2026-12-27): under a NARRATOR the first frame already shows who the story is about
+{
+  for (const [a, z] of [[930, 1300], [1700, 2100], [2600, 2950]] as const) {
+    const who = (id: string, x: number) => ({ character: id, x0: x, facing0: "right", spawnT: 0, segs: [] });
+    const sw: any = { id: "S1", location: "v", backdrop: "burrow_village", width: 3240, t0: 0, t1: 3, legacy: false, things: [], ops: [], talk: [], tracks: [who("a", a), who("b", z)] };
+    const cam = buildCameras([sw], () => undefined)[0]!;
+    const seen = [0, 0.4, 0.8, 1.6, 2.5].every(s => [a, z].every(x => x - camX(cam, s) >= 120 && x - camX(cam, s) <= 960));
+    t(`narrator opening keeps both in view (${a}, ${z})`, seen, `starts at ${camX(cam, 0)}`);
+  }
+}
+
 // ---- a "held" accessory that the story moves is one object: it starts in the hand, no pick_up needed
 {
   const series = { locations: [{ id: "a", backdrop: "x" }], cast: [{ id: "rat", accessories: { held: "stamp" } }] };
@@ -675,6 +686,31 @@ try {
     t(`prompt list: "${see}"`, !c.wanted.length && !/new[:_]/.test(JSON.stringify(c.episode.scenes)), c.wanted.join(" | "));
   }
 } catch (err) { fails++; console.log(`FAIL  prompt-list self-test crashed: ${(err as Error).message}`); }
+
+// ---- how the app thinks + natural wordings (2026-12-26): what the prompt promises is what happens
+try {
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  const run = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\n${body}`, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;
+  const evs = (c: any): any[] => c.episode.scenes.flatMap((s: any) => s.events);
+  for (const s of ["momo sad", "momo looks at kiki", "kiki looks at momo", "momo goes to kiki", "momo stands up", "momo hides cookie", "momo gives cookie to kiki", "momo splits cookie", "big cookie", "momo thinks of cookie", "momo takes out cookie", "momo eats cookie"]) {
+    t(`prompt: "${s}" is understood (want -> write)`, !run(`momo: One.\nSEE: ${s}`).wanted.length, run(`momo: One.\nSEE: ${s}`).wanted.join(" | "));
+    t(`prompt: "${s}" is taught in story.md (want -> write)`, md.includes(s));
+  }
+  t("prompt: one of each thing is explained", md.includes("There is only ONE of each thing") && evs(run("momo: Mine.\nSEE: momo takes out cookie\nkiki: Mine.\nSEE: kiki takes out cookie")).some(e => e.type === "give" && e.to === "kiki"));
+  for (const [s, face] of [["momo shows a sad face", "sad"], ["momo happy face", "happy"], ["momo turns angry", "angry"], ["momo expression: shy", "shy"]] as const) {
+    const c = run(`momo: One.\nSEE: ${s}`);
+    t(`reworded: "${s}" is a face, not a new thing`, !c.wanted.length && evs(c).some(e => e.type === "expression" && e.value === face) && !/new[:_]/.test(JSON.stringify(c.episode.scenes)), c.wanted.join(" | "));
+  }
+  for (const s of ["close up cookie", "show cookie", "camera zooms on momo", "sfx ding", "music: tender_sad", "screen: rain", "momo thought bubble cookie", "momo pockets the cookie", "momo puts the cookie away", "momo returns the cookie to kiki", "momo and kiki look at each other"])
+    t(`reworded: "${s}" is understood`, !run(`momo: One.\nSEE: ${s}`).wanted.length, run(`momo: One.\nSEE: ${s}`).wanted.join(" | "));
+} catch (err) { fails++; console.log(`FAIL  how-the-app-thinks self-test crashed: ${(err as Error).message}`); }
+
+// ---- a quiet question does not lean forward (2026-12-27: creator saw characters leaning as if nodding off)
+{
+  const c = compileScripts(`EPISODE 1: T\nSCENE: park | day\nHERE: momo, kiki\nmomo: Are you there?\nkiki: Is it you?\nmomo: Who is it?`, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]! as any;
+  const acts = c.episode.scenes.flatMap((s: any) => s.events).filter((e: any) => e.type === "action").map((e: any) => e.name);
+  t("automatic motion on a question is a look up, never a forward lean", acts.includes("look_up") && !acts.includes("lean_in"), acts.join(","));
+}
 
 // ---- two characters in one instruction, and curly apostrophes (2026-12-26)
 try {

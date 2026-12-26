@@ -25,7 +25,7 @@ const SPECS: Record<Expression, Spec> = {
   surprised:   { eye: "big_wide", brows: { l: 0, r: 0, dyl: -16, dyr: -16 }, closed: "tiny", rest: "open_small", mood: "neu", ears: [8, -8] },
   shy:         { eye: "dot", look: [-6, 6], closed: "wobbly", rest: "wobbly", mood: "pos", blush: 1, ears: [-22, 22] },
   smug:        { eye: "half", brows: { l: 4, r: -8, dyl: 2, dyr: -8 }, closed: "smirk", rest: "smirk", mood: "pos", ears: [0, 6] },
-  sleepy:      { eye: "lids", closed: "flat", rest: "flat", mood: "neu", ears: [-20, 20] },
+  sleepy:      { eye: "half", closed: "flat", rest: "flat", mood: "neu", ears: [-20, 20] },
   confused:    { eye: "dot", look: [5, -3], brows: { l: 12, r: 0, dyl: 2, dyr: -12 }, closed: "wobbly", rest: "wobbly", mood: "neu", ears: [-10, 14] },
   love:        { eye: "heart", closed: "smile_wide", rest: "smile_wide", mood: "pos", blush: 0.9, ears: [6, -4] },
   mischievous: { eye: "half", brows: { l: 18, r: -10, dyl: 2, dyr: -8 }, closed: "grin", rest: "grin", mood: "pos", ears: [-4, 10] },

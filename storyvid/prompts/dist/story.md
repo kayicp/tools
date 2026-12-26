@@ -14,6 +14,22 @@ Write one "cast" entry for each character, in the shape shown in the example bel
 I record every voice myself, so keep lines easy to say and give each character its own way of speaking.
 
 ---------------------------------------------------------------------
+HOW MY APP THINKS (read this before you write)
+---------------------------------------------------------------------
+My app is not a person reading a script. It is a toy stage that obeys short commands. It does not guess what you mean.
+- The words are only SPOKEN. Saying "I give you the key" moves nothing. Only a SEE line changes the picture.
+- A SEE line is a command, not a description. A shape the app does not know is skipped, and nothing happens.
+- When a new place or time starts, the characters in HERE are already standing side by side. They can talk and hand things over at once, with no walk. They only need "goes to" after one of them has walked somewhere else.
+- A character who talks or does anything before their "enters" is treated as there from the start. For a real entrance, write "kiki enters" under Kiki's first line, or earlier.
+- There is only ONE of each thing. If momo has the cookie and you write "kiki takes out cookie", momo's cookie moves to Kiki. If each needs something, use two different names ("cookie" and "bread").
+- A hand holds one thing. Taking a second thing puts the first one down.
+- A thing is not on screen until a SEE line names it. To have it there from the start, write "cookie on counter".
+- A face stays until you write another one (or time passes). After "momo cry", give momo a new face when the mood changes.
+- A motion happens once. Only sit, lie down, fall over, faint and float up last until something ends them.
+- Commands on one SEE line happen one after another while the line is said, so write them in the order they happen. Two or three are enough.
+- The camera follows whoever is talking.
+
+---------------------------------------------------------------------
 WHAT THE APP CAN DRAW (hard walls)
 ---------------------------------------------------------------------
 It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A candle can also be blown out and lit again. Some things have a second picture, and the story can switch between the two: gift_box, box, letter, map, book, coin_bag, padlock and umbrella (open or closed), flashlight (on or off), flower (fresh or wilted), cup (full or empty), basket (empty or full), balloon (inflated or flat), ice_cream (can melt), banana (can be peeled), egg (can hatch into a chick), cake (can be cut). Something can be taken out of a gift_box or box. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Apart from what the SEE list below shows, nothing can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
@@ -101,7 +117,7 @@ Characters can come and go in special ways too. Walking is the normal way. A mag
   momo enters by drop    (falls in from above)                        momo leaves by zoom_up (shoots off into the sky)
   momo enters by dig     (pops out of the ground)                     momo leaves by dig     (burrows away)
 
-THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated by ";". Begin with the character id. A free description such as "momo seems to carry the whole world" does nothing. Use ONLY the shapes below, with names from the lists above. Never invent a thing, motion, icon, sound, place or instruction. If nothing fits, leave it out or change the story. Nobody looks at or talks to the camera. To tap or work a thing, write "reads" ("momo reads calculator").
+THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated by ";". What a character does begins with the character id; a few others begin with a thing or a command word, exactly as shown below. A free description such as "momo seems to carry the whole world" does nothing. Use ONLY the shapes below, with names from the lists above. Never invent a thing, motion, icon, sound, place or instruction. If nothing fits, leave it out or change the story. Nobody looks at or talks to the camera. To tap or work a thing, write "reads" ("momo reads calculator").
  momo enters            momo enters from street_door        momo leaves
  momo goes to oven      momo sneaks to counter              momo runs to well      momo hops to oven
  momo goes to kiki      (walks up to kiki; also "runs to kiki", "sneaks to kiki"; kiki must be on screen)
@@ -214,12 +230,25 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  screen off             (rain, snow, spotlight, letterbox, steam, vignette, night_tint, sunset_tint, desaturate and memory_sepia stay until the scene ends; this stops them sooner)
  sound ding             music tender_sad
 
+IF YOU WANT THIS, WRITE THIS (one command each):
+ to change a face                momo sad
+ two friends to face each other  momo looks at kiki; kiki looks at momo
+ to come closer to a friend      momo goes to kiki
+ to get back on their feet       momo stands up
+ to put a thing out of sight     momo hides cookie
+ to hand over a whole thing      momo gives cookie to kiki
+ to share one thing in halves    momo splits cookie
+ to make the viewer look at it   big cookie
+ a thing that is lost or wished  momo thinks of cookie
+ a new thing to appear           momo takes out cookie
+ a thing to be gone for good     momo eats cookie       (food only)
+
 Rules that keep the picture right:
 - A thing with a second picture can start either way. If the story needs it a certain way at first, say so before the first line that needs it ("umbrella starts open"). Drinking empties the cup by itself; an umbrella in the rain is up by itself.
 - After a jump in time, things left lying around that the story never uses again are tidied away. If one still matters, give it a SEE line after the jump.
 - Anyone who speaks is on screen. If a character has left, give them "enters" before they speak again.
 - A character holds one thing at a time.
-- The picture is narrow, like a phone: it shows about two neighbouring spots. Before two characters talk, bring them together ("momo goes to kiki").
+- The picture is narrow, like a phone: it shows about two neighbouring spots. If one of them has walked away, bring them together before they talk ("momo goes to kiki").
 - The app shows every walk in full and waits for it, so no PAUSE is needed for one. A walk or a door far from whoever is talking happens after their words. So put "leaves", "enters" and door trips under the line that causes them, and let at most one character use a door on a line.
 - A close look at a thing ("shows", "big") is best under a line said by whoever has it.
 - Before "puts X on spot" for something that was not lying around, the character needs "takes out X" on an EARLIER line.

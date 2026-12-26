@@ -6,7 +6,7 @@ import { PACE } from "./pace";
 import { editNotes } from "./edit";
 import { showSpoken, seenIn, unshown } from "./shown";
 import type { Spoken } from "./shown";
-import { MORE_FACES, twoMoves, addPauses, untoldJumps, named, moodOf, splitPeople } from "./phrasing";
+import { MORE_FACES, twoMoves, addPauses, untoldJumps, named, moodOf, splitPeople, reword } from "./phrasing";
 import { lineSeconds } from "./timing";
 import { SPEED } from "./world";
 import { LOOK_WORDS, OPENABLE, STATES, parseState, parseAdj } from "./looks";
@@ -529,7 +529,9 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           if (e.item) ready.set(e.item, timeOf(e.at));
         }
       };
-      const doSee = (clause: string) => { const n0 = sc.events.length; see(clause); settle(n0, subject(clause)?.who); };
+      const doSee = (said: string) => {
+        for (const clause of reword(said, w => has(M.EXPRESSIONS, FACES[w] ?? w))) { const n0 = sc.events.length; see(clause); settle(n0, subject(clause)?.who); }
+      };
       /** It comes out from behind the back (shown, handed over, put down, eaten). */
       const untuck = (item: string, when: any) => { if (tucked.delete(item)) ev({ at: when, type: "change", item, to: "unhidden" }); };
       /** Walk there first if needed; returns when the thing that needs arrival may happen. */
@@ -1145,7 +1147,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
       if (sc.events.length === before) {
         const mover = [b.speaker, ...present.keys()].find(c => present.has(c) && !posed(c));
         if ((++quiet >= 2 || lineNo === 1) && mover) {
-          ev({ at: { line: id, edge: "start" }, type: "action", character: mover, name: b.text.endsWith("!") ? "bounce" : b.text.endsWith("?") ? "lean_in" : "nod" });
+          ev({ at: { line: id, edge: "start" }, type: "action", character: mover, name: b.text.endsWith("!") ? "bounce" : b.text.endsWith("?") ? "look_up" : "nod" });
           filled.add(id); quiet = 0;
         }
       } else quiet = 0;

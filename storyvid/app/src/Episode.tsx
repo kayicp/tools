@@ -25,7 +25,7 @@ export type Props = { series: SeriesT; episode: EpisodeT; audio?: { file: string
 const SKY = { day: "#87cdee", sunset: "#f5a873", night: "#2f3a66", rainy: "#8c9bab" } as Record<string, string>;
 const X = { far_left: 130, left: 267, center_left: 403, center: 540, center_right: 677, right: 813, far_right: 950 } as Record<string, number>;
 // Characters get the same colour grade as the buildings (VillageStrip GRADE), about 30% weaker so they stay readable. r,g,b multipliers; day = none.
-const CHAR_GRADE: Record<string, [number, number, number] | undefined> = { sunset: [1, 0.88, 0.78], night: [0.62, 0.68, 0.92], rainy: [0.88, 0.92, 0.96] };
+const CHAR_GRADE: Record<string, [number, number, number] | undefined> = { sunset: [1, 0.88, 0.78], night: [0.8, 0.83, 0.98], rainy: [0.88, 0.92, 0.96] };
 const GROUND = 1250;
 // Creator's mark, so a re-upload still says whose it is. CHANGE THE TEXT to your channel name; "" turns it off.
 // Drawn centred just under the feet: cropping it out costs the floor, and it sits above most apps' caption area.
@@ -458,8 +458,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const abed = inBed ? clamp01(-afx.rot / 90) : 0;
     if (inBed) { flat = -1; afx = { ...afx, dy: afx.dy - 100 * abed, dx: afx.dx + 95 * abed }; sc *= 1 - 0.15 * abed; }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
-    // the feeling shows in the whole body: sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
-    const mood = expr[p.character], sleepy = mood === "sleepy";
+    // the feeling shows in the whole body: a sleeper breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
+    // ASLEEP is more than a sleepy face (tired, yawning, bored keep their eyes heavy but stay upright, no z's): lying down, or "falls asleep" / "zzz" since the last other face.
+    const mood = expr[p.character];
+    const lastAt = (hit: (e: EpisodeT["scenes"][number]["events"][number]) => boolean) => Math.max(-1, ...scene.events.filter(e => hit(e)).map(e => anchorTime(episode, tl, e.at)).filter(x => x <= t));
+    const dozed = lastAt(e => e.type === "emote" && e.character === p.character && e.name === "zzz");
+    const sleepy = mood === "sleepy" && (down?.name === "lie_down" || (dozed >= 0 && dozed >= lastAt(e => e.type === "expression" && e.character === p.character && e.value !== "sleepy")));
     const free = !rate && !rc && afx.rot === 0 && afx.dy === 0 && afx.sy === 1; // not walking, reaching, jumping, sitting or lying
     const droop = !free ? 0 : sleepy ? 8 : mood === "sad" || mood === "cry" ? 6 : mood === "shy" ? 7 + Math.sin(f / 11 + i) * 3 : 0;
     const perk = !free || talking ? 0 : mood === "excited" ? Math.abs(Math.sin(f / 5 + i)) * 10 : mood === "laugh" ? Math.abs(Math.sin(f / 2.5 + i)) * 5 : 0; // laughing jiggles
@@ -508,7 +512,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={worn as CharacterProps["accessories"]}
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
-          blink={blinking}
+          blink={blinking || sleepy}
           pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop, earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy }} />
       </div>
     );
@@ -519,7 +523,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       body: clip ? <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: GROUND, overflow: "hidden" }}>{body}</div> : body,
       fx: (
         <Fragment>
-          {mood !== undefined && mood in BITS && p.visible && !rc && p.appear === "none" && p.leave === "none" && !scene.events.some(e => !(mood === "sleepy" && down?.name === "lie_down") && e.type === "emote" && e.character === p.character && e.name === BITS[mood] && t - anchorTime(episode, tl, e.at) >= 0 && t - anchorTime(episode, tl, e.at) < (durOf(e, anchorTime(episode, tl, e.at)) ?? 1.6)) &&
+          {mood !== undefined && mood in BITS && (mood !== "sleepy" || sleepy) && p.visible && !rc && p.appear === "none" && p.leave === "none" && !scene.events.some(e => !(mood === "sleepy" && down?.name === "lie_down") && e.type === "emote" && e.character === p.character && e.name === BITS[mood] && t - anchorTime(episode, tl, e.at) >= 0 && t - anchorTime(episode, tl, e.at) < (durOf(e, anchorTime(episode, tl, e.at)) ?? 1.6)) &&
             <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
           {inBed && (
             // tucked in: a little blanket over the body, rising and falling with the breath
@@ -777,7 +781,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       </AbsoluteFill>
       </AbsoluteFill>
       {!end && !talker && stillUp && (
-        <div style={{ position: "absolute", left: 130, right: 130, top: 450, display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+        <div style={{ position: "absolute", left: 130, right: 130, top: lerp(500, 1100, shot?.k ?? 0), display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+          {/* in a close-up the words drop under the picture: at the top they covered the face */}
           {caption.map(w => {
             const { em, big, move } = look(w);
             const color = em?.style === "red_big" ? "#ff4d4d" : em?.style === "yellow_big" ? "#ffd23f" : w.index === word.index ? "#f4c542" : "#fff";
@@ -808,7 +813,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         if (o.style === "chapter") return <div key={i} style={{ ...base, top: talker ? 240 : 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
         if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;
         if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 1330, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
-        return <div key={i} style={{ ...base, top: talker ? 240 : 320 }}><span style={{ fontSize: talker ? 64 : 84, fontWeight: 700, color: "#fff", WebkitTextStroke: "12px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{o.text}</span></div>; // title
+        return <div key={i} style={{ ...base, top: talker ? 240 : 290 }}><span style={{ display: "inline-block", padding: talker ? "6px 30px" : "12px 36px", borderRadius: 36, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, border: "6px solid #fffaf0", boxShadow: "0 8px 0 rgba(59,42,80,0.35)", fontSize: talker ? 58 : 72, fontWeight: 700, color: "#fff", WebkitTextStroke: "8px #3b2a50", paintOrder: "stroke fill" }}>{o.text}</span></div>; // title: on its own ribbon, so it never reads as one block with the first caption
       })}
       {tr && <TransitionOverlay name={tr.name} u={tr.u} color={PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base} />}
       {end && (

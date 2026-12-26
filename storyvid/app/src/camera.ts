@@ -78,6 +78,8 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
     // WHOEVER IS TALKING IS IN THE PICTURE, always. The door too when both fit; when they do not, the door gets the camera once the words are over
     // (compile.ts times walks for that). While nobody is talking the door is never left out.
     const talker = talking && speaker ? ps.find(p => p.character === speaker) : undefined;
+    // The narrator is still talking about who is here: do not drift off early toward a door or a spot nobody has used yet.
+    if (d > 0 && talking && !speaker && ps.some(p => p.character !== fx.character && p.appear === "none" && Math.abs(p.x - fx.x) > FIT) && at(t).every(p => p.character !== fx.character)) break;
     if (talker && Math.abs(talker.x - fx.x) > FIT) return Math.abs(talker.x - fx.x) <= VIEW - 2 * HALF ? { x: (talker.x + fx.x) / 2, slack: 0 } : shot(ps, talker.x);
     return shot(ps, fx.x);
   }
@@ -118,7 +120,13 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
   let far = goal > mid ? 0 : maxCam;                    // start at the end of the strip away from the action
   // ...but never so far that whoever is already talking is out of the picture (the opening seconds are the hook).
   const talker = speakerFn(sw.t0), sp = talker ? sample(sw, sw.t0, talker).find(p => p.character === talker && p.visible && p.x >= 0 && p.x <= sw.width) : undefined;
-  if (sp) far = far < goal ? clamp(Math.max(far, sp.x - FACE_R), 0, goal) : clamp(Math.min(far, sp.x - FACE_L), goal, maxCam);
+  // Under a NARRATOR too: the pan never starts where someone who is about to be in the shot is missing (the first frame showed an empty door, not the subject).
+  const cast = sample(sw, sw.t0, talker).filter(p => p.visible && p.x >= 0 && p.x <= sw.width).map(p => p.x);
+  const keep = cast.length && Math.max(...cast) - Math.min(...cast) <= FACE_R - FACE_L ? cast : sp ? [sp.x] : cast.filter(x => x - goal >= 0 && x - goal <= VIEW);
+  if (keep.length) {
+    const lo = Math.max(...keep) - FACE_R, hi = Math.min(...keep) - FACE_L; // camera positions that show all of `keep`
+    far = lo <= hi ? clamp(far, Math.min(goal, Math.max(0, lo)), Math.max(goal, Math.min(maxCam, hi))) : goal;
+  }
   // No pan when someone comes or goes in these first seconds: the camera was still travelling while they walked through the door.
   const busy = sw.tracks.some(tr => tr.segs.some(s => s.kind !== "move" && s.t0 < sw.t0 + PAN));
   const establishing = first && !busy && Math.abs(far - goal) > 300;

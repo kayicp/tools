@@ -1,5 +1,26 @@
 // What a weak writer actually writes, turned into what the app reads; and small pacing slips the app mends itself (creator 2026-12-26: no more notes to pass on). Pure, no imports.
 
+/** Natural ways writers say a shape the app has (2026-12-26). "momo shows a sad face" used to invent a thing and drop what she held. */
+export function reword(clause: string, isFace: (word: string) => boolean): string[] {
+  const t = clause.trim().replace(/[.!]+$/, "");
+  const both = t.match(/^(\w+) and (\w+) (?:look|turn)s? (?:at|to|toward) each other$/i);
+  if (both) return [`${both[1]} looks at ${both[2]}`, `${both[2]} looks at ${both[1]}`];
+  const face = t.match(/^(\w+) (?:(?:(?:shows|makes|pulls|has) )?(?:an? )?(\w+) face|(?:face|expression)\s*:?\s+(\w+)|(?:turns|becomes) (\w+))$/i);
+  const word = (face?.[2] ?? face?.[3] ?? face?.[4])?.toLowerCase();
+  if (face && word && isFace(word)) return [`${face[1]} ${word}`];
+  const rules: [RegExp, string][] = [
+    [/^(sound|music|screen)\s*:\s*/i, "$1 "],
+    [/^sfx\b\s*:?\s*/i, "sound "],
+    [/^(?:camera (?:zooms?|pushes?)(?: in)? (?:on|to)|close[ -]up(?: (?:of|on))?|show) (?:the )?/i, "big "],
+    [/^(\w+) thought bubble(?: of)?\s*:?\s+/i, "$1 thinks of "],
+    [/^(\w+) returns (?:(?:the|a) )?(\w+) to (\w+)$/i, "$1 gives $2 to $3"],
+    [/^(\w+) (?:puts away|pockets) (?:(?:the|a|his|her|their) )?(\w+)$/i, "$1 hides $2"],
+    [/^(\w+) puts (?:(?:the|a|his|her|their) )?(\w+) away$/i, "$1 hides $2"],
+  ];
+  const hit = rules.find(([re]) => re.test(t));
+  return [hit ? t.replace(hit[0], hit[1]) : clause];
+}
+
 /** Feeling words with no face of their own -> the nearest face. "looks guilty", "is relieved", "looks guilty at the floor" all end up here. */
 export const MORE_FACES: Record<string, string> = {
   guilty: "shy", ashamed: "shy", embarrassed: "shy", bashful: "shy", sheepish: "shy", relieved: "happy", glad: "happy", joyful: "happy", delighted: "happy", cheerful: "happy", content: "happy", beams: "happy",
