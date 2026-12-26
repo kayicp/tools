@@ -684,7 +684,7 @@ try {
 // ---- cute extras the app adds by itself (2026-12-26): the prompt must say so
 try {
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
-  t("prompt: hug hearts, high-five star, ear flick", ["hearts floating up from a hug", "a star pop when a high five lands", "an ear flick", "a heart when a treat or a present is given", "the body following the face"].every(s => md.includes(s)), "sentence missing in story.md");
+  t("prompt: hug hearts, high-five star, ear flick", ["hearts floating up from a hug", "a star pop when a high five lands", "an ear flick", "a heart when a treat or a present is given", "the body following the face", "z's drifting off a sleepy one"].every(s => md.includes(s)), "sentence missing in story.md");
 } catch (err) { fails++; console.log(`FAIL  cute-extras self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");

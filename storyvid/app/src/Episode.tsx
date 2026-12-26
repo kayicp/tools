@@ -143,6 +143,25 @@ const Crumbs: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
   </svg>
 );
 
+// A mood that lingers shows by the head: z's (sleepy), tiny hearts (love), twinkles (excited), steam puffs (angry). `f` = frame, `side` = which way the face looks.
+const BITS: Record<string, string> = { sleepy: "zzz", love: "heart", excited: "sparkle", angry: "anger_mark" }; // mood -> the emote that already says it
+const STAR = "M0 -18 Q3 -3 18 0 Q3 3 0 18 Q-3 3 -18 0 Q-3 -3 0 -18 Z";
+const MoodBits: React.FC<{ mood: string; x: number; y: number; side: number; f: number }> = ({ mood, x, y, side, f }) => (
+  <svg style={{ position: "absolute", left: x - 150, top: y - 200, width: 300, height: 260, pointerEvents: "none", zIndex: 5 }} viewBox="-150 -200 300 260">
+    {[0, 1, 2].map(j => {
+      const u = ((f + j * 24) % 72) / 72;
+      const at = `translate(${side * (20 + u * 70) + Math.sin(u * 5 + j) * 10} ${-u * 140}) scale(${1 + u * 0.9})`;
+      const show = Math.min(1, u * 5, (1 - u) * 2.5);
+      if (mood === "excited") return <path key={j} d={STAR} fill="#ffd54a" stroke="#d98a12" strokeWidth={3} opacity={Math.sin(u * Math.PI)}
+        transform={`translate(${(j - 1) * 105} ${-20 - (j === 1 ? 75 : 0) - u * 30}) scale(${0.9 + Math.sin(u * Math.PI) * 1.1})`} />;
+      if (mood === "angry") return <circle key={j} cx={(j % 2 ? 1 : -1) * (60 + u * 60)} cy={-u * 90} r={15 + u * 22} fill="#fffaf0" stroke="#8f7690" strokeWidth={5} opacity={show * 0.9} />;
+      if (mood === "love") return <path key={j} transform={at} opacity={show} d={HEART} fill="#ff7fa8" stroke="#fffaf0" strokeWidth={4} />;
+      const z = { d: "M-14 -14 H14 L-14 14 H14", fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+      return <g key={j} transform={at} opacity={show}><path {...z} stroke="#fffaf0" strokeWidth={15} /><path {...z} stroke="#3b2a50" strokeWidth={7} /></g>;
+    })}
+  </svg>
+);
+
 // Two characters together: little hearts float up out of a hug, a star pops where the hands of a high five meet. x = between the two, `age` = seconds since the move began.
 const HEART = "M0 14 C-28 -4 -15 -28 0 -11 C15 -28 28 -4 0 14 Z";
 const GIFTS = ["flower", "cake", "cookie", "pie", "bread", "gift_box", "ice_cream", "balloon", "apple", "banana"]; // handing one of these to a friend gets a heart (a coin or a key does not)
@@ -264,6 +283,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const actor = scene.actors.find(a => a.character === e.character);
     const sx = world ? (pose?.visible ? pose.x - (cam ?? 0) : undefined) : stage.x[e.character];
     if (sx === undefined) return;
+    // a lying sleeper gets the z's over their own head (MoodBits below), not this upright-placed one
+    if (e.name === "zzz" && expr[e.character] === "sleepy" && scene.events.some(o => o.type === "action" && o.character === e.character && o.name === "lie_down" && anchorTime(episode, tl, o.at) <= t)) return;
     const dir = world ? (pose?.facing === "left" ? -1 : 1) : (actor?.facing ? actor.facing === "left" : sx > 540) ? -1 : 1;
     const hh = world ? 560 : stage.height;
     emotes.push({ key: i, name: e.name, p: (t - T0) / dur, x: Math.min(980, Math.max(100, sx - dir * 165)), y: GROUND - hh * 0.96 + 10 });
@@ -334,6 +355,20 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const pictureFilter = [sf.filter, blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : ""].filter(Boolean).join(" ") || undefined;
   const labelOp = !world ? 1 : cp.establishing ? 1 - clamp01((t - s0 - 1.6) / 0.8) : 0; // place name only while the first-visit pan teaches the place
 
+  // whoever stands in front of an occupied bed eases a step to the left, so the sleeper can be seen (done here: body, name tag and bubble all follow)
+  if (world && loc.backdrop === "home_living") {
+    // 0..1: how much the bed is taken. When the sleeper walks off, it drains over 0.6 s, so friends drift back instead of jumping
+    const bedK = Math.max(0, ...poses.map(q => {
+      const down = actionOf(q.character);
+      if (!q.visible || down?.name !== "lie_down") return 0;
+      const up = sw.tracks.find(tr => tr.character === q.character)?.segs.find(s => s.t0 > down.T0 && s.t0 <= t);
+      const at = up ? sample(sw, up.t0 - 0.01, speakerAt(episode, tm, up.t0 - 0.01)).find(o => o.character === q.character) : q;
+      if (!at || Math.abs(at.x - 1950) >= 140) return 0;
+      return up ? 1 - sm((t - up.t0) / 0.6) : Math.min(1, -fxOf(q.character).rot / 90);
+    }));
+    // each friend gets their own place (1450, 1220, ...), keeping their left-to-right order
+    if (bedK > 0) poses.filter(q => q.visible && q.x > 1450 - 230 && actionOf(q.character)?.name !== "lie_down").sort((a, b) => b.x - a.x).forEach((q, n) => { q.x += (Math.min(q.x, 1450 - n * 230) - q.x) * bedK; });
+  }
   const worldBits = poses.map((p, i) => {
     const c = series.cast.find(c => c.id === p.character);
     const sx = p.x - (cam ?? 0);
@@ -376,6 +411,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       const u = Math.max(s0, down.T0 + 0.01), was = sample(sw, u, speakerAt(episode, tm, u)).find(q => q.character === p.character);
       if (was) flat = was.facing === "left" ? -1 : 1;
     }
+    // lying down at the bed: up on the mattress, head on the pillow (the headboard is on the right, bed spot x = 1950)
+    const inBed = world && down?.name === "lie_down" && Math.abs(p.x - 1950) < 140 && loc.backdrop === "home_living";
+    if (inBed) { flat = -1; afx = { ...afx, dy: afx.dy + 100 * (afx.rot / 90) }; }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
     // the feeling shows in the whole body: sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
     const mood = expr[p.character], sleepy = mood === "sleepy";
@@ -432,6 +470,18 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       body: clip ? <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: GROUND, overflow: "hidden" }}>{body}</div> : body,
       fx: (
         <Fragment>
+          {mood !== undefined && mood in BITS && p.visible && !rc && p.appear === "none" && p.leave === "none" && !scene.events.some(e => !(mood === "sleepy" && down?.name === "lie_down") && e.type === "emote" && e.character === p.character && e.name === BITS[mood] && t - anchorTime(episode, tl, e.at) >= 0 && t - anchorTime(episode, tl, e.at) < (durOf(e, anchorTime(episode, tl, e.at)) ?? 1.6)) &&
+            <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
+          {inBed && (
+            // tucked in: a little blanket over the body, rising and falling with the breath
+            <svg style={{ position: "absolute", left: sx - 315, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: 4, opacity: clamp01(-afx.rot / 90 * 3 - 2) }} viewBox="0 0 250 240">
+              <g transform={`translate(125 225) scale(1 ${1 + breathe}) translate(-125 -225)`}>
+                <path d="M20 225 C6 120 40 55 130 50 C205 46 228 90 228 225 Z" fill="#8fc7ee" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
+                <path d="M196 62 C232 92 236 150 232 222 L200 222 C204 150 196 100 172 56 Z" fill="#fffaf0" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
+                {[[62, 172], [128, 112], [140, 190]].map(([x, y]) => <path key={x} d={HEART} transform={`translate(${x} ${y})`} fill="#fff3d6" />)}
+              </g>
+            </svg>
+          )}
           {meet !== undefined && paired && <PairFx name={paired} x={meet} age={t - (actionOf(p.character)?.T0 ?? t)} />}
           {puff >= 0 && puff < 1 && <Puff x={sx} y={GROUND - h * 0.4} p={puff} />}
           {(p.how === "run" || p.how === "hop") && p.appear === "none" && p.leave === "none" && <Dust x={sx} p={((f + i * 5) % 10) / 10} dir={dir} />}
