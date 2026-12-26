@@ -101,12 +101,12 @@ const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, si
 };
 
 // A thing: real art when the item is drawn (assets items.tsx), else the labelled chip. (x, y) = the chip centre from thingXY: on the ground y = GROUND - 36 (floor line = GROUND + 4), in a hand y = the hand.
-const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number }> = ({ name, x, y, pop, held, seen, z = 5 }) => {
+const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1 }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;
   const S = held ? 140 : 190;
   const top = held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
   return (
-    <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z }}>
+    <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
       <Looked name={name} size={S} seen={seen} />
     </div>
   );
@@ -339,6 +339,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   };
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
   const backs = new Map<string, { x: number; y: number }>(); // just behind each character: where a hidden thing peeks out
+  const seeThrough = new Map<string, number>(); // how solid each character is (doors, poofs): what they carry fades with them
   // A reach (0.4 s before a pick_up / put_down / give / reveal snaps): the character turns to and leans toward what they reach for.
   // k: 0 -> 1 over the 0.4 s before the snap (eased), then back to 0 over 0.3 s (the hand returns with the item). ext = how far the hand stretches forward (px), down = how far it drops (px).
   const reach = new Map<string, { dir: number; k: number; ext: number; down: number }>();
@@ -437,7 +438,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     }
     // lying down at the bed: up on the mattress, head on the pillow (the headboard is on the right, bed spot x = 1950)
     const inBed = world && down?.name === "lie_down" && Math.abs((up ? xAt(p.character, up.up) ?? p.x : p.x) - 1950) < 140 && loc.backdrop === "home_living";
-    if (inBed) { flat = -1; afx = { ...afx, dy: afx.dy + 100 * (afx.rot / 90) }; }
+    // 0..1: how far into bed. A lying body is longer than the mattress and the bed ends at the edge of the picture: a little smaller and further left, so the head stays on screen
+    const abed = inBed ? clamp01(-afx.rot / 90) : 0;
+    if (inBed) { flat = -1; afx = { ...afx, dy: afx.dy - 100 * abed, dx: afx.dx + 95 * abed }; sc *= 1 - 0.15 * abed; }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
     // the feeling shows in the whole body: sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
     const mood = expr[p.character], sleepy = mood === "sleepy";
@@ -467,6 +470,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       x: sx + shift + vx * Math.cos(th) - vy * Math.sin(th),
       y: GROUND + lift + vx * Math.sin(th) + vy * Math.cos(th),
     });
+    // in bed, whatever was in the hand rests on the floor at the foot of the bed, not on top of the blanket
+    const hand = hands.get(p.character)!;
+    if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
+    seeThrough.set(p.character, Math.min(op, shade));
     backs.set(p.character, { x: sx + shift - dir * 150, y: GROUND - 190 + lift }); // 150 / 190: drawn blind, tune by eye
     const acc = c.accessories as Record<string, string>;
     const worn = loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc;
@@ -500,7 +507,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
           {inBed && (
             // tucked in: a little blanket over the body, rising and falling with the breath
-            <svg style={{ position: "absolute", left: sx - 315, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: 4, opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
+            <svg style={{ position: "absolute", left: sx - 410, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: 4, opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
               <g transform={`translate(125 225) scale(1 ${1 + breathe}) translate(-125 -225)`}>
                 <path d="M20 225 C6 120 40 55 130 50 C205 46 228 90 228 225 Z" fill="#8fc7ee" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
                 <path d="M196 62 C232 92 236 150 232 222 L200 222 C204 150 196 100 172 56 Z" fill="#fffaf0" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
@@ -643,7 +650,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, filter: cg ? "url(#chargrade)" : undefined }}>
               {worldBits.map(b => b && <Fragment key={"s" + b.key}>{b.shadow}</Fragment>)}
               {/* hidden things come before the bodies in the page, so the body covers them */}
-              {things.filter(q => q.shown && tucked(q)).map(q => { const at = backs.get(q.holder!); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1} held seen={seenAs(q.item)} z={0} /> : null; })}
+              {things.filter(q => q.shown && tucked(q)).map(q => { const at = backs.get(q.holder!); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1} held seen={seenAs(q.item)} z={0} op={seeThrough.get(q.holder!)} /> : null; })}
               {worldBits.map(b => b && <Fragment key={"b" + b.key}>{b.body}</Fragment>)}
               {worldBits.map(b => b && <Fragment key={"f" + b.key}>{b.fx}</Fragment>)}
             </div>
@@ -666,7 +673,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
                 const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
                 if (u >= 0 && u < 1 && from && to) spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 };
               }
-              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} seen={seenAs(q.item)} />;
+              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} seen={seenAs(q.item)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
             })}
             {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
             {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (
@@ -762,7 +769,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         </div>
       )}
       {talker && (
-        <div style={{ position: "absolute", left: lerp(bubbleLeft, 540 - BUBBLE_W / 2, shot?.k ?? 0), bottom: 1920 - lerp(bubbleBottom, 606, shot?.k ?? 0), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
+        <div style={{ position: "absolute", left: lerp(bubbleLeft, 540 - BUBBLE_W / 2, shot?.k ?? 0), bottom: 1920 - lerp(bubbleBottom, 1280, shot?.k ?? 0), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
           {(!tag || shot || fade >= 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
