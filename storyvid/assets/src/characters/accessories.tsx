@@ -26,13 +26,14 @@ export const HeadAccessory = ({ name, def }: { name?: string; def: SpeciesDef })
     <Shaded shape={{ k: "path", d: `M${cx - 62} ${by - 4} C${cx - 62} ${by - 74} ${cx + 62} ${by - 74} ${cx + 62} ${by - 4} Z`, box: [cx - 62, by - 56, 124, 52] }} tone={tone("honey_yellow")} sw={4} />
     <path d={`M${cx - 60} ${by - 14} Q${cx} ${by + 2} ${cx + 60} ${by - 14}`} fill="none" stroke={tone("rose_red").base} strokeWidth={13} strokeLinecap="round" />
   </g>; }
-  if (name === "bandana") { const cx = hx - 24, by = hy + 6, red = tone("rose_red"); return <g>
-    <path d={`M${cx - 66} ${by + 30} Q${cx} ${by - 34} ${cx + 66} ${by + 30}`} fill="none" stroke={red.outline} strokeWidth={30} strokeLinecap="round" />
-    <path d={`M${cx - 66} ${by + 30} Q${cx} ${by - 34} ${cx + 66} ${by + 30}`} fill="none" stroke={red.base} strokeWidth={24} strokeLinecap="round" />
-    <path d={`M${cx - 52} ${by + 14} Q${cx} ${by - 38} ${cx + 52} ${by + 14}`} fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" opacity={0.45} strokeDasharray="2 16" />
-    <g transform={`rotate(20 ${cx + 66} ${by + 30})`}><Shaded shape={ell(cx + 68, by + 34, 11, 11)} tone={red} sw={3} /></g>
-    <Shaded shape={{ k: "path", d: `M${cx + 70} ${by + 38} L${cx + 96} ${by + 50} L${cx + 82} ${by + 70} Z`, box: [cx + 70, by + 38, 26, 32] }} tone={red} sw={3} />
-    <Shaded shape={{ k: "path", d: `M${cx + 66} ${by + 40} L${cx + 70} ${by + 72} L${cx + 52} ${by + 62} Z`, box: [cx + 52, by + 40, 18, 32] }} tone={red} sw={3} light={false} />
+  // bandana = a kerchief: cloth that hugs the top of the head (ears stay behind it), a curved hem, dots, and a knot with two soft tails at the side
+  if (name === "bandana") { const cx = hx - 36, red = tone("rose_red"), y = hy - 138; return <g transform={`translate(0 ${y})`}>
+    <g transform={`rotate(-28 ${cx + 122} 182)`}><Shaded shape={{ k: "path", d: `M${cx + 120} 180 C${cx + 138} 164 ${cx + 166} 168 ${cx + 168} 182 C${cx + 156} 194 ${cx + 134} 194 ${cx + 120} 180 Z`, box: [cx + 120, 167, 48, 26] }} tone={red} /></g>
+    <g transform={`rotate(48 ${cx + 122} 182)`}><Shaded shape={{ k: "path", d: `M${cx + 120} 180 C${cx + 136} 168 ${cx + 162} 170 ${cx + 164} 184 C${cx + 152} 196 ${cx + 134} 194 ${cx + 120} 180 Z`, box: [cx + 120, 169, 44, 25] }} tone={red} /></g>
+    <Shaded shape={{ k: "path", d: `M${cx - 118} 184 C${cx - 108} 142 ${cx - 62} 119 ${cx} 119 C${cx + 62} 119 ${cx + 108} 142 ${cx + 122} 184 Q${cx} 146 ${cx - 118} 184 Z`, box: [cx - 118, 119, 240, 62] }} tone={red} />
+    <path d={`M${cx - 104} 171 Q${cx} 139 ${cx + 106} 171`} fill="none" stroke="#fff3d6" strokeWidth={4} strokeLinecap="round" strokeDasharray="9 10" />
+    {[[-52, 141], [-12, 148], [2, 129], [44, 142], [78, 154], [-82, 157]].map(([dx, dy]) => <circle key={dx} cx={cx + dx} cy={dy} r={5.5} fill="#fff3d6" />)}
+    <Shaded shape={ell(cx + 122, 181, 13, 13)} tone={red} />
   </g>; }
   if (!name.startsWith("bow_")) return null;
   const t = tone(colorFrom(name));
