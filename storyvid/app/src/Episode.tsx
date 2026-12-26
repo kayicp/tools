@@ -85,6 +85,8 @@ const Chip: React.FC<{ name: string; x: number; y: number; pop: number }> = ({ n
 type Seen = { look: Look; age: number; f: number; open?: boolean; unlit?: boolean };
 const NORMAL: Seen = { look: "normal", age: 0, f: 0 };
 const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, size, seen }) => {
+  // a popped balloon is a limp scrap, not two halves (two red halves read as a broken heart)
+  if (name === "balloon" && seen.look === "broken") seen = { ...seen, look: "normal", open: true };
   const css = lookCss(seen.look, seen.age, seen.f);
   return (
     <div style={{ position: "relative", width: size, height: size, transform: css.transform, filter: css.filter, opacity: css.opacity, transformOrigin: "50% 70%" }}>
@@ -328,9 +330,18 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // where a riser was lying (they may be walking already)
   const xAt = (id: string, u: number) => sample(sw, Math.max(s0, u - 0.01), speakerAt(episode, tm, Math.max(s0, u - 0.01))).find(q => q.character === id)?.x;
   const rising = (id: string) => { const l = lieOf(id); return l?.up !== undefined && t - l.up < l.dur ? { T0: l.T0, up: l.up, u: (t - l.up) / l.dur } : undefined; };
+  // getting up from a fall: "idle" right after fall_over / faint. The body swings back up instead of snapping upright.
+  const standing = (id: string): { name: string; T0: number; u: number } | undefined => {
+    const up = actionOf(id);
+    if (up?.name !== "idle" || t - up.T0 >= 0.5) return undefined;
+    const was = scene.events.flatMap(e => e.type === "action" && e.character === id ? [{ name: e.name, T0: anchorTime(episode, tl, e.at) }] : []).filter(a => a.T0 < up.T0).sort((a, b) => b.T0 - a.T0)[0];
+    return was && (was.name === "fall_over" || was.name === "faint") ? { ...was, u: (t - up.T0) / 0.5 } : undefined;
+  };
   const fxOf = (id: string): Fx => {
     const r = world ? rising(id) : undefined;
     if (r) return getUpFx(r.up - r.T0, r.u);
+    const s = standing(id);
+    if (s) { const a = actionFx(s.name, 10), k = 1 - s.u * s.u * (3 - 2 * s.u); return { ...NO_FX, rot: a.rot * k, dx: a.dx * k, dy: a.dy * k }; }
     const best = actionOf(id);
     if (!best) return NO_FX;
     // a pose (sitting, lying, fallen, a look to one side) ends for good once the character has started to walk somewhere: else they slide along in it or walk backwards
@@ -431,10 +442,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     // someone lying down keeps the side they fell to: turning to whoever talks next flipped the whole body across the floor
     let flat: number | undefined;
     const up = world ? rising(p.character) : undefined;
-    const down = up ? { T0: up.T0, name: "lie_down" } : actionOf(p.character);
+    const down = up ? { T0: up.T0, name: "lie_down" } : standing(p.character) ?? actionOf(p.character);
     if (world && !rc && afx.rot !== 0 && down && ["lie_down", "fall_over", "faint"].includes(down.name)) {
       const u = Math.max(s0, down.T0 + 0.01), was = sample(sw, u, speakerAt(episode, tm, u)).find(q => q.character === p.character);
       if (was) flat = was.facing === "left" ? -1 : 1;
+      // a fall goes the way they face, unless the head would leave the picture there: then the other way
+      if (flat !== undefined && down.name !== "lie_down") {
+        const head = sample(sw, u, speakerAt(episode, tm, u)).find(q => q.character === p.character)!.x - camX(cp, down.T0 + 1) - flat * 500;
+        if (head < 0 || head > 1080) flat = -flat;
+      }
     }
     // lying down at the bed: up on the mattress, head on the pillow (the headboard is on the right, bed spot x = 1950)
     const inBed = world && down?.name === "lie_down" && Math.abs((up ? xAt(p.character, up.up) ?? p.x : p.x) - 1950) < 140 && loc.backdrop === "home_living";
@@ -567,7 +583,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   for (const q of things) if (q.shown && !q.holder && q.x !== undefined && !baseOf(q)) { const k = Math.round(q.x); lyingAt.set(k, [...(lyingAt.get(k) ?? []), q.item]); }
   const fanOf = (item: string, x: number): number => {
     const g = [...(lyingAt.get(Math.round(x)) ?? [])].sort();
-    return g.length > 1 ? (g.indexOf(item) - (g.length - 1) / 2) * 170 : 0;
+    // wide apart, with the middle left free: whoever stands there holds things in front of them (at +-85 a held candle sat on the lying cup)
+    return g.length > 1 ? (g.indexOf(item) - (g.length - 1) / 2) * (g.length === 2 ? 340 : 220) : 0;
   };
   // [sideways px, up px] of a thing: the fan, or for a sitter the base's fan plus its seat offset (art units * 190/200, the size a lying thing is drawn at).
   const fan = (q: ThingPose): [number, number] => {
@@ -769,7 +786,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         </div>
       )}
       {talker && (
-        <div style={{ position: "absolute", left: lerp(bubbleLeft, 540 - BUBBLE_W / 2, shot?.k ?? 0), bottom: 1920 - lerp(bubbleBottom, 1280, shot?.k ?? 0), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
+        <div style={{ position: "absolute", left: lerp(bubbleLeft, 540 - BUBBLE_W / 2, shot?.k ?? 0), bottom: 1920 - lerp(bubbleBottom, 1275, shot?.k ?? 0), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
           {(!tag || shot || fade >= 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
@@ -786,7 +803,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         const T0 = anchorTime(episode, tl, o.at), len = durOf(o, T0) ?? 2.2;
         if (t < T0 || t >= T0 + len) return null;
         // The title is there on the very first frame (it is what a scroller sees); everything else pops in.
-        const a = o.style === "title" && T0 < 0.05 ? 1 : clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25));
+        const a = o.style === "title" && T0 < 0.05 ? 1 : clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25)) * (o.style === "title" ? 1 - (shot?.k ?? 0) : 1); // the title steps aside for a close-up: it sat on the face
         const base: React.CSSProperties = { position: "absolute", left: 120, right: 120, textAlign: "center", opacity: op, transform: `scale(${0.85 + 0.15 * a})`, zIndex: 20 };
         if (o.style === "chapter") return <div key={i} style={{ ...base, top: talker ? 240 : 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
         if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;

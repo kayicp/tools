@@ -1011,6 +1011,11 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const when = near || !area ? at() : goTo(c, present.get(z)!);
           ev({ at: when, type: "action", character: c, name: "hug" });
           ev({ at: when, type: "action", character: z, name: "hug" });
+          // a hug comforts: whoever was sad or crying since before this line cheers up
+          for (const who of [c, z]) {
+            const face = ([...scenes.flatMap(s => s.events), ...sc.events] as any[]).reverse().find(e => e.character === who && e.type === "expression" && e.at.line !== id)?.value;
+            if (face === "sad" || face === "cry") ev({ at: { ...when, offsetMs: Math.min(12000, ((when as any).offsetMs ?? 0) + 800) }, type: "expression", character: who, value: "happy" });
+          }
         } else if ((m = rest.match(/^(?:pulls|tugs|drags)\s+(?:(?:at|on)\s+)?(?:the\s+)?(\w+)$/)) && names.has(m[1]!) && names.get(m[1]!) !== c) {
           // a tug: the puller leans back, the other one tips toward them
           const z = names.get(m[1]!)!;
@@ -1094,7 +1099,9 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
             // getting up from a sleep opens the eyes (a SEE line can still make them sleepy again)
             const before = [...scenes.flatMap(s => s.events), ...sc.events].reverse() as any[], mine = (type: string) => before.find(e => e.character === c && e.type === type);
             if (act === "idle" && mine("expression")?.value === "sleepy" && mine("action")?.name === "lie_down") ev({ at: { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 350) }, type: "expression", character: c, value: "neutral" });
-            ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when); }
+            ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when);
+            // a trip is over at once: they get up again by themselves ("falls over" stays down)
+            if (/^(?:trips|slips)$/.test(plain ?? s.rest)) ev({ at: { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((timeOf(when) + 1.6) * 1000)) }, type: "action", character: c, name: "idle" }); }
           else if (has(M.EMOTES, icon)) { const when = at(); ev({ at: when, type: "emote", character: c, name: icon }); if (icon === "idea_bulb") sfx("ding", when); }
           else wanted.push(clause);
         }

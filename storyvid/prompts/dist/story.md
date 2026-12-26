@@ -39,7 +39,7 @@ MUSIC: cozy_slow, bouncy_happy, quirky_playful, hopeful_march, sneaky_creeping, 
 SOUNDS: pop, boing, ding, sparkle, shimmer_chime, thud, giggle_tinkle, door_knock, bell_double_bright, sizzle, bubble, wind, rain_loop (one extra burst of rain; rain already sounds by itself), blip_up, phone_ring, plop, ding_rising_pair, sting_cheerful_close (a happy little finish), clink
 The app already adds sounds for some moments, such as picking up, giving and laughing. Add at most 6 of your own. After "music tender_sad" the app keeps the ending quiet (no cheerful last chime).
 
-THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; the sound of rain for as long as it is raining (a rainy scene or "screen rain"); butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions; little hearts floating up from a hug; a star pop when a high five lands; an ear flick now and then while someone is quiet; a heart when a treat or a present is given to a friend; the body following the face (sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited bounces, laughing jiggles, love sways, shy dips the head); little z's drifting off a sleepy one and tiny hearts off a loving one; a friend stepping aside so whoever is in bed can be seen; a little blanket tucked over them; twinkles around an excited one and steam puffs off an angry one.
+THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a little babble voice for each character until I record mine; birds by day and crickets at night outdoors; the sound of rain for as long as it is raining (a rainy scene or "screen rain"); butterflies, petals, fireflies and floating dust; the speech bubble bouncing in; a quick stretch when a face changes; dust when someone runs, hops or drops in; light rays when something is taken out or a box opens; a whoosh on sliding transitions; little hearts floating up from a hug; a sad or crying friend cheering up when hugged (write the face again if they should stay sad); a star pop when a high five lands; an ear flick now and then while someone is quiet; a heart when a treat or a present is given to a friend; the body following the face (sleepy breathes slowly and nods, sad hangs the head, scared quivers, excited bounces, laughing jiggles, love sways, shy dips the head); little z's drifting off a sleepy one and tiny hearts off a loving one; a friend stepping aside so whoever is in bed can be seen; a little blanket tucked over them; twinkles around an excited one and steam puffs off an angry one.
 
 ---------------------------------------------------------------------
 MAKE IT FUN TO WATCH (like a little game, not a slideshow)
@@ -174,7 +174,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo blows out candle  (holds it up, puffs, the flame goes out)     momo lights candle   (also "candle goes out")
  momo thinks of cookie  (thought bubble with one thing)
  momo smug              (any FACE; also blushes, giggles, yawns, winks, sobs, pouts, cheers, freezes)
- momo jump              (any MOTION; also sighs, celebrates, trips, turns around; after a trip, "momo stands up")
+ momo jump              (any MOTION; also sighs, celebrates, trips, turns around; after a trip or slip they get up by themselves, after "falls over" or "faints" write "momo stands up")
  momo falls asleep      (sleepy face and zzz)
  everyone jumps         (everyone on screen; also "momo and kiki smile")
  momo nods              (also "shakes head", "claps", "shrugs", "bows", "leans in", "backs away", "faints", "slumps", "looks left")
@@ -216,6 +216,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
 
 Rules that keep the picture right:
 - A thing with a second picture can start either way. If the story needs it a certain way at first, say so before the first line that needs it ("umbrella starts open"). Drinking empties the cup by itself; an umbrella in the rain is up by itself.
+- After a jump in time, things left lying around that the story never uses again are tidied away. If one still matters, give it a SEE line after the jump.
 - Anyone who speaks is on screen. If a character has left, give them "enters" before they speak again.
 - A character holds one thing at a time.
 - The picture is narrow, like a phone: it shows about two neighbouring spots. Before two characters talk, bring them together ("momo goes to kiki").

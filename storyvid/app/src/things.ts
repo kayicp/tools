@@ -137,6 +137,11 @@ export function trackThings(series: TSeries, ep: { scenes: TScene[] }, pos: (at:
       }
     }
     skip = sc.transitionOut === "time_skip" || !!ep.scenes[i + 1]?.timeJump;
+    // Time passes: what was left lying and the story never touches again has been tidied away, else old things pile up around the characters.
+    if (skip) {
+      const later = ep.scenes.slice(i + 1), used = new Set([...later.flatMap(s => (s.props ?? []).map(p => p.name)), ...later.flatMap(s => (s.events ?? []).map(e => e.item))]);
+      for (const item of [...lying.keys()]) if (!used.has(item)) lying.delete(item);
+    }
     seen.add(sc.location);
     scenes.push({ start, ops });
   });

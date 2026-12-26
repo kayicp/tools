@@ -15,6 +15,7 @@ import { checkEvery, fixEveryText, postKit } from "../src/check";
 import { speakerCentre, buildCameras, camX } from "../src/camera";
 import { sample } from "../src/world";
 import { looseHeld, trackThings } from "../src/things";
+import { AREAS } from "../../assets/src/backdrops/spots";
 import { editNotes } from "../src/edit";
 import { estimate, END_HOLD, lineSeconds } from "../src/timing";
 import { lookAt, unlitAt, openAt } from "../src/looks";
@@ -691,6 +692,32 @@ try {
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
   t("prompt: hug hearts, high-five star, ear flick", ["hearts floating up from a hug", "a star pop when a high five lands", "an ear flick", "a heart when a treat or a present is given", "the body following the face", "z's drifting off a sleepy one"].every(s => md.includes(s)), "sentence missing in story.md");
 } catch (err) { fails++; console.log(`FAIL  cute-extras self-test crashed: ${(err as Error).message}`); }
+
+// ---- old things are tidied away after a time jump (2026-12-26)
+try {
+  const full = { schemaVersion: "1.0", series: { title: "S", slug: "s" }, cast: ["momo"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
+  const left = (after: string) => {
+    const ep: any = compileScripts(`EPISODE 1: T\nSCENE: park | day\nHERE: momo\nmomo: A box.\nSEE: momo opens gift_box\nmomo: And a flower.\nSEE: momo takes flower out of gift_box\nmomo: Down it goes.\nSEE: momo puts down flower\nSCENE: park | night | time_skip\nHERE: momo\nmomo: Night now.\n${after}`, full)[0]!.episode;
+    return trackThings(full as any, ep, (a: any) => ep.voiceover.findIndex((l: any) => l.id === a.line), AREAS).scenes[1]!.start.map(s => s.item).sort().join();
+  };
+  t("tidy: unused things are gone after a time jump", left("SEE: momo waves") === "", left("SEE: momo waves"));
+  t("tidy: a thing used again stays", left("SEE: momo picks up flower") === "flower", left("SEE: momo picks up flower"));
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  t("prompt: tidying after a time jump is taught", md.includes("are tidied away"));
+} catch (err) { fails++; console.log(`FAIL  tidy self-test crashed: ${(err as Error).message}`); }
+
+// ---- a trip gets up by itself, a hug comforts (2026-12-26)
+try {
+  const full = { schemaVersion: "1.0", series: { title: "S", slug: "s" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
+  const run = (body: string) => compileScripts(`EPISODE 1: T\nSCENE: park | day\nHERE: momo, kiki\n${body}`, full)[0]!.episode.scenes[0].events as any[];
+  const acts = (ev: any[]) => ev.filter(e => e.type === "action" && e.character === "momo").map(e => e.name).join();
+  t("trip: they get up by themselves", acts(run("momo: Oops.\nSEE: momo trips")) === "fall_over,idle", acts(run("momo: Oops.\nSEE: momo trips")));
+  t("fall over: stays down", acts(run("momo: Oh.\nSEE: momo falls over")) === "fall_over");
+  const faces = run("momo: No.\nSEE: momo cries\nkiki: Come here.\nSEE: kiki hugs momo").filter(e => e.type === "expression" && e.character === "momo").map(e => e.value).join();
+  t("hug: a crying friend cheers up", faces === "cry,happy", faces);
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  t("prompt: trip and hug are taught", md.includes("they get up by themselves") && md.includes("cheering up when hugged"));
+} catch (err) { fails++; console.log(`FAIL  trip and hug self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

@@ -9,7 +9,7 @@ import type { Kind } from "./things";
 export type How = "walk" | "run" | "hop" | "sneak";
 export type Dir = "left" | "right";
 export const SPEED: Record<How, number> = { walk: 320, run: 600, hop: 380, sneak: 170 }; // px per second
-export const GAP = 230; // closest two characters may stand (one character size per area)
+export const GAP = 320; // closest two characters may stand: a head is about 315 px wide (at 230 one bunny hid the other)
 const OFF = 220;        // px beyond the strip edge where a character waits before entering / after leaving
 // The season palette may use these four actions (they are in the ACTIONS menu). In world mode a body motion must never slide a character away (that would break position continuity),
 // so each one is an EXIT through the world model: the same as a move to exit_left / exit_right at walking or running speed. (Creator 2026-12-20: the story's names win.)
