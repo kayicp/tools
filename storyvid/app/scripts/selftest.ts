@@ -330,6 +330,10 @@ try {
   const more = compileScripts("EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: It was *you*.\nSEE: momo looks at kiki; kiki points at momo; momo sighs; screen rain\nkiki: Me?\nSEE: kiki blushes; screen off", series)[0]!;
   const did: any[] = more.episode.scenes[0].events;
   t("see: looks at, points at, sighs, blushes are understood", !more.wanted.length && ["look_left", "point", "droop"].every(n => did.some(e => e.type === "action" && e.name === n)) && did.some(e => e.type === "expression" && e.value === "shy"), more.wanted.join(" | "));
+  for (const [label, before] of [["own hand", "momo takes pie out of bag"], ["friend's hand", "kiki takes pie out of bag"], ["on the floor", "pie on counter"], ["never mentioned", "kiki waves"]]) {
+    const got = compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: Oh.\nSEE: ${before}\nkiki: Well?\nSEE: momo looks at pie`, series)[0]!;
+    t(`see: "looks at pie" works (${label})`, !got.wanted.length && got.episode.scenes[0].events.some((e: any) => e.type === "action" && e.character === "momo" && /^(lean_in|look_left|look_right)$/.test(e.name)), got.wanted.join(" | "));
+  }
   t("see: screen off ends the rain with the line before", did.find(e => e.type === "screen")?.durationLines === 1);
   t("a *marked* word is big and said without stars", more.episode.voiceover[0].text === "It was you." && more.episode.emphasis.some((e: any) => e.line === "L1" && e.word === "you"), JSON.stringify(more.episode.emphasis));
   const full = { schemaVersion: "1.0", series: { title: "K", slug: "k" }, cast: series.cast.map((c: any, i: number) => ({ id: c.id, displayName: c.id, species: "bunny", colors: { main: i ? "mint" : "caramel" } })), locations: [{ id: "bakery", backdrop: "bakery_inside" }] };

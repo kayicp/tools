@@ -130,8 +130,8 @@ const Dust: React.FC<{ x: number; p: number; dir: number }> = ({ x, p, dir }) =>
   </svg>
 );
 // Turning light rays behind a thing that was just taken out or opened: "look what it is". `p` = 0..1.
-const Rays: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
-  <svg style={{ position: "absolute", left: x - 180, top: y - 180, width: 360, height: 360, pointerEvents: "none", zIndex: 4 }} viewBox="-180 -180 360 360">
+const Rays: React.FC<{ x: number; y: number; p: number; z: number }> = ({ x, y, p, z }) => (
+  <svg style={{ position: "absolute", left: x - 180, top: y - 180, width: 360, height: 360, pointerEvents: "none", zIndex: z }} viewBox="-180 -180 360 360">
     <g transform={`rotate(${p * 50}) scale(${Math.min(1, p * 5)})`} opacity={0.75 * Math.min(1, (1 - p) * 3)}>
       {Array.from({ length: 10 }, (_, j) => <path key={j} transform={`rotate(${j * 36})`} d="M0 0 L-20 -165 L20 -165 Z" fill="#ffe27a" />)}
     </g>
@@ -351,6 +351,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
   const backs = new Map<string, { x: number; y: number }>(); // just behind each character: where a hidden thing peeks out
   const seeThrough = new Map<string, number>(); // how solid each character is (doors, poofs): what they carry fades with them
+  const layerOf = new Map<string, number>(); // drawing layer of each body (who is in front): what they hold is drawn on the same one
   // A reach (0.4 s before a pick_up / put_down / give / reveal snaps): the character turns to and leans toward what they reach for.
   // k: 0 -> 1 over the 0.4 s before the snap (eased), then back to 0 over 0.3 s (the hand returns with the item). ext = how far the hand stretches forward (px), down = how far it drops (px).
   const reach = new Map<string, { dir: number; k: number; ext: number; down: number }>();
@@ -472,7 +473,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const droop = !free ? 0 : sleepy ? 8 : mood === "sad" || mood === "cry" ? 6 : mood === "shy" ? 7 + Math.sin(f / 11 + i) * 3 : 0;
     const perk = !free || talking ? 0 : mood === "excited" ? Math.abs(Math.sin(f / 5 + i)) * 10 : mood === "laugh" ? Math.abs(Math.sin(f / 2.5 + i)) * 5 : 0; // laughing jiggles
     const quiver = !free ? 0 : mood === "scared" ? Math.sin(f * 2.1 + i) * 2.5 : mood === "love" ? Math.sin(f / 16 + i) * 7 : 0; // love sways
-    const blinkAt = (f + i * 37) % 105, blinking = blinkAt < 4 || (blinkAt >= 8 && blinkAt < 11 && Math.floor((f + i * 37) / 105) % 3 === 0); // every third time a double blink
+    const blinkAt = (f + i * 37 + 20) % 105, // +20: nobody has their eyes shut on the first frame (it is the thumbnail)
+       blinking = blinkAt < 4 || (blinkAt >= 8 && blinkAt < 11 && Math.floor((f + i * 37 + 20) / 105) % 3 === 0); // every third time a double blink
     const breathe = Math.sin(f / (sleepy ? 26 : 14) + i * 2) * (sleepy ? 0.028 : 0.015), bob = talking ? Math.sin(f / 3) : 0;
     const tick = (f + i * 53) % 131, flick = !talking && tick < 12 ? Math.sin(tick / 12 * Math.PI * 2) * 10 : 0; // a quiet character flicks one ear now and then
     const shadowW = w * 0.7 * Math.max(0, shade) * (1 - bounce / 200);
@@ -501,6 +503,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const hand = hands.get(p.character)!;
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
+    layerOf.set(p.character, Math.min(4, p.depth));
     backs.set(p.character, { x: sx + shift - dir * 102 * sc, y: GROUND - 108 + lift }); // half of the thing peeks out past the hip (tuned on stills)
     const acc = c.accessories as Record<string, string>;
     const worn = loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc;
@@ -515,7 +518,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const body = (
       <div style={{ position: "absolute", left: sx - w / 2, top: GROUND - feet + 0, width: w, height: h, opacity: op,
         transformOrigin: `50% ${feet}px`,
-        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${bodyDir * sc * afx.sx * (1 - pop * 0.7)}, ${sc * sy * afx.sy * (1 + pop)})`, zIndex: Math.min(4, p.depth) }}>
+        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${bodyDir * sc * afx.sx * (1 - pop * 0.7)}, ${sc * sy * afx.sy * (1 + pop)})`, zIndex: layerOf.get(p.character) }}>
         <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={worn as CharacterProps["accessories"]}
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
@@ -534,7 +537,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
           {inBed && (
             // tucked in: a little blanket over the body, rising and falling with the breath
-            <svg style={{ position: "absolute", left: sx - 410, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: 4, opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
+            <svg style={{ position: "absolute", left: sx - 410, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: layerOf.get(p.character), opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
               <g transform={`translate(125 225) scale(1 ${1 + breathe}) translate(-125 -225)`}>
                 <path d="M20 225 C6 120 40 55 130 50 C205 46 228 90 228 225 Z" fill="#8fc7ee" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
                 <path d="M196 62 C232 92 236 150 232 222 L200 222 C204 150 196 100 172 56 Z" fill="#fffaf0" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
@@ -584,6 +587,17 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const move = em?.style === "shake_word" ? `translate(${Math.sin(f * 1.7) * 5}px, ${Math.cos(f * 2.3) * 4}px)` : em?.style === "wobble" ? `rotate(${Math.sin(f / 3) * 6}deg)` : undefined;
     return { em, big, move };
   };
+  // LAYERS: a thing in a hand is on its holder's layer, so whoever passes in front covers both (never in between the two).
+  // A thing on the ground is on top, except while somebody walks right over it (not to or from it): then it is under that walker.
+  const walkerOver = (q: ThingPose): number | undefined => {
+    if (q.holder || q.x === undefined) return undefined;
+    const x = q.x + fan(q)[0];
+    const over = poses.filter(p => p.visible && sw.tracks.find(tr => tr.character === p.character)?.segs.some(g => g.t0 <= t && t < g.t1 && (x - g.x0) * (x - g.x1) < 0 && Math.min(Math.abs(x - g.x0), Math.abs(x - g.x1)) > 200));
+    return over.length ? Math.min(...over.map(p => layerOf.get(p.character) ?? 4)) : undefined;
+  };
+  // on the floor = the front-most body's layer, and earlier in the page than held things: a cup on the floor never covers the candle in the hand
+  const topLayer = Math.max(0, ...layerOf.values());
+  const layer = (q: ThingPose): number => (q.holder ? layerOf.get(q.holder) ?? topLayer : walkerOver(q) ?? topLayer);
   const thingXY = (q: ThingPose) => q.holder ? hands.get(q.holder) : q.x !== undefined ? { x: q.x - (cam ?? 0), y: GROUND - 36 } : undefined;
   const tucking = (q: ThingPose) => (q.holder ? tuckAt(marks, q.item, t) : 0);
   const tucked = (q: ThingPose) => tucking(q) > 0.5; // past half way it is drawn behind the body
@@ -694,15 +708,16 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               {/* hidden things come before the bodies in the page, so the body covers them */}
               {things.filter(q => q.shown && tucked(q)).map(q => { const hand = hands.get(q.holder!), at = hand && onWay(q, hand); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1 - 0.2 * tucking(q)} held seen={seenAs(q.item)} z={0} op={seeThrough.get(q.holder!)} /> : null; })}
               {things.filter(q => q.shown && under(q)).map(q => { const at = thingXY(q), [fx, up] = fan(q); return at ? <ThingArt key={"u" + q.item} name={q.item} x={at.x + fx} y={at.y - up} pop={1} held={false} seen={seenAs(q.item)} z={0} /> : null; })}
+              {things.filter(q => q.shown && !under(q) && walkerOver(q) !== undefined).map(q => { const at = thingXY(q), [fx, up] = fan(q); return at ? <ThingArt key={"w" + q.item} name={q.item} x={at.x + fx} y={at.y - up} pop={1} held={false} seen={seenAs(q.item)} z={walkerOver(q)} /> : null; })}
               {worldBits.map(b => b && <Fragment key={"b" + b.key}>{b.body}</Fragment>)}
               {worldBits.map(b => b && <Fragment key={"f" + b.key}>{b.fx}</Fragment>)}
             </div>
             {/* something just came out of a pocket or a box, or a lid came off: rays behind it */}
             {[...sw.ops.filter(o => o.kind === "reveal").map(o => ({ item: o.item, T: o.T })), ...marks.filter(m => m.to === "open" && ["gift_box", "box", "coin_bag", "egg"].includes(m.item)).map(m => ({ item: m.item, T: m.T }))].map((o, i) => {
               const u = (t - o.T) / 1.1, q = u >= 0 && u < 1 ? things.find(z => z.item === o.item && z.shown) : undefined, at = q && !tucked(q) ? thingXY(q) : undefined;
-              return q && at ? <Rays key={"r" + i} x={at.x + fan(q)[0]} y={at.y - fan(q)[1]} p={u} /> : null;
+              return q && at ? <Rays key={"r" + i} x={at.x + fan(q)[0]} y={at.y - fan(q)[1]} p={u} z={layer(q)} /> : null;
             })}
-            {[...things.filter(q => q.shown && !tucked(q) && !under(q))].sort((a, b) => Number(!!baseOf(a)) - Number(!!baseOf(b))).map(q => {
+            {[...things.filter(q => q.shown && !tucked(q) && !under(q) && walkerOver(q) === undefined)].sort((a, b) => (a.holder ? 2 : baseOf(a) ? 1 : 0) - (b.holder ? 2 : baseOf(b) ? 1 : 0)).map(q => {
               const at = thingXY(q);
               if (!at) return null;
               const age = t - q.since, [fx, up] = fan(q);
@@ -710,17 +725,17 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               const bite = q.holder ? sw.ops.find(o => o.kind === "eat" && o.item === q.item && t >= o.T - 0.6 && t < o.T) : undefined;
               const k = bite ? sm((t - (bite.T - 0.6)) / 0.45) : 0;
               // thrown: for a moment it flies from the thrower's hand to the catcher's, in an arc
-              let spotAt = onWay(q, at);
+              let spotAt = onWay(q, at), flying = false;
               for (const e of scene.events) {
                 if (e.type !== "give" || !e.toss || e.item !== q.item) continue;
                 const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
-                if (u >= 0 && u < 1 && from && to) spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 };
+                if (u >= 0 && u < 1 && from && to) { flying = true; spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 }; }
               }
-              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} seen={seenAs(q.item)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
+              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
             })}
             {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
             {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (
-              <ThingArt key={"n" + n} name={shot!.item} x={shot!.x + Math.ceil((n + 1) / 2) * 90 * (n % 2 ? -1 : 1)} y={shot!.y} pop={shot!.own} held={!!things.find(q => q.item === shot!.item)?.holder} seen={seenAs(shot!.item)} />
+              <ThingArt key={"n" + n} name={shot!.item} x={shot!.x + Math.ceil((n + 1) / 2) * 90 * (n % 2 ? -1 : 1)} y={shot!.y} pop={shot!.own} held={!!things.find(q => q.item === shot!.item)?.holder} seen={seenAs(shot!.item)} z={layerOf.get(things.find(q => q.item === shot!.item)?.holder ?? "") ?? 5} />
             ))}
             {sw.ops.filter(o => o.kind === "eat" && t >= o.T && t < o.T + 0.7).map((o, i) => {
               const h = hands.get(o.character);
@@ -754,7 +769,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={c.accessories as CharacterProps["accessories"]}
                 expression={expr[a.character] as CharacterProps["expression"]}
                 mouth={talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto"}
-                blink={(f + i * 37) % 105 < 4}
+                blink={(f + i * 37 + 20) % 105 < 4}
                 pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head, earLRot: bob * 4, earRRot: bob * -4, handRDx: afx.rdx, handRDy: afx.rdy, handLDx: afx.ldx, handLDy: afx.ldy }} />
             </div>
           );

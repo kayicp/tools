@@ -195,7 +195,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  everyone jumps         (everyone on screen; also "momo and kiki smile")
  momo nods              (also "shakes head", "claps", "shrugs", "bows", "leans in", "backs away", "faints", "slumps", "looks left")
  momo gasps             (also "looks worried", "nervous", "proud", "puzzled", "grins", "frowns")
- momo looks at kiki     (turns that way; also "looks at cookie" for a thing lying around)
+ momo looks at kiki     (turns that way; also "looks at pie" for any thing, in a hand or lying around)
  momo points at kiki    (also "waves at", "bows to", "smiles at")
  momo sweat drop        (any ICON: the id, then the icon's name, as in "kiki question"; never "question icon")
  cookie on counter      (the thing lies there from the start; write it before the first line that needs it)

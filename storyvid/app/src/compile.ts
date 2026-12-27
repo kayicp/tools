@@ -101,7 +101,7 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:stomps(?: (?:his|her|their) (?:foot|feet))?|glares(?: at .+)?)$/, "angry"], [/^(?:wonders|raises an eyebrow|scratches (?:his|her|their) head)$/, "confused"],
   [/^splits (?!up\b)(.+?)(?: with \w+)?(?: in (?:two|half))?$/, "breaks $1"], // "in two" is how the app draws a broken thing
   // from the phrase probe: only the close matches. What has no close move stays unknown, so it is still reported
-  [/^(?:looks down|stares|steps closer|looks at (?:the |a )?(?:cookie|cake|cup|bread|letter|box|flower|coin|sign))$/, "leans in"],
+  [/^(?:looks down|stares|steps closer)$/, "leans in"],
   [/^(?:looks away|turns away)$/, "looks left"], [/^looks up at (?:the )?(?:sky|stars|moon|clouds|ceiling)$/, "looks up"], [/^stretches (?:(?:his|her|their) (?:arms|paws)|and yawns)$/, "stretches"], [/^blinks$/, "neutral"], [/^thinks$/, "confused"], [/^wipes (?:a|the|his|her|their) tears?(?: away)?$/, "cries"],
   [/^offers (?!to\b)(?:(?:the|a|his|her|their) )?(\w+)$/, "holds up $1"],
   [/^hangs (?:his|her|their) head$/, "droops"], [/^claps (?:his|her|their) (?:hands|paws)$/, "claps"], [/^waves (?:goodbye|back|hello)$/, "waves"], [/^looks around$/, "looks left"],
@@ -1086,9 +1086,14 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           // "looks at kiki" turns that way; "points at kiki", "smiles at kiki" = the motion or face (they already face who is talking)
           const aim = s.rest.replace(/^(then |suddenly )+/, "").match(/^(.+?)\s+(?:at|to|toward|towards)\s+(?:the\s+)?(.+)$/);
           if (aim && /^(looks|turns|stares|glances)$/.test(aim[1]!)) {
-            const what = aim[2]!, seen = lying.get(thing(what));
-            const x = spot(present.get(names.get(what) ?? "") ?? (seen && seen.loc === loc.id ? seen.spot : slug(what)))?.x, mine = spot(present.get(c) ?? "")?.x;
-            if (x !== undefined && mine !== undefined && x !== mine) ev({ at: at(), type: "action", character: c, name: x < mine ? "look_left" : "look_right" }); else wanted.push(clause);
+            const what = aim[2]!, item = thing(what), isThing = !names.has(what) && !item.startsWith("new:");
+            const holder = isThing ? [...hand].find(([, it]) => it === item)?.[0] : undefined;
+            if (isThing && !holder) putInPicture(item); // looked at = it has to be there (does nothing if it already is, or was eaten)
+            const seen = lying.get(item), there = seen?.loc === loc.id, who = names.get(what) ?? holder;
+            const x = who === c ? undefined : spot(present.get(who ?? "") ?? (there ? seen!.spot : slug(what)))?.x, mine = spot(present.get(c) ?? "")?.x;
+            // to one side: turn that way. In their own hand, or right where they stand: bend toward it.
+            const name = x !== undefined && mine !== undefined && x !== mine ? (x < mine ? "look_left" : "look_right") : holder || (isThing && there) ? "lean_in" : undefined;
+            if (name) ev({ at: at(), type: "action", character: c, name }); else wanted.push(clause);
             return;
           }
           const verb = aim?.[1]!.replace(/^(is|looks) /, "");
