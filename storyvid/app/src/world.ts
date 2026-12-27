@@ -28,7 +28,7 @@ export type Timing = { lines: Record<string, { start: number; end: number }>; an
 
 export type Origin = "edge" | "door" | "window" | "spot" | "poof" | "drop" | "dig" | "zoom_up"; // poof/drop/dig/zoom_up = magic entrance or exit
 export type Seg = { t0: number; t1: number; x0: number; x1: number; how: How; kind: "move" | "enter" | "exit"; origin: Origin };
-export type Track = { character: string; x0: number; facing0: Dir; spawnT: number; segs: Seg[] };
+export type Track = { character: string; x0: number; facing0: Dir; spawnT: number; segs: Seg[]; sleeps?: boolean };
 export type SceneWorld = { id: string; location: string; backdrop: string; width: number; t0: number; t1: number; legacy: boolean; tracks: Track[]; things: ThingTrack[]; ops: ThingOp[]; talk: { t0: number; speaker: string }[] }; // talk = every line that starts before the scene ends (who talked to whom, for facing)
 export type ThingOp = { T: number; kind: Kind; character: string; to?: string; item: string; x?: number; dx?: number };
 export type ThingTrack = { item: string; x0?: number; holder0?: string; dx0?: number; ops: ThingOp[] };
@@ -51,6 +51,8 @@ function xAt(tr: Track, T: number): number {
 // (It used to re-sort everyone by x on every frame: the moment one passed another, both jumped up to GAP px = the "position swap snap".)
 // The side each one ends up on is decided by where they are going, and every change of the step-aside eases in, so x is continuous in time.
 const BLEND = 0.5;
+const BED = 1950; // x of the bed spot at home
+const SIDESTEP = 800; // px/s: the fastest a step-aside moves. A big one takes longer than BLEND (550 px in half a second looked like a teleport)
 type Key = { t: number; off: number; set: boolean }; // from time t the step-aside heads for `off`; set = take it at once (they are only just appearing)
 const LANES = new WeakMap<Track[], Map<string, Key[]>>();
 const ease01 = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
@@ -74,10 +76,13 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
   for (const t of times) {
     const b = t + 1e-6;
     const there = tracks.flatMap(tr => { const r = restAt(tr, b, width); return r ? [{ tr, x: r.x, from: r.from, to: r.x }] : []; }).sort((p, q) => p.x - q.x || p.from - q.from);
+    // (the sleeper in bed counts as the rightmost and does not move; the others step left)
+    const abed = (p: { tr: Track; x: number }) => !!p.tr.sleeps && Math.abs(p.x - BED) < 140;
+    there.sort((p, q) => Number(abed(p)) - Number(abed(q)));
     for (let pass = 0; pass < 12; pass++)
       for (let i = 1; i < there.length; i++) {
         const a = there[i - 1]!, c = there[i]!, d = GAP - (c.to - a.to);
-        if (d > 0) { a.to -= d / 2; c.to += d / 2; }
+        if (d > 0) { if (abed(c)) a.to -= d; else { a.to -= d / 2; c.to += d / 2; } }
       // ...but never past the end of the set, where no camera can show them (someone stood half outside the picture and talked)
         for (const p of [a, c]) if (p.x >= 0 && p.x <= width) p.to = Math.min(Math.max(p.to, Math.min(p.x, EDGE)), Math.max(p.x, width - EDGE));
       }
@@ -93,14 +98,14 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
 
 /** The step-aside at time T: each key eases from wherever the value was towards its own target. */
 function offsetAt(keys: Key[], T: number): number {
-  let from = 0, to = 0, at = -Infinity;
+  let from = 0, to = 0, at = -Infinity, dur = BLEND;
   for (const k of keys) {
     if (k.t > T) break;
     if (!k.set && Math.abs(k.off - to) < 0.5) continue; // same target: let the running ease finish
-    from = k.set ? k.off : from + (to - from) * ease01((k.t - at) / BLEND);
-    to = k.off; at = k.t;
+    from = k.set ? k.off : from + (to - from) * ease01((k.t - at) / dur);
+    to = k.off; at = k.t; dur = Math.max(BLEND, 1.5 * Math.abs(to - from) / SIDESTEP); // 1.5 = the ease's peak speed over its average
   }
-  return from + (to - from) * ease01((T - at) / BLEND);
+  return from + (to - from) * ease01((T - at) / dur);
 }
 
 export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, areas: Record<string, AreaInfo> = AREAS): SceneWorld[] {
@@ -164,6 +169,8 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
       }
     }
     const left: Record<string, { x1: number; how: How }> = {};
+    // Whoever goes to sleep keeps the bed: a friend who walked up to the same spot used to shove them out of it, and they lay down upside down on the floor.
+    if (backdrop === "home_living") for (const e of sc.events) if (e.type === "action" && e.name === "lie_down") { const tr = e.character ? tracks.get(e.character) : undefined; if (tr) tr.sleeps = true; }
     const list = [...tracks.values()], lanes = lanesOf(list, width);
     for (const tr of list) {
       const last = tr.segs[tr.segs.length - 1];

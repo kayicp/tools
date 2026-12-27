@@ -64,5 +64,6 @@ const ART: Record<string, () => React.ReactElement> = {
 /** Drawn behind the hand. Unknown names draw nothing (HeldItem then keeps its placeholder). */
 export const HeldArt = ({ name }: { name: string }): React.ReactElement | null => {
   const draw = ART[name];
-  return draw ? <g transform={PLACE[name]}>{draw()}</g> : null;
+  // the chore tools are drawn 1.45x: at hand size they could not be made out on a phone
+  return draw ? <g transform={name.startsWith("tool_") ? `${PLACE[name]} scale(1.45)` : PLACE[name]}>{draw()}</g> : null;
 };

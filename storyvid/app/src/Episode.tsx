@@ -236,7 +236,7 @@ const Blanket: React.FC<{ cx: number; bottom: number; headSide: 1 | -1; breathe:
 
 // What the chore is done TO, so the tool is not waving at nothing: a soup pot, a little easel. House style: no outlines.
 const WorkProp: React.FC<{ name: "stir" | "draw"; x: number; z?: number; grade?: string }> = ({ name, x, z, grade }) => (
-  <svg style={{ position: "absolute", left: x - 80, top: GROUND - 180, width: 160, height: 200, pointerEvents: "none", zIndex: z, filter: grade }} viewBox="0 0 160 200">
+  <svg style={{ position: "absolute", left: x - 100, top: GROUND - 215, width: 200, height: 250, pointerEvents: "none", zIndex: z, filter: grade }} viewBox="0 0 160 200">
     <ellipse cx={80} cy={188} rx={62} ry={9} fill="#000" opacity={0.14} />
     {name === "stir" ? <>
       <rect x={17} y={118} width={136} height={26} rx={13} fill="#1d5f70" />
@@ -304,11 +304,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   let capSum = 0;
   for (let j = 0; j < 15; j++) capSum += capAt(Math.max(s0, t - j / FPS));
   const maxPunch = capSum / 15;
+  // The bed stands at the very end of the set, so any zoom cuts the sleeper in half: no punch-in around going to bed.
+  const bedAt = !world || loc.backdrop !== "home_living" ? undefined : scene.events.flatMap(e => e.type === "action" && e.name === "lie_down" ? [{ who: e.character, T: anchorTime(episode, tl, e.at) }] : [])
+    .find(a => sample(sw, a.T + 0.1).some(p => p.character === a.who && Math.abs(p.x - 1950) < 140))?.T;
+  const punchOk = (move: string, T0: number) => bedAt === undefined || T0 < bedAt - 8 || (move !== "punch_in" && move !== "push_to_face");
   // Camera events (effects.ts); a scene-level move such as punch_in counts as an event at the scene start.
   const cf = cameraFx([
     { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
     ...scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), intensity: e.intensity }]; }),
-  ], t, maxPunch);
+  ].filter(c => punchOk(c.move, c.t0)), t, maxPunch);
   const zoom = zoomBase * cf.zoom;
   const poses = world ? sample(sw, t, speakerAt(episode, tm, t)) : [];
   const things = world ? sampleThings(sw, t) : [];
@@ -361,6 +365,11 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // Action events (effects.ts): the latest action that has started wins; "idle" ends the one before it.
   // A pose that stays (sitting, lying, floating) also stays through a `cut` in the same place: same moment, so nobody pops back up.
   const HELD = ["sit", "fall_over", "faint", "float_up", "lie_down"];
+  // Lying down on the very first word by someone who starts at the bed = already lying there when the scene opens (no tipping over on screen).
+  const timeOfAction = (sc: any, e: any): number => {
+    const T = anchorTime(episode, tl, e.at);
+    return e.name === "lie_down" && e.at.line === sc.from && e.at.edge === "start" && !e.at.offsetMs && sc.actors.some((a: any) => a.character === e.character && a.at === "bed") ? T - 5 : T;
+  };
   const actionOf = (id: string): { T0: number; name: string } | undefined => {
     for (let k = idx; k >= 0; k--) {
       const sc = episode.scenes[k];
@@ -368,7 +377,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       let best: { T0: number; name: string } | undefined;
       for (const e of sc.events) {
         if (e.type !== "action" || e.character !== id) continue;
-        const T0 = anchorTime(episode, tl, e.at);
+        const T0 = timeOfAction(sc, e);
         if (T0 <= t && (!best || T0 >= best.T0)) best = { T0, name: e.name };
       }
       if (!best) continue;
@@ -382,7 +391,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const lieOf = (id: string): { T0: number; up?: number; dur: number } | undefined => {
     let k0 = idx;
     while (k0 > 0 && episode.scenes[k0 - 1].transitionOut === "cut" && episode.scenes[k0 - 1].location === scene.location) k0--;
-    const acts = episode.scenes.slice(k0, idx + 1).flatMap(sc => sc.events).flatMap(e => e.type === "action" && e.character === id ? [{ T0: anchorTime(episode, tl, e.at), name: e.name }] : []).filter(a => a.T0 <= t).sort((a, b) => a.T0 - b.T0);
+    const acts = episode.scenes.slice(k0, idx + 1).flatMap((sc: any) => sc.events.flatMap((e: any) => e.type === "action" && e.character === id ? [{ T0: timeOfAction(sc, e), name: e.name as string }] : [])).filter(a => a.T0 <= t).sort((a, b) => a.T0 - b.T0);
     let lie: number | undefined, up: number | undefined, dur = 0.7;
     for (const a of acts) {
       if (a.name === "lie_down") { lie = a.T0; up = undefined; }
@@ -531,7 +540,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     // in bed (2026-12-27): propped up on the pillow. Laid flat like on the floor, the body was bigger than the bed and hid it: it read as lying on the floor. The cover only shows when tucked in.
     const inBed = world && down?.name === "lie_down" && Math.abs((up ? xAt(p.character, up.up) ?? p.x : p.x) - 1950) < 140 && loc.backdrop === "home_living";
     const abed = inBed ? clamp01(-afx.rot / 90) : 0; // 0..1: how far into bed
-    if (inBed) { flat = -1; afx = { ...afx, rot: -15 * abed, dx: 85 * abed, dy: -100 * abed }; sc *= 1 - 0.12 * abed; }
+    if (inBed) { flat = -1; afx = { ...afx, rot: -15 * abed, dx: 20 * abed, dy: -100 * abed }; sc *= 1 - 0.12 * abed; }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
     // the feeling shows in the whole body: a sleeper breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
     // ASLEEP is more than a sleepy face (tired, yawning, bored keep their eyes heavy but stay upright, no z's): lying down, or "falls asleep" / "zzz" since the last other face.
@@ -626,7 +635,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               opacity={clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1)} />
           )}
           {(doing?.name === "stir" || doing?.name === "draw") && t >= doing.T0 && t - doing.T0 < 2.4 &&
-            <WorkProp name={doing.name} x={sx + shift + dir * 115} z={layerOf.get(p.character)} grade={grade} />}
+            <WorkProp name={doing.name} x={sx + shift + dir * 135} z={6} grade={grade} />}
           {meet !== undefined && paired && <PairFx name={paired} x={meet} age={t - (actionOf(p.character)?.T0 ?? t)} />}
           {puff >= 0 && puff < 1 && <Puff x={sx} y={GROUND - h * 0.4} p={puff} />}
           {(p.how === "run" || p.how === "hop") && p.appear === "none" && p.leave === "none" && <Dust x={sx} p={((f + i * 5) % 10) / 10} dir={dir} />}
@@ -848,7 +857,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         })}
         {tags.map(g => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, 800 + (NAME_TOP - 800 - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) }}>
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, 800 + (NAME_TOP - 800 - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}

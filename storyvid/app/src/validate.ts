@@ -147,7 +147,8 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
   if (silence > PACE.pauses.maxSeconds) warnings.push(`voiceover: ${silence} s of pauses in total. Keep it to about ${PACE.pauses.maxSeconds} s.`);
   ep.scenes.forEach((sc, i) => {
     const last = ep.voiceover[lines.indexOf(sc.to)];
-    if (last?.pause !== undefined && !sc.events.some(ev => "edge" in ev.at && ev.at.line === last.id && (ev.at.offsetMs ?? 0) > (ev.at.edge === "end" ? 0 : 1500)))
+    // (something shown during the line itself, a high five or a throw, earns the quiet too: the same rule as the filler bubble in repair.ts)
+    if (last?.pause !== undefined && !sc.events.some(ev => "edge" in ev.at && ev.at.line === last.id && ((ev.at.offsetMs ?? 0) > (ev.at.edge === "end" ? 0 : 1500) || (["action", "move", "enter", "give", "pick_up", "put_down", "eat", "change"].includes(ev.type) && (ev as { name?: string }).name !== "idle"))))
       warnings.push(`scenes[${i}]: ${last.id} is followed by ${last.pause} s of silence but nothing happens in it. Add a reaction (expression, emote or action) at {"line":"${last.id}","edge":"end","offsetMs":400}.`);
     sc.events.forEach((ev, j) => {
       const at = ev.at;

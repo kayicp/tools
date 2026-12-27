@@ -250,7 +250,9 @@ function story(s: J, ep: J, fixed: string[]) {
     });
     // A silence with nothing in it: a small "..." bubble over whoever spoke, so the beat is never empty (a placeholder: a real reaction from the WAM is better).
     const lastId = String(sc.to), pause = pauseOf(lastId);
-    if (pause > 0 && lines.indexOf(lastId) >= 0 && !events.some(ev => isObj(ev?.at) && ev.at.line === lastId && (ev.at.edge === "end" ? (ev.at.offsetMs ?? 0) > 0 : (ev.at.offsetMs ?? 0) > 1500))) {
+    // (A line that already showed something, a high five or a throw, has earned its quiet: a "..." on top read as awkward silence.)
+    const busy = events.some(ev => isObj(ev?.at) && ev.at.line === lastId && ["action", "move", "enter", "give", "pick_up", "put_down", "eat", "change"].includes(ev.type) && ev.name !== "idle");
+    if (pause > 0 && !busy && lines.indexOf(lastId) >= 0 && !events.some(ev => isObj(ev?.at) && ev.at.line === lastId && (ev.at.edge === "end" ? (ev.at.offsetMs ?? 0) > 0 : (ev.at.offsetMs ?? 0) > 1500))) {
       const here = [...(Array.isArray(sc.actors) ? sc.actors : []).map((a: J) => a?.character), ...events.filter(ev => ev?.type === "enter").map(ev => ev.character)].filter((x): x is string => typeof x === "string");
       const speaker = vo.find(l => l.id === lastId)?.speaker as string | undefined;
       const who = speaker && here.includes(speaker) ? speaker : here[0];

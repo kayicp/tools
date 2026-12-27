@@ -89,8 +89,10 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
     const talker = talking && speaker ? ps.find(p => p.character === speaker) : undefined;
     // The narrator is still talking about who is here: do not drift off early toward a door or a spot nobody has used yet.
     if (d > 0 && talking && !speaker && ps.some(p => p.character !== fx.character && p.appear === "none" && Math.abs(p.x - fx.x) > FIT) && at(t).every(p => p.character !== fx.character)) break;
-    if (talker && Math.abs(talker.x - fx.x) > FIT) return Math.abs(talker.x - fx.x) <= VIEW - 2 * HALF ? { x: (talker.x + fx.x) / 2, slack: 0 } : shot(ps, talker.x);
-    return shot(ps, fx.x);
+    const g = shot(ps, fx.x);
+    // (With three on screen, the door's shot could leave the talker out even though the two were close enough.)
+    if (talker && Math.abs(g.x - talker.x) > IN) return Math.abs(talker.x - fx.x) <= VIEW - 2 * HALF ? { x: (talker.x + fx.x) / 2, slack: 0 } : shot(ps, talker.x);
+    return g;
   }
   const ps = at(t + 0.3), sp = speaker ? ps.find(p => p.character === speaker) : undefined;
   const mv = ps.filter(p => p.how !== "idle");

@@ -25,6 +25,7 @@ run("self-tests (voice + sound mix)", "npx", ["tsx", "scripts/selftest.ts"]);
 run("backdrop style rules (kit, pure)", "npx", ["tsx", "scripts/style-check.ts"]);
 run("catalog describes every menu name and spot", "npx", ["tsx", "scripts/catalog-check.ts"]);
 run("saved season still builds (story names kept)", "npx", ["tsx", "scripts/season-saved.ts"]);
+run("reader copes with other layouts of the same story", "npx", ["tsx", "scripts/messy.ts"]);
 
 // The example episode the WAM learns from must itself play: no errors, nothing to build, and it passes the same self-check the WAM's scripts get.
 try {

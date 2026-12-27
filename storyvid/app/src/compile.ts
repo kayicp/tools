@@ -141,6 +141,14 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:puffs (?:out )?(?:his|her|their) cheeks|stamps (?:(?:his|her|their) )?(?:foot|feet))$/, "pouts"], [/^(?:wags a finger|wags (?:his|her|their) finger)$/, "points"],
   [/^(?:gives (?:a )?thumbs[- ]up|salutes)$/, "nods"], [/^gulps$/, "nervous"], [/^sweats(?: nervously)?$/, "sweat drop"], [/^blushes deeply$/, "blushes"],
   [/^beams with pride$/, "proud"], [/^jumps in surprise$/, "jolt back"],
+  // fifth batch (wordings that did nothing)
+  [/^gasps (?:in|with) (?:surprise|shock)$/, "gasps"], [/^thinks(?: (?:hard|carefully|deeply))$/, "confused"], [/^(?:runs|rushes|hurries|dashes) out(?: (?:of )?(?:the )?(?:door|house|room))?$/, "leaves"], [/^(?:sneezes|coughs)$/, "jolt back"],
+  [/^nods (?:happily|eagerly|proudly)$/, "nods"], [/^shivers (?:in|from|with) (?:the )?cold$/, "shivers"], [/^wags (?:his|her|their) tail$/, "happy"],
+  [/^kisses (\w+) on (?:the )?\w+$/, "hugs $1"], [/^falls (?:down )?(?:on|to|onto) the (?:floor|ground)$/, "falls"],
+  [/^rolls (?:around )?on the (?:floor|ground)(?: laughing)?$/, "laughs"], [/^spins (?:around )?with joy$/, "spins"],
+  [/^blows on (?:(?:the|his|her|their) )?(?:soup|tea|cocoa)$/, "leans in"], [/^snuggles (?:up )?under (?:the|a|his|her) blanket$/, "lies down"],
+  [/^shakes (?:off )?(?:the )?(?:water|rain|snow)(?: off)?$/, "shivers"],
+  [/^looks (?:around )?for (?:(?:the|a|his|her|their) )?\w+$/, "looks left"],
 ];
 
 /** "they go", "momo and kiki leave": each of them then "goes", "leaves". Without this only verbs that happen to be a menu name worked. */
@@ -160,7 +168,7 @@ const PLAIN_TRANSITIONS = ["cut", "fade_black", "time_skip"];
 const has = (xs: readonly string[], x: string) => xs.includes(x);
 // Models decorate headings and lines: **bold**, ## , === EPISODE 1 ===, [SEE: ...], (SEE: ...). All of that is noise here.
 const clean = (l: string) => l.replace(/\uff1a/g, ":").replace(/^[\s>#*\-•|_]*(?:(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u25a0-\u25ff\uFE0F\u200D])\s*)+/u, "").replace(/^\s*\{(\s*(?:SEE|PAUSE)\b.*?)\}?\s*$/i, "$1").replace(/^(\s*\|?\s*(?:SEE|PAUSE))\s*\|/i, "$1: ").replace(/\*\*|__|`/g, "").replace(/^[\s>#*\-•|_]+/, "").replace(/[\s*_|]+$/, "").replace(/^\[(.*)\]$/, "$1").replace(/^\((.*)\)$/, "$1").trim();
-const HEADING = /^(?:=+\s*|\[\s*)?(?:HANDOFF START:\s*)?(?:EPISODE|EP)\.?\s*#?\s*(\d+|one|two|three|four|five|six|seven|eight)\b(.*)$/i;
+const HEADING = /^(?:=+\s*|\[\s*)?(?:HANDOFF START:\s*)?(?:EPISODE|EP|PART(?=\s*\d+\s*(?:[:—–|\-=]|$)))\.?\s*#?\s*(\d+|one|two|three|four|five|six|seven|eight)\b(.*)$/i;
 const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
 const OPENER = /^(SCENE|SETTING|LATER)\b\s*(?:\d+\s*)?[:\-–—.]?\s*(.*)$/i;
 const bare = (w: string) => w.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
@@ -292,7 +300,7 @@ function read(text: string, names: Map<string, string>): Raw[] {
   const ensure = (): Raw => ep ?? open(pending ?? Math.max(0, ...out.map(e => e.num)) + 1, "", true);
   const scene = (head: string, later: boolean): RScene => {
     // place first; the rest are told apart by their names, so a missing one does not shift the others ("bakery | tender_sad" used to lose the music)
-    const [place = "", ...rest] = head.split(/[|,]/).map(x => x.trim());
+    const [place = "", ...rest] = head.split(/[|,—–()]|\s[\/-]\s|\s+at\s+(?=(?:night|dawn|dusk|sunset|sunrise|morning|noon|evening)\b)/i).map(x => x.trim()).filter((x, i) => i === 0 || x !== ""); // "park | night", and the same with commas, dashes or slashes
     const pick = (menu: readonly string[]) => rest.map(slug).find(x => has(menu, x)) ?? "";
     const trans = rest.map(x => slug(x).replace(/^transition_/, "")).map(x => TRANS_WORDS[x] ?? x).find(x => has(M.TRANSITIONS, x)) ?? "";
     const like = (table: [RegExp, string][]) => table.find(([re]) => rest.some(x => re.test(x)))?.[1] ?? "";
@@ -301,7 +309,8 @@ function read(text: string, names: Map<string, string>): Raw[] {
     return s;
   };
   const say = (speaker: string, raw: string, note = "") => {
-    const d = directions(raw), words = d.said, how = [note, d.how].filter(Boolean).join(", ");
+    const d = directions(raw), words = d.said.replace(/\s*[\p{Extended_Pictographic}\uFE0F\u200D]+/gu, "").trim(), // (an emoji is not read aloud)
+      how = [note, d.how].filter(Boolean).join(", ");
     const moves = speaker === "narrator" ? [] : d.moves.map(v => `${speaker} ${v}`);
     if (!/[\p{L}\p{N}]/u.test(words)) { see(moves.join(";")); return; } // only a direction, nothing said
     const s = sc ?? scene("", false);
@@ -315,14 +324,18 @@ function read(text: string, names: Map<string, string>): Raw[] {
   };
   const see = (list: string) => {
     // two characters in one instruction are two instructions; a curly apostrophe (momo’s) reads like a straight one. Card words stay as typed.
-    const parts = list.replace(/(^|\s)\d\.\s+(?=[a-z])/gi, "$1;").split(";").flatMap(x => splitPeople(x, [...names.keys()]))
+    // ("kiki jumps, screen shake": the shake names nobody, so the split by names below misses it and both were lost)
+    // "momo, kiki and pip run off": three named at once is everyone (it was left out whole)
+    const who = `(?:${[...names.keys()].map(n => n.replace(/[^\w ]/g, ".")).join("|")})`;
+    if (names.size) list = list.replace(new RegExp(`\\b${who}(?:\\s*,\\s*|\\s+and\\s+|\\s+)${who}(?:\\s*,)?\\s*(?:and|&)\\s+${who}(?=\\s+[a-z])`, "gi"), "everyone");
+    const parts = list.replace(/(^|\s)\d\.\s+(?=[a-z])/gi, "$1;").replace(/(?:\s*,\s*(?:(?:and|then)\s+)?|\s+(?:and\s+)?then\s+|\s+and\s+)(?=(?:the )?screen shakes?\b)/gi, ";").split(";").flatMap(x => splitPeople(x, [...names.keys()]))
       .map(x => (/^\s*(?:card|shout)\b/i.test(x) ? x : x.replace(/\u2019/g, "'")).replace(/[\])]+$/, "").trim()).filter(Boolean);
     parts.forEach((x, i) => { const w = x.split(/[\s']/)[0]!, id = names.has(w.toLowerCase()) ? undefined : speakerOf(w); if (id && id !== "narrator") parts[i] = id + x.slice(w.length); });
     if (!beat) early.push(...parts); else (afterPause ? beat.after : beat.see).push(...parts);
   };
   // a name with one letter doubled or missing ("mommo") is still that character, so the line is not lost
   const near = (a: string, b: string) => Math.abs(a.length - b.length) === 1 && a[0] === b[0] && [...(a.length > b.length ? a : b)].some((_, i, l) => l.slice(0, i).join("") + l.slice(i + 1).join("") === (a.length > b.length ? b : a));
-  const speakerOf = (n: string) => { const k = n.toLowerCase(); if (k === "narrator") return "narrator"; const close = names.has(k) || k.length < 4 ? [] : [...new Set([...names].filter(([x]) => near(k, x)).map(x => x[1]))]; return names.get(k) ?? (close.length === 1 ? close[0] : undefined); };
+  const speakerOf = (n: string) => { const k = n.toLowerCase(); if (k === "narrator" || k === "narration") return "narrator"; const close = names.has(k) || k.length < 4 ? [] : [...new Set([...names].filter(([x]) => near(k, x)).map(x => x[1]))]; return names.get(k) ?? (close.length === 1 ? close[0] : undefined); };
   for (const rawLine of unglue(text, names).split(/\r?\n/)) {
     const l = clean(rawLine);
     let m: RegExpMatchArray | null;
@@ -337,7 +350,7 @@ function read(text: string, names: Map<string, string>): Raw[] {
     if (/^(WANT|AT RISK|BEATS|SOUND OFF|PINNED COMMENT|COVER TEXT|MUSIC)\b/i.test(l)) continue;
     if ((m = l.match(OPENER))) { ensure(); sc = scene(m[2] ?? "", m[1]!.toUpperCase() === "LATER"); continue; }
     if ((m = l.match(/^TEASER\s*:\s*(.*)$/i))) { ensure().teaser = m[1]!.trim(); continue; }
-    if ((m = l.match(/^HERE\s*:\s*(.+)$/i))) { ensure(); const s = sc ?? scene("", false); sc = s; s.here = m[1]!.split(/,|\band\b/).map(x => speakerOf(x.trim())).filter((x): x is string => !!x && x !== "narrator"); continue; }
+    if ((m = l.match(/^(?:HERE|CHARACTERS|PRESENT)\s*:\s*(.+)$/i))) { ensure(); const s = sc ?? scene("", false); sc = s; s.here = m[1]!.split(/,|\band\b/).map(x => speakerOf(x.trim())).filter((x): x is string => !!x && x !== "narrator"); continue; }
     // a direction written as "(momo waves)", "*momo waves*" or "SEE momo waves" is a SEE line
     const bare = (rawLine.trim().match(/^(?:[-•]\s*)?[(\[*_]+\s*([^()\[\]*_]+?)\s*[)\]*_]+[.!]?$/)?.[1]) ?? l.match(/^SEE\s+(.+)$/)?.[1];
     if (ep && bare && !/:/.test(bare) && speakerOf(bare.split(/\s+/)[0]!)) { see(bare); continue; }
@@ -346,11 +359,12 @@ function read(text: string, names: Map<string, string>): Raw[] {
     if ((m = l.match(/^(?:SEE|WE SEE|VISUALS?|ACTION|SHOW|ON SCREEN)\s*[:\-–—]\s*(.+)$/i))) { see(m[1]!); continue; }
     if ((m = l.match(/^SOUND\s*:\s*(.+)$/i))) { see(`sound ${m[1]!}`); continue; }
     if ((m = l.match(/^(?:PAUSE|BEAT|SILENCE)\b\s*:?\s*\(?\s*([\d.]+)?/i))) { if (beat) { beat.pause = Math.min(4, Math.max(0.5, Number(m[1]) || 1)); afterPause = true; } continue; }
-    m = l.match(/^(?:(?:L\s*)?\d+[.):]?\s+)?([A-Za-z][\w .'-]{0,30}?)\s*(?:\([^)]*\))?\s*:\s*(.+)$/);
+    const said = l.replace(/^([^:\[\]()]{1,34}?)\s*\[([^\]]*)\]\s*:/, "$1 ($2):"); // "momo [whispering]:" used to lose the whole line
+    m = said.match(/^(?:(?:L\s*)?\d+[.):]?\s+)?([A-Za-z][\w .'-]{0,30}?)\s*(?:\([^)]*\))?\s*:\s*(.+)$/);
     if (!m) { const d = l.match(/^([A-Za-z][\w .'-]{0,30}?)\s*(?:\([^)]*\))?\s*(?:[—–|]|-(?=\s))\s*(.+)$/); if (d && speakerOf(d[1]!.trim())) m = d; } // "mimi — words", table rows
     if (m) {
       const speaker = speakerOf(m[1]!.trim());
-      if (speaker) { if (!l.includes("->")) { ensure(); say(speaker, m[2]!, l.match(/^[^:(]*\(([^)]*)\)\s*:/)?.[1]); } }
+      if (speaker) { if (!l.includes("->")) { ensure(); say(speaker, m[2]!, said.match(/^[^:(]*\(([^)]*)\)\s*:/)?.[1]); } }
       else if (ep) ep.notes.push(`EP${ep.num}: "${m[1]}" is not a character of this series; that line was left out.`);
       continue;
     }
@@ -505,6 +519,20 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
       }
       for (const c of stayed) if (!enters.has(c)) here.add(c);
       for (const c of [...here].slice(0, 3)) present.set(c, home(c));
+      // "momo wakes up" (or is still in bed) as the scene opens: she starts IN the bed, not standing somewhere and walking to it.
+      const first = rs.beats[0];
+      if (first && loc.backdrop === "home_living") {
+        const ASLEEP = /^(?:wakes(?: up)?(?: in (?:the |his |her |their )?bed)?|gets out of bed|is (?:still )?(?:asleep|sleeping|in bed)(?: .*)?)$/;
+        const who = [...first.see].map(subject).find(s => s && present.has(s.who) && ASLEEP.test(s.rest))?.who;
+        if (who) {
+          present.set(who, "bed");
+          const rises = rs.beats.some(b => [...b.see, ...b.after].some(c => { const s = subject(c); return s?.who === who && /^(?:gets (?:up|out of bed)|stands up|sits up|walks|goes|runs|hops)\b/.test(s.rest); }));
+          const kept = first.see.filter(c => { const s = subject(c); return !(s?.who === who && /^(?:lies|lays)\b|^falls asleep$/.test(s.rest)); });
+          const woke = kept.findIndex(c => { const s = subject(c); return s?.who === who && /^wakes/.test(s.rest); });
+          if (woke >= 0 && !rises) kept.splice(woke + 1, 0, `${who} gets up`);
+          first.see = [`${who} lies down`, `${who} is sleepy`, ...kept];
+        }
+      }
     }
     sc.actors = [...present].slice(0, 4).map(([c, at]) => (!area ? { character: c, slot: ["center_left", "center_right", "center"][cast.indexOf(c) % 3] } : fresh ? { character: c, at } : { character: c }));
 

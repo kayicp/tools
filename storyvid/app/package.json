@@ -21,6 +21,7 @@
     "prompts": "tsx scripts/build-prompts.ts",
     "vendor-font": "tsx scripts/vendor-font.ts",
     "contact-sheet": "tsx scripts/contact-sheet.ts",
+    "frames": "tsx scripts/frames.ts",
     "app": "tsx scripts/app.ts",
     "typecheck": "tsc --noEmit"
   },
