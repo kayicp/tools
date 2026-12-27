@@ -28,12 +28,19 @@ export const Character = (props: CharacterProps): React.ReactElement => {
   const paws = def.faceMask ? patch : c.main;
   const foot = (x: number) => <Shaded shape={ell(x + 9, 466, 30, 14)} tone={paws} />;
   const hand = (x: number) => <Shaded shape={ell(x, 402, 19, 21)} tone={paws} />;
+  const hands = (
+    <>
+      <g transform={`translate(${p.handLDx ?? 0} ${p.handLDy ?? 0})`}><g transform={rot(p.armLRot, SHOULDER_L)}>{hand(145)}</g></g>
+      <g transform={`translate(${p.handRDx ?? 0} ${p.handRDy ?? 0})`}><g transform={rot(p.armRRot, SHOULDER_R)}><HeldItem name={accessories.held} />{hand(255)}</g></g>
+    </>
+  );
   return (
     <svg viewBox="0 0 400 500" width={width} height={height} overflow="visible" xmlns="http://www.w3.org/2000/svg">
       <g transform={`translate(200 480) scale(${sx} ${sy}) translate(-200 -480)`}>
         <g transform={rot(p.legLRot, HIP_L)}>{foot(163)}</g>
         <g transform={rot(p.legRRot, HIP_R)}>{foot(237)}</g>
         <g transform={rot(p.bodyRot, HIP)}>
+          {p.handsBack && hands}
           <g transform={rot(p.tailRot, def.tail.pivot)}>{def.tail.node(c)}</g>
           <PackBack name={accessories.back} />
           <CapeBack name={accessories.body} />
@@ -56,8 +63,7 @@ export const Character = (props: CharacterProps): React.ReactElement => {
             <FaceAccessory name={accessories.face} def={def} />
             <HeadAccessory name={accessories.head} def={def} />
           </g>
-          <g transform={`translate(${p.handLDx ?? 0} ${p.handLDy ?? 0})`}><g transform={rot(p.armLRot, SHOULDER_L)}>{hand(145)}</g></g>
-          <g transform={`translate(${p.handRDx ?? 0} ${p.handRDy ?? 0})`}><g transform={rot(p.armRRot, SHOULDER_R)}><HeldItem name={accessories.held} />{hand(255)}</g></g>
+          {!p.handsBack && hands}
         </g>
       </g>
     </svg>

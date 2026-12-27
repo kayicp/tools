@@ -69,7 +69,7 @@ export function actionFx(name: string, age: number): Fx {
     // thump_chest: the hands beat the chest one after the other, the body puffs up
     case "thump_chest": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.15, 0.3), w = Math.sin(age * 17); return fx({ ldx: 45 * e * Math.max(0, w), rdx: -45 * e * Math.max(0, -w), ldy: -10 * e, rdy: -10 * e, rot: -5 * e, sy: 1 + 0.05 * e, sx: 1 + 0.03 * e, dy: -8 * e * Math.abs(w) }); }
     // hug: leans in with both arms out and holds, then lets go (the compiler gives it to BOTH characters)
-    case "hug": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.4); return fx({ rot: 10 * e, dx: 34 * e, rdx: 50 * e, ldx: 80 * e, rdy: -14 * e, ldy: -14 * e, head: 6 * e }); }
+    case "hug": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.4); return fx({ rot: 6 * e, dx: 34 * e, rdx: 50 * e, ldx: 80 * e, rdy: -14 * e, ldy: -14 * e, head: 6 * e }); }
     // ---- added 2026-12-25 (drawn blind) ----
     // cover_mouth: both hands come up over the mouth (mouth = 214,292 on every species; hands rest at 145,402 and 255,402)
     case "cover_mouth": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.2, 0.3); return fx({ ldx: 51 * e, rdx: -23 * e, ldy: -106 * e, rdy: -106 * e, head: 4 * e, calm: true }); }

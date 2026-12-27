@@ -1,6 +1,7 @@
 // `npm run selftest`: checks the pure building blocks with made-up data, so a later change that breaks them is caught at once.
 // Covers: voice.ts (loudness, pause finding, cutting one long recording into lines, trimming, WAV bytes) and ffmpeg-mix.ts (the sound-mix command).
 // `npm run verify` runs this too. Exit code 1 if anything fails.
+import { tuckAt } from "../src/looks";
 import { takeNeeds } from "../src/needs";
 import { envelope, threshold, silences, autoCuts, trimRange, wav, peaks, mono, levelled, VOICE_RMS, HOP } from "../src/voice";
 import { mixArgs } from "./ffmpeg-mix";
@@ -710,6 +711,13 @@ try {
   const c = compileScripts(`EPISODE 1: T\nSCENE: park | day\nHERE: momo, kiki\nmomo: Are you there?\nkiki: Is it you?\nmomo: Who is it?`, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]! as any;
   const acts = c.episode.scenes.flatMap((s: any) => s.events).filter((e: any) => e.type === "action").map((e: any) => e.name);
   t("automatic motion on a question is a look up, never a forward lean", acts.includes("look_up") && !acts.includes("lean_in"), acts.join(","));
+}
+
+// ---- hiding is a motion, not a jump (2026-12-27: "momo hides coin looks awful")
+{
+  const marks = [{ T: 2, item: "coin", to: "hidden" as const }, { T: 5, item: "coin", to: "unhidden" as const }];
+  const at = [1.9, 2.17, 3, 5.17, 6].map(x => tuckAt(marks, "coin", x));
+  t("a hidden thing travels behind the back and comes out again", at[0] === 0 && at[1]! > 0.2 && at[1]! < 0.8 && at[2] === 1 && at[3]! > 0.2 && at[3]! < 0.8 && at[4] === 0, at.join(","));
 }
 
 // ---- two characters in one instruction, and curly apostrophes (2026-12-26)

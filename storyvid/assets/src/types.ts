@@ -16,6 +16,8 @@ export type Pose = {
   squashX?: number; squashY?: number;
   /** hand offsets in the rig's 400x500 units (+x = toward the way the character faces, +y = down); the held item moves with the right hand */
   handLDx?: number; handLDy?: number; handRDx?: number; handRDy?: number;
+  /** both hands drawn BEHIND the body (holding something behind the back) */
+  handsBack?: boolean;
 };
 export type CharacterProps = {
   species: Species;

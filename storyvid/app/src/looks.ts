@@ -88,6 +88,14 @@ export function hiddenAt(marks: readonly Mark[], item: string, t: number): boole
   return on;
 }
 
+/** 0 = in the hand in front, 1 = fully behind the back. The hand takes it there (and brings it out) over a third of a second: it never jumps. */
+export function tuckAt(marks: readonly Mark[], item: string, t: number): number {
+  let on = false, since = -Infinity;
+  for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && (m.to === "hidden" || m.to === "unhidden")) { on = m.to === "hidden"; since = m.T; }
+  const k = Math.min(1, Math.max(0, (t - since) / 0.35)), e = k * k * (3 - 2 * k);
+  return on ? e : since === -Infinity ? 0 : 1 - e;
+}
+
 /** CSS for one look. `age` = seconds since it happened, `f` = frame. `halves` (broken) = the item drawn twice, each cut and nudged apart. */
 export type LookCss = { transform?: string; filter?: string; opacity?: number; halves?: { clipPath: string; transform: string }[] };
 const LEFT = "polygon(0% 0%, 52% 0%, 42% 30%, 58% 55%, 44% 78%, 52% 100%, 0% 100%)";

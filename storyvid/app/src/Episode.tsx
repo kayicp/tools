@@ -15,7 +15,7 @@ import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
 import { SITS_ON, looseHeld } from "./things";
-import { lookAt, lookCss, hiddenAt, openAt, unlitAt, OPENABLE } from "./looks";
+import { lookAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./looks";
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { closeupAt, heldZooms, originAt, lineWeight, lerp } from "./zoom";
@@ -427,8 +427,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const step = Math.sin(f * rate + i * 1.3), bounce = Math.abs(step) * amp;
     const rc = reach.get(p.character);
     let afx = fxOf(p.character);
-    // a hug or a high five turns to the partner (else the nearest neighbour) and closes (or opens) the gap: 270 px for a hug, 390 px so two raised hands meet
-    const paired = actionOf(p.character)?.name, gapWant = paired === "hug" ? 270 : paired === "high_five" ? 390 : 0;
+    // a hug or a high five turns to the partner (else the nearest neighbour) and closes (or opens) the gap: 320 px for a hug (closer, and one face covered the other), 390 px so two raised hands meet
+    const paired = actionOf(p.character)?.name, gapWant = paired === "hug" ? 320 : paired === "high_five" ? 390 : 0;
     let meet: number | undefined; // between the two, for PairFx (only one of the pair draws it)
     if (!rc && gapWant) {
       const rank = (q: { character: string; x: number }) => (actionOf(q.character)?.name === paired ? 0 : 10000) + Math.abs(q.x - p.x);
@@ -446,10 +446,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (world && !rc && afx.rot !== 0 && down && ["lie_down", "fall_over", "faint"].includes(down.name)) {
       const u = Math.max(s0, down.T0 + 0.01), was = sample(sw, u, speakerAt(episode, tm, u)).find(q => q.character === p.character);
       if (was) flat = was.facing === "left" ? -1 : 1;
-      // a fall goes the way they face, unless the head would leave the picture there: then the other way
+      // a fall goes head-first AWAY from a friend beside them (never onto them). Alone: the way they face, unless the head would leave the picture.
       if (flat !== undefined && down.name !== "lie_down") {
-        const head = sample(sw, u, speakerAt(episode, tm, u)).find(q => q.character === p.character)!.x - camX(cp, down.T0 + 1) - flat * 500;
-        if (head < 0 || head > 1080) flat = -flat;
+        const then = sample(sw, u, speakerAt(episode, tm, u)), me = then.find(q => q.character === p.character)!, x = me.x - camX(cp, down.T0 + 1);
+        const near = then.filter(q => q !== me && q.visible && Math.abs(q.x - me.x) <= 460).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
+        if (near) flat = near.x > me.x ? 1 : -1;
+        else if (x - flat * 330 < 0 || x - flat * 330 > 1080) flat = -flat;
+        const head = x - flat * 420, over = head < 120 ? 120 - head : head > 960 ? 960 - head : 0; // still off the edge: the body slides in a little
+        afx = { ...afx, dx: afx.dx + Math.max(-190, Math.min(190, over)) * flat * Math.min(1, -afx.rot / 90) };
       }
     }
     // lying down at the bed: up on the mattress, head on the pillow (the headboard is on the right, bed spot x = 1950)
@@ -479,6 +483,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (still && talking && !afx.calm) { rdx += HAND.talkOut; rdy -= HAND.talkUp * Math.abs(Math.sin(f / 9)); ldy -= HAND.talkUpL * Math.abs(Math.sin(f / 9 + 1)); }
     if (rc) { rdx += rc.ext * rc.k / U; rdy += rc.down * rc.k / U; }
     rdx += afx.rdx; rdy += afx.rdy; ldx += afx.ldx; ldy += afx.ldy;
+    // hiding something: both hands go round behind, taking it along
+    const tuck = Math.max(0, ...things.filter(q => q.holder === p.character).map(q => tuckAt(marks, q.item, t)));
+    rdx = lerp(rdx, -118, tuck); rdy = lerp(rdy, 14, tuck); ldx = lerp(ldx, -14, tuck); ldy = lerp(ldy, 10, tuck);
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
     const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near;
     const facing = turns.get(p.character) ?? dir;
@@ -494,7 +501,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const hand = hands.get(p.character)!;
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
-    backs.set(p.character, { x: sx + shift - dir * 150, y: GROUND - 190 + lift }); // 150 / 190: drawn blind, tune by eye
+    backs.set(p.character, { x: sx + shift - dir * 102 * sc, y: GROUND - 108 + lift }); // half of the thing peeks out past the hip (tuned on stills)
     const acc = c.accessories as Record<string, string>;
     const worn = loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc;
     // a changed face gets a quick stretch (bigger for a big feeling), and a landing from above gets a squash: the reaction is felt, not only drawn
@@ -513,7 +520,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
           blink={blinking || sleepy}
-          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop, earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy }} />
+          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop, earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy, handsBack: tuck > 0.5 }} />
       </div>
     );
     return {
@@ -578,7 +585,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     return { em, big, move };
   };
   const thingXY = (q: ThingPose) => q.holder ? hands.get(q.holder) : q.x !== undefined ? { x: q.x - (cam ?? 0), y: GROUND - 36 } : undefined;
-  const tucked = (q: ThingPose) => !!q.holder && hiddenAt(marks, q.item, t);
+  const tucking = (q: ThingPose) => (q.holder ? tuckAt(marks, q.item, t) : 0);
+  const tucked = (q: ThingPose) => tucking(q) > 0.5; // past half way it is drawn behind the body
+  const onWay = (q: ThingPose, hand: { x: number; y: number }) => { const b = backs.get(q.holder ?? ""), k = tucking(q); return b && k ? { x: lerp(hand.x, b.x, k), y: lerp(hand.y, b.y, k) } : hand; };
   // Things that lie at the SAME spot used to be drawn on top of each other (hard to see which is which). Fan them out side by side, in name order, centred on the spot. A thing in a hand is not moved.
   const lyingAt = new Map<number, string[]>(), allAt = new Map<number, string[]>();
   for (const q of things) if (q.shown && !q.holder && q.x !== undefined) { const k = Math.round(q.x); allAt.set(k, [...(allAt.get(k) ?? []), q.item]); }
@@ -590,14 +599,26 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     // wide apart, with the middle left free: whoever stands there holds things in front of them (at +-85 a held candle sat on the lying cup)
     return g.length > 1 ? (g.indexOf(item) - (g.length - 1) / 2) * (g.length === 2 ? 340 : 220) : 0;
   };
+  // A thing put down where someone stands landed IN FRONT of them and covered their body: it lies beside them, on the side away from the others.
+  // Decided by who stood there when it got there, so it never slides about afterwards.
+  const aside = (q: ThingPose): number => {
+    if (!world || q.x === undefined) return 0;
+    const there = sample(sw, Math.max(q.since, s0) + 0.05).filter(p => p.visible), me = there.find(p => Math.abs(p.x - q.x!) < 110);
+    if (!me) return 0;
+    const others = there.filter(p => p !== me), side = others.length ? (others.reduce((n, p) => n + p.x, 0) / others.length > me.x ? -1 : 1) : me.facing === "left" ? 1 : -1;
+    return me.x + side * 175 - q.x;
+  };
   // [sideways px, up px] of a thing: the fan, or for a sitter the base's fan plus its seat offset (art units * 190/200, the size a lying thing is drawn at).
   const fan = (q: ThingPose): [number, number] => {
     if (q.holder || q.x === undefined) return [0, 0];
     const b = baseOf(q);
-    if (!b) return [fanOf(q.item, q.x), 0];
+    if (!b) return [fanOf(q.item, q.x) + aside(q), 0];
     const [dx, dy] = SITS_ON[q.item][b];
-    return [fanOf(b, q.x) + dx * 0.95, -dy * 0.95];
+    return [fanOf(b, q.x) + aside(q) + dx * 0.95, -dy * 0.95];
   };
+  // What lies where somebody has fallen or is lying is UNDER them, not painted across their face.
+  const downed = poses.filter(p => ["lie_down", "fall_over", "faint"].includes((standing(p.character) ?? actionOf(p.character))?.name ?? "")).map(p => p.x);
+  const under = (q: ThingPose) => !q.holder && q.x !== undefined && downed.some(x => Math.abs(q.x! + fan(q)[0] - x) < 430);
   // closeup events: the camera pushes in on the thing where it is (hand or floor). Several close together are ONE move: in, glide, out (zoom.ts).
   // A thing that is not in the picture yet (about to be handed over) is aimed at where it will appear; one that never does, at whoever spoke.
   let shot: { x: number; y: number; k: number; own: number; item: string; count: number; aimX: number; aimY: number; most: number } | undefined;
@@ -671,7 +692,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, filter: cg ? "url(#chargrade)" : undefined }}>
               {worldBits.map(b => b && <Fragment key={"s" + b.key}>{b.shadow}</Fragment>)}
               {/* hidden things come before the bodies in the page, so the body covers them */}
-              {things.filter(q => q.shown && tucked(q)).map(q => { const at = backs.get(q.holder!); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1} held seen={seenAs(q.item)} z={0} op={seeThrough.get(q.holder!)} /> : null; })}
+              {things.filter(q => q.shown && tucked(q)).map(q => { const hand = hands.get(q.holder!), at = hand && onWay(q, hand); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1 - 0.2 * tucking(q)} held seen={seenAs(q.item)} z={0} op={seeThrough.get(q.holder!)} /> : null; })}
+              {things.filter(q => q.shown && under(q)).map(q => { const at = thingXY(q), [fx, up] = fan(q); return at ? <ThingArt key={"u" + q.item} name={q.item} x={at.x + fx} y={at.y - up} pop={1} held={false} seen={seenAs(q.item)} z={0} /> : null; })}
               {worldBits.map(b => b && <Fragment key={"b" + b.key}>{b.body}</Fragment>)}
               {worldBits.map(b => b && <Fragment key={"f" + b.key}>{b.fx}</Fragment>)}
             </div>
@@ -680,7 +702,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               const u = (t - o.T) / 1.1, q = u >= 0 && u < 1 ? things.find(z => z.item === o.item && z.shown) : undefined, at = q && !tucked(q) ? thingXY(q) : undefined;
               return q && at ? <Rays key={"r" + i} x={at.x + fan(q)[0]} y={at.y - fan(q)[1]} p={u} /> : null;
             })}
-            {[...things.filter(q => q.shown && !tucked(q))].sort((a, b) => Number(!!baseOf(a)) - Number(!!baseOf(b))).map(q => {
+            {[...things.filter(q => q.shown && !tucked(q) && !under(q))].sort((a, b) => Number(!!baseOf(a)) - Number(!!baseOf(b))).map(q => {
               const at = thingXY(q);
               if (!at) return null;
               const age = t - q.since, [fx, up] = fan(q);
@@ -688,7 +710,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               const bite = q.holder ? sw.ops.find(o => o.kind === "eat" && o.item === q.item && t >= o.T - 0.6 && t < o.T) : undefined;
               const k = bite ? sm((t - (bite.T - 0.6)) / 0.45) : 0;
               // thrown: for a moment it flies from the thrower's hand to the catcher's, in an arc
-              let spotAt = at;
+              let spotAt = onWay(q, at);
               for (const e of scene.events) {
                 if (e.type !== "give" || !e.toss || e.item !== q.item) continue;
                 const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
