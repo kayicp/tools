@@ -282,9 +282,12 @@ function read(text: string, names: Map<string, string>): Raw[] {
     // two characters in one instruction are two instructions; a curly apostrophe (momo’s) reads like a straight one. Card words stay as typed.
     const parts = list.split(";").flatMap(x => splitPeople(x, [...names.keys()]))
       .map(x => (/^\s*(?:card|shout)\b/i.test(x) ? x : x.replace(/\u2019/g, "'")).replace(/[\])]+$/, "").trim()).filter(Boolean);
+    parts.forEach((x, i) => { const w = x.split(/[\s']/)[0]!, id = names.has(w.toLowerCase()) ? undefined : speakerOf(w); if (id && id !== "narrator") parts[i] = id + x.slice(w.length); });
     if (!beat) early.push(...parts); else (afterPause ? beat.after : beat.see).push(...parts);
   };
-  const speakerOf = (n: string) => (n.toLowerCase() === "narrator" ? "narrator" : names.get(n.toLowerCase()));
+  // a name with one letter doubled or missing ("mommo") is still that character, so the line is not lost
+  const near = (a: string, b: string) => Math.abs(a.length - b.length) === 1 && a[0] === b[0] && [...(a.length > b.length ? a : b)].some((_, i, l) => l.slice(0, i).join("") + l.slice(i + 1).join("") === (a.length > b.length ? b : a));
+  const speakerOf = (n: string) => { const k = n.toLowerCase(); if (k === "narrator") return "narrator"; const close = names.has(k) || k.length < 4 ? [] : [...new Set([...names].filter(([x]) => near(k, x)).map(x => x[1]))]; return names.get(k) ?? (close.length === 1 ? close[0] : undefined); };
   for (const rawLine of unglue(text, names).split(/\r?\n/)) {
     const l = clean(rawLine);
     let m: RegExpMatchArray | null;
@@ -300,6 +303,9 @@ function read(text: string, names: Map<string, string>): Raw[] {
     if ((m = l.match(OPENER))) { ensure(); sc = scene(m[2] ?? "", m[1]!.toUpperCase() === "LATER"); continue; }
     if ((m = l.match(/^TEASER\s*:\s*(.*)$/i))) { ensure().teaser = m[1]!.trim(); continue; }
     if ((m = l.match(/^HERE\s*:\s*(.+)$/i))) { ensure(); const s = sc ?? scene("", false); sc = s; s.here = m[1]!.split(/,|\band\b/).map(x => speakerOf(x.trim())).filter((x): x is string => !!x && x !== "narrator"); continue; }
+    // a direction written as "(momo waves)", "*momo waves*" or "SEE momo waves" is a SEE line
+    const bare = (rawLine.trim().match(/^(?:[-•]\s*)?[(\[*_]+\s*([^()\[\]*_]+?)\s*[)\]*_]+[.!]?$/)?.[1]) ?? l.match(/^SEE\s+(.+)$/)?.[1];
+    if (ep && bare && !/:/.test(bare) && speakerOf(bare.split(/\s+/)[0]!)) { see(bare); continue; }
     if (!ep && !speakerOf(l.split(/[:(]/)[0]!.trim())) continue;
     if (ep && (m = l.match(/^TITLE\s*:\s*(.+)$/i))) { ep.title = m[1]!.trim(); continue; }
     if ((m = l.match(/^(?:SEE|WE SEE|VISUALS?|ACTION|SHOW|ON SCREEN)\s*[:\-–—]\s*(.+)$/i))) { see(m[1]!); continue; }
@@ -1142,8 +1148,14 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         const busy = sc.events.slice(before).some((e: any) => e.character === next || e.to === next);
         const pose = [...sc.events].reverse().find((e: any) => e.character === next && (e.type === "action" || e.type === "move"));
         if (here && there && !busy && Math.abs(here.x - there.x) > 750 && !/^(sit|lie_down|fall_over|faint)$/.test(pose?.name ?? "")) {
-          ev({ at: { line: id, edge: "start" }, type: "move", character: next, to: present.get(b.speaker)!, how: "walk" });
-          present.set(next, present.get(b.speaker)!);
+          // Someone lying or sitting on a spot keeps it: the friend stops at the next spot on their own side. Two on one bed pushed the sleeper
+          // short of it and the friend off the picture.
+          const down = [...scenes.flatMap(s => s.events), ...sc.events].reverse().find((e: any) => e.character === b.speaker && (e.type === "action" || e.type === "move"));
+          const taken = /^(sit|lie_down)$/.test(down?.name ?? "");
+          const beside = !taken ? undefined : area.spots.filter(s => s.kind === "ground" && (s.x - here.x) * Math.sign(there.x - here.x) > 0).sort((a, b) => Math.abs(a.x - here.x) - Math.abs(b.x - here.x))[0];
+          const to = beside?.name ?? present.get(b.speaker)!;
+          ev({ at: { line: id, edge: "start" }, type: "move", character: next, to, how: "walk" });
+          present.set(next, to);
         }
       }
       // Something should keep moving: a quiet first line, or two quiet lines, get a small motion from the speaker (narrator: from someone there).

@@ -458,6 +458,9 @@ try {
   const sleepy = run("momo lies down on the bed; momo falls asleep").episode, ev = sleepy.scenes[0].events;
   const lie = ev.find((e: any) => e.name === "lie_down"), shut = ev.find((e: any) => e.type === "expression" && e.value === "sleepy");
   t("lie down: a far bed holds the silence until momo is there, then the eyes close", !!lie && !!shut && sleepy.voiceover.at(-1).pause >= 1.8 && (shut.at.offsetMs ?? 0) >= (lie.at.offsetMs ?? 0), JSON.stringify([sleepy.voiceover.at(-1), lie, shut]));
+  const bedtime = compileScripts("EPISODE 1: T\nSCENE: home | night | cozy_slow\nHERE: momo, kiki\nkiki: Hello.\nmomo: Good night.\nSEE: momo lies down on the bed; momo falls asleep\nkiki: Sleep well.\nSEE: kiki waves", { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "home", backdrop: "home_living" }] })[0]!;
+  const beds = (bedtime.episode as any).scenes[0].events.filter((e: any) => e.type === "move" && e.character === "kiki" && e.to === "bed");
+  t("bed: the friend who answers stands beside the sleeper, not on the same bed", !beds.length, JSON.stringify(beds));
 } catch (err) { fails++; console.log(`FAIL  moves self-test crashed: ${(err as Error).message}`); }
 
 // ---- camera and staging (2026-12-25): the camera keeps filming through a silence, and a split conversation comes back together
@@ -751,6 +754,11 @@ try {
   t("tidy: unused things are gone after a time jump", left("SEE: momo waves") === "", left("SEE: momo waves"));
   t("tidy: a thing used again stays", left("SEE: momo picks up flower") === "flower", left("SEE: momo picks up flower"));
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  const { speakerAct, listenerAct } = await import("../src/acting");
+  t("prompt: acting from punctuation is taught", md.includes("The app acts out your punctuation"));
+  t("acting: each punctuation moves differently, and the listener nods", speakerAct("Go!", 0.17, 2).lift < -20 && speakerAct("Why?", 1, 2).head < 0 && speakerAct("Oh...", 1, 2).head > 0 && speakerAct("Yes.", 1, 2).head === 0 && listenerAct(2.28, 2).head > 8 && listenerAct(5, 2).head === 0);
+  const slips = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmommo: Hi.\nSEE mommo starts to dance\nkiki: Yay.\n(kiki smiles happily)\nmomo: Ha.\nSEE: momo and kiki laugh together", { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "park", backdrop: "park" }] })[0]!;
+  t("slips: name typo, SEE without colon, bracketed direction, start / adverb / together are all read", !slips.wanted.length && (slips.episode as any).voiceover.length === 3 && (slips.episode as any).scenes[0].events.some((e: any) => e.name === "dance"), slips.wanted.join(" | "));
   t("prompt: tidying after a time jump is taught", md.includes("are tidied away"));
 } catch (err) { fails++; console.log(`FAIL  tidy self-test crashed: ${(err as Error).message}`); }
 

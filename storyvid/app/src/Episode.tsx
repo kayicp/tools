@@ -20,6 +20,9 @@ import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { closeupAt, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
+import { speakerAct, listenerAct } from "./acting";
+
+const CLOSEUP_FLOOR = 1000; // lowest screen y for a close-up thing (its foot), clear of the words
 
 export type Props = { series: SeriesT; episode: EpisodeT; audio?: { file: string; seconds: number }; clips?: Clip[] };
 const SKY = { day: "#87cdee", sunset: "#f5a873", night: "#2f3a66", rainy: "#8c9bab" } as Record<string, string>;
@@ -477,6 +480,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
        blinking = blinkAt < 4 || (blinkAt >= 8 && blinkAt < 11 && Math.floor((f + i * 37 + 20) / 105) % 3 === 0); // every third time a double blink
     const breathe = Math.sin(f / (sleepy ? 26 : 14) + i * 2) * (sleepy ? 0.028 : 0.015), bob = talking ? Math.sin(f / 3) : 0;
     const tick = (f + i * 53) % 131, flick = !talking && tick < 12 ? Math.sin(tick / 12 * Math.PI * 2) * 10 : 0; // a quiet character flicks one ear now and then
+    const said0 = tl.lines[line.id], age = t - said0.start, len = said0.end - said0.start;
+    const act = !free || afx.calm || sleepy || age < 0 || !series.cast.some(x => x.id === line.speaker) ? undefined
+      : line.speaker === c.id ? (age < len ? speakerAct(line.text, age, len) : undefined) : listenerAct(age, len);
     const shadowW = w * 0.7 * Math.max(0, shade) * (1 - bounce / 200);
     // Hands (viewBox units of the rig, forward = +x): swing while travelling, a small gesture while talking, a slow float when idle, a reach toward an item.
     const U = 1.12, sway = rate ? step : 0, still = !rate;
@@ -484,12 +490,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (still) { rdy += Math.sin(f / 14 + i * 2) * HAND.idle; ldy += Math.sin(f / 14 + i * 2 + 1) * HAND.idle; }
     if (still && talking && !afx.calm) { rdx += HAND.talkOut; rdy -= HAND.talkUp * Math.abs(Math.sin(f / 9)); ldy -= HAND.talkUpL * Math.abs(Math.sin(f / 9 + 1)); }
     if (rc) { rdx += rc.ext * rc.k / U; rdy += rc.down * rc.k / U; }
+    if (act) { rdx += act.rdx; rdy += act.rdy; ldy += act.ldy; }
     rdx += afx.rdx; rdy += afx.rdy; ldx += afx.ldx; ldy += afx.ldy;
     // hiding something: both hands go round behind, taking it along
     const tuck = Math.max(0, ...things.filter(q => q.holder === p.character).map(q => tuckAt(marks, q.item, t)));
     rdx = lerp(rdx, -118, tuck); rdy = lerp(rdy, 14, tuck); ldx = lerp(ldx, -14, tuck); ldy = lerp(ldy, 10, tuck);
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
-    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near;
+    const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near + (act?.lift ?? 0);
     const facing = turns.get(p.character) ?? dir;
     // half way up, turn smoothly from the side they lay on to the way they face now
     const bodyDir = up && !rc ? dir + (facing - dir) * sm(up.u * 5 - 4) : rc || afx.face !== undefined || flat !== undefined ? dir : facing; // -1..1: in between = half way through a turn
@@ -523,7 +530,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
           blink={blinking || sleepy}
-          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop, earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy, handsBack: tuck > 0.5 }} />
+          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop + (act?.head ?? 0), earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy, handsBack: tuck > 0.5 }} />
       </div>
     );
     return {
@@ -673,7 +680,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const qy = Math.min(1920, Math.max(0, 800 + (shot.aimY - 800) * S + cf.oy));
     const z = 1 + shot.most * shot.k;
     const slide = (want: number, p: number, size: number) => Math.min(p * (z - 1), Math.max(-(size - p) * (z - 1), want));
-    lens = { transform: `translate(${slide((540 - qx) * shot.k, qx, 1080)}px, ${slide((960 - qy) * shot.k, qy, 1920)}px) scale(${z})`, transformOrigin: `${qx}px ${qy}px` };
+    // the words drop to 1275 in a close-up (their top is near 1100): lift the picture until the thing itself is above them
+    const ty = Math.min(1920, Math.max(0, 800 + (shot.y - 800) * S + cf.oy));
+    const up = Math.min((960 - qy) * shot.k, CLOSEUP_FLOOR - (qy + (ty - qy) * z));
+    lens = { transform: `translate(${slide((540 - qx) * shot.k, qx, 1080)}px, ${slide(lerp((960 - qy) * shot.k, up, shot.k), qy, 1920)}px) scale(${z})`, transformOrigin: `${qx}px ${qy}px` };
   }
 
   return (

@@ -3,6 +3,11 @@
 /** Natural ways writers say a shape the app has (2026-12-26). "momo shows a sad face" used to invent a thing and drop what she held. */
 export function reword(clause: string, isFace: (word: string) => boolean): string[] {
   const t = clause.trim().replace(/[.!]+$/, "");
+  // words that change nothing on screen: "smiles happily", "laugh together", "starts to dance"
+  if (!/^\s*(?:card|shout)\b/i.test(t)) {
+    const plain = t.replace(EXTRA, "").replace(/\b(?:starts?|begins?) (?:to )?(\w+)/i, (all, v) => STARTED[v.toLowerCase()] ?? all);
+    if (plain !== t) return reword(plain, isFace);
+  }
   const both = t.match(/^(\w+) and (\w+) (?:look|turn)s? (?:at|to|toward) each other$/i);
   if (both) return [`${both[1]} looks at ${both[2]}`, `${both[2]} looks at ${both[1]}`];
   const face = t.match(/^(\w+) (?:(?:(?:shows|makes|pulls|has) )?(?:an? )?(\w+) face|(?:face|expression)\s*:?\s+(\w+)|(?:turns|becomes) (\w+))$/i);
@@ -20,6 +25,9 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
   const hit = rules.find(([re]) => re.test(t));
   return [hit ? t.replace(hit[0], hit[1]) : clause];
 }
+
+const EXTRA = / (?:together|happily|excitedly|sadly|slowly|quickly|nervously|proudly|quietly|gently|softly|carefully|angrily|shyly|suddenly)\b/gi;
+const STARTED: Record<string, string> = Object.fromEntries([["dance", "dancing", "dances"], ["cry", "crying", "cries"], ["laugh", "laughing", "laughs"], ["jump", "jumping", "jumps"], ["wave", "waving", "waves"], ["clap", "clapping", "claps"], ["shiver", "shivering", "shivers"], ["smile", "smiling", "smiles"]].flatMap(([a, b, c]) => [[a!, c!], [b!, c!]]));
 
 /** Feeling words with no face of their own -> the nearest face. "looks guilty", "is relieved", "looks guilty at the floor" all end up here. */
 export const MORE_FACES: Record<string, string> = {
