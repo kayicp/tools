@@ -19,7 +19,7 @@ export const EXPRESSIONS = m(`neutral happy laugh excited sad cry angry scared s
 export const ENTER = m("none pop_in hop_in_left hop_in_right walk_in_left walk_in_right drop_in peek_up fade_in");
 export const ACTIONS = m(`idle bounce hop jump spin nod shake_head wave point shiver tremble dance fall_over
   faint run_across_left run_across_right walk_out_left walk_out_right vanish_poof look_left look_right lean_in back_away
-  droop somersault float_up slam_down jolt_back dragged_back lifted_up sit bow clap shrug thump_chest hug cover_mouth cover_eyes lie_down high_five blow stretch look_up`);
+  droop somersault float_up slam_down jolt_back dragged_back lifted_up sit bow clap shrug thump_chest hug cover_mouth cover_eyes lie_down high_five blow stretch look_up pat hold_hands stir sweep scrub draw hammer`);
 export const EMOTES = m(`exclaim question heart sweat_drop anger_mark sparkle zzz idea_bulb music_note dots
   skull_dramatic`);
 export const PROPS = m(`pie cake bread cookie key letter map gift_box balloon umbrella flower coin gem
@@ -29,7 +29,7 @@ export const PROP_ENTER = m("none pop_in drop_in slide_in_left slide_in_right fa
 export const CAMERA_MOVES = m(`static slow_zoom_in slow_zoom_out punch_in punch_out pan_left pan_right pan_up pan_down
   shake_small shake_big whip_left whip_right follow dutch_tilt push_to_face`);
 export const SCREEN_EFFECTS = m(`vignette flash_white flash_red desaturate memory_sepia night_tint sunset_tint rain snow
-  sparkles confetti hearts_float speed_lines shock_lines dizzy_swirl spotlight letterbox steam`);
+  sparkles confetti hearts_float speed_lines shock_lines dizzy_swirl spotlight letterbox steam leaves butterfly fireworks lights_out`);
 export const TRANSITIONS = m(`cut pop_wipe slide_left slide_right slide_up whip_pan zoom_through fade_black
   fade_white star_wipe flip_card time_skip`);
 // Sound names say HOW A SOUND SOUNDS or FEELS, never where it belongs, so WAM can use any of them in any scene (SPEC/02 "Sound design"). Made by assets/audio/tools/make_sfx.py and make_music.py.

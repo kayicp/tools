@@ -10,7 +10,7 @@ const HEART = "M0 14C-34 -8 -24 -38 0 -20C24 -38 34 -8 0 14Z";
 const layerStyle: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: W, height: HT, zIndex: 55, pointerEvents: "none" };
 
 /** One particle effect. `age` = seconds since it started, `len` = its length (Infinity = until the scene ends), `k` = 0..1 fade in and out. */
-export const Particles: React.FC<{ name: string; age: number; len: number; k: number }> = ({ name, age, len, k }) => {
+export const Particles: React.FC<{ name: string; age: number; len: number; k: number; spot?: { x: number; y: number } }> = ({ name, age, len, k, spot }) => {
   const wrap = (kids: React.ReactNode, op = k) => <svg style={{ ...layerStyle, opacity: op }} viewBox={`0 0 ${W} ${HT}`}>{kids}</svg>;
   switch (name) {
     case "rain":
@@ -102,6 +102,38 @@ export const Particles: React.FC<{ name: string; age: number; len: number; k: nu
         </g>
       </>);
     }
+    case "leaves":
+      return wrap(
+        <g>
+          {Array.from({ length: 34 }, (_, i) => {
+            const x = H(i, 1) * 1200 - 60 + 90 * Math.sin(age * (0.9 + H(i, 4)) + i), y = ((H(i, 2) * 2100 + age * (130 + H(i, 3) * 120)) % 2100) - 100;
+            return <g key={i} transform={`translate(${x} ${y}) rotate(${60 * Math.sin(age * 2 + i) + i * 47}) scale(${0.8 + H(i, 5) * 0.6})`}><path d="M-26 0 Q0 -20 26 0 Q0 20 -26 0 Z" fill={["#e8893a", "#d9552f", "#f2b63d", "#c9702c"][i % 4]!} /><path d="M-30 0 H20" stroke="#8a4a22" strokeWidth={3} strokeLinecap="round" /></g>;
+          })}
+        </g>);
+    case "butterfly": {
+      // flutters in from the side, rests on the spot (someone's head, or mid-air), flutters off before the end
+      const to = spot ?? { x: 540, y: 760 }, come = Math.min(1, age / 1.6), go = Math.max(0, (age - (len - 1.2)) / 1.2), e = come * come * (3 - 2 * come);
+      const moving = come < 1 || go > 0, flap = moving ? Math.abs(Math.sin(age * 14)) : 0.55 + 0.45 * Math.abs(Math.sin(age * 3));
+      const x = -80 + (to.x + 80) * e + go * go * 700, y = to.y - 260 * (1 - e) + (moving ? 30 * Math.sin(age * 9) : 0) - go * go * 500;
+      return wrap(
+        <g transform={`translate(${x} ${y}) scale(1.3)`} stroke="#5a3a78" strokeWidth={4} strokeLinejoin="round">
+          {[-1, 1].map(s => <g key={s} transform={`scale(${s * (0.25 + 0.75 * flap)} 1)`}><path d="M2 -4 C24 -52 66 -40 42 -4 Z" fill="#ffb347" /><path d="M2 2 C46 4 44 40 20 34 Z" fill="#ff8fb1" /></g>)}
+          <path d="M0 -16 V22" strokeWidth={9} strokeLinecap="round" />
+          <path d="M0 -16 L-10 -32 M0 -16 L10 -32" strokeWidth={3} fill="none" />
+        </g>, 1);
+    }
+    case "fireworks":
+      return wrap(<>
+        <rect x={0} y={0} width={W} height={HT} fill="#101540" opacity={0.3} />
+        {Array.from({ length: 6 }, (_, i) => {
+          const a = (age - i * 0.55) / 1.3;
+          if (a < 0 || a >= 1) return null;
+          const x = 180 + H(i, 1) * 720, y = 330 + H(i, 2) * 360, r = 40 + 210 * (1 - (1 - a) * (1 - a));
+          return <g key={i} fill={COLORS[i % COLORS.length]!} opacity={Math.min(1, (1 - a) * 2)}>
+            {Array.from({ length: 14 }, (_, j) => { const an = (j / 14) * 2 * Math.PI; return <React.Fragment key={j}><circle cx={x + r * Math.cos(an)} cy={y + r * Math.sin(an) + 60 * a * a} r={15 * (1 - a) + 7} /><circle cx={x + r * 0.55 * Math.cos(an)} cy={y + r * 0.55 * Math.sin(an) + 60 * a * a} r={9 * (1 - a) + 4} /></React.Fragment>; })}
+          </g>;
+        })}
+      </>);
     default: return null;
   }
 };

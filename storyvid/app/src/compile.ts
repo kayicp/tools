@@ -73,10 +73,15 @@ const counted = (s: string): { name: string; count?: number } => {
   return m ? { name: m[2]!, count: Number(m[1]) || ["two", "three", "four", "five"].indexOf(m[1]!.toLowerCase()) + 2 } : { name: s };
 };
 
+/** What a writer calls a piece of clothing -> the accessory that is drawn. */
+const WEAR: Record<string, string> = { hat: "sun_hat", "sun hat": "sun_hat", "top hat": "top_hat", crown: "crown", "flower crown": "flower_crown", bow: "bow_red", "red bow": "bow_red", "blue bow": "bow_blue",
+  bandana: "bandana", glasses: "glasses_round", scarf: "scarf_red", "red scarf": "scarf_red", "blue scarf": "scarf_blue",
+  bowtie: "bowtie", necklace: "necklace", apron: "apron", cape: "cape", backpack: "backpack" }; // only what assets/ really draws (implemented.ts)
+const WEAR_WORDS = Object.keys(WEAR).sort((a, b) => b.length - a.length).map(w => w.replace(" ", "[ _]")).join("|");
 /** Everyday wording a writer uses around a move. Without this "takes a bow" picked up a thing called bow, and "nods slowly" was not understood. */
 const ADVERB = /\s+(?:slowly|quickly|quietly|happily|sadly|softly|loudly|gently|carefully|suddenly|excitedly|nervously|angrily|proudly|shyly|sleepily|again|tightly|warmly|tearfully|calmly|firmly|widely|brightly|sweetly)$/;
 const IDIOMS: [RegExp, string][] = [
-  [/^kneels(?: down)?$/, "sits"], [/^ducks(?: down)?$/, "droops"], [/^(?:pats|tickles) (?!the\b)\w+$/, "leans in"], [/^rolls (?:his|her|their) eyes$/, "smug"], [/^crosses (?:his|her|their) arms$/, "pouts"],
+  [/^kneels(?: down)?$/, "sits"], [/^ducks(?: down)?$/, "droops"], [/^tickles (?!the\b)\w+$/, "leans in"], [/^rolls (?:his|her|their) eyes$/, "smug"], [/^crosses (?:his|her|their) arms$/, "pouts"],
   [/^takes a (?:little |deep )?bow$/, "bows"], [/^takes a (?:little |short )?nap$/, "naps"], [/^takes a seat$/, "sits"], [/^takes a step back$/, "steps back"],
   [/^takes a step (?:closer|forward)$/, "leans in"], [/^takes a (?:moment|pause)$/, "waits"], [/^turns back$/, "turns around"],
   [/^takes a (?:little |small )?sip(?: of .+)?$/, "drinks"], // used to invent a thing called sip
@@ -88,7 +93,7 @@ const IDIOMS: [RegExp, string][] = [
   // one friend to another ("gives kiki a hug" used to invent a thing called hug)
   [/^(?:gives|hands) (\w+) a (?:big |tight |warm )?(?:hug|kiss)$/, "hugs $1"], [/^kisses (\w+)$/, "hugs $1"],
   [/^(?:gives|hands) (\w+) a (?:big |warm |little )?(?:smile|look)$/, "looks at $1"], [/^gives a (?:little |small )?(nod|shrug|wave|bow)$/, "$1s"],
-  [/^(?:holds|takes|shakes|grabs|squeezes) \w+(?:'|\u2019)s (?:hand|paw)$/, "leans in"],
+  [/^(?:shakes|grabs|squeezes) \w+(?:'|\u2019)s (?:hand|paw)$/, "leans in"],
   // nobody can face the viewer (side view), and tapping a thing is drawn like reading it
   [/^(winks|grins|smiles|waves) (?:at|to) (?:the )?(?:camera|viewer|audience)$/, "$1"], [/^(?:turns|looks|faces|stares|glances)(?: (?:to|at|toward|towards))? (?:the )?(?:camera|viewer|audience)$/, "waits"],
   [/^(?:taps|types on|presses)(?: on)? (?:(?:the|a|his|her|their) )?(calculator|phone|clock)$/, "reads $1"],
@@ -106,16 +111,16 @@ const IDIOMS: [RegExp, string][] = [
   [/^offers (?!to\b)(?:(?:the|a|his|her|their) )?(\w+)$/, "holds up $1"],
   [/^hangs (?:his|her|their) head$/, "droops"], [/^claps (?:his|her|their) (?:hands|paws)$/, "claps"], [/^waves (?:goodbye|back|hello)$/, "waves"], [/^looks around$/, "looks left"],
   [/^picks (?!up\b)(.+) up$/, "picks up $1"], [/^lifts (?:up )?(?!.*\b(?:out of|from)\b)(.+)$/, "holds up $1"],
-  [/^shares (.+) with (\w+)$/, "gives $1 to $2"], [/^counts ((?:[2-5]|two|three|four|five) .+)$/, "shows $1"],
+  [/^shares (?!.*(?:pie|cake|bread|cookie|banana|apple|fish|ice.?cream)\b)(.+) with (\w+)$/, "gives $1 to $2"], [/^counts ((?:[2-5]|two|three|four|five) .+)$/, "shows $1"],
   [/^(?:takes a bite (?:of|out of)|tastes) (.+)$/, "eats $1"],
   // third batch: longer ways to say a move that exists
   [/^(?:jumps|hops) up and down$/, "bounces"], [/^(?:jumps|hops) with joy$/, "jumps"], [/^spins around$/, "spins"], [/^shakes with (?:fear|fright)$/, "trembles"],
   [/^claps for (?!the\b)\w+$/, "claps"], [/^laughs out loud$/, "laughs"], [/^bows (?:his|her|their) head$/, "droops"], [/^stands (?:very )?still$/, "waits"],
   // second batch from the phrase probe (2026-12-26)
   [/^(?:jumps|leaps) back$/, "jolt back"], [/^freezes (?:in place|solid|up)$/, "freezes"], [/^holds (?:his|her|their) breath$/, "scared"],
-  [/^(?:pats|rubs) (?:his|her|their) (?:tummy|belly)$/, "happy"], [/^wipes (?:(?:the|a) )?(?:table|counter|window|floor)$/, "leans in"], [/^closes (?:his|her|their) eyes$/, "sleepy"],
+  [/^(?:pats|rubs) (?:his|her|their) (?:tummy|belly)$/, "happy"], [/^closes (?:his|her|their) eyes$/, "sleepy"],
   [/^falls (?:down )?(?:to|on) (?:his|her|their) knees$/, "sits"], // used to tip over flat on the back
-  [/^holds (?:hands|paws)(?: with \w+)?$/, "leans in"], [/^counts (?:(?:the|his|her|their) )?(coins?)$/, "shows $1"],
+  [/^counts (?:(?:the|his|her|their) )?(coins?)$/, "shows $1"],
 ];
 
 /** "they go", "momo and kiki leave": each of them then "goes", "leaves". Without this only verbs that happen to be a menu name worked. */
@@ -702,6 +707,11 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           return;
         }
         // several at once: "everyone jumps", "momo and kiki smile"
+        // two who do one thing together: "momo and kiki hold hands", "they share the pie"
+        if ((m = low.match(/^(?:(\w+) and (\w+)|they|both)\s+(?:(holds?) (?:hands|paws)|shares? (.+))$/))) {
+          const [a, z] = m[1] ? [m[1], m[2]!] : [...present.keys()];
+          if (a && z && names.has(a) && names.has(z)) { see(m[3] ? `${a} holds ${z}'s hand` : `${a} shares ${m[4]} with ${z}`); return; }
+        }
         // one hug takes two, and the one who is far away walks over first
         if ((m = low.match(/^(?:(\w+) and (\w+)|they|both)\s+(?:hugs?|cuddles?|share a (?:big )?hug)(?: each other)?$/))) {
           const pair = m[1] ? [m[1], m[2]!] : present.size === 2 ? [...present.keys()] : [];
@@ -718,6 +728,25 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if ((m = low.match(/^(card|shout)\b\s*:?\s*(.+)$/))) {
           const words = clause.replace(/^\s*(card|shout)\b\s*:?\s*/i, "").replace(/^["\u201c]+|["\u201d.]+$/g, "").trim();
           if (words.split(/\s+/).length <= 4) sc.onScreenText.push({ at: at(), text: words.toUpperCase(), style: m[1] === "card" ? "chapter" : "sfx_comic" }); else wanted.push(clause);
+          return;
+        }
+        // the world itself: weather, leaves, a butterfly, the lights, fireworks
+        const world = (name: string, noise?: string, target?: string) => { const when = at(); ev({ at: when, type: "screen", name, ...(target ? { target } : {}) }); if (noise) sfx(noise, when); };
+        const stop = (name: string) => { for (const e of sc.events) if (e.type === "screen" && e.name === name && !e.durationLines) e.durationLines = Math.max(1, voiceover.length - 1 - voiceover.findIndex((v: any) => v.id === e.at.line)); };
+        if ((m = low.match(/^(?:it\s+)?(?:(?:starts|begins)(?:\s+to)?\s+)?(snow|rain)(?:s|ing)?$/)) || (m = low.match(/^(?:the\s+)?(snow|rain) (?:falls|is falling|(?:starts|begins)(?: to fall| falling)?)$/))) { world(m[1]!); return; }
+        if ((m = low.match(/^(?:the\s+)?(snow|rain)(?:ing)? stops$|^it stops (snow|rain)ing$/))) { stop((m[1] ?? m[2])!); return; }
+        if (/^(?:(?:the|some|autumn|red|yellow) )*leaves (?:fall|are falling|drift|float|(?:start|begin)(?: to fall| falling))(?: (?:down|from .+|all around.*))?$/.test(low)) { world("leaves", "wind"); return; }
+        if ((m = low.match(/^(?:a |the )?(?:little )?butterfly (?:lands|sits|rests|flies|flutters|appears|comes)(?: (?:on|to|over|around|near|by|past|in|up to))?(?: (\w+?)(?:'s (?:head|nose|ear|paw))?)?$/))) { world("butterfly", "sparkle", m[1] ? names.get(m[1]) : undefined); return; }
+        if (/^(?:the )?fireworks(?: (?:go off|explode|start|burst|light up the sky|fill the sky|in the sky))?$/.test(low)) { world("fireworks", "sparkle"); return; }
+        if (/^(?:the )?(?:lights?|lamp) (?:goes?|turns?) (?:out|off)$|^(?:\w+ )?(?:turns? off|switch(?:es)? off|puts out) (?:the )?(?:lights?|lamp)$/.test(low)) { world("lights_out", "clink"); return; }
+        if (/^(?:the )?(?:lights?|lamp) (?:comes?|turns?) (?:back )?on$|^(?:\w+ )?(?:turns? on|switch(?:es)? on) (?:the )?(?:lights?|lamp)$/.test(low)) { stop("lights_out"); sfx("clink", at()); return; }
+        if (/^(?:(?:the|a|her|his|their|\w+'s) )?balloon (?:floats|flies|drifts)(?: (?:away|off|up)(?: .+)?)$|^\w+ lets go of (?:the |her |his |their )?balloon$/.test(low) && area && !eaten.has("balloon")) {
+          putInPicture("balloon");
+          const holder = [...hand].find(([, it]) => it === "balloon")?.[0];
+          const when = at("balloon"), gone = { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 2600) };
+          ev({ at: when, type: "change", item: "balloon", to: "float_away" }); sfx("wind", when);
+          if (holder) { ev({ at: gone, type: "put_down", character: holder, item: "balloon" }); hand.delete(holder); }
+          lying.delete("balloon"); eaten.add("balloon");
           return;
         }
         // rain, spotlight, letterbox... last until the scene ends; this stops them with the line before this one
@@ -778,6 +807,78 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         }
         s.rest = plainly(s.rest);
         const c = s.who, rest = s.rest.replace(/^(is |looks |feels |gets |then |suddenly )+/, "");
+        // ---- with a friend, and what somebody wears (2026-12-27) ----
+        const friend = (w?: string) => { const z = names.get(w ?? ""); return z && z !== c ? z : undefined; };
+        // busy hands. A drawn thing they work on stays (walk to it first); washing or fixing it leaves it clean and whole. Otherwise the hands are emptied for the tool
+        const work = (c: string, name: string, noise: string, of?: string) => {
+          const named = of ? thing(of) : "", item = has(M.PROPS, named) ? named : "";
+          if (item) { waitingThere(c, item); if (hand.get(c) !== item) { if (hand.has(c)) drop(c, at()); reachIt(c, item); } }
+          else if (hand.has(c)) drop(c, at());
+          const when = settled.get(c) ?? at();
+          ev({ at: when, type: "action", character: c, name }); sfx(noise, when);
+          if (item && (name === "scrub" || name === "hammer")) ev({ at: { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 1800) }, type: "change", item, to: "normal" });
+        };
+        const beside = (z: string): any => { enter(z); return !area || Math.abs((spot(present.get(c)!)?.x ?? 0) - (spot(present.get(z)!)?.x ?? 0)) <= 460 ? at() : goTo(c, present.get(z)!); };
+        const later = (when: any, ms: number) => ({ ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + ms) });
+        let n: RegExpMatchArray | null, z: string | undefined;
+        if ((n = rest.match(/^(?:pats|strokes|pets|ruffles) (\w+?)(?:'s (?:head|ears?|back|fur))?(?: on the (?:head|back))?$/)) && (z = friend(n[1]))) {
+          const when = beside(z);
+          ev({ at: when, type: "action", character: c, name: "pat" }); ev({ at: later(when, 500), type: "expression", character: z, value: "happy" });
+          return;
+        }
+        if ((n = rest.match(/^(?:holds?|takes) (\w+?)(?:'s)? (?:hand|paw)s?$/) ?? rest.match(/^holds? (?:hands|paws) with (\w+)$/)) && (z = friend(n[1]))) {
+          const when = beside(z);
+          for (const who of [c, z]) ev({ at: when, type: "action", character: who, name: "hold_hands" });
+          return;
+        }
+        const fed = rest.match(/^feeds (\w+) (.+)$/), to = rest.match(/^feeds (.+) to (\w+)$/);
+        if (area && (z = friend(fed?.[1] ?? to?.[2]))) {
+          const item = thing(fed ? fed[2]! : to![1]!);
+          if (has(M.PROPS, item)) {
+            waitingThere(c, item); take(c, item, true); give(c, z, item);
+            const got = [...sc.events].reverse().find((e: any) => e.item === item && e.type === "give")?.at;
+            const when = later(got?.line === id ? got : at(), 900);
+            ev({ at: when, type: "eat", character: z, item }); untuck(item, when); hand.delete(z); eaten.add(item); sfx("pop", when);
+            ev({ at: later(when, 200), type: "expression", character: z, value: "happy" });
+            return;
+          }
+        }
+        if (area && (n = rest.match(/^shares (.+) with (\w+)$/)) && (z = friend(n[2])) && /^(pie|cake|bread|cookie|banana|apple|fish|ice_cream)$/.test(thing(n[1]!))) {
+          const item = thing(n[1]!);
+          waitingThere(c, item); take(c, item, true);
+          const when = later(beside(z), 500), bite = later(when, 900);
+          for (const who of [c, z]) { ev({ at: when, type: "action", character: who, name: "lean_in" }); ev({ at: later(when, 600), type: "expression", character: who, value: "happy" }); ev({ at: bite, type: "emote", character: who, name: "heart" }); }
+          ev({ at: bite, type: "eat", character: c, item }); untuck(item, bite); hand.delete(c); eaten.add(item); sfx("pop", bite);
+          return;
+        }
+        if ((n = rest.match(/^(?:tucks (\w+) in(?:to bed)?|tucks in (\w+)|covers (\w+)(?: up)? with (?:a |the )?blanket|(?:puts|pulls) (?:a |the )?blanket (?:on|over|onto) (\w+))$/)) && (z = friend(n[1] ?? n[2] ?? n[3] ?? n[4]))) {
+          const when = beside(z);
+          const pose = ([...sc.events].reverse().find((e: any) => e.character === z && e.type === "action") as any)?.name;
+          if (pose !== "lie_down") ev({ at: when, type: "action", character: z, name: "lie_down" });
+          ev({ at: later(when, 900), type: "action", character: c, name: "lean_in" });
+          ev({ at: later(when, 1100), type: "wear", character: z, slot: "blanket", item: "blanket" });
+          return;
+        }
+        // clothes change in the middle of the story: "momo puts a scarf on kiki", "momo takes off her hat"
+        const own = "(?:(?:a|an|the|his|her|their) )?";
+        const onFriend = rest.match(new RegExp(`^(?:puts|places|ties|wraps|sets) ${own}(${WEAR_WORDS}) (?:on|around) (\\w+)(?:'s (?:head|neck))?$`));
+        const onSelf = rest.match(new RegExp(`^(?:puts on|wears|ties on) ${own}(${WEAR_WORDS})$`)) ?? rest.match(new RegExp(`^puts ${own}(${WEAR_WORDS}) on$`));
+        const off = rest.match(new RegExp(`^(?:takes off|removes) ${own}(${WEAR_WORDS})$`)) ?? rest.match(new RegExp(`^takes ${own}(${WEAR_WORDS}) off$`));
+        const piece = onFriend?.[1] ?? onSelf?.[1] ?? off?.[1], who = onFriend ? friend(onFriend[2]) : c;
+        if (piece && who) {
+          const item = WEAR[piece.replace(/_/g, " ")]!, slot = Object.entries(M.ACCESSORIES).find(([, list]) => (list as readonly string[]).includes(item))![0];
+          const when = onFriend ? beside(who) : settled.get(c) ?? at();
+          if (onFriend) ev({ at: when, type: "action", character: c, name: "lean_in" });
+          ev({ at: later(when, onFriend ? 500 : 0), type: "wear", character: who, slot, item: off ? "" : item });
+          // a crown that was in the hand is now on the head
+          const held = thing(piece);
+          if (!off && [...hand.values()].includes(held)) {
+            const holder = [...hand].find(([, it]) => it === held)![0];
+            ev({ at: later(when, onFriend ? 500 : 0), type: "change", item: held, to: "gone" }); ev({ at: later(when, 700), type: "put_down", character: holder, item: held }); hand.delete(holder); eaten.add(held);
+          }
+          sfx("pop", later(when, onFriend ? 500 : 0));
+          return;
+        }
         // "opens the umbrella", "turns on flashlight", "waters flower"
         const flip = parseState(rest, "verb", thing);
         if (flip) {
@@ -930,10 +1031,28 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           give(c, names.get(m[1]!)!, "coin");
         } else if ((m = rest.match(/^(?:gives|hands|passes|offers|sells)\s+(\w+)\s+(?!to\b)(.+)$/)) && names.has(m[1]!) && names.get(m[1]!) !== c && !/\sto\s/.test(m[2]!)) {
           give(c, names.get(m[1]!)!, thing(counted(m[2]!).name)); // "hands kiki the cookie"
-        } else if ((m = rest.match(/^(?:bakes|cooks)\s+(.+)$/))) {
+        } else if ((m = rest.match(/^(?:bakes|cooks)\s+(.+)$/)) && has(M.PROPS, thing(m[1]!))) {
           if (spot("oven")) goTo(c, "oven");
           take(c, thing(m[1]!), true);
-          ev({ at: at(), type: "action", character: c, name: "lean_in" }); sfx("ding", { line: id, edge: "end" });
+          ev({ at: at(), type: "action", character: c, name: "stir" }); sfx("sizzle", at()); sfx("ding", { line: id, edge: "end" });
+        } else if (/^(?:cooks|bakes|stirs|mixes)(?:\s+.+)?$/.test(rest)) { // "cooks dinner", "stirs the soup": the work is the picture
+          if (/^(?:cooks|bakes)/.test(rest) && spot("oven")) goTo(c, "oven");
+          work(c, "stir", "bubble");
+        } else if (/^sweeps(?:\s+(?:up|(?:up )?(?:the|a) .+))?$/.test(rest)) {
+          work(c, "sweep", "wind");
+        } else if ((m = rest.match(/^(?:washes|scrubs|cleans|wipes|polishes)(?:\s+up)?(?:\s+(.+?))?(?:\s+up)?$/))) {
+          work(c, "scrub", "bubble", m[1]);
+        } else if ((m = rest.match(/^(?:draws|paints|colou?rs)(?:\s+(?!(?:the )?curtains|closer|near|back)(.+))?$/))) {
+          work(c, "draw", "plop");
+        } else if ((m = rest.match(/^(?:fixes|mends|repairs|builds|hammers)(?:\s+(.+))?$/))) {
+          work(c, "hammer", "thud", m[1]);
+        } else if ((m = rest.match(/^plants\s+(.+)$/))) {
+          const item = thing(m[1]!), real = has(M.PROPS, item);
+          if (real) take(c, item, true); else if (hand.has(c)) drop(c, at());
+          const when = real ? onceHeld(item) : at();
+          ev({ at: when, type: "action", character: c, name: "lean_in" });
+          if (real) drop(c, { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 600) });
+          sfx("plop", when);
         } else if ((m = rest.match(/^(?:gives|hands|passes|offers|sells|pays)\s+(.+?)\s+to\s+(?:the\s+)?(.+)$/)) && names.has(m[2]!)) {
           const q = counted(m[1]!), item = thing(q.name);
           if (q.count) ev({ at: at(), type: "closeup", item, count: q.count });

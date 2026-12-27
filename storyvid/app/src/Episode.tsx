@@ -175,7 +175,7 @@ const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, a
   const got = (age - 0.35) / 1.1; // the gift has landed
   return (
     <svg style={{ position: "absolute", left: x - 200, top: GROUND - 800, width: 400, height: 700, pointerEvents: "none", zIndex: 6 }} viewBox="-200 -800 400 700">
-      {name === "hug" && [0, 1, 2].map(j => {
+      {(name === "hug" || name === "hold_hands") && [0, 1, 2].map(j => {
         const u = (age - 0.35 - j * 0.3) / 1.2;
         if (u < 0 || u >= 1) return null;
         return <path key={j} d={HEART} fill="#ff7fa8" stroke="#fffaf0" strokeWidth={4} opacity={Math.min(1, (1 - u) * 3)}
@@ -432,7 +432,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const rc = reach.get(p.character);
     let afx = fxOf(p.character);
     // a hug or a high five turns to the partner (else the nearest neighbour) and closes (or opens) the gap: 320 px for a hug (closer, and one face covered the other), 390 px so two raised hands meet
-    const paired = actionOf(p.character)?.name, gapWant = paired === "hug" ? 320 : paired === "high_five" ? 390 : 0;
+    const paired = actionOf(p.character)?.name, gapWant = paired === "hug" ? 320 : paired === "high_five" ? 390 : paired === "pat" || paired === "hold_hands" ? 325 : 0;
     let meet: number | undefined; // between the two, for PairFx (only one of the pair draws it)
     if (!rc && gapWant) {
       const rank = (q: { character: string; x: number }) => (actionOf(q.character)?.name === paired ? 0 : 10000) + Math.abs(q.x - p.x);
@@ -510,10 +510,17 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const hand = hands.get(p.character)!;
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
-    layerOf.set(p.character, Math.min(4, p.depth));
+    layerOf.set(p.character, paired === "pat" ? 5 : Math.min(4, p.depth)); // the patting paw is in front of the friend's head
     backs.set(p.character, { x: sx + shift - dir * 102 * sc, y: GROUND - 108 + lift }); // half of the thing peeks out past the hip (tuned on stills)
     const acc = c.accessories as Record<string, string>;
-    const worn = loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc;
+    const worn: Record<string, string> = { ...(loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc) };
+    // what was put on or taken off so far (it stays for the rest of the video); a blanket lasts for its scene
+    let covered = false;
+    for (const sc2 of episode.scenes.slice(0, idx + 1)) for (const e of sc2.events) {
+      if (e.type !== "wear" || e.character !== p.character || anchorTime(episode, tl, e.at) > t) continue;
+      if (e.slot === "blanket") covered ||= sc2 === scene;
+      else if (e.item) worn[e.slot] = e.item; else delete worn[e.slot];
+    }
     // a changed face gets a quick stretch (bigger for a big feeling), and a landing from above gets a squash: the reaction is felt, not only drawn
     let pop = 0;
     for (const e of scene.events) {
@@ -542,9 +549,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         <Fragment>
           {mood !== undefined && mood in BITS && (mood !== "sleepy" || sleepy) && p.visible && !rc && p.appear === "none" && p.leave === "none" && !scene.events.some(e => !(mood === "sleepy" && down?.name === "lie_down") && e.type === "emote" && e.character === p.character && e.name === BITS[mood] && t - anchorTime(episode, tl, e.at) >= 0 && t - anchorTime(episode, tl, e.at) < (durOf(e, anchorTime(episode, tl, e.at)) ?? 1.6)) &&
             <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
-          {inBed && (
+          {(inBed || (covered && down?.name === "lie_down" && afx.rot !== 0)) && (
             // tucked in: a little blanket over the body, rising and falling with the breath
-            <svg style={{ position: "absolute", left: sx - 410, top: GROUND - 250, width: 250, height: 240, pointerEvents: "none", zIndex: layerOf.get(p.character), opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
+            <svg style={{ position: "absolute", left: inBed ? sx - 410 : sx + shift - dir * 60 - 125, top: inBed ? GROUND - 250 : GROUND - 195, width: 250, height: 240, pointerEvents: "none", zIndex: layerOf.get(p.character), opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
               <g transform={`translate(125 225) scale(1 ${1 + breathe}) translate(-125 -225)`}>
                 <path d="M20 225 C6 120 40 55 130 50 C205 46 228 90 228 225 Z" fill="#8fc7ee" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
                 <path d="M196 62 C232 92 236 150 232 222 L200 222 C204 150 196 100 172 56 Z" fill="#fffaf0" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />

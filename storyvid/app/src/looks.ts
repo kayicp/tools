@@ -1,6 +1,6 @@
 // What can HAPPEN to any thing, with no new art (SPEC/06): each look is only CSS on the drawn item, so it works on every item, present and future.
 // Pure (Remotion renders frames out of order): the look at time t is the latest change before t.
-export const LOOKS = ["broken", "glowing", "shaking", "tiny", "huge", "upside_down", "faded", "dirty", "normal", "hidden", "unhidden", "open", "closed", "starts_open", "starts_closed", "out", "lit"] as const; // hidden/unhidden = behind the holder's back, open = lid off, out/lit = candle flame (none of these is a look: a broken thing stays broken)
+export const LOOKS = ["broken", "glowing", "shaking", "tiny", "huge", "upside_down", "faded", "dirty", "normal", "hidden", "unhidden", "open", "closed", "starts_open", "starts_closed", "out", "lit", "gone", "float_away"] as const; // hidden/unhidden = behind the holder's back, open = lid off, out/lit = candle flame (none of these is a look: a broken thing stays broken)
 export type Look = (typeof LOOKS)[number];
 /** Things that have an opened picture (items.tsx OPEN_ART). */
 export const OPENABLE = ["gift_box", "box", "letter", "map", "book", "coin_bag", "padlock"];
@@ -109,6 +109,8 @@ export function lookCss(look: Look, age: number, f: number): LookCss {
     case "tiny": return { transform: `scale(${1 - 0.5 * k})` };
     case "huge": return { transform: `scale(${1 + 0.7 * k})` };
     case "upside_down": return { transform: `rotate(${180 * k}deg)` };
+    case "gone": return { opacity: 0 }; // it is somewhere else now (a crown that went onto a head)
+    case "float_away": return { transform: `translate(${Math.sin(age * 3) * 12}%, ${-age * age * 110 - age * 60}%)`, opacity: Math.max(0, 1 - Math.max(0, age - 1.8) / 0.7) };
     case "faded": return { filter: `grayscale(${k})`, opacity: 1 - 0.4 * k };
     default: return {};
   }

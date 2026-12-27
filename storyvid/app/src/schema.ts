@@ -44,6 +44,7 @@ const Event = z.discriminatedUnion("type", [
   z.strictObject({ at, type: z.literal("action"), character: z.string(), name: e(M.ACTIONS) }),
   z.strictObject({ at, type: z.literal("emote"), character: z.string(), name: e(M.EMOTES), ...dur }),
   z.strictObject({ at, type: z.literal("sfx"), name: e(M.SFX) }),
+  z.strictObject({ at, type: z.literal("wear"), character: z.string(), slot: e(["head", "face", "neck", "body", "back", "blanket"]), item: z.string() }), // puts something on ("" = takes it off)
   z.strictObject({ at, type: z.literal("camera"), move: e(M.CAMERA_MOVES), target, intensity: intensity.default(2), ...dur }),
   z.strictObject({ at, type: z.literal("screen"), name: e(M.SCREEN_EFFECTS), target: z.string().optional(), ...dur }),
   z.strictObject({ at, type: z.literal("closeup"), item: propName, count: z.number().int().min(2).max(5).optional(), ...dur }), // one thing (or `count` of it) shown BIG in the middle of the screen

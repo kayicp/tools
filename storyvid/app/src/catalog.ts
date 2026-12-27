@@ -71,6 +71,8 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     shrug: "both hands up and out, head tilted: who knows (1.5 s)",
     thump_chest: "beats the chest with both hands in turn, puffed up: showing off (1.8 s)",
     hug: "leans in with both arms out and holds (2.4 s); use it on two characters standing together",
+    pat: "one paw strokes a friend's head (2.2 s)",
+    hold_hands: "reaches a paw to a friend and holds (3 s; both characters do it)",
     cover_mouth: "both hands over the mouth: a secret, shock, a held-back giggle (1.8 s)",
     cover_eyes: "both hands over the eyes: hiding, don't look, fear (1.8 s)",
     lie_down: "sits a moment, rolls onto the back and STAYS until idle or a walk (no bed needed)",

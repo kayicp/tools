@@ -334,6 +334,10 @@ try {
     const got = compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: Oh.\nSEE: ${before}\nkiki: Well?\nSEE: momo looks at pie`, series)[0]!;
     t(`see: "looks at pie" works (${label})`, !got.wanted.length && got.episode.scenes[0].events.some((e: any) => e.type === "action" && e.character === "momo" && /^(lean_in|look_left|look_right)$/.test(e.name)), got.wanted.join(" | "));
   }
+  for (const see of ["momo pats kiki", "momo and kiki hold hands", "momo feeds kiki cookie", "momo and kiki share the pie", "momo tucks kiki in", "momo puts hat on kiki", "momo wears a scarf", "momo takes off the hat"]) {
+    const got = compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: Oh.\nSEE: ${see}\nkiki: Well?`, series)[0]!;
+    t(`see: "${see}" is understood`, !got.wanted.length && got.episode.scenes[0].events.some((e: any) => ["action", "wear", "eat"].includes(e.type)), got.wanted.join(" | "));
+  }
   t("see: screen off ends the rain with the line before", did.find(e => e.type === "screen")?.durationLines === 1);
   t("a *marked* word is big and said without stars", more.episode.voiceover[0].text === "It was you." && more.episode.emphasis.some((e: any) => e.line === "L1" && e.word === "you"), JSON.stringify(more.episode.emphasis));
   const full = { schemaVersion: "1.0", series: { title: "K", slug: "k" }, cast: series.cast.map((c: any, i: number) => ({ id: c.id, displayName: c.id, species: "bunny", colors: { main: i ? "mint" : "caramel" } })), locations: [{ id: "bakery", backdrop: "bakery_inside" }] };

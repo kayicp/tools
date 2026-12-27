@@ -6,9 +6,9 @@ import { heldZooms, holdAt } from "./zoom";
 export const IMPLEMENTED_ACTIONS = ["idle", "bounce", "hop", "jump", "spin", "nod", "shake_head", "wave", "point", "shiver", "tremble", "dance", "fall_over", "faint", "look_left", "look_right", "lean_in", "back_away",
   "walk_out_left", "walk_out_right", "run_across_left", "run_across_right",
   "droop", "somersault", "float_up", "slam_down", "jolt_back", "dragged_back", "lifted_up",
-  "sit", "bow", "clap", "shrug", "thump_chest", "hug", "cover_mouth", "cover_eyes", "lie_down", "high_five", "blow", "stretch", "look_up"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
+  "sit", "bow", "clap", "shrug", "thump_chest", "hug", "cover_mouth", "cover_eyes", "lie_down", "high_five", "blow", "stretch", "look_up", "pat", "hold_hands", "stir", "sweep", "scrub", "draw", "hammer"]; // walk_out_* / run_across_* are EXITS: world.ts (LEAVES) turns each into a move to exit_left / exit_right (walk or run), so they have no body pose here and never slide a character
 export const IMPLEMENTED_CAMERA = ["static", "slow_zoom_in", "slow_zoom_out", "punch_in", "punch_out", "shake_small", "shake_big", "dutch_tilt", "pan_left", "pan_right", "pan_up", "pan_down", "whip_left", "whip_right", "follow", "push_to_face"];
-export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox", "rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
+export const IMPLEMENTED_SCREEN = ["vignette", "spotlight", "flash_white", "flash_red", "night_tint", "sunset_tint", "desaturate", "memory_sepia", "letterbox", "rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam", "leaves", "butterfly", "fireworks", "lights_out"];
 
 const c01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => { const c = c01(v); return c * c * (3 - 2 * c); };
@@ -85,6 +85,14 @@ export function actionFx(name: string, age: number): Fx {
     // stretch: both arms reach up past the ears and the body grows tall, then relaxes
     case "stretch": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.45, 0.45); return fx({ ldx: -26 * e, rdx: 26 * e, ldy: -165 * e, rdy: -165 * e, sy: 1 + 0.09 * e, sx: 1 - 0.04 * e, head: -7 * e, calm: true, mouth: age > 0.4 && age < 1.3 ? "open_small" : undefined }); }
     // look_up: head tipped back, the body leans back a little with it
+    case "pat": { const L = 2.2; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.4), m = Math.sin(age * 9); return fx({ dx: 34 * e, rot: 3 * e, rdx: (100 + 14 * m) * e, rdy: (-180 + 12 * m) * e, calm: true }); }
+    case "hold_hands": { const L = 3; if (age > L) return NO_FX; const e = env(age, L, 0.35, 0.4); return fx({ dx: 34 * e, rdx: 84 * e, rdy: -4 * e, calm: true }); }
+    // busy hands (2.4 s): the right paw does the work, Episode.tsx draws the tool in it
+    case "stir": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.3), a = age * 7; return fx({ rot: 4 * e, rdx: (46 + 26 * Math.cos(a)) * e, rdy: (-6 + 16 * Math.sin(a)) * e, calm: true }); }
+    case "sweep": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.3), m = Math.sin(age * 5.5); return fx({ rot: (6 + 3 * m) * e, rdx: (40 + 55 * m) * e, rdy: 6 * e, ldx: (20 + 30 * m) * e, calm: true }); }
+    case "scrub": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.3), m = Math.sin(age * 15); return fx({ rot: 7 * e, dy: 4 * m * e, rdx: (60 + 24 * m) * e, rdy: -14 * e, calm: true }); }
+    case "draw": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.3); return fx({ head: 8 * e, rot: 4 * e, rdx: (66 + 16 * Math.sin(age * 9)) * e, rdy: (-34 + 13 * Math.sin(age * 13)) * e, calm: true }); }
+    case "hammer": { const L = 2.4; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.3), p = (age * 1.8) % 1, lift = p < 0.65 ? ease(p / 0.65) : 1 - ease((p - 0.65) / 0.15); return fx({ rot: 3 * e, rdx: 60 * e, rdy: (-20 - 90 * lift) * e, calm: true }); }
     case "look_up": { const L = 1.8; if (age > L) return NO_FX; const e = env(age, L, 0.3, 0.4); return fx({ head: -18 * e, rot: -4 * e }); }
     default: return NO_FX;
   }
@@ -142,12 +150,12 @@ export function cameraFx(evs: CamEv[], t: number, maxPunch = Infinity): CamFx {
 }
 
 // ---------- screen effects ----------
-export type ScreenEv = { name: string; t0: number; dur?: number };
+export type ScreenEv = { name: string; t0: number; dur?: number; target?: string };
 export type Layer = { key: string; background: string; opacity: number };
 /** A particle effect drawn by fxlayers.tsx: `age` seconds since it started, `len` its length (Infinity = until the scene ends), `k` 0..1 fade in/out. */
-export type Part = { key: string; name: string; age: number; len: number; k: number };
-const FLASH_LEN: Record<string, number> = { flash_white: 0.35, flash_red: 0.45, confetti: 2.8, sparkles: 2.2, hearts_float: 2.8, speed_lines: 1.6, shock_lines: 0.7, dizzy_swirl: 2.2 }; // default lengths; rain, snow, vignette etc. last until the scene ends
-const PARTS = ["rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam"];
+export type Part = { key: string; name: string; age: number; len: number; k: number; target?: string };
+const FLASH_LEN: Record<string, number> = { flash_white: 0.35, flash_red: 0.45, confetti: 2.8, sparkles: 2.2, hearts_float: 2.8, speed_lines: 1.6, shock_lines: 0.7, dizzy_swirl: 2.2, butterfly: 5, fireworks: 4 }; // default lengths; rain, snow, vignette etc. last until the scene ends
+const PARTS = ["rain", "snow", "sparkles", "confetti", "hearts_float", "speed_lines", "shock_lines", "dizzy_swirl", "steam", "leaves", "butterfly", "fireworks"];
 
 /** `filter` goes on the picture, `layers` on top of it (below the fade to black), `bars` 0..1 = letterbox bars, `parts` = moving particles on top of the layers. */
 export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: Layer[]; bars: number; parts: Part[] } {
@@ -159,7 +167,7 @@ export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: 
     if (age >= len) continue;
     const k = Math.min(ease(age / 0.3), len === Infinity ? 1 : ease((len - age) / 0.3));
     const key = `${e.name}@${e.t0}`;
-    if (PARTS.includes(e.name)) { parts.push({ key, name: e.name, age, len, k }); continue; }
+    if (PARTS.includes(e.name)) { parts.push({ key, name: e.name, age, len, k, target: e.target }); continue; }
     switch (e.name) {
       case "flash_white": layers.push({ key, background: "#ffffff", opacity: 0.9 * (1 - age / len) }); break;
       case "flash_red": layers.push({ key, background: "#ff2d2d", opacity: 0.55 * (1 - age / len) }); break;
@@ -169,6 +177,7 @@ export function screenFx(evs: ScreenEv[], t: number): { filter: string; layers: 
       case "sunset_tint": layers.push({ key, background: "rgb(255,150,70)", opacity: 0.24 * k }); break;
       case "desaturate": filters.push(`grayscale(${(0.85 * k).toFixed(3)})`); break;
       case "memory_sepia": filters.push(`sepia(${(0.9 * k).toFixed(3)}) contrast(0.95)`); break;
+      case "lights_out": layers.push({ key, background: "rgb(8,10,38)", opacity: 0.68 * k }); break;
       case "letterbox": bars = Math.max(bars, k); break;
     }
   }
