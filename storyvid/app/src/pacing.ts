@@ -32,8 +32,7 @@ export function pacingWarnings(ep: EpisodeT, tl: Timeline): string[] {
   // Sound: music from the start, and effects at the moments the story points at.
   const sfx = ep.scenes.flatMap(sc => sc.events.filter(e => e.type === "sfx").map(e => (e as { name: string }).name));
   if (!ep.scenes[0]?.music) w.push(`sound: scene 1 has no "music". The episode will have NO background music. Add {"track":"...","volume":2} to scene 1.`);
-  if (sfx.length < PACE.sfxPerEpisode.min) w.push(`sound: only ${sfx.length} sound effect(s). Aim for ${PACE.sfxPerEpisode.min}-${PACE.sfxPerEpisode.max}: one on every entrance, pick-up, reveal, reaction and the end sting. Without them the picture feels silent.`);
-  else if (sfx.length > PACE.sfxPerEpisode.max) w.push(`sound: ${sfx.length} sound effects. More than ${PACE.sfxPerEpisode.max} gets noisy: keep the ones that mark a story moment.`);
+  if (sfx.length > PACE.sfxPerEpisode.max) w.push(`sound: ${sfx.length} sound effects. More than ${PACE.sfxPerEpisode.max} gets noisy: keep the ones that mark a story moment.`);
   const count: Record<string, number> = {};
   sfx.forEach(n => { count[n] = (count[n] ?? 0) + 1; });
   const often = Object.entries(count).filter(([, n]) => n > 3).map(([n, c]) => `${n} x${c}`);

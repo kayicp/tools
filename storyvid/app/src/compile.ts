@@ -7,6 +7,7 @@ import { PACE } from "./pace";
 import { editNotes } from "./edit";
 import { showSpoken, seenIn, unshown } from "./shown";
 import type { Spoken } from "./shown";
+import { tintsOf } from "./tints";
 import { directions, MORE_FACES, twoMoves, addPauses, untoldJumps, named, moodOf, splitPeople, reword } from "./phrasing";
 import { lineSeconds } from "./timing";
 import { SPEED } from "./world";
@@ -25,6 +26,8 @@ const STAGE: Record<string, string[]> = {
   park: ["park_bench", "picnic_blanket", "oak_tree"],
   home_living: ["sofa", "window", "table"],
 };
+/** a body motion that would look oddly silent gets a soft sound by itself */
+const MOTION_SOUND: Record<string, string> = { jump: "boing", bounce: "boing", hop: "boing", fall_over: "thud", faint: "thud", slam_down: "thud", clap: "tap_tap", spin: "swish", somersault: "swish" };
 const FACES: Record<string, string> = { ...MORE_FACES, mad: "angry", afraid: "scared", nervous: "scared", worried: "scared", shocked: "surprised", proud: "smug", cries: "cry", crying: "cry", laughs: "laugh", laughing: "laugh", puzzled: "confused", sneaky: "mischievous", tired: "sleepy", loving: "love", smiles: "happy", smiling: "happy", grins: "mischievous", frowns: "sad", gasps: "surprised", blushes: "shy", giggles: "laugh", yawns: "sleepy", winks: "mischievous", sobs: "cry", pouts: "sad", freezes: "surprised", cheers: "excited" };
 const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", stretches: "stretch", "looks up": "look_up", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
 const FACE_SOUND: Record<string, string> = { surprised: "pop", laugh: "giggle_tinkle", excited: "sparkle" };
@@ -1292,7 +1295,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
             // getting up from a sleep opens the eyes (a SEE line can still make them sleepy again)
             const before = [...scenes.flatMap(s => s.events), ...sc.events].reverse() as any[], mine = (type: string) => before.find(e => e.character === c && e.type === type);
             if (act === "idle" && mine("expression")?.value === "sleepy" && mine("action")?.name === "lie_down") ev({ at: { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 350) }, type: "expression", character: c, value: "neutral" });
-            ev({ at: when, type: "action", character: c, name: act }); if (act === "jump" || act === "bounce") sfx("boing", when);
+            ev({ at: when, type: "action", character: c, name: act }); if (MOTION_SOUND[act]) sfx(MOTION_SOUND[act]!, when);
             // a trip is over at once: they get up again by themselves ("falls over" stays down)
             if (/^(?:trips|slips)$/.test(plain ?? s.rest)) ev({ at: { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((timeOf(when) + 1.6) * 1000)) }, type: "action", character: c, name: "idle" }); }
           else if (has(M.EMOTES, icon)) { const when = at(); ev({ at: when, type: "emote", character: c, name: icon }); if (icon === "idea_bulb") sfx("ding", when); }
@@ -1404,7 +1407,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
     episode: {
       schemaVersion: "1.0",
       episode: { number: r.num, title: r.title || `Episode ${r.num}`, recap, coverLine: voiceover[0]?.id, endCard: { show: r.num > 1 || !!r.teaser, nextTeaser: r.num >= 8 ? "" : r.teaser } },
-      voiceover, scenes, emphasis,
+      voiceover, scenes, emphasis, tints: tintsOf(r.scenes.flatMap(s => s.beats).flatMap(b => [...b.see, b.text, ...b.after])),
     },
   };
 }

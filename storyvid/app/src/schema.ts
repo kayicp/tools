@@ -87,6 +87,7 @@ export const Episode = z.strictObject({
     transitionOut: e(M.TRANSITIONS).optional(),
     timeJump: z.boolean().optional(), // time passed before this scene (whatever transition leads into it): nobody is remembered where they stood
   })).min(1),
+  tints: z.record(z.string(), z.string()).optional(), // item name -> palette colour the script asked for ("a yellow umbrella")
   emphasis: z.array(z.strictObject({ line: z.string(), word: z.string().min(1), occurrence: z.number().int().min(1).optional(), style: e(M.EMPHASIS_STYLES) })).default([]),
 });
 

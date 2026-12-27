@@ -86,7 +86,7 @@ const Chip: React.FC<{ name: string; x: number; y: number; pop: number }> = ({ n
   <div style={{ position: "absolute", left: x - 70, top: y - 32, width: 140, height: 64, borderRadius: 20, background: "#fff6d8", border: "5px solid #f4c542", fontSize: 28, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${pop})`, zIndex: 5 }}>{nice(name)}</div>
 );
 // The item art with what has happened to it (looks.ts): broken in two, glowing, shrunk, flipped, faded, dirty...
-type Seen = { look: Look; age: number; f: number; open?: boolean; unlit?: boolean };
+type Seen = { look: Look; age: number; f: number; open?: boolean; unlit?: boolean; tint?: string };
 const NORMAL: Seen = { look: "normal", age: 0, f: 0 };
 const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, size, seen }) => {
   // a popped balloon is a limp scrap, not two halves (two red halves read as a broken heart)
@@ -95,8 +95,8 @@ const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, si
   return (
     <div style={{ position: "relative", width: size, height: size, transform: css.transform, filter: css.filter, opacity: css.opacity, transformOrigin: "50% 70%" }}>
       {css.halves
-        ? css.halves.map((h, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: size, height: size, transform: h.transform }}><div style={{ width: size, height: size, clipPath: h.clipPath }}><Item name={name} size={size} open={seen.open} unlit={seen.unlit} /></div></div>)
-        : <Item name={name} size={size} open={seen.open} unlit={seen.unlit} />}
+        ? css.halves.map((h, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: size, height: size, transform: h.transform }}><div style={{ width: size, height: size, clipPath: h.clipPath }}><Item name={name} size={size} open={seen.open} unlit={seen.unlit} tint={seen.tint} /></div></div>)
+        : <Item name={name} size={size} open={seen.open} unlit={seen.unlit} tint={seen.tint} />}
       {seen.look === "dirty" && (
         <svg viewBox="0 0 200 200" width={size} height={size} style={{ position: "absolute", left: 0, top: 0 }}>
           {[[78, 92, 20], [126, 122, 15], [92, 150, 11], [140, 84, 8]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.75} fill="#4a3426" opacity={0.7} />)}
@@ -109,10 +109,12 @@ const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, si
 // A thing: real art when the item is drawn (assets items.tsx), else the labelled chip. (x, y) = the chip centre from thingXY: on the ground y = GROUND - 36 (floor line = GROUND + 4), in a hand y = the hand.
 const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1 }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;
-  const S = held ? 140 : 190;
-  const top = held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
+  // a balloon in a hand floats: bigger, with the end of its string in the hand
+  const afloat = held && name === "balloon" && seen.look === "normal" && !seen.open;
+  const S = afloat ? 230 : held ? 140 : 190;
+  const top = afloat ? y - S * ITEM_FLOOR : held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
   return (
-    <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
+    <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${afloat ? ITEM_FLOOR * 100 : held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
       <Looked name={name} size={S} seen={seen} />
     </div>
   );
@@ -150,6 +152,7 @@ const Crumbs: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
 );
 
 // A mood that lingers shows by the head: z's (sleepy), tiny hearts (love), twinkles (excited), steam puffs (angry). `f` = frame, `side` = which way the face looks.
+const LOVE_HOLD = 6; // seconds
 const BITS: Record<string, string> = { sleepy: "zzz", love: "heart", excited: "sparkle", angry: "anger_mark" }; // mood -> the emote that already says it
 const STAR = "M0 -18 Q3 -3 18 0 Q3 3 0 18 Q-3 3 -18 0 Q-3 -3 0 -18 Z";
 const MoodBits: React.FC<{ mood: string; x: number; y: number; side: number; f: number }> = ({ mood, x, y, side, f }) => (
@@ -278,10 +281,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const sf = screenFx(scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0), target: e.target }]; }), t);
   const loc = series.locations.find(l => l.id === scene.location)!;
   const expr: Record<string, string> = Object.fromEntries(scene.actors.map(a => [a.character, a.expression]));
+  const exprSince: Record<string, number> = {};
   for (const e of scene.events) {
     if (e.type !== "expression") continue;
-    if (anchorTime(episode, tl, e.at) <= t) expr[e.character] = e.value;
+    if (anchorTime(episode, tl, e.at) <= t) { expr[e.character] = e.value; exprSince[e.character] = anchorTime(episode, tl, e.at); }
   }
+  // Heart eyes are a moment, not a new face: after a few seconds they settle into a smile (also when carried into the next place).
+  for (const id in expr) if (expr[id] === "love" && t - (exprSince[id] ?? s0) > LOVE_HOLD) expr[id] = "happy";
   const chunk = Math.floor(word.index / 4) * 4;
   const caption = tl.words.filter(w => w.line === line.id && w.index >= chunk && w.index < chunk + 4);
   const end = episode.episode.endCard.show && t >= tl.total - 1.5;
@@ -323,7 +329,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // an umbrella in the rain is up, unless the story says anything about it
   const rainy = scene.timeOfDay === "rainy" || scene.events.some(e => e.type === "screen" && e.name === "rain");
   const rainUp = (item: string) => item === "umbrella" && rainy && !marks.some(m => m.item === item && ["open", "closed", "starts_open", "starts_closed"].includes(m.to));
-  const seenAs = (item: string): Seen => { const s = lookAt(marks, item, t), open = openAt(marks, item, t) || rainUp(item), unlit = unlitAt(marks, item, t); return s.look === "normal" ? { ...NORMAL, open, unlit } : { look: s.look, age: t - s.since, f, open, unlit }; };
+  const seenAs = (item: string): Seen => ({ ...lookOf(item), tint: episode.tints?.[item] });
+  const lookOf = (item: string): Seen => { const s = lookAt(marks, item, t), open = openAt(marks, item, t) || rainUp(item), unlit = unlitAt(marks, item, t); return s.look === "normal" ? { ...NORMAL, open, unlit } : { look: s.look, age: t - s.since, f, open, unlit }; };
   // impact: a crash or a thud jolts the whole picture for a quarter second, dying away
   let jolt = 0;
   for (const T of [...marks.filter(m => m.to === "broken").map(m => m.T), ...scene.events.flatMap(e => e.type === "sfx" && e.name === "thud" ? [anchorTime(episode, tl, e.at)] : [])]) {
@@ -575,7 +582,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near + (act?.lift ?? 0);
     const facing = turns.get(p.character) ?? dir;
     // half way up, turn smoothly from the side they lay on to the way they face now
-    const bodyDir = up && !rc ? dir + (facing - dir) * sm(up.u * 5 - 4) : rc || afx.face !== undefined || flat !== undefined ? dir : facing; // -1..1: in between = half way through a turn
+    const turnDir = up && !rc ? dir + (facing - dir) * sm(up.u * 5 - 4) : rc || afx.face !== undefined || flat !== undefined ? dir : facing; // -1..1: in between = half way through a turn
+    const bodyDir = (Math.sign(turnDir) || dir) * Math.max(0.6, Math.abs(turnDir)); // never paper-thin: a turning body stays readable in any single frame
     const th = lean2 * Math.PI / 180;
     const vx = dir * sc * (255 + rdx - 200) * U, vy = (402 + rdy) * U * sc * sy - feet * sc * sy;
     hands.set(p.character, {
@@ -879,7 +887,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             <Fragment key={"h" + i}>
               {dot(100, 300, 46)}{dot(65, 355, 28)}
               <div style={{ position: "absolute", left: cx - 140, top, width: 280, height: 280, borderRadius: "50%", background: "#fffaf0", border: "8px solid #3b2a50", opacity: op, transform: `scale(${0.7 + 0.3 * a})`, zIndex: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 700, color: "#3b2a50", textAlign: "center" }}>
-                {IMPLEMENTED_ITEMS.includes(e.item) ? <Item name={e.item} size={220} /> : nice(e.item)}
+                {IMPLEMENTED_ITEMS.includes(e.item) ? <Item name={e.item} size={220} tint={episode.tints?.[e.item]} /> : nice(e.item)}
               </div>
             </Fragment>
           );

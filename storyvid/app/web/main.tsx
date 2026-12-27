@@ -98,6 +98,10 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
     } catch (e) { setSending(false); setErr(`Could not reach the page's server: ${(e as Error).message}. Is npm run app still running?`); }
   };
   const running = status === "running" || sending;
+  // A render takes minutes and the creator goes to another tab: the tab's title shows how far it is, then that it is done.
+  React.useEffect(() => {
+    document.title = status === "running" ? `${job?.progress ?? 0}% rendering · storyvid` : status === "done" ? "✓ video ready · storyvid" : status === "failed" ? "✗ render failed · storyvid" : "storyvid";
+  }, [status, job?.progress]);
   const last = job?.log[job.log.length - 1] ?? "";
   return (
     <div style={{ ...box("#fff", "#6b5646"), width: 336, marginTop: 16 }}>
@@ -134,6 +138,13 @@ const App: React.FC = () => {
   const [sel, setSel] = React.useState<number | undefined>();
   const [note, setNote] = React.useState("");
   const [clips, setClips] = React.useState<Clip[]>([]);
+  // The story is saved nowhere, so closing or reloading the tab with one in it asks first.
+  React.useEffect(() => {
+    if (!text.trim()) return;
+    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    addEventListener("beforeunload", ask);
+    return () => removeEventListener("beforeunload", ask);
+  }, [text]);
   // Every episode in the paste is checked; the one shown is the picked one, else the first with errors, else the first.
   const full = React.useMemo(() => withSeries(text), [text]);
   const all = React.useMemo(() => (full.trim() ? safeEvery(full) : []), [full]);

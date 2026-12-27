@@ -8,7 +8,9 @@ import { ITEM_NAMES } from "./implemented";
 export { ITEM_NAMES, IMPLEMENTED_ITEMS } from "./implemented";
 export type ItemName = (typeof ITEM_NAMES)[number];
 
-const T = PALETTE;
+const T = { ...PALETTE };
+// A story can ask for a colour ("a yellow umbrella"): <Item tint> lends that tone to the art's main colour while it is drawn.
+const MAIN: Record<string, (keyof typeof PALETTE)[]> = { umbrella: ["grape_purple"], balloon: ["rose_red"], flower: ["bubblegum_pink"], cup: ["mint"], gift_box: ["sky_blue", "ocean_blue"], apple: ["rose_red"], book: ["rose_red"], ball: ["rose_red"] };
 const path = (d: string, box: [number, number, number, number]): ShapeSpec => ({ k: "path", d, box });
 const star = (cx: number, cy: number, R: number, r: number, n = 5) =>
   Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / n, k = i % 2 ? r : R; return `${i ? "L" : "M"}${(cx + Math.cos(a) * k).toFixed(1)} ${(cy + Math.sin(a) * k).toFixed(1)}`; }).join(" ") + " Z";
@@ -477,9 +479,16 @@ const UNLIT_ART: Record<string, () => React.ReactElement> = {
 };
 
 /** One item drawn in a size x size box (art is 200x200, floor at 184/200 of the height). Unknown names draw nothing (the renderer then falls back to a chip). */
-export const Item: React.FC<{ name: string; size?: number; open?: boolean; unlit?: boolean }> = ({ name, size = 200, open, unlit }) => {
+export const Item: React.FC<{ name: string; size?: number; open?: boolean; unlit?: boolean; tint?: string }> = ({ name, size = 200, open, unlit, tint }) => {
   const draw = (open ? OPEN_ART[name] : undefined) ?? (unlit ? UNLIT_ART[name] : undefined) ?? (ART as Record<string, (() => React.ReactElement) | undefined>)[name];
   if (!draw) return null;
-  return <svg viewBox="0 0 200 200" width={size} height={size} style={{ overflow: "visible" }}>{draw()}</svg>;
+  const to = tint ? (PALETTE as Record<string, typeof PALETTE.cream>)[tint] : undefined;
+  if (to) {
+    for (const k of MAIN[name] ?? []) T[k] = to;
+    if (name === "gift_box" && tint === "honey_yellow") T.honey_yellow = PALETTE.snow_white; // the ribbon stays visible
+  }
+  const art = draw();
+  Object.assign(T, PALETTE);
+  return <svg viewBox="0 0 200 200" width={size} height={size} style={{ overflow: "visible" }}>{art}</svg>;
 };
 export const ITEM_FLOOR = 184 / 200; // fraction of the box height where the floor line is
