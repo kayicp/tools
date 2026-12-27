@@ -21,12 +21,35 @@ import { editNotes } from "../src/edit";
 import { estimate, END_HOLD, lineSeconds } from "../src/timing";
 import { lookAt, unlitAt, openAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
+import { toDigits, spoken, spokenCount } from "../src/numbers";
 
 let fails = 0;
 const t = (name: string, ok: boolean, detail = "") => {
   if (!ok) { fails++; console.log(`FAIL  ${name}${detail ? "  " + detail : ""}`); }
 };
 const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol;
+
+// sloppy writing the app mends by itself (2026-12-27)
+{
+  const go = (body: string, head = "SCENE: bakery_inside | day | cozy_slow") => compileScripts(`EPISODE 1: T\n${head}\nHERE: momo, kiki\n${body}`, { cast: [{ id: "momo" }, { id: "kiki" }], locations: [] })[0]!;
+  for (const see of ["momo's eyes widen", "kiki's ears droop", "momo sighs with relief", "momo claps hands happily", "momo and kiki both laugh", "momo rushes over to kiki", "momo tilts head", "momo eyes light up", "momo smells the bread",
+    "momo yawns and stretches", "cut to black", "play music tender_sad", "confetti falls", "hearts appear", "a heart above momo", "question mark above momo", "momo \u2753", "momo waves goodbye to kiki"]) {
+    const got = go(`momo: Oh.\nSEE: ${see}\nkiki: Well?`);
+    t(`sloppy see: "${see}" is understood`, !got.wanted.length, got.wanted.join(" | "));
+  }
+  const d = go("momo: (whispering) Hi there. *jumps*\nkiki: It was *you*. [sighs]");
+  t("directions are not spoken or shown", d.episode.voiceover.map((v: any) => v.text).join("/") === "Hi there./It was you." && d.episode.voiceover[0].tone === "whisper", JSON.stringify(d.episode.voiceover));
+  const e = go("momo: Oh.", "SCENE: bakery_inside | evening | happy music").episode.scenes[0];
+  t("\"evening\" and \"happy music\" are understood", e.timeOfDay === "sunset" && e.music?.track === "bouncy_happy", `${e.timeOfDay} ${e.music?.track}`);
+}
+
+// numbers: shown as digits, timed and counted as spoken
+for (const [from, to] of [["Three hours later.", "3 hours later."], ["twenty-five cookies", "25 cookies"], ["One hundred and five!", "105!"], ["a thousand times", "1000 times"],
+  ["one day, no one came", "one day, no one came"], ["High five!", "High five!"], ["One, two, three.", "One, 2, 3."], ["two and three", "2 and 3"], ["*forty* coins", "*40* coins"]])
+  t(`numbers: "${from}" is written "${to}"`, toDigits(from!) === to, toDigits(from!));
+t("numbers: 25 is said as two words", spoken("25.").join(" ") === "twenty five" && spokenCount("I have 125 coins") === 7, spoken("25.").join(" "));
+t("numbers: digits take as long as the words", near(lineSeconds("I have 25 coins."), lineSeconds("I have twenty five coins."), 0.01));
+t("numbers: the app's script shows digits", compileScripts("EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo\nmomo: I ate three pies.", { cast: [{ id: "momo" }], locations: [] })[0]!.episode.voiceover[0].text === "I ate 3 pies.");
 
 // ---- made-up "recording": three 1-second tone bursts with silence between, 16 kHz, a little deterministic noise
 const SR = 16000, BURSTS: [number, number][] = [[0.5, 1.5], [2.5, 3.5], [4.5, 5.5]], TOTAL = 6.5;
@@ -337,6 +360,10 @@ try {
   for (const see of ["momo pats kiki", "momo and kiki hold hands", "momo feeds kiki cookie", "momo and kiki share the pie", "momo tucks kiki in", "momo puts hat on kiki", "momo wears a scarf", "momo takes off the hat"]) {
     const got = compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: Oh.\nSEE: ${see}\nkiki: Well?`, series)[0]!;
     t(`see: "${see}" is understood`, !got.wanted.length && got.episode.scenes[0].events.some((e: any) => ["action", "wear", "eat"].includes(e.type)), got.wanted.join(" | "));
+  }
+  for (const see of ["momo stirs the soup", "momo sweeps", "momo washes cup", "momo draws", "momo fixes clock", "momo plants flower", "it starts to snow", "leaves fall", "butterfly lands on momo", "fireworks", "momo turns off the light", "balloon floats away"]) {
+    const got = compileScripts(`EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: Oh.\nSEE: ${see}\nkiki: Well?`, series)[0]!;
+    t(`see: "${see}" is understood`, !got.wanted.length && got.episode.scenes[0].events.some((e: any) => ["action", "screen", "change"].includes(e.type)), got.wanted.join(" | "));
   }
   t("see: screen off ends the rain with the line before", did.find(e => e.type === "screen")?.durationLines === 1);
   t("a *marked* word is big and said without stars", more.episode.voiceover[0].text === "It was you." && more.episode.emphasis.some((e: any) => e.line === "L1" && e.word === "you"), JSON.stringify(more.episode.emphasis));

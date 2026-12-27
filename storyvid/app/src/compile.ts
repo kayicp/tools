@@ -1,12 +1,13 @@
 // SCRIPT -> EPISODE JSON. The WAM writes words and what we SEE (prompts/src/story.md); this program does the staging, walking, hand-overs and sounds.
 // Nothing in a script can block the video: an unknown thing becomes new:<name> (BUILD LIST), an unknown SEE goes on `wanted` (build it if buildable, else drop it). Pure: the page uses it.
+import { toDigits, spokenCount } from "./numbers";
 import * as M from "./menus";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { PACE } from "./pace";
 import { editNotes } from "./edit";
 import { showSpoken, seenIn, unshown } from "./shown";
 import type { Spoken } from "./shown";
-import { MORE_FACES, twoMoves, addPauses, untoldJumps, named, moodOf, splitPeople, reword } from "./phrasing";
+import { directions, MORE_FACES, twoMoves, addPauses, untoldJumps, named, moodOf, splitPeople, reword } from "./phrasing";
 import { lineSeconds } from "./timing";
 import { SPEED } from "./world";
 import { LOOK_WORDS, OPENABLE, STATES, parseState, parseAdj } from "./looks";
@@ -75,7 +76,7 @@ const counted = (s: string): { name: string; count?: number } => {
 
 /** What a writer calls a piece of clothing -> the accessory that is drawn. */
 const WEAR: Record<string, string> = { hat: "sun_hat", "sun hat": "sun_hat", "top hat": "top_hat", crown: "crown", "flower crown": "flower_crown", bow: "bow_red", "red bow": "bow_red", "blue bow": "bow_blue",
-  bandana: "bandana", glasses: "glasses_round", scarf: "scarf_red", "red scarf": "scarf_red", "blue scarf": "scarf_blue",
+  bandana: "bandana", glasses: "glasses_round", sunglasses: "glasses_sun", scarf: "scarf_red", "red scarf": "scarf_red", "blue scarf": "scarf_blue",
   bowtie: "bowtie", necklace: "necklace", apron: "apron", cape: "cape", backpack: "backpack" }; // only what assets/ really draws (implemented.ts)
 const WEAR_WORDS = Object.keys(WEAR).sort((a, b) => b.length - a.length).map(w => w.replace(" ", "[ _]")).join("|");
 /** Everyday wording a writer uses around a move. Without this "takes a bow" picked up a thing called bow, and "nods slowly" was not understood. */
@@ -254,6 +255,11 @@ function unglue(text: string, names: Map<string, string>): string {
     .replace(new RegExp(`([a-z0-9_.!?"'\\u2019\\u201d)\\]])[ \\t]+(?=(?:${who}):[ \\t])`, "gi"), "$1\n");
 }
 
+/** Words a writer uses for a time of day or a mood of music that are not the menu names. */
+const TIME_WORDS: [RegExp, string][] = [[/^(?:evening|dusk|golden hour)$/i, "sunset"], [/^(?:midnight|late night|bedtime)$/i, "night"], [/^(?:rain|raining)$/i, "rainy"], [/^(?:morning|noon|afternoon|daytime)$/i, "day"]];
+const MUSIC_WORDS: [RegExp, string][] = [[/\b(?:sad|tender)\b/i, "tender_sad"], [/\b(?:sneaky|sneaking)\b/i, "sneaky_creeping"], [/\b(?:tense|uneasy|scary|spooky)\b/i, "uneasy_drone"], [/\b(?:triumphant|victory)\b/i, "triumphant_bright"],
+  [/\b(?:hopeful)\b/i, "hopeful_march"], [/\b(?:playful|funny|quirky)\b/i, "quirky_playful"], [/\b(?:happy|bouncy|cheerful|upbeat)\b/i, "bouncy_happy"], [/\b(?:cozy|cosy|calm|gentle|soft)\b/i, "cozy_slow"]];
+
 /** Reads the scripts out of a reply. A heading helps but is not needed: a SCENE line or a character's line starts an episode too. */
 function read(text: string, names: Map<string, string>): Raw[] {
   const out: Raw[] = [];
@@ -270,11 +276,15 @@ function read(text: string, names: Map<string, string>): Raw[] {
     const [place = "", ...rest] = head.split(/[|,]/).map(x => x.trim());
     const pick = (menu: readonly string[]) => rest.map(slug).find(x => has(menu, x)) ?? "";
     const trans = rest.map(x => slug(x).replace(/^transition_/, "")).map(x => TRANS_WORDS[x] ?? x).find(x => has(M.TRANSITIONS, x)) ?? "";
-    const s: RScene = { place, time: pick(M.TIME_OF_DAY), music: pick(M.MUSIC), trans, later, here: [], beats: [] };
+    const like = (table: [RegExp, string][]) => table.find(([re]) => rest.some(x => re.test(x)))?.[1] ?? "";
+    const s: RScene = { place, time: pick(M.TIME_OF_DAY) || like(TIME_WORDS), music: pick(M.MUSIC) || like(MUSIC_WORDS), trans, later, here: [], beats: [] };
     ep!.scenes.push(s); beat = undefined; afterPause = false; waiting = "";
     return s;
   };
-  const say = (speaker: string, words: string, how = "") => {
+  const say = (speaker: string, raw: string, note = "") => {
+    const d = directions(raw), words = d.said, how = [note, d.how].filter(Boolean).join(", ");
+    const moves = speaker === "narrator" ? [] : d.moves.map(v => `${speaker} ${v}`);
+    if (!/[\p{L}\p{N}]/u.test(words)) { see(moves.join(";")); return; } // only a direction, nothing said
     const s = sc ?? scene("", false);
     sc = s;
     // *word* = the writer wants that word big
@@ -282,10 +292,11 @@ function read(text: string, names: Map<string, string>): Raw[] {
     const tone = /whisper|quiet|hush|tiny voice|under (his|her) breath/i.test(how) ? "whisper" : /shout|yell|scream|roar/i.test(how) ? "shout" : undefined;
     beat = { speaker, tone, mood: moodOf(how, FACES, M.EXPRESSIONS), text: words.replace(/\*/g, "").trim().replace(/^["\u201c](.*)["\u201d]$/, "$1"), see: early, after: [], strong };
     early = []; afterPause = false; waiting = ""; s.beats.push(beat);
+    if (moves.length) see(moves.join(";"));
   };
   const see = (list: string) => {
     // two characters in one instruction are two instructions; a curly apostrophe (momo’s) reads like a straight one. Card words stay as typed.
-    const parts = list.split(";").flatMap(x => splitPeople(x, [...names.keys()]))
+    const parts = list.replace(/(^|\s)\d\.\s+(?=[a-z])/gi, "$1;").split(";").flatMap(x => splitPeople(x, [...names.keys()]))
       .map(x => (/^\s*(?:card|shout)\b/i.test(x) ? x : x.replace(/\u2019/g, "'")).replace(/[\])]+$/, "").trim()).filter(Boolean);
     parts.forEach((x, i) => { const w = x.split(/[\s']/)[0]!, id = names.has(w.toLowerCase()) ? undefined : speakerOf(w); if (id && id !== "narrator") parts[i] = id + x.slice(w.length); });
     if (!beat) early.push(...parts); else (afterPause ? beat.after : beat.see).push(...parts);
@@ -372,6 +383,9 @@ function splitAtTimeCards(scenes: RScene[]): RScene[] {
 }
 
 function build(r: Raw, series: any, names: Map<string, string>): Compiled {
+  // the writer may spell numbers out; the screen shows digits (timing.ts still times the spoken words)
+  r.title = toDigits(r.title); r.teaser = toDigits(r.teaser);
+  for (const s of r.scenes) for (const b of s.beats) b.text = toDigits(b.text);
   const notes = [...r.notes], wanted: string[] = [];
   const cast: string[] = series.cast.map((c: any) => c.id), locs: any[] = series.locations;
   const aliases = [...names.keys()].sort((a, b) => b.length - a.length);
@@ -1352,13 +1366,14 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
 function selfCheck(r: Raw, voiceover: any[], scenes: any[], carried: string[], shownByApp: Set<string>, pausesAdded: number): string[] {
   const out: string[] = [];
   const texts: string[][] = voiceover.map(v => String(v.text).split(/\s+/).map(bare).filter(Boolean));
-  const words = texts.reduce((t, w) => t + w.length, 0), pauses = r.scenes.flatMap(s => s.beats).filter(b => b.pause).length; // the writer's own PAUSE lines, not silences the app added for a walk
+  const words = voiceover.reduce((t, v) => t + spokenCount(String(v.text)), 0), pauses = r.scenes.flatMap(s => s.beats).filter(b => b.pause).length; // the writer's own PAUSE lines, not silences the app added for a walk
   if (words < PACE.words.min - 10 || words > PACE.words.max + 10) out.push(`${words} words. It must be ${PACE.words.min} to ${PACE.words.max}.`);
   // Only what is far off is reported: a line or a word too many does not hurt the video.
   if (voiceover.length < PACE.lines.min - 2 || voiceover.length > PACE.lines.max + 2) out.push(`${voiceover.length} spoken lines. It must be ${PACE.lines.min} to ${PACE.lines.max}.`);
   if (pauses + pausesAdded < PACE.pauses.min || pauses > PACE.pauses.max + 1) out.push(`${pauses} PAUSE lines. It must be ${PACE.pauses.min} to ${PACE.pauses.max}.`);
-  if ((texts[0]?.length ?? 0) > 12) out.push("Line 1: at most 10 words.");
-  texts.forEach((w, i) => { if (w.length > (i === 1 && r.num > 1 ? 17 : 14)) out.push(`Line ${i + 1} is too long to say in one breath. At most 12 words.`); });
+  const said = voiceover.map(v => spokenCount(String(v.text)));
+  if ((said[0] ?? 0) > 12) out.push("Line 1: at most 10 words.");
+  said.forEach((n, i) => { if (n > (i === 1 && r.num > 1 ? 17 : 14)) out.push(`Line ${i + 1} is too long to say in one breath. At most 12 words.`); });
   // only what the app could not show by itself (nobody was on screen for that line)
   for (const u of unshown(texts, M.PROPS, seenIn(scenes, carried))) out.push(`Line ${u.at + 1} talks about the ${u.word}, but no SEE line ever shows it. Show it, or change the words.`);
   const beats = r.scenes.flatMap(s => s.beats), bare2 = beats.filter(b => !b.see.length && !b.after.length).length;

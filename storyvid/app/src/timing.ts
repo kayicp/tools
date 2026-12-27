@@ -1,4 +1,5 @@
 import { words, findWord } from "./validate";
+import { spoken } from "./numbers";
 import type { EpisodeT } from "./schema";
 
 export const FPS = 30;
@@ -19,13 +20,15 @@ export function syllables(word: string): number {
   const n = (w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "").match(/[aeiouy]{1,2}/g) ?? []).length;
   return Math.max(1, n);
 }
+/** Weight of one written word: a number weighs as all the words that are said for it. */
+const weigh = (w: string) => spoken(w).reduce((t, s) => t + 0.6 + syllables(s), 0);
 // Extra time a speaker takes after punctuation, in weight units.
 const pauseAfter = (w: string) => /[.!?\u2026]["')\]\u201d\u2019]*$/.test(w) ? 1.2 : /[,;:\u2014\u2013-]["')\]\u201d\u2019]*$/.test(w) ? 0.6 : 0;
 
 /** Estimated spoken length of a line (seconds). compile.ts uses the same number, so a walk is measured against what is really played. */
 export function lineSeconds(text: string): number {
   const ws = words(text);
-  return ws.reduce((t, w, i) => t + 0.6 + syllables(w) + (i < ws.length - 1 ? pauseAfter(w) : 0), 0) * UNIT;
+  return ws.reduce((t, w, i) => t + weigh(w) + (i < ws.length - 1 ? pauseAfter(w) : 0), 0) * UNIT;
 }
 // Events that may be pushed late because a character has to get somewhere first (compile.ts anchors them from the line's START).
 const WAITS = ["action", "expression", "pick_up", "put_down", "give", "eat", "change", "closeup"];
@@ -53,7 +56,7 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
   const lines: Record<string, { start: number; end: number }> = {};
   for (const l of ep.voiceover) {
     const ws = words(l.text);
-    const weight = ws.map(w => 0.6 + syllables(w));
+    const weight = ws.map(weigh);
     const pause: number[] = ws.map((w, i) => (i < ws.length - 1 ? pauseAfter(w) : 0));
     const sum = weight.reduce((a, b) => a + b, 0) + pause.reduce((a, b) => a + b, 0);
     const dur = clips?.[l.id] ?? sum * UNIT;

@@ -35,6 +35,17 @@ export const HeadAccessory = ({ name, def }: { name?: string; def: SpeciesDef })
     {[[-52, 141], [-12, 148], [2, 129], [44, 142], [78, 154], [-82, 157]].map(([dx, dy]) => <circle key={dx} cx={cx + dx} cy={dy} r={5.5} fill="#fff3d6" />)}
     <Shaded shape={ell(cx + 122, 181, 13, 13)} tone={red} />
   </g>; }
+  if (name === "crown") { const cx = hx - 22, by = hy + 14; return <g>
+    <Shaded shape={{ k: "path", d: `M${cx - 58} ${by} L${cx - 66} ${by - 74} L${cx - 30} ${by - 40} L${cx} ${by - 86} L${cx + 30} ${by - 40} L${cx + 66} ${by - 74} L${cx + 58} ${by} Z`, box: [cx - 66, by - 86, 132, 86] }} tone={tone("honey_yellow")} sw={4} />
+    <circle cx={cx} cy={by - 22} r={11} fill={tone("rose_red").base} stroke={INK} strokeWidth={3} />
+  </g>; }
+  if (name === "flower_crown") { const cx = hx - 30, by = hy + 26; return <g>
+    <path d={`M${cx - 96} ${by + 20} Q${cx} ${by - 34} ${cx + 96} ${by + 20}`} fill="none" stroke={tone("leaf_green").shadow} strokeWidth={10} strokeLinecap="round" />
+    {[[-86, 14, "rose_red"], [-44, -6, "snow_white"], [0, -14, "bubblegum_pink"], [44, -6, "honey_yellow"], [86, 14, "lavender"]].map(([dx, dy, c]) => <g key={dx}>
+      {[0, 72, 144, 216, 288].map(a => <circle key={a} cx={cx + Number(dx) + 12 * Math.cos(a * Math.PI / 180)} cy={by + Number(dy) + 12 * Math.sin(a * Math.PI / 180)} r={10} fill={tone(c as ColorName).base} stroke={INK} strokeWidth={2} />)}
+      <circle cx={cx + Number(dx)} cy={by + Number(dy)} r={8} fill={tone("caramel").base} />
+    </g>)}
+  </g>; }
   if (!name.startsWith("bow_")) return null;
   const t = tone(colorFrom(name));
   return <g>
@@ -106,6 +117,10 @@ export const PackStraps = ({ name }: { name?: string }): React.ReactElement | nu
 };
 
 export const FaceAccessory = ({ name, def }: { name?: string; def: SpeciesDef }): React.ReactElement | null => {
+  if (name === "glasses_sun") { const [a, b] = [def.face.eyeL, def.face.eyeR]; return <g>
+    {[a, b].map((p, i) => <g key={i}><circle cx={p[0]} cy={p[1]} r={36} fill="#2b2233" stroke={INK} strokeWidth={6} /><path d={`M ${p[0] - 20} ${p[1] - 8} L ${p[0] - 2} ${p[1] - 24}`} stroke="#fff" strokeWidth={6} strokeLinecap="round" opacity={0.7} /></g>)}
+    <line x1={a[0] + 36} y1={a[1] - 2} x2={b[0] - 36} y2={b[1] - 2} stroke={INK} strokeWidth={6} strokeLinecap="round" />
+  </g>; }
   if (name !== "glasses_round") return null;
   const [l, r] = [def.face.eyeL, def.face.eyeR];
   return <g>

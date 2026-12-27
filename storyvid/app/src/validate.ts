@@ -38,6 +38,7 @@ function zodErrors(file: string, err: z.ZodError, raw: unknown): string[] {
   });
 }
 
+import { spokenCount } from "./numbers";
 export const words = (t: string) => t.trim().split(/\s+/);
 const norm = (w: string) => w.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 /** Positions (in words(text)) where the quoted word appears. */
@@ -128,14 +129,14 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
       }
     });
     sc.onScreenText.forEach((t, j) => anchor(`${w}.onScreenText[${j}]`, t.at));
-    const n = ep.voiceover.slice(a, b + 1).reduce((t, l) => t + words(l.text).length, 0);
+    const n = ep.voiceover.slice(a, b + 1).reduce((t, l) => t + spokenCount(l.text), 0);
     if (a >= 0 && b >= a && n / WORDS_PER_SECOND > 6 && sc.events.length < 2) warnings.push(`${w}: about ${Math.round(n / WORDS_PER_SECOND)} s long with ${sc.events.length} event(s). Add events so something changes every 4-5 s.`);
     if (i >= 2 && [i - 1, i - 2].every(k => ep.scenes[k].camera.move === sc.camera.move)) warnings.push(`${w}.camera: "${sc.camera.move}" is used 3 scenes in a row.`);
   });
   if (next < lines.length) errors.push(`scenes: lines from ${lines[next]} onward are not inside any scene.`);
   ep.emphasis.forEach((x, i) => { ref(`emphasis[${i}].line`, x.line, lines, "voiceover line id"); word(`emphasis[${i}]`, x); });
   if (ep.episode.coverLine !== undefined) ref("episode.coverLine", ep.episode.coverLine, lines, "voiceover line id");
-  const total = ep.voiceover.reduce((t, l) => t + words(l.text).length, 0);
+  const total = ep.voiceover.reduce((t, l) => t + spokenCount(l.text), 0);
   if (total < PACE.words.min || total > PACE.words.max) warnings.push(`voiceover: ${total} words. Aim for ${PACE.words.min}-${PACE.words.max} (about 90 s with the breaths between lines).`);
   if (ep.voiceover.length < PACE.lines.min || ep.voiceover.length > PACE.lines.max) warnings.push(`voiceover: ${ep.voiceover.length} lines. Aim for ${PACE.lines.min}-${PACE.lines.max}.`);
   // Silence + show-don't-tell audit. Warnings only: prompts p05-p08 ask for these, a script that skips them still plays.

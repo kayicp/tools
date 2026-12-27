@@ -32,7 +32,7 @@ My app is not a person reading a script. It is a toy stage that obeys short comm
 ---------------------------------------------------------------------
 WHAT THE APP CAN DRAW (hard walls)
 ---------------------------------------------------------------------
-It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A candle can also be blown out and lit again. Some things have a second picture, and the story can switch between the two: gift_box, box, letter, map, book, coin_bag, padlock and umbrella (open or closed), flashlight (on or off), flower (fresh or wilted), cup (full or empty), basket (empty or full), balloon (inflated or flat), ice_cream (can melt), banana (can be peeled), egg (can hatch into a chick), cake (can be cut). Something can be taken out of a gift_box or box. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Apart from what the SEE list below shows, nothing can open, spill, or turn into something else. There are no crowds, no weather changes mid-scene, and no real fighting: a character can snatch, push or chase another, cartoon style.
+It is a cute flat cartoon seen from the side. Big-faced animals stand, walk, sit, hug, carry one thing, make a face, do one small motion, and talk in speech bubbles. Scenery cannot be moved or used. A thing is one picture, and these can happen to it: it breaks in two, glows, shakes, shrinks, grows huge, flips upside down, turns grey, gets dirty, or becomes normal again. A candle can also be blown out and lit again. Some things have a second picture, and the story can switch between the two: gift_box, box, letter, map, book, coin_bag, padlock and umbrella (open or closed), flashlight (on or off), flower (fresh or wilted), cup (full or empty), basket (empty or full), balloon (inflated or flat), ice_cream (can melt), banana (can be peeled), egg (can hatch into a chick), cake (can be cut). Something can be taken out of a gift_box or box. Two to five of one thing can be shown at once. A short card or comic word (at most 4 words) can be written on screen. Apart from what the SEE list below shows, nothing can open, spill, or turn into something else. Weather and lights can change in a scene only with the SEE lines below. There are no crowds, and no real fighting: a character can snatch, push or chase another, cartoon style.
 
 ANIMALS: bunny, rat, chimp. No others exist. If my idea has a cat, a human or anything else, turn them into one of these three. An animal never stands for a real person or a group of people.
 
@@ -44,7 +44,7 @@ PLACES. Spot names are the places a character can walk to. Scenery is background
 - home_living: cosy home, living room and bed. Spots: front_door (door), sofa, window, table, bookshelf, bed
 
 THINGS (use these exact names):
-pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon (red), umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, apple, egg, fish, crown (a thing to hold; it cannot be worn), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
+pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon (red), umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
 This list is all there is. If my idea needs another thing, use the closest one on this list and call it by that name in the lines.
 
 FACES: neutral, happy, laugh, excited, sad, cry, angry, scared, surprised, shy, smug, sleepy, confused, love, mischievous, determined
@@ -76,7 +76,7 @@ THE EXACT OUTPUT FORMAT (my app reads this text, so copy the shapes)
 ---------------------------------------------------------------------
 Your reply has these parts in this order and nothing else. No greeting, no explanation.
 
-PART A. The series block: one JSON object that starts with "schemaVersion", inside a ```json fence, with the characters this video uses. Colors for a new character: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, silver. Accessories, one or two per character, only these: head (bow_red, bow_blue, top_hat, sun_hat, bandana), face (glasses_round), neck (scarf_red, scarf_blue, necklace, bowtie), body (apron, cape), back (backpack). A character may also have "held": carrot, watering_can, magnifier or scroll, a thing they always carry (never name it in SEE, and give that character nothing else to hold). "locations" lists each place you use; its "label" is an optional short place name, shown the first time the camera looks around there.
+PART A. The series block: one JSON object that starts with "schemaVersion", inside a ```json fence, with the characters this video uses. Colors for a new character: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, silver. Accessories, one or two per character, only these: head (bow_red, bow_blue, top_hat, sun_hat, bandana, crown, flower_crown), face (glasses_round, glasses_sun), neck (scarf_red, scarf_blue, necklace, bowtie), body (apron, cape), back (backpack). A character may also have "held": carrot, watering_can, magnifier or scroll, a thing they always carry (never name it in SEE, and give that character nothing else to hold). "locations" lists each place you use; its "label" is an optional short place name, shown the first time the camera looks around there.
 
 PART B. The script. These are the line shapes:
 EPISODE 1: title               (the title appears on screen; 2 to 5 words)
@@ -200,7 +200,11 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo points at kiki    (also "waves at", "bows to", "smiles at")
  momo pats kiki ; momo and kiki hold hands ; momo tucks kiki in   (kiki lies down under a blanket)
  momo feeds kiki cookie ; momo and kiki share the pie             (food only; it is eaten)
- momo puts hat on kiki ; momo wears a scarf ; momo takes off the hat   (hat, top hat, crown, flower crown, bow, scarf, glasses, sunglasses, bandana, headphones, bowtie, necklace, apron, cape, sweater, raincoat, backpack, wings; it stays on)
+ momo puts hat on kiki ; momo wears a scarf ; momo takes off the hat   (hat, top hat, crown, flower crown, bow, scarf, glasses, sunglasses, bandana, bowtie, necklace, apron, cape, backpack; nothing else can be worn; it stays on)
+ momo stirs the soup    (also "cooks dinner", "sweeps", "washes cup", "draws", "fixes clock", "plants flower": busy hands with a tool)
+ it starts to snow ; snow stops ; it rains ; leaves fall   (weather inside one scene)
+ butterfly lands on momo ; fireworks    balloon floats away
+ momo turns off the light ; momo turns on the light
  momo sweat drop        (any ICON: the id, then the icon's name, as in "kiki question"; never "question icon")
  cookie on counter      (the thing lies there from the start; write it before the first line that needs it)
  big cookie             (the camera zooms in on the cookie)
@@ -262,6 +266,7 @@ Rules that keep the picture right:
 
 Lengths my app checks:
 - 115 to 145 spoken words, 14 to 22 spoken lines (a video of 65 to 90 seconds).
+- Write numbers as digits ("3 hours later", "25 cookies"), except a lone "one". Count a number as the words you SAY: "25" is 2 words.
 - Line 1 is at most 10 words. No line is longer than 12 words.
 - 2 to 4 PAUSE lines, each 0.5 to 2 seconds.
 - Most lines have a SEE line under them.

@@ -8,6 +8,13 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
     const plain = t.replace(EXTRA, "").replace(/\b(?:starts?|begins?) (?:to )?(\w+)/i, (all, v) => STARTED[v.toLowerCase()] ?? all);
     if (plain !== t) return reword(plain, isFace);
   }
+  // screen-writing words the app has no use for: scene changes are its own job
+  if (/^(?:cut|fade)s? (?:to black|out|in)$/i.test(t)) return [];
+  const icon = t.match(/^(?:an? )?(heart|question mark|exclamation mark) (?:appears )?(?:above|over) (\w+)(?:'s head)?$/i) ?? t.match(/^(\w+)\s*(\u2753|\u2757|\u2764\uFE0F?|\u{1F4A4})$/u);
+  if (icon) {
+    const after = /^[a-z]/i.test(icon[2]!), who = after ? icon[2]! : icon[1]!, what = (after ? icon[1]! : icon[2]!).toLowerCase();
+    return [`${who} ${what.startsWith("heart") || what.startsWith("\u2764") ? "heart" : what.startsWith("question") || what === "\u2753" ? "question" : what === "\u{1F4A4}" ? "zzz" : "exclaim"}`];
+  }
   const both = t.match(/^(\w+) and (\w+) (?:look|turn)s? (?:at|to|toward) each other$/i);
   if (both) return [`${both[1]} looks at ${both[2]}`, `${both[2]} looks at ${both[1]}`];
   const face = t.match(/^(\w+) (?:(?:(?:shows|makes|pulls|has) )?(?:an? )?(\w+) face|(?:face|expression)\s*:?\s+(\w+)|(?:turns|becomes) (\w+))$/i);
@@ -16,6 +23,22 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
   const rules: [RegExp, string][] = [
     [/^(sound|music|screen)\s*:\s*/i, "$1 "],
     [/^sfx\b\s*:?\s*/i, "sound "],
+    [/^sound effect\s*:?\s*/i, "sound "],
+    [/^(?:play(?:s)? music|music (?:changes|switches) to)\s*:?\s*/i, "music "],
+    [/^(?:(?:the )?confetti (?:falls|rains down|appears|bursts)|confetti everywhere)$/i, "screen confetti"],
+    [/^(?:little )?hearts (?:appear|float(?: up)?)$/i, "screen hearts_float"],
+    [/^(?:little )?sparkles (?:appear|burst)$/i, "screen sparkles"],
+    [/^(\w+?)(?:'s)? eyes (?:widen|go wide|grow wide)$/i, "$1 surprised"],
+    [/^(\w+?)(?:'s)? eyes (?:light up|sparkle|shine)$/i, "$1 excited"],
+    [/^(\w+?)(?:'s)? ears (?:droop|drop|fall)$/i, "$1 droops"],
+    [/^(\w+) sighs (?:with|in) relief$/i, "$1 happy"],
+    [/^(\w+) claps (?:(?:his|her|their) )?(?:hands|paws)$/i, "$1 claps"],
+    [/^(\w+ and \w+) both /i, "$1 "],
+    [/^(\w+) (?:rushes|hurries|dashes) (?:over )?to /i, "$1 runs to "],
+    [/^(\w+) (?:scratches|tilts) (?:(?:his|her|their) )?head$/i, "$1 confused"],
+    [/^(\w+) (?:smells|sniffs) (?:at )?(?:the )?\w+$/i, "$1 leans in"],
+    [/^(\w+) waves (?:goodbye|hello|bye) (?:to|at) /i, "$1 waves at "],
+    [/^the (\w+) (glows|shakes|breaks|shrinks|grows|flips|fades)$/i, "$1 $2"],
     [/^(?:camera (?:zooms?|pushes?)(?: in)? (?:on|to)|close[ -]up(?: (?:of|on))?|show) (?:the )?/i, "big "],
     [/^(\w+) thought bubble(?: of)?\s*:?\s+/i, "$1 thinks of "],
     [/^(\w+) returns (?:(?:the|a) )?(\w+) to (\w+)$/i, "$1 gives $2 to $3"],
@@ -26,7 +49,7 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
   return [hit ? t.replace(hit[0], hit[1]) : clause];
 }
 
-const EXTRA = / (?:together|happily|excitedly|sadly|slowly|quickly|nervously|proudly|quietly|gently|softly|carefully|angrily|shyly|suddenly)\b/gi;
+const EXTRA = / (?:together|happily|excitedly|sadly|slowly|quickly|nervously|proudly|quietly|gently|softly|carefully|angrily|shyly|suddenly|brightly)\b/gi;
 const STARTED: Record<string, string> = Object.fromEntries([["dance", "dancing", "dances"], ["cry", "crying", "cries"], ["laugh", "laughing", "laughs"], ["jump", "jumping", "jumps"], ["wave", "waving", "waves"], ["clap", "clapping", "claps"], ["shiver", "shivering", "shivers"], ["smile", "smiling", "smiles"]].flatMap(([a, b, c]) => [[a!, c!], [b!, c!]]));
 
 /** Feeling words with no face of their own -> the nearest face. "looks guilty", "is relieved", "looks guilty at the floor" all end up here. */
@@ -38,8 +61,23 @@ export const MORE_FACES: Record<string, string> = {
   bored: "sleepy", exhausted: "sleepy", sleeping: "sleepy", greedy: "mischievous", playful: "mischievous", cheeky: "mischievous", smirks: "smug", smirking: "smug", pleased: "smug", calm: "neutral", blushing: "shy", grinning: "mischievous",
 };
 
-const VERB = "(?:smiles|frowns|nods|waves|points|looks|gasps|cries|laughs|sits|stands|leaves|runs|walks|goes|hugs|takes|eats|gives|shows|holds|puts|opens|closes|covers|jumps|hops|bows|claps|shrugs|blushes|grins|winks|sighs|turns|leans|backs|drops|picks|reads|drinks|freezes|trembles|shivers|dances|spins|falls|faints|giggles|yawns|hides|throws|catches|pushes|pats|kneels|stares|smirks|beams|sneaks|hurries|rushes|pulls|chases)";
+const VERB = "(?:smiles|frowns|nods|waves|points|looks|gasps|cries|laughs|sits|stands|leaves|runs|walks|goes|hugs|takes|eats|gives|shows|holds|puts|opens|closes|covers|jumps|hops|bows|claps|shrugs|blushes|grins|winks|sighs|turns|leans|backs|drops|picks|reads|drinks|freezes|trembles|shivers|dances|spins|falls|faints|giggles|yawns|hides|throws|catches|pushes|pats|kneels|stares|smirks|beams|sneaks|hurries|rushes|pulls|chases|stretches)";
 const JOIN = new RegExp(`(?:\\s*,\\s*(?:and\\s+|then\\s+)?|\\s+and\\s+then\\s+|\\s+and\\s+|\\s+then\\s+)(?=${VERB}\\b)`);
+
+/** Small things a writer puts inside a spoken line as a direction: "(jumps)", "*sighs*". */
+export const DIRECTION = /^(?:jumps|hops|sighs|laughs|giggles|gasps|cries|sobs|nods|waves|yawns|smiles|frowns|shrugs|claps|bows|blushes|winks|pouts|freezes|trembles|shivers|dances|spins|stretches|grins)$/i;
+
+/** Takes the directions out of the spoken words, so they are not shown or timed as speech: what is left, how to say it, and what to SEE. */
+export function directions(words: string): { said: string; how: string; moves: string[] } {
+  const how: string[] = [], moves: string[] = [];
+  const take = (inside: string) => { const x = inside.trim().replace(/[.!]+$/, ""); how.push(x); const v = x.split(/\s+/)[0]!; if (DIRECTION.test(v)) moves.push(v.toLowerCase()); return " "; };
+  const said = words
+    .replace(/\(([^()]*)\)|\[([^\[\]]*)\]/g, (_, a, b) => take(a ?? b))
+    // a starred word is normally a BIG word; a motion at the very start or end of the line is a direction
+    .replace(/^\s*\*([a-z]+)\*|\*([a-z]+)\*?\s*$/g, (all, a, b) => (DIRECTION.test(a ?? b) ? take(a ?? b) : all))
+    .replace(/\s+/g, " ").trim();
+  return { said, how: how.join(", "), moves };
+}
 
 /** "walks in and waves" is two instructions. Only splits before a verb, so "jumps up and down" and "a cookie and a key" stay whole. `other` answers "hugs her". */
 export function twoMoves(rest: string, other?: string): string[] | undefined {

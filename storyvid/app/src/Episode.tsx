@@ -170,6 +170,7 @@ const MoodBits: React.FC<{ mood: string; x: number; y: number; side: number; f: 
 // Two characters together: little hearts float up out of a hug, a star pops where the hands of a high five meet. x = between the two, `age` = seconds since the move began.
 const HEART = "M0 14 C-28 -4 -15 -28 0 -11 C15 -28 28 -4 0 14 Z";
 const GIFTS = ["flower", "cake", "cookie", "pie", "bread", "gift_box", "ice_cream", "balloon", "apple", "banana"]; // handing one of these to a friend gets a heart (a coin or a key does not)
+const TOOLS: Record<string, string> = { stir: "tool_spoon", sweep: "tool_broom", scrub: "tool_sponge", draw: "tool_brush", hammer: "tool_hammer" };
 const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, age }) => {
   const hit = (age - 0.45) / 0.5; // the hands meet at 0.45 s (effects.ts high_five)
   const got = (age - 0.35) / 1.1; // the gift has landed
@@ -211,7 +212,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   };
   const zoomBase = scene.camera.move === "slow_zoom_in" ? interpolate(t, [s0, s1], [1, 1.08], { extrapolateRight: "clamp" })
     : scene.camera.move === "slow_zoom_out" ? interpolate(t, [s0, s1], [1.08, 1], { extrapolateRight: "clamp" }) : 1;
-  const sf = screenFx(scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0) }]; }), t);
+  const sf = screenFx(scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0), target: e.target }]; }), t);
   const loc = series.locations.find(l => l.id === scene.location)!;
   const expr: Record<string, string> = Object.fromEntries(scene.actors.map(a => [a.character, a.expression]));
   for (const e of scene.events) {
@@ -521,6 +522,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       if (e.slot === "blanket") covered ||= sc2 === scene;
       else if (e.item) worn[e.slot] = e.item; else delete worn[e.slot];
     }
+    // busy hands: the tool is in the right paw while the work lasts
+    const doing = actionOf(p.character), tool = doing ? TOOLS[doing.name] : undefined;
+    if (tool && t >= doing!.T0 && t - doing!.T0 < 2.4) worn.held = tool;
     // a changed face gets a quick stretch (bigger for a big feeling), and a landing from above gets a squash: the reaction is felt, not only drawn
     let pop = 0;
     for (const e of scene.events) {
@@ -824,7 +828,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           <div key={i} style={{ position: "absolute", left: X[p.slot!] - 90, top: 1280, width: 180, padding: "30px 0", borderRadius: 30, background: PALETTE.cream.base, textAlign: "center", fontSize: 32 }}>{nice(p.name)}</div>
         ))}
         {sf.layers.map(l => <div key={l.key} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: litX !== undefined && l.key.startsWith("spotlight@") ? `radial-gradient(circle at ${Math.round(litX)}px 970px, rgba(0,0,0,0) 300px, rgba(0,0,0,0.78) 700px)` : l.background, opacity: l.opacity, zIndex: 50, pointerEvents: "none" }} />)}
-        {sf.parts.map(p => <Particles key={p.key} name={p.name} age={p.age} len={p.len} k={p.k} />)}
+        {sf.parts.map(p => {
+          const on = p.target ? poses.find(q => q.character === p.target && q.visible) : undefined; // a butterfly rests on somebody's head
+          return <Particles key={p.key} name={p.name} age={p.age} len={p.len} k={p.k} spot={on ? { x: originX + (on.x - (cam ?? 0) - originX) * zoom + cf.ox, y: 800 + (GROUND - 440 - 800) * zoom + cf.oy } : undefined} />;
+        })}
         {sf.bars > 0 && (
           <>
             <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 200 * sf.bars, background: "#000", zIndex: 60 }} />

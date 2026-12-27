@@ -73,6 +73,11 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     hug: "leans in with both arms out and holds (2.4 s); use it on two characters standing together",
     pat: "one paw strokes a friend's head (2.2 s)",
     hold_hands: "reaches a paw to a friend and holds (3 s; both characters do it)",
+    stir: "one paw circles as if stirring a pot (2.4 s)",
+    sweep: "holds a broom and sweeps side to side (2.4 s)",
+    scrub: "rubs fast with a sponge, leaning in (2.4 s): washing, wiping, cleaning",
+    draw: "head down, paw scribbling with a brush or crayon (2.4 s)",
+    hammer: "taps with a little hammer (2.4 s): fixing or building",
     cover_mouth: "both hands over the mouth: a secret, shock, a held-back giggle (1.8 s)",
     cover_eyes: "both hands over the eyes: hiding, don't look, fear (1.8 s)",
     lie_down: "sits a moment, rolls onto the back and STAYS until idle or a walk (no bed needed)",
@@ -124,6 +129,8 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     sparkles: "gold sparkles burst", confetti: "colourful confetti falls", hearts_float: "pink hearts float up", speed_lines: "fast streaks: speed, a rush",
     shock_lines: "burst lines around the screen: a shock", dizzy_swirl: "swirling spiral: dizzy, hypnotized", spotlight: "dark except a circle on one character (target must be a character id)",
     letterbox: "black bars top and bottom: a dramatic beat", steam: "soft white wisps rising from the bottom of the frame",
+    leaves: "orange and red leaves drifting down", butterfly: "one butterfly flutters in, rests, flutters off (5 s)",
+    fireworks: "the sky dims and coloured bursts pop (4 s)", lights_out: "the whole picture goes dark blue, as if the lamp was switched off",
   },
   transitions: {
     cut: "plain cut (the default)", fade_black: "fade through black: a change of PLACE", time_skip: "fade to black, half a second of black, the next line shows as a caption: a jump in TIME",
@@ -205,4 +212,4 @@ park (a sunny green park, two screens wide): an arched wooden gate (park_gate), 
 home_living (a cosy home, two screens wide): the front door (front_door), a sofa (sofa), a window with curtains (window), a table with a cloth (table), a bookshelf (bookshelf), a bed (bed). Floor lamp and pictures.
 NOT DRAWN YET (choosing one costs a whole new backdrop: only if the story cannot work in a built place): street, cafe_inside, shop_inside, home_bedroom, pond, forest_path, beach, rooftop.
 SPECIES: drawn = bunny, rat, chimp. NOT drawn = cat, dog, bear, fox, pig (they would show as a bunny in their own colors).
-ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana; face: glasses_round; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.`;
+ACCESSORIES drawn = head: bow_red, bow_blue, top_hat, sun_hat, bandana, crown, flower_crown; face: glasses_round, glasses_sun; neck: scarf_red, scarf_blue, necklace, bowtie; body: apron, cape; back: backpack. Everything else in the accessory menus is NOT drawn yet. Pockets exist only with an apron (sweater and raincoat are not drawn); a bag exists only with a backpack.`;

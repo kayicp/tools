@@ -10,7 +10,7 @@ export const IMPLEMENTED_SPECIES: string[] = [...SPECIES];
 export const IMPLEMENTED_BACKDROPS: string[] = ["burrow_village", "bakery_inside", "market", "park", "home_living"];
 
 export const IMPLEMENTED_ACCESSORIES: Record<Slot, string[]> = {
-  head: ["bow_red", "bow_blue", "top_hat", "sun_hat", "bandana"], face: ["glasses_round"], neck: ["scarf_red", "scarf_blue", "necklace", "bowtie"], body: ["apron", "cape"], back: ["backpack"],
+  head: ["bow_red", "bow_blue", "top_hat", "sun_hat", "bandana", "crown", "flower_crown"], face: ["glasses_round", "glasses_sun"], neck: ["scarf_red", "scarf_blue", "necklace", "bowtie"], body: ["apron", "cape"], back: ["backpack"],
 };
 
 // Emotes (assets/src/emotes.tsx draws every one of these). React-free list so needs.ts can read it.
