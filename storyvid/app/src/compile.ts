@@ -105,6 +105,9 @@ const IDIOMS: [RegExp, string][] = [
   [/^sits (?:down )?(?:next to|beside) .+$/, "sits"], [/^hides behind (?!(?:his|her|their) back)(.+)$/, "sneaks to $1"],
   [/^(?:starts (?:to cry|crying)|bursts into tears)$/, "cries"], [/^(?:stops crying|calms down|wakes up)$/, "neutral"], [/^panics$/, "scared"], [/^(smiles|waves|bows|nods|laughs|winks|grins) back$/, "$1"],
   [/^(?:stomps(?: (?:his|her|their) (?:foot|feet))?|glares(?: at .+)?)$/, "angry"], [/^(?:wonders|raises an eyebrow|scratches (?:his|her|their) head)$/, "confused"],
+  // plain ways of saying something the app already draws
+  [/^falls down$/, "falls"], [/^trips over(?: .+)?$/, "trips"], [/^(?:trembles|shakes) (?:with|in) (?:fear|fright)$/, "trembles"], [/^(?:moves|comes|scoots) closer$/, "leans in"], [/^whispers (?:something )?to \w+$/, "leans in"],
+  [/^(smiles|grins) (?:\w+ly )?at \w+$/, "$1"], [/^has an idea$/, "gasps"], [/^(?:does nothing|long pause|silence)$/, "waits"],
   [/^splits (?!up\b)(.+?)(?: with \w+)?(?: in (?:two|half))?$/, "breaks $1"], // "in two" is how the app draws a broken thing
   // from the phrase probe: only the close matches. What has no close move stays unknown, so it is still reported
   [/^(?:looks down|stares|steps closer)$/, "leans in"],

@@ -12,8 +12,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { repair } from "../src/repair";
 import { validate } from "../src/validate";
-import { checkEvery, fixEveryText, postKit } from "../src/check";
+import { checkEvery, fixEveryText, postKit, checkStory } from "../src/check";
 import { speakerCentre, buildCameras, camX } from "../src/camera";
+import { pick } from "../src/extract";
 import { sample, sampleThings, buildWorld } from "../src/world";
 import { looseHeld, trackThings } from "../src/things";
 import { AREAS } from "../../assets/src/backdrops/spots";
@@ -409,7 +410,7 @@ try {
   const cast = { cast: [{ id: "momo" }, { id: "kiki" }] };
   const compile = (place: string, see: string) => compileScripts(`EPISODE 1: T\nSCENE: ${place} | day | cozy_slow\nHERE: kiki\nkiki: One.\nSEE: ${see}`, cast)[0]!;
   // said by real writers (2026-12-26): must be read, not reported back
-  for (const s of ["question icon", "kiki question icon", "momo taps calculator", "momo turns to camera", "momo winks at the camera"])
+  for (const s of ["question icon", "kiki question icon", "momo taps calculator", "momo turns to camera", "momo winks at the camera", "momo falls down", "momo trips over", "momo trembles with fear", "momo moves closer", "momo whispers to kiki", "momo smiles warmly at kiki", "momo has an idea", "momo does nothing"])
     t(`reader: "${s}" is understood`, !compile("park", s).wanted.length, compile("park", s).wanted.join(" | "));
   const taught: [string, string[]][] = [
     ["home_living", ["momo tucks kiki in", "momo stirs the soup", "momo draws", "momo sweeps", "momo washes cup", "momo fixes clock", "momo plants flower"]],
@@ -824,6 +825,27 @@ try {
   }
   t("floor things: none slides or overlaps as others come and go", most >= 2 && !moved.length, `${most} at once; ${[...new Set(moved)].join()}`);
 } catch (err) { fails++; console.log(`FAIL  floor things self-test crashed: ${(err as Error).message}`); }
+
+// ---- motion audit on the prompt's example: nobody teleports, the camera stays comfortable (creator 2026-12-27)
+try {
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  const ex = md.slice(md.indexOf("=== EXAMPLE START ===") + 22, md.indexOf("=== EXAMPLE END ==="));
+  const got = (k: "series" | "episode") => (pick(ex, k, undefined) as any).value;
+  const { r } = checkStory(got("series"), got("episode"), []), ep = r.episode!, tm = estimate(ep);
+  const ws = buildWorld(r.series as any, ep, { lines: tm.lines, anchor: (a: any) => anchorTime(ep, tm, a) });
+  const cams = buildCameras(ws, u => ep.voiceover.find(l => u >= tm.lines[l.id]!.start && u < tm.lines[l.id]!.end)?.speaker);
+  let jump = 0, pan = 0;
+  ws.forEach((w, i) => {
+    let c0: number | undefined, last = new Map<string, number>();
+    for (let u = w.t0; u < Math.min(w.t1, tm.total); u += 1 / 30) {
+      const c = camX(cams[i]!, u), ps = sample(w, u).filter(p => p.visible);
+      if (c0 !== undefined) pan = Math.max(pan, Math.abs(c - c0) * 30);
+      for (const p of ps) jump = Math.max(jump, Math.abs(p.x - (last.get(p.character) ?? p.x)));
+      c0 = c; last = new Map(ps.map(p => [p.character, p.x]));
+    }
+  });
+  t("motion: nobody jumps and the camera pans at 1100 px/s at most", jump < 40 && pan <= 1101, `jump ${Math.round(jump)} px/frame, pan ${Math.round(pan)} px/s`);
+} catch (err) { fails++; console.log(`FAIL  motion audit self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

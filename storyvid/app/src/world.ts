@@ -78,6 +78,8 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
       for (let i = 1; i < there.length; i++) {
         const a = there[i - 1]!, c = there[i]!, d = GAP - (c.to - a.to);
         if (d > 0) { a.to -= d / 2; c.to += d / 2; }
+      // ...but never past the end of the set, where no camera can show them (someone stood half outside the picture and talked)
+        for (const p of [a, c]) if (p.x >= 0 && p.x <= width) p.to = Math.min(Math.max(p.to, Math.min(p.x, EDGE)), Math.max(p.x, width - EDGE));
       }
     for (const tr of tracks) {
       if (b < tr.spawnT) continue;
@@ -142,22 +144,23 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
         const inside = e.inside === true && to?.kind === "door"; // through the door: gone once they reach it
         const exit = inside || magic !== undefined || e.to === "exit_left" || e.to === "exit_right";
         if (!tr) continue;
-        const how = (e.how as How | undefined) ?? "walk", x = xAt(tr, T);
+        const prev = tr.segs[tr.segs.length - 1], start = prev?.kind === "enter" && prev.t0 > T ? prev.t0 : T; // a walk ordered while they are still away starts once they are back
+        const how = (e.how as How | undefined) ?? "walk", x = xAt(tr, start);
         const toX = magic ? x : e.to === "exit_left" ? -OFF : e.to === "exit_right" ? width + OFF : to?.x;
         if (toX === undefined) continue;
-        const prev = tr.segs[tr.segs.length - 1];
-        if (prev && prev.t1 > T) { prev.t1 = T; prev.x1 = x; }
-        tr.segs.push({ t0: T, t1: T + (magic ? 0.6 : Math.max(0.3, Math.abs(toX - x) / SPEED[how])), x0: x, x1: toX, how, kind: exit ? "exit" : "move", origin: magic ?? (inside ? "door" : "spot") });
+        if (prev && prev.t1 > start) { prev.t1 = start; prev.x1 = x; }
+        tr.segs.push({ t0: start, t1: start + (magic ? 0.6 : Math.max(0.3, Math.abs(toX - x) / SPEED[how])), x0: x, x1: toX, how, kind: exit ? "exit" : "move", origin: magic ?? (inside ? "door" : "spot") });
       } else {
         const f = spot(e.from);
         const magic = (MAGIC_IN as readonly string[]).includes(e.from ?? "") ? (e.from as Origin) : undefined;
         const fromX = magic ? to?.x : e.from === "left" ? -OFF : e.from === "right" ? width + OFF : f?.x;
         if (fromX === undefined || !to) continue;
         const origin: Origin = magic ?? (f ? (f.kind === "door" ? "door" : f.kind === "window" ? "window" : "spot") : "edge");
+        let back = T;
         if (!tr) { tr = { character: e.character!, x0: fromX, facing0: to.x >= fromX ? "right" : "left", spawnT: T, segs: [] }; tracks.set(tr.character, tr); }
         else if (tr.segs[tr.segs.length - 1]?.kind !== "exit") { tr.x0 = fromX; tr.spawnT = T; tr.segs = []; }
-        else { const gone = tr.segs[tr.segs.length - 1]!; if (gone.t1 > T) gone.t1 = T; } // left and comes back in the same scene: keep what happened before (it used to erase it, so they were invisible until the return)
-        tr.segs.push({ t0: T, t1: T + (magic ? 0.6 : Math.max(0.5, Math.abs(to.x - fromX) / SPEED.walk)), x0: fromX, x1: to.x, how: "walk", kind: "enter", origin });
+        else { const gone = tr.segs[tr.segs.length - 1]!; if (gone.t1 > T) gone.t1 = T; back = Math.max(T, gone.t1 + AWAY); } // left and comes back in the same scene: keep what happened before (it used to erase it, so they were invisible until the return)
+        tr.segs.push({ t0: back, t1: back + (magic ? 0.6 : Math.max(0.5, Math.abs(to.x - fromX) / SPEED.walk)), x0: fromX, x1: to.x, how: "walk", kind: "enter", origin });
       }
     }
     const left: Record<string, { x1: number; how: How }> = {};
@@ -183,6 +186,8 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
   return built;
 }
 
+const EDGE = 150; // px: standing apart never pushes anyone closer than this to the end of the set
+const AWAY = 0.6; // s somebody who left stays gone before they can come in again (they used to leave and reappear across town on the same frame)
 const CLEAR = 170, BODY = 120; // px a lying thing keeps from another thing / from the middle of someone standing there
 /** Where each lying thing rests beside its spot (dx). Decided ONCE, when it lands (or when first seen), and kept until it is taken:
  * putting down or picking up one thing never slides the others (creator 2026-12-27). */

@@ -7,7 +7,7 @@ export const VIEW = 1080;   // visible strip width (frame is 1080 wide)
 const STEP = 1 / 30;        // simulation step, seconds
 const DEAD = 150;           // dead zone half-width: no pan while the focus stays this close to the view centre
 const EASE = 4;             // follow speed (1/s); higher = snappier
-const MAXV = 1500;          // camera never moves faster than this (px/s); long pans are quick but not instant
+const MAXV = 1100;          // camera never moves faster than this (px/s); long pans are quick but not instant
 const LOOK = 1.6;           // the camera starts moving this early (s) toward an entrance or exit that is about to happen, so the viewer sees it
 const PAN = 1.6;            // establishing pan length on the first visit to an area (s)
 const HALF = 125;           // half a character's body width
@@ -147,6 +147,13 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
     // just before a line, set off for whoever says it, so their first word is in the picture
     const f = focusOf(sw, t, speakerFn(!talking && !quiet ? t + 0.4 : t), quiet, talking, final);
     if (f !== undefined) { target = f.x; slack = f.slack; }
+    // The next speaker would be out of the picture when they start (walking in from the far end): leave early enough to be there.
+    const next = talking ? undefined : sw.talk.find(l => l.t0 > t && l.t0 - t < 1.6);
+    const them = next && sample(sw, next.t0 + 0.5, next.speaker).find(p => p.character === next.speaker && p.visible);
+    if (next && them) {
+      const off = Math.abs(clamp(them.x - VIEW / 2, 0, maxCam) - cam);
+      if (off > VIEW / 2 - HALF && next.t0 - t <= off / MAXV + 0.3) { target = them.x; slack = DEAD; }
+    }
     if (establishing && s < PAN) {
       const u = s / PAN, k = u * u * (3 - 2 * u);
       cam = far + (clamp(target - VIEW / 2, 0, maxCam) - far) * k;
