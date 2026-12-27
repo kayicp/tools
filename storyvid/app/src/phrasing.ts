@@ -44,6 +44,16 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
     [/^(\w+) returns (?:(?:the|a) )?(\w+) to (\w+)$/i, "$1 gives $2 to $3"],
     [/^(\w+) (?:puts away|pockets) (?:(?:the|a|his|her|their) )?(\w+)$/i, "$1 hides $2"],
     [/^(\w+) puts (?:(?:the|a|his|her|their) )?(\w+) away$/i, "$1 hides $2"],
+    [/^(\w+) gives (?:(?:the|a) )?(\w+) back to (\w+)$/i, "$1 gives $2 to $3"],
+    [/^(\w+) hides from \w+$/i, "$1 backs away"],
+    [/^(\w+) looks from \w+ to (?:(?:the|a) )?(\w+)$/i, "$1 looks at $2"],
+    [/^(\w+) tries to reach (?:for )?.+$/i, "$1 leans in"],
+    [/^(\w+) pretends to (?:sleep|be asleep)$/i, "$1 falls asleep"],
+    [/^(?:the )?(cake|cup|candle|box|gift_box|balloon|egg|book|trophy|pie) (?:wobbles|flickers|trembles)$/i, "$1 shakes"],
+    [/^(?:the )?(cookie|bread|cake|pie) crumbles$/i, "$1 breaks"],
+    [/^(?:the )?lights? (?:go(?:es)? out|turns? off)$/i, "screen night_tint"],
+    [/^(?:all (?:three|of them)|they (?:both|all)|both|all) /i, "everyone "],
+    [/^(\w+)'s (?:jaw drops|mouth falls open)$/i, "$1 surprised"],
   ];
   const hit = rules.find(([re]) => re.test(t));
   return [hit ? t.replace(hit[0], hit[1]) : clause];

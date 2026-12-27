@@ -847,5 +847,24 @@ try {
   t("motion: nobody jumps and the camera pans at 1100 px/s at most", jump < 40 && pan <= 1101, `jump ${Math.round(jump)} px/frame, pan ${Math.round(pan)} px/s`);
 } catch (err) { fails++; console.log(`FAIL  motion audit self-test crashed: ${(err as Error).message}`); }
 
+// ---- reader: the ways an AI writer words and lays out a reply (2026-12-27 probe)
+try {
+  const S = { cast: [{ id: "momo" }, { id: "kiki" }] }, head = "EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\n";
+  const lost = ["momo nods yes", "momo shakes her head no", "momo's jaw drops", "momo facepalms", "momo does a happy dance", "momo dozes off", "momo wakes with a start", "momo gives the cookie back to kiki", "momo hides from kiki", "the cake wobbles", "the lights go out", "they both gasp", "momo pretends to sleep", "momo gives a thumbs up", "momo throws her arms up"]
+    .filter(see => { const c = compileScripts(`${head}momo: One.\nSEE: ${see}`, S)[0]; return !c?.episode || c.wanted.length || /new:/.test(JSON.stringify(c.episode.scenes[0])); });
+  t("reader: everyday flourishes are understood", !lost.length, lost.join(" | "));
+  const spoken = (body: string) => compileScripts(head + body, S)[0]?.episode?.voiceover.length ?? 0;
+  const layouts = ["\u{1F430} momo: One.\nSEE: momo nods\nkiki: Two.", "momo\uff1a One.\nkiki\uff1a Two.", "momo: One.\n{SEE: momo nods}\nkiki: Two."].map(spoken);
+  t("reader: emoji, wide colons and braces lose no line", layouts.every(n => n === 2), layouts.join());
+} catch (err) { fails++; console.log(`FAIL  reader self-test crashed: ${(err as Error).message}`); }
+
+// ---- chore sounds are their own (2026-12-27)
+try {
+  const c = compileScripts("EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: momo takes out cookie; momo eats cookie\nkiki: Two.\nSEE: kiki sweeps\nmomo: Three.\nSEE: fireworks", { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;
+  const got = (c.episode!.scenes.flatMap((s: any) => s.events) as any[]).filter(e => e.type === "sfx").map(e => e.name);
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  t("sounds: eating, sweeping and fireworks have their own, and the prompt lists them", ["munch", "swish", "firework"].every(n => got.includes(n)) && md.includes("munch, swish, tap_tap, firework"), got.join());
+} catch (err) { fails++; console.log(`FAIL  chore sound self-test crashed: ${(err as Error).message}`); }
+
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

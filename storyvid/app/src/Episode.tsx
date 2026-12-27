@@ -30,6 +30,7 @@ const X = { far_left: 130, left: 267, center_left: 403, center: 540, center_righ
 // Characters get the same colour grade as the buildings (VillageStrip GRADE), about 30% weaker so they stay readable. r,g,b multipliers; day = none.
 const CHAR_GRADE: Record<string, [number, number, number] | undefined> = { sunset: [1, 0.88, 0.78], night: [0.8, 0.83, 0.98], rainy: [0.88, 0.92, 0.96] };
 const GROUND = 1250;
+const NAME_TOP = 90; // screen px: a close-up never pushes a name tag past this, so it is not cut off at the top edge
 // Creator's mark, so a re-upload still says whose it is. CHANGE THE TEXT to your channel name; "" turns it off.
 // Drawn centred just under the feet: cropping it out costs the floor, and it sits above most apps' caption area.
 const WATERMARK = "\u00a9 anonfiniti";
@@ -191,6 +192,24 @@ const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, a
     </svg>
   );
 };
+
+// The bed's own cover, pulled up to the chin of whoever sleeps in it (the bed: HomeStrip.tsx, mattress 1806..2090, floor 1208).
+const BedCover: React.FC<{ left: number; top: number; breathe: number; opacity: number; z?: number; grade?: string }> = ({ left, top, breathe, opacity, z, grade }) => (
+  <svg style={{ position: "absolute", left, top, width: 300, height: 180, overflow: "visible", pointerEvents: "none", zIndex: z, opacity, filter: grade }} viewBox="0 0 300 180">
+    <g transform={`translate(150 170) scale(1 ${1 + breathe * 0.6}) translate(-150 -170)`}>
+      <rect x={8} y={34} width={282} height={140} rx={34} fill="#6fb9e0" />
+      <rect x={4} y={28} width={282} height={138} rx={34} fill="#9fd4f5" />
+      <rect x={14} y={20} width={264} height={34} rx={17} fill="#d9c8a4" />
+      <rect x={10} y={16} width={264} height={32} rx={16} fill="#fff3d6" />
+      {[[48, 90], [106, 124], [152, 82], [204, 128], [244, 88], [58, 146]].map(([x, y]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          {[0, 1, 2, 3, 4].map(i => <circle key={i} cx={Math.cos(i * 1.2566) * 7} cy={Math.sin(i * 1.2566) * 7} r={6.5} fill="#fff3d6" />)}
+          <circle r={5} fill="#ffd54a" />
+        </g>
+      ))}
+    </g>
+  </svg>
+);
 
 // Tuck-in blanket in the house style (assets/src/backdrops/style.ts): no outlines; offset darker copy, base, light top, cream turned-down edge, the bed's little flowers.
 const BLANKET = "M22 158C6 158 6 140 12 126C22 96 52 92 90 90C130 88 152 52 206 46C254 42 280 74 284 120C286 146 278 158 262 158Z";
@@ -509,11 +528,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         afx = { ...afx, dx: afx.dx + Math.max(-190, Math.min(190, over)) * flat * Math.min(1, -afx.rot / 90) };
       }
     }
-    // lying down at the bed: up on the mattress, head on the pillow (the headboard is on the right, bed spot x = 1950)
+    // in bed (2026-12-27): propped up on the pillow. Laid flat like on the floor, the body was bigger than the bed and hid it: it read as lying on the floor. The cover only shows when tucked in.
     const inBed = world && down?.name === "lie_down" && Math.abs((up ? xAt(p.character, up.up) ?? p.x : p.x) - 1950) < 140 && loc.backdrop === "home_living";
-    // 0..1: how far into bed. A lying body is longer than the mattress and the bed ends at the edge of the picture: a little smaller and further left, so the head stays on screen
-    const abed = inBed ? clamp01(-afx.rot / 90) : 0;
-    if (inBed) { flat = -1; afx = { ...afx, dy: afx.dy - 100 * abed, dx: afx.dx + 95 * abed }; sc *= 1 - 0.15 * abed; }
+    const abed = inBed ? clamp01(-afx.rot / 90) : 0; // 0..1: how far into bed
+    if (inBed) { flat = -1; afx = { ...afx, rot: -15 * abed, dx: 85 * abed, dy: -100 * abed }; sc *= 1 - 0.12 * abed; }
     const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
     // the feeling shows in the whole body: a sleeper breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
     // ASLEEP is more than a sleepy face (tired, yawning, bored keep their eyes heavy but stay upright, no z's): lying down, or "falls asleep" / "zzz" since the last other face.
@@ -600,10 +618,11 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       fx: (
         <Fragment>
           {mood !== undefined && mood in BITS && (mood !== "sleepy" || sleepy) && p.visible && !rc && p.appear === "none" && p.leave === "none" && !scene.events.some(e => !(mood === "sleepy" && down?.name === "lie_down") && e.type === "emote" && e.character === p.character && e.name === BITS[mood] && t - anchorTime(episode, tl, e.at) >= 0 && t - anchorTime(episode, tl, e.at) < (durOf(e, anchorTime(episode, tl, e.at)) ?? 1.6)) &&
-            <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
-          {(inBed || (covered && down?.name === "lie_down" && afx.rot !== 0)) && (
+            <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc - (inBed ? 150 : 0)} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130) + (inBed ? 90 : 0)} side={dir} f={f + i * 17} />}
+          {inBed && covered && <BedCover left={sx - p.x + 1800} top={GROUND - 195 + Math.round((1 - abed) * 40)} breathe={breathe} opacity={clamp01(abed * 3 - 1) * (up ? clamp01(1 - up.u * 3) : 1)} z={layerOf.get(p.character)} grade={grade} />}
+          {!inBed && covered && down?.name === "lie_down" && afx.rot !== 0 && (
             // tucked in: a little blanket lying over the body, rising and falling with the breath
-            <Blanket cx={inBed ? (dir < 0 ? sx - 300 : sx - 225) : sx + shift + (dir < 0 ? 30 : -30)} bottom={GROUND + (inBed ? -42 : 4)} headSide={dir > 0 ? -1 : 1} breathe={breathe} z={layerOf.get(p.character)} grade={grade}
+            <Blanket cx={sx + shift + (dir < 0 ? 30 : -30)} bottom={GROUND + 4} headSide={dir > 0 ? -1 : 1} breathe={breathe} z={layerOf.get(p.character)} grade={grade}
               opacity={clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1)} />
           )}
           {(doing?.name === "stir" || doing?.name === "draw") && t >= doing.T0 && t - doing.T0 < 2.4 &&
@@ -829,7 +848,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         })}
         {tags.map(g => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: g.y, width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) }}>
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, 800 + (NAME_TOP - 800 - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}

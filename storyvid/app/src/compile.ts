@@ -125,6 +125,22 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:pats|rubs) (?:his|her|their) (?:tummy|belly)$/, "happy"], [/^closes (?:his|her|their) eyes$/, "sleepy"],
   [/^falls (?:down )?(?:to|on) (?:his|her|their) knees$/, "sits"], // used to tip over flat on the back
   [/^counts (?:(?:the|his|her|their) )?(coins?)$/, "shows $1"],
+  // fourth batch (2026-12-27): flourishes around a move the app already has
+  [/^nods (?:yes|in agreement)$/, "nods"], [/^shakes (?:(?:his|her|their) )?head no$/, "shakes head"],
+  [/^(?:jaw drops|does a double take)$/, "surprised"], [/^'s jaw drops$/, "surprised"],
+  [/^(?:facepalms|face[- ]palms)$/, "covers eyes"], [/^(?:sighs deeply|lets out a sigh)$/, "sighs"], [/^grins (?:from )?ear to ear$/, "grins"],
+  [/^shrugs (?:his|her|their) shoulders$/, "shrugs"], [/^(?:does|breaks into) a (?:little |happy |silly |victory )*dance$/, "dances"],
+  [/^throws (?:his|her|their) (?:arms|paws) (?:up|in the air)$/, "cheers"], [/^(?:sniffles|wipes (?:his|her|their) eyes)$/, "sad"],
+  [/^rubs (?:his|her|their) eyes$/, "sleepy"], [/^(?:dozes off|naps|snores)$/, "falls asleep"], [/^wakes (?:up )?with a (?:start|jolt)$/, "jolt back"],
+  [/^(?:flops|climbs) (?:on|onto|into|in) (?:the )?bed$/, "lies down"], [/^curls up$/, "lies down"], [/^gets out of bed$/, "gets up"],
+  [/^crouches(?: down)? behind (.+)$/, "sneaks to $1"], [/^(?:walks up|goes back|returns) to (?!the (?:room|story)\b)(.+)$/, "walks to $1"], [/^heads for (.+)$/, "walks to $1"],
+  [/^(?:comes through|enters through) (.+)$/, "enters from $1"], [/^storms off$/, "runs off"],
+  [/^(?:examines|studies) (?:(?:the|a|his|her|their) )?(map|letter|book)$/, "reads $1"], [/^scribbles (?:on|in) (?:(?:the|a|his|her|their) )?(letter|book)$/, "writes $1"],
+  [/^(?:presents|reveals) (?!that\b)(.+)$/, "shows $1"], [/^(?:nudges|pokes|leans on) \w+$/, "leans in"], [/^sneaks up (?:behind|on) (\w+)$/, "sneaks to $1"],
+  [/^(?:eyes|stares (?:hungrily )?at) ((?:(?:the|a) )?\w+)(?: hungrily)?$/, "looks at $1"], [/^looks (?:under|behind|through|inside) .+$/, "leans in"],
+  [/^(?:puffs (?:out )?(?:his|her|their) cheeks|stamps (?:(?:his|her|their) )?(?:foot|feet))$/, "pouts"], [/^(?:wags a finger|wags (?:his|her|their) finger)$/, "points"],
+  [/^(?:gives (?:a )?thumbs[- ]up|salutes)$/, "nods"], [/^gulps$/, "nervous"], [/^sweats(?: nervously)?$/, "sweat drop"], [/^blushes deeply$/, "blushes"],
+  [/^beams with pride$/, "proud"], [/^jumps in surprise$/, "jolt back"],
 ];
 
 /** "they go", "momo and kiki leave": each of them then "goes", "leaves". Without this only verbs that happen to be a menu name worked. */
@@ -143,7 +159,7 @@ const TRANS_WORDS: Record<string, string> = { fade: "fade_black", fade_out: "fad
 const PLAIN_TRANSITIONS = ["cut", "fade_black", "time_skip"];
 const has = (xs: readonly string[], x: string) => xs.includes(x);
 // Models decorate headings and lines: **bold**, ## , === EPISODE 1 ===, [SEE: ...], (SEE: ...). All of that is noise here.
-const clean = (l: string) => l.replace(/\*\*|__|`/g, "").replace(/^[\s>#*\-•|_]+/, "").replace(/[\s*_|]+$/, "").replace(/^\[(.*)\]$/, "$1").replace(/^\((.*)\)$/, "$1").trim();
+const clean = (l: string) => l.replace(/\uff1a/g, ":").replace(/^[\s>#*\-•|_]*(?:(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u25a0-\u25ff\uFE0F\u200D])\s*)+/u, "").replace(/^\s*\{(\s*(?:SEE|PAUSE)\b.*?)\}?\s*$/i, "$1").replace(/^(\s*\|?\s*(?:SEE|PAUSE))\s*\|/i, "$1: ").replace(/\*\*|__|`/g, "").replace(/^[\s>#*\-•|_]+/, "").replace(/[\s*_|]+$/, "").replace(/^\[(.*)\]$/, "$1").replace(/^\((.*)\)$/, "$1").trim();
 const HEADING = /^(?:=+\s*|\[\s*)?(?:HANDOFF START:\s*)?(?:EPISODE|EP)\.?\s*#?\s*(\d+|one|two|three|four|five|six|seven|eight)\b(.*)$/i;
 const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
 const OPENER = /^(SCENE|SETTING|LATER)\b\s*(?:\d+\s*)?[:\-–—.]?\s*(.*)$/i;
@@ -252,7 +268,7 @@ export function newThings(text: string): Map<string, string> {
 function unglue(text: string, names: Map<string, string>): string {
   const who = ["narrator", ...names.keys()].map(n => n.replace(/[^\w ]/g, ".")).join("|");
   return text
-    .replace(/(\S)(?<!\bWE)[ \t]*[\[(]?[ \t]*(?=(?:SEE|SCENE|LATER|HERE|TEASER):)/g, "$1\n")
+    .replace(/([^\s{])(?<!\bWE)[ \t]*[\[({]?[ \t]*(?=(?:SEE|SCENE|LATER|HERE|TEASER):)/g, "$1\n")
     .replace(/(\S)[ \t]+(?=PAUSE[ \t]+\d)/g, "$1\n")
     .replace(/([.!?"\u201d])[ \t]+(?=EPISODE[ \t]+\d)/g, "$1\n")
     .replace(new RegExp(`([a-z0-9_.!?"'\\u2019\\u201d)\\]])[ \\t]+(?=(?:${who}):[ \\t])`, "gi"), "$1\n");
@@ -754,7 +770,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if ((m = low.match(/^(?:the\s+)?(snow|rain)(?:ing)? stops$|^it stops (snow|rain)ing$/))) { stop((m[1] ?? m[2])!); return; }
         if (/^(?:(?:the|some|autumn|red|yellow) )*leaves (?:fall|are falling|drift|float|(?:start|begin)(?: to fall| falling))(?: (?:down|from .+|all around.*))?$/.test(low)) { world("leaves", "wind"); return; }
         if ((m = low.match(/^(?:a |the )?(?:little )?butterfly (?:lands|sits|rests|flies|flutters|appears|comes)(?: (?:on|to|over|around|near|by|past|in|up to))?(?: (\w+?)(?:'s (?:head|nose|ear|paw))?)?$/))) { world("butterfly", "sparkle", m[1] ? names.get(m[1]) : undefined); return; }
-        if (/^(?:the )?fireworks(?: (?:go off|explode|start|burst|light up the sky|fill the sky|in the sky))?$/.test(low)) { world("fireworks", "sparkle"); return; }
+        if (/^(?:the )?fireworks(?: (?:go off|explode|start|burst|light up the sky|fill the sky|in the sky))?$/.test(low)) { world("fireworks", "firework"); return; }
         if (/^(?:the )?(?:lights?|lamp) (?:goes?|turns?) (?:out|off)$|^(?:\w+ )?(?:turns? off|switch(?:es)? off|puts out) (?:the )?(?:lights?|lamp)$/.test(low)) { world("lights_out", "clink"); return; }
         if (/^(?:the )?(?:lights?|lamp) (?:comes?|turns?) (?:back )?on$|^(?:\w+ )?(?:turns? on|switch(?:es)? on) (?:the )?(?:lights?|lamp)$/.test(low)) { stop("lights_out"); sfx("clink", at()); return; }
         if (/^(?:(?:the|a|her|his|their|\w+'s) )?balloon (?:floats|flies|drifts)(?: (?:away|off|up)(?: .+)?)$|^\w+ lets go of (?:the |her |his |their )?balloon$/.test(low) && area && !eaten.has("balloon")) {
@@ -855,7 +871,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
             waitingThere(c, item); take(c, item, true); give(c, z, item);
             const got = [...sc.events].reverse().find((e: any) => e.item === item && e.type === "give")?.at;
             const when = later(got?.line === id ? got : at(), 900);
-            ev({ at: when, type: "eat", character: z, item }); untuck(item, when); hand.delete(z); eaten.add(item); sfx("pop", when);
+            ev({ at: when, type: "eat", character: z, item }); untuck(item, when); hand.delete(z); eaten.add(item); sfx("munch", when);
             ev({ at: later(when, 200), type: "expression", character: z, value: "happy" });
             return;
           }
@@ -865,7 +881,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           waitingThere(c, item); take(c, item, true);
           const when = later(beside(z), 500), bite = later(when, 900);
           for (const who of [c, z]) { ev({ at: when, type: "action", character: who, name: "lean_in" }); ev({ at: later(when, 600), type: "expression", character: who, value: "happy" }); ev({ at: bite, type: "emote", character: who, name: "heart" }); }
-          ev({ at: bite, type: "eat", character: c, item }); untuck(item, bite); hand.delete(c); eaten.add(item); sfx("pop", bite);
+          ev({ at: bite, type: "eat", character: c, item }); untuck(item, bite); hand.delete(c); eaten.add(item); sfx("munch", bite);
           return;
         }
         if ((n = rest.match(/^(?:tucks (\w+) in(?:to bed)?|tucks in (\w+)|covers (\w+)(?: up)? with (?:a |the )?blanket|(?:puts|pulls) (?:a |the )?blanket (?:on|over|onto) (\w+))$/)) && (z = friend(n[1] ?? n[2] ?? n[3] ?? n[4]))) {
@@ -1056,13 +1072,13 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           if (/^(?:cooks|bakes)/.test(rest) && spot("oven")) goTo(c, "oven");
           work(c, "stir", "bubble");
         } else if (/^sweeps(?:\s+(?:up|(?:up )?(?:the|a) .+))?$/.test(rest)) {
-          work(c, "sweep", "wind");
+          work(c, "sweep", "swish");
         } else if ((m = rest.match(/^(?:washes|scrubs|cleans|wipes|polishes)(?:\s+up)?(?:\s+(.+?))?(?:\s+up)?$/))) {
           work(c, "scrub", "bubble", m[1]);
         } else if ((m = rest.match(/^(?:draws|paints|colou?rs)(?:\s+(?!(?:the )?curtains|closer|near|back)(.+))?$/))) {
           work(c, "draw", "plop");
         } else if ((m = rest.match(/^(?:fixes|mends|repairs|builds|hammers)(?:\s+(.+))?$/))) {
-          work(c, "hammer", "thud", m[1]);
+          work(c, "hammer", "tap_tap", m[1]);
         } else if ((m = rest.match(/^plants\s+(.+)$/))) {
           const item = thing(m[1]!), real = has(M.PROPS, item);
           if (real) take(c, item, true); else if (hand.has(c)) drop(c, at());
@@ -1122,7 +1138,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
             : silent ? at() : { line: id, edge: "end" };
           ev({ at: when, type: "eat", character: c, item });
           untuck(item, when);
-          hand.delete(c); eaten.add(item); sfx("pop", when);
+          hand.delete(c); eaten.add(item); sfx("munch", when);
         } else if ((m = rest.match(/^(?:steals|snatches|grabs|yanks)\s+(.+?)(?:\s+from\s+(?:the\s+)?(.+))?$/))) {
           // taken from someone: they recoil, so it never reads as a gift
           const item = thing(m[1]!), holder = [...hand].find(([w, it]) => it === item && w !== c)?.[0];

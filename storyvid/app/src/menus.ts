@@ -34,7 +34,8 @@ export const TRANSITIONS = m(`cut pop_wipe slide_left slide_right slide_up whip_
   fade_white star_wipe flip_card time_skip`);
 // Sound names say HOW A SOUND SOUNDS or FEELS, never where it belongs, so WAM can use any of them in any scene (SPEC/02 "Sound design"). Made by assets/audio/tools/make_sfx.py and make_music.py.
 export const SFX = m(`pop boing ding sparkle shimmer_chime thud giggle_tinkle door_knock bell_double_bright
-  sizzle bubble wind rain_loop blip_up phone_ring plop ding_rising_pair sting_rising_bright sting_cheerful_close clink`);
+  sizzle bubble wind rain_loop blip_up phone_ring plop ding_rising_pair sting_rising_bright sting_cheerful_close clink
+  munch swish tap_tap firework`);
 export const MUSIC = m(`cozy_slow bouncy_happy quirky_playful hopeful_march sneaky_creeping tender_sad triumphant_bright
   uneasy_drone silence`);
 export const CAPTION_STYLES = m("bouncy_pop highlight_word karaoke_color");

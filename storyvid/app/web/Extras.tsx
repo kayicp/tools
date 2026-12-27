@@ -131,7 +131,7 @@ export const Sounds: React.FC = () => {
   return (
     <div style={frame}>
       <b>Sounds</b>
-      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Listen to the sound effects and the music loops that exist. If the list is empty or short, run <code>npm run audio</code> in the terminal first. Music plays under the voice at 7 to 20 percent of full volume, so judge it quietly.</div>
+      <div style={{ color: dim, fontSize: 14, margin: "4px 0 8px" }}>Listen to the sound effects and the music loops that exist. If the list is empty or short, restart the app: it rebuilds the sounds when they are out of date. Music plays under the voice at 7 to 20 percent of full volume, so judge it quietly.</div>
       <button style={btn} onClick={load}>{list ? "Reload list" : "Load sounds"}</button>
       {err && <div style={{ color: "#ff9d8f", fontSize: 14, marginTop: 8 }}>{err}</div>}
       {list && (

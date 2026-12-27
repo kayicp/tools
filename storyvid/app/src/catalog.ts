@@ -111,6 +111,7 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     bell_double_bright: "bright double bell ding: happy arrival", sizzle: "little bubbly pips", bubble: "three rising bubble pops", wind: "a soft airy hoo-oo", rain_loop: "soft musical pit-pat",
     blip_up: "tiny rising blip", phone_ring: "toy phone trill", plop: "small marimba plop", ding_rising_pair: "two rising bright dings: right answer, success",
     sting_rising_bright: "bright rising orchestral sting: good surprise", sting_cheerful_close: "cheerful closing sting", clink: "a few gentle kalimba plinks: coins or gems",
+    munch: "two tiny soft chomps: eating", swish: "two soft sliding swishes: sweeping", tap_tap: "three little wooden taps: fixing", firework: "a soft rising whistle and a twinkly pop",
   },
   music: {
     cozy_slow: "warm slow loop: calm, home, tender, quiet happiness", bouncy_happy: "light cheerful loop", quirky_playful: "odd playful loop: silly, puzzling, busy",

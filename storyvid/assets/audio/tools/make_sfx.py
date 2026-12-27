@@ -12,7 +12,7 @@ SOUNDS = {}
 # TRIM scales a sound's target level (soft sounds sit lower). Long and busy sounds feel louder than a single pop, so they sit lower.
 TRIM = {"rain_loop": .35, "wind": .4, "sizzle": .35, "door_knock": .6, "phone_ring": .5, "sting_rising_bright": .7, "sting_cheerful_close": .7,
         "sparkle": .65, "giggle_tinkle": .6, "shimmer_chime": .65, "clink": .55, "bell_double_bright": .65, "ding": .7, "ding_rising_pair": .7, "boing": .7,
-        "thud": .7, "steps": .3, "steps_run": .3, "whoosh": .4}   # birds + crickets: the ORIGINAL sounds, no trim (creator 2026-12-26)
+        "thud": .7, "munch": .7, "swish": .45, "tap_tap": .6, "firework": .65, "steps": .3, "steps_run": .3, "whoosh": .4}   # birds + crickets: the ORIGINAL sounds, no trim (creator 2026-12-26)
 def sfx(name):
     def deco(f): SOUNDS[name] = f; return f
     return deco
@@ -88,6 +88,14 @@ def drops(total, count, notes, seed):
     r = random.Random(seed)
     return pips(total, [(r.uniform(0, total - .12), .08, f, f * 1.15, r.uniform(.3, .8)) for f in (r.choice(notes) for _ in range(count))])
 
+@sfx("munch")     # two tiny "nom" dips
+def _(): return pips(.36, [(0, .12, 520, 300, 1.0), (.19, .15, 470, 260, .9)])
+@sfx("swish")     # a broom, sung: two soft swoops, no air noise
+def _(): return pips(.8, [(0, .3, 700, 420, .8), (.4, .34, 760, 440, .7)])
+@sfx("tap_tap")   # three little wooden taps
+def _(): return tune(.6, [(0, E5, 1), (.17, E5, .9), (.34, A5, .8)], tau=.035, dur=.11)
+@sfx("firework")  # a little whistle up, then a twinkle
+def _(): return mix(pips(1.3, [(0, .4, 500, 1100, .5)]), tune(1.3, [(.42 + i * .05, f, .7) for i, f in enumerate([C6, E6, G5, D6, A5])], tau=.2, dur=.5))
 @sfx("sizzle")   # little bubbly pips, not frying noise
 def _(): return drops(1.4, 14, [660, 784, 880, 1047], 41)
 @sfx("wind")     # a gentle "hoo-oo", not air noise

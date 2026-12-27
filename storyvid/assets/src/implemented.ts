@@ -26,7 +26,7 @@ export const IMPLEMENTED_ITEMS: string[] = [...ITEM_NAMES];
 export const IMPLEMENTED_SFX: string[] = ["boing", "ding", "ding_rising_pair", "pop", "sparkle", "thud",
   "shimmer_chime", "giggle_tinkle", "door_knock", "bell_double_bright",
   "sizzle", "bubble", "wind", "rain_loop", "blip_up",
-  "phone_ring", "plop", "sting_rising_bright", "sting_cheerful_close", "clink"];
+  "phone_ring", "plop", "sting_rising_bright", "sting_cheerful_close", "clink", "munch", "swish", "tap_tap", "firework"];
 
 // Music tracks that exist as loops in assets/audio/music/ (made by assets/audio/tools/make_music.py). "silence" needs no file.
 export const IMPLEMENTED_MUSIC: string[] = ["silence", "cozy_slow", "bouncy_happy", "sneaky_creeping", "quirky_playful", "hopeful_march", "tender_sad", "triumphant_bright", "uneasy_drone"];
