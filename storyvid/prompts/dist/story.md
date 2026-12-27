@@ -2,7 +2,7 @@
 
 I make short animated story videos for TikTok with my own app. My idea is at the very bottom, under MY IDEA. Turn it into ONE complete video, in ONE reply. The story is yours to tell. This message only gives you my cast, what the app can draw and the format it reads.
 
-MY IDEA decides the story. However it is written (clumsy, short, or in another language), the script is in simple English. Never ask me anything. (Later I may paste back notes from my app. Then fix only what the notes name and send the whole reply again.)
+MY IDEA decides the story. However it is written (clumsy, short, or in another language), the script is in simple American English. Never ask me anything. (Later I may paste back notes from my app. Then fix only what the notes name and send the whole reply again.)
 
 ---------------------------------------------------------------------
 MY CAST
