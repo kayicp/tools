@@ -30,9 +30,9 @@ export type Origin = "edge" | "door" | "window" | "spot" | "poof" | "drop" | "di
 export type Seg = { t0: number; t1: number; x0: number; x1: number; how: How; kind: "move" | "enter" | "exit"; origin: Origin };
 export type Track = { character: string; x0: number; facing0: Dir; spawnT: number; segs: Seg[] };
 export type SceneWorld = { id: string; location: string; backdrop: string; width: number; t0: number; t1: number; legacy: boolean; tracks: Track[]; things: ThingTrack[]; ops: ThingOp[]; talk: { t0: number; speaker: string }[] }; // talk = every line that starts before the scene ends (who talked to whom, for facing)
-export type ThingOp = { T: number; kind: Kind; character: string; to?: string; item: string; x?: number };
-export type ThingTrack = { item: string; x0?: number; holder0?: string; ops: ThingOp[] };
-export type ThingPose = { item: string; x?: number; holder?: string; since: number; shown: boolean };
+export type ThingOp = { T: number; kind: Kind; character: string; to?: string; item: string; x?: number; dx?: number };
+export type ThingTrack = { item: string; x0?: number; holder0?: string; dx0?: number; ops: ThingOp[] };
+export type ThingPose = { item: string; x?: number; dx?: number; holder?: string; since: number; shown: boolean };
 // depth = drawing order (whoever set off last is in front). pass = 0..1 while walking past IN FRONT of someone, 0..-1 for the one being passed.
 export type Pose = { character: string; x: number; visible: boolean; facing: Dir; how: How | "idle"; phase: number; appear: "none" | "door" | "window" | "poof" | "drop" | "dig"; leave: "none" | "poof" | "zoom_up" | "dig" | "door"; depth: number; pass: number };
 
@@ -112,7 +112,7 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
     const a = areas[series.locations.find(l => l.id === sc.location)?.backdrop ?? ""];
     return !!a && (sc.actors.some(x => x.at) || sc.events.some(e => { const t = asMove(e).type; return t === "move" || t === "enter"; }));
   });
-  return ep.scenes.map((sc, si) => {
+  const built: SceneWorld[] = ep.scenes.map((sc, si) => {
     const backdrop = series.locations.find(l => l.id === sc.location)?.backdrop ?? "";
     const area = areas[backdrop];
     const width = area?.width ?? 1080;
@@ -179,6 +179,43 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
     const talk = ep.voiceover.map(l => ({ t0: tm.lines[l.id]?.start ?? Infinity, speaker: l.speaker })).filter(l => l.t0 <= t1);
     return { id: sc.id, location: sc.location, backdrop, width, t0, t1, legacy, tracks: list, things, ops, talk };
   });
+  placeThings(built);
+  return built;
+}
+
+const CLEAR = 170, BODY = 120; // px a lying thing keeps from another thing / from the middle of someone standing there
+/** Where each lying thing rests beside its spot (dx). Decided ONCE, when it lands (or when first seen), and kept until it is taken:
+ * putting down or picking up one thing never slides the others (creator 2026-12-27). */
+function placeThings(worlds: SceneWorld[]): void {
+  const kept = new Map<string, { x: number; dx: number }>(); // "place|item" -> where it lies, across scenes
+  for (const sw of worlds) {
+    const key = (item: string) => `${sw.location}|${item}`;
+    const here = new Map<string, number>(); // item -> final x, for what lies in this scene right now
+    const land = (item: string, x: number, t: number): number => {
+      const who = sample(sw, t + 0.05).filter(p => p.visible), me = who.find(p => Math.abs(p.x - x) < 110);
+      let base = x;
+      if (me) { // put down where someone stands: beside them, away from the others
+        const others = who.filter(p => p !== me), side = others.length ? (others.reduce((n, p) => n + p.x, 0) / others.length > me.x ? -1 : 1) : me.facing === "left" ? 1 : -1;
+        base = me.x + side * 175;
+      }
+      const near = [0, 1, -1, 2, -2, 3, -3].map(k => base + k * 190);
+      if (me) near.splice(1, 0, 2 * me.x - base); // second choice: their other side, which stays in the picture
+      const spots = near.filter(c => c >= 80 && c <= sw.width - 80);
+      const noThing = (c: number) => [...here.values()].every(o => Math.abs(o - c) >= CLEAR);
+      const at = spots.find(c => noThing(c) && who.every(p => Math.abs(p.x - c) >= BODY)) ?? spots.find(noThing) ?? base;
+      here.set(item, at);
+      kept.set(key(item), { x, dx: at - x });
+      return at - x;
+    };
+    const lying = sw.things.filter(q => q.x0 !== undefined && q.holder0 === undefined).sort((a, b) => a.item.localeCompare(b.item));
+    const old = lying.filter(q => kept.get(key(q.item))?.x === q.x0);
+    for (const q of old) { q.dx0 = kept.get(key(q.item))!.dx; here.set(q.item, q.x0! + q.dx0); }
+    for (const q of lying) if (!old.includes(q)) q.dx0 = land(q.item, q.x0!, sw.t0);
+    for (const o of sw.ops) { // the same objects as in things[].ops
+      if (o.kind === "put_down" && o.x !== undefined) { here.delete(o.item); o.dx = land(o.item, o.x, o.T); }
+      else { here.delete(o.item); kept.delete(key(o.item)); }
+    }
+  }
 }
 
 /** Who is talking at time t (undefined = narrator or nobody yet). The last line that has started keeps its speaker through the gap. */
@@ -251,14 +288,14 @@ export function sample(sw: SceneWorld, t: number, speaker?: string): Pose[] {
 /** Where every thing of the scene is at time t: lying at x, or held by someone. `since` = when it last changed hands (for the pop cue). */
 export function sampleThings(sw: SceneWorld, t: number): ThingPose[] {
   return sw.things.map(tt => {
-    let x = tt.x0, holder = tt.holder0, since = -Infinity, shown = x !== undefined || holder !== undefined;
+    let x = tt.x0, dx = tt.dx0, holder = tt.holder0, since = -Infinity, shown = x !== undefined || holder !== undefined;
     for (const o of tt.ops) {
       if (o.T > t) break;
       if (o.kind === "eat") { x = undefined; holder = undefined; since = o.T; shown = false; continue; } // gone
-      if (o.kind === "put_down") { x = o.x; holder = undefined; } else { holder = o.to ?? o.character; x = undefined; }
+      if (o.kind === "put_down") { x = o.x; dx = o.dx; holder = undefined; } else { holder = o.to ?? o.character; x = undefined; }
       since = o.T; shown = true;
     }
-    return { item: tt.item, x, holder, since, shown };
+    return { item: tt.item, x, dx, holder, since, shown };
   });
 }
 

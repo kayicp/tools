@@ -251,6 +251,24 @@ IF YOU WANT THIS, WRITE THIS (one command each):
  a new thing to appear           momo takes out cookie
  a thing to be gone for good     momo eats cookie       (food only)
 
+WHAT THE CARING AND CHORE COMMANDS LOOK LIKE (so you can write lines that match the picture):
+ momo tucks kiki in         kiki lies down under a blue blanket with little flowers. Best at night on the bed: first "kiki goes to bed". The blanket shows while kiki lies there; "kiki stands up" ends it.
+ momo stirs the soup        a soup pot appears and momo stirs it with a spoon
+ momo draws                 a little easel with a picture appears and momo paints
+ momo sweeps                momo swings a broom
+ momo washes cup            a cup and a sponge
+ momo fixes clock           a clock and a hammer
+ momo plants flower         a flower comes up on the ground
+ momo feeds kiki cookie     the food goes to kiki and is eaten up
+ momo and kiki share the pie    both lean in, hearts, and the food is gone
+ momo puts hat on kiki      kiki wears it for the rest of the video
+
+MOMENTS THAT WORK WELL (each line below is its own SEE line, under its own spoken line):
+ bedtime          SEE: kiki goes to bed; kiki yawns          then   SEE: momo tucks kiki in   then   SEE: kiki falls asleep
+ making dinner    SEE: momo stirs the soup                   then   SEE: momo gives bread to kiki
+ a surprise gift  SEE: momo takes out gift_box; momo hides gift_box   then   SEE: momo shows gift_box   then   SEE: kiki opens gift_box
+ a night show     SCENE: a park place | night                then   SEE: kiki looks up; fireworks
+
 Rules that keep the picture right:
 - A thing with a second picture can start either way. If the story needs it a certain way at first, say so before the first line that needs it ("umbrella starts open"). Drinking empties the cup by itself; an umbrella in the rain is up by itself.
 - After a jump in time, things left lying around that the story never uses again are tidied away. If one still matters, give it a SEE line after the jump.

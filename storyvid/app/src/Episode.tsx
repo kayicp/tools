@@ -192,6 +192,50 @@ const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, a
   );
 };
 
+// Tuck-in blanket in the house style (assets/src/backdrops/style.ts): no outlines; offset darker copy, base, light top, cream turned-down edge, the bed's little flowers.
+const BLANKET = "M22 158C6 158 6 140 12 126C22 96 52 92 90 90C130 88 152 52 206 46C254 42 280 74 284 120C286 146 278 158 262 158Z";
+const Blanket: React.FC<{ cx: number; bottom: number; headSide: 1 | -1; breathe: number; opacity: number; z?: number; grade?: string }> = ({ cx, bottom, headSide, breathe, opacity, z, grade }) => (
+  <svg style={{ position: "absolute", left: cx - 150, top: bottom - 160, width: 300, height: 180, overflow: "visible", pointerEvents: "none", zIndex: z, opacity, filter: grade }} viewBox="0 0 300 180">
+    <g transform={`translate(150 160) scale(${headSide * 1.08} ${1.3 * (1 + breathe)}) translate(-150 -160)`}>
+      <clipPath id="tuck-clip"><path d={BLANKET} /></clipPath>
+      <path d={BLANKET} fill="#6fb9e0" transform="translate(5 8)" />
+      <path d={BLANKET} fill="#9fd4f5" />
+      <g clipPath="url(#tuck-clip)">
+        <path d="M0 122C30 90 60 92 92 88C132 84 154 46 210 42C246 40 270 56 282 84C250 62 222 60 196 72C160 90 140 108 92 108C54 108 26 112 0 140Z" fill="#bfeaff" />
+        {[[62, 132], [118, 122], [164, 96], [150, 144], [208, 128]].map(([x, y]) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            {[0, 1, 2, 3, 4].map(i => <circle key={i} cx={Math.cos(i * 1.2566) * 7} cy={Math.sin(i * 1.2566) * 7} r={6.5} fill="#fff3d6" />)}
+            <circle r={5} fill="#ffd54a" />
+          </g>
+        ))}
+        <path d="M232 30C262 70 270 118 262 170L300 170L300 30Z" fill="#d9c8a4" />
+        <path d="M240 30C270 70 278 118 270 170L300 170L300 30Z" fill="#fff3d6" />
+      </g>
+    </g>
+  </svg>
+);
+
+// What the chore is done TO, so the tool is not waving at nothing: a soup pot, a little easel. House style: no outlines.
+const WorkProp: React.FC<{ name: "stir" | "draw"; x: number; z?: number; grade?: string }> = ({ name, x, z, grade }) => (
+  <svg style={{ position: "absolute", left: x - 80, top: GROUND - 180, width: 160, height: 200, pointerEvents: "none", zIndex: z, filter: grade }} viewBox="0 0 160 200">
+    <ellipse cx={80} cy={188} rx={62} ry={9} fill="#000" opacity={0.14} />
+    {name === "stir" ? <>
+      <rect x={17} y={118} width={136} height={26} rx={13} fill="#1d5f70" />
+      <rect x={31} y={121} width={108} height={70} rx={28} fill="#1d5f70" />
+      <rect x={25} y={115} width={108} height={70} rx={28} fill="#2f8f9d" />
+      <rect x={38} y={128} width={18} height={40} rx={9} fill="#67c3c9" />
+      <ellipse cx={79} cy={118} rx={60} ry={14} fill="#67c3c9" /><ellipse cx={79} cy={119} rx={48} ry={9} fill="#ffb25c" />
+      <circle cx={66} cy={118} r={4} fill="#ffe3bd" /><circle cx={94} cy={120} r={3} fill="#ffe3bd" />
+    </> : <>
+      <path d="M38 190L66 60H80L54 190ZM122 190L94 60H80L106 190Z" fill="#8a5a3c" />
+      <rect x={33} y={63} width={104} height={84} rx={10} fill="#b87a4b" />
+      <rect x={27} y={57} width={104} height={84} rx={10} fill="#d9a066" />
+      <rect x={36} y={66} width={86} height={66} rx={6} fill="#fffaf0" />
+      <circle cx={103} cy={83} r={10} fill="#ffd54a" /><path d="M42 126Q64 92 86 126Z" fill="#8fd04f" /><path d="M70 126Q94 100 116 126Z" fill="#5fa83b" />
+    </>}
+  </svg>
+);
+
 // Art comes from assets/. Species that aren't drawn yet show up as a bunny in their own colors.
 export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const f = useCurrentFrame(), t = f / FPS;
@@ -409,6 +453,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     // each friend gets their own place (1450, 1220, ...), keeping their left-to-right order
     if (bedK > 0) poses.filter(q => q.visible && q.x > 1450 - 230 && !lieOf(q.character)).sort((a, b) => b.x - a.x).forEach((q, n) => { q.x += (Math.min(q.x, 1450 - n * 230) - q.x) * bedK; });
   }
+  // Every body gets its own layer, even two who set off together: a thing shares its holder's layer, so whoever is in front covers both.
+  const rankOf = new Map([...poses].sort((a, b) => a.depth - b.depth).map((p, i) => [p.character, i]));
+  // the time-of-day tint goes on each body: one tint around all of them made a single flat layer, and held things were painted over passers-by
+  const grade = CHAR_GRADE[scene.timeOfDay] ? "url(#chargrade)" : undefined;
   const worldBits = poses.map((p, i) => {
     const c = series.cast.find(c => c.id === p.character);
     const sx = p.x - (cam ?? 0);
@@ -511,7 +559,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const hand = hands.get(p.character)!;
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
-    layerOf.set(p.character, paired === "pat" ? 5 : Math.min(4, p.depth)); // the patting paw is in front of the friend's head
+    layerOf.set(p.character, paired === "pat" ? 5 : rankOf.get(p.character)!); // the patting paw is in front of the friend's head
     backs.set(p.character, { x: sx + shift - dir * 102 * sc, y: GROUND - 108 + lift }); // half of the thing peeks out past the hip (tuned on stills)
     const acc = c.accessories as Record<string, string>;
     const worn: Record<string, string> = { ...(loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc) };
@@ -536,7 +584,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const body = (
       <div style={{ position: "absolute", left: sx - w / 2, top: GROUND - feet + 0, width: w, height: h, opacity: op,
         transformOrigin: `50% ${feet}px`,
-        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${bodyDir * sc * afx.sx * (1 - pop * 0.7)}, ${sc * sy * afx.sy * (1 + pop)})`, zIndex: layerOf.get(p.character) }}>
+        transform: `translate(${shift}px, ${lift}px) rotate(${lean2}deg) scale(${bodyDir * sc * afx.sx * (1 - pop * 0.7)}, ${sc * sy * afx.sy * (1 + pop)})`, zIndex: layerOf.get(p.character), filter: grade }}>
         <Character species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} accessories={worn as CharacterProps["accessories"]}
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
@@ -554,15 +602,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           {mood !== undefined && mood in BITS && (mood !== "sleepy" || sleepy) && p.visible && !rc && p.appear === "none" && p.leave === "none" && !scene.events.some(e => !(mood === "sleepy" && down?.name === "lie_down") && e.type === "emote" && e.character === p.character && e.name === BITS[mood] && t - anchorTime(episode, tl, e.at) >= 0 && t - anchorTime(episode, tl, e.at) < (durOf(e, anchorTime(episode, tl, e.at)) ?? 1.6)) &&
             <MoodBits mood={mood} x={sx + shift + Math.sin(th) * feet * sc * 0.7 + dir * 60 * sc} y={GROUND + lift - Math.cos(th) * feet * sc * sy * afx.sy * 0.7 - (afx.rot === 0 ? 30 : 130)} side={dir} f={f + i * 17} />}
           {(inBed || (covered && down?.name === "lie_down" && afx.rot !== 0)) && (
-            // tucked in: a little blanket over the body, rising and falling with the breath
-            <svg style={{ position: "absolute", left: inBed ? sx - 410 : sx + shift - dir * 60 - 125, top: inBed ? GROUND - 250 : GROUND - 195, width: 250, height: 240, pointerEvents: "none", zIndex: layerOf.get(p.character), opacity: clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1) }} viewBox="0 0 250 240">
-              <g transform={`translate(125 225) scale(1 ${1 + breathe}) translate(-125 -225)`}>
-                <path d="M20 225 C6 120 40 55 130 50 C205 46 228 90 228 225 Z" fill="#8fc7ee" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
-                <path d="M196 62 C232 92 236 150 232 222 L200 222 C204 150 196 100 172 56 Z" fill="#fffaf0" stroke="#4d7fae" strokeWidth={6} strokeLinejoin="round" />
-                {[[62, 172], [128, 112], [140, 190]].map(([x, y]) => <path key={x} d={HEART} transform={`translate(${x} ${y})`} fill="#fff3d6" />)}
-              </g>
-            </svg>
+            // tucked in: a little blanket lying over the body, rising and falling with the breath
+            <Blanket cx={inBed ? (dir < 0 ? sx - 300 : sx - 225) : sx + shift + (dir < 0 ? 30 : -30)} bottom={GROUND + (inBed ? -42 : 4)} headSide={dir > 0 ? -1 : 1} breathe={breathe} z={layerOf.get(p.character)} grade={grade}
+              opacity={clamp01(-afx.rot / 90 * 3 - 2) * (up ? clamp01(1 - up.u * 3) : 1)} />
           )}
+          {(doing?.name === "stir" || doing?.name === "draw") && t >= doing.T0 && t - doing.T0 < 2.4 &&
+            <WorkProp name={doing.name} x={sx + shift + dir * 115} z={layerOf.get(p.character)} grade={grade} />}
           {meet !== undefined && paired && <PairFx name={paired} x={meet} age={t - (actionOf(p.character)?.T0 ?? t)} />}
           {puff >= 0 && puff < 1 && <Puff x={sx} y={GROUND - h * 0.4} p={puff} />}
           {(p.how === "run" || p.how === "hop") && p.appear === "none" && p.leave === "none" && <Dust x={sx} p={((f + i * 5) % 10) / 10} dir={dir} />}
@@ -588,6 +633,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const stillUp = line.id === episode.voiceover[episode.voiceover.length - 1]!.id || t <= tl.lines[line.id].end + 0.3;
   const talker = !end && stillUp && series.cast.some(c => c.id === line.speaker) ? line.speaker : undefined;
   const tag = tags.find(g => g.id === talker);
+  // While a character talks, the other name tags fade to half, so the viewer sees who it is (creator 2026-12-27). Nobody (or the narrator) talking: all full.
+  const voice = (id: string) => Math.max(0, ...episode.voiceover.filter(l => l.speaker === id).map(l => clamp01(Math.min((t - tl.lines[l.id].start) / 0.15, (tl.lines[l.id].end + 0.2 - t) / 0.15))));
+  const loud = new Map(tags.map(g => [g.id, voice(g.id)]));
+  const nameDim = (id: string) => 1 - 0.5 * Math.max(0, Math.max(0, ...[...loud].filter(([other]) => other !== id).map(([, v]) => v)) - (loud.get(id) ?? 0));
   // the speech bubble springs up from the speaker on every new line (not on the very first frame: that one is what a scroller sees)
   const lineAge = t - tl.lines[line.id].start, popK = tl.lines[line.id].start > 0.05 ? clamp01(lineAge / 0.2) : 1;
   const bubblePop = 0.7 + 0.3 * popK + 0.09 * Math.sin(Math.PI * popK);
@@ -620,33 +669,16 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const tucking = (q: ThingPose) => (q.holder ? tuckAt(marks, q.item, t) : 0);
   const tucked = (q: ThingPose) => tucking(q) > 0.5; // past half way it is drawn behind the body
   const onWay = (q: ThingPose, hand: { x: number; y: number }) => { const b = backs.get(q.holder ?? ""), k = tucking(q); return b && k ? { x: lerp(hand.x, b.x, k), y: lerp(hand.y, b.y, k) } : hand; };
-  // Things that lie at the SAME spot used to be drawn on top of each other (hard to see which is which). Fan them out side by side, in name order, centred on the spot. A thing in a hand is not moved.
-  const lyingAt = new Map<number, string[]>(), allAt = new Map<number, string[]>();
-  for (const q of things) if (q.shown && !q.holder && q.x !== undefined) { const k = Math.round(q.x); allAt.set(k, [...(allAt.get(k) ?? []), q.item]); }
-  // A small thing that lies at the same spot as its base (SITS_ON, e.g. the tag on the key or chair) is drawn ON the base, not fanned out beside it. If the base is picked up, it is no longer there, so the thing drops to the floor by itself.
-  const baseOf = (q: ThingPose): string | undefined => q.holder || q.x === undefined || !SITS_ON[q.item] ? undefined : (allAt.get(Math.round(q.x)) ?? []).find(n => n !== q.item && SITS_ON[q.item][n]);
-  for (const q of things) if (q.shown && !q.holder && q.x !== undefined && !baseOf(q)) { const k = Math.round(q.x); lyingAt.set(k, [...(lyingAt.get(k) ?? []), q.item]); }
-  const fanOf = (item: string, x: number): number => {
-    const g = [...(lyingAt.get(Math.round(x)) ?? [])].sort();
-    // wide apart, with the middle left free: whoever stands there holds things in front of them (at +-85 a held candle sat on the lying cup)
-    return g.length > 1 ? (g.indexOf(item) - (g.length - 1) / 2) * (g.length === 2 ? 340 : 220) : 0;
-  };
-  // A thing put down where someone stands landed IN FRONT of them and covered their body: it lies beside them, on the side away from the others.
-  // Decided by who stood there when it got there, so it never slides about afterwards.
-  const aside = (q: ThingPose): number => {
-    if (!world || q.x === undefined) return 0;
-    const there = sample(sw, Math.max(q.since, s0) + 0.05).filter(p => p.visible), me = there.find(p => Math.abs(p.x - q.x!) < 110);
-    if (!me) return 0;
-    const others = there.filter(p => p !== me), side = others.length ? (others.reduce((n, p) => n + p.x, 0) / others.length > me.x ? -1 : 1) : me.facing === "left" ? 1 : -1;
-    return me.x + side * 175 - q.x;
-  };
-  // [sideways px, up px] of a thing: the fan, or for a sitter the base's fan plus its seat offset (art units * 190/200, the size a lying thing is drawn at).
+  // Where a lying thing rests beside its spot was decided when it landed (world.ts placeThings), so it never slides.
+  // A small thing that lies at the same spot as its base (SITS_ON) is drawn ON the base; if the base is taken, it drops to the floor.
+  const baseOf = (q: ThingPose): ThingPose | undefined => q.holder || q.x === undefined || !SITS_ON[q.item] ? undefined : things.find(n => n !== q && n.shown && !n.holder && n.x === q.x && SITS_ON[q.item][n.item]);
+  // [sideways px, up px] of a thing
   const fan = (q: ThingPose): [number, number] => {
     if (q.holder || q.x === undefined) return [0, 0];
     const b = baseOf(q);
-    if (!b) return [fanOf(q.item, q.x) + aside(q), 0];
-    const [dx, dy] = SITS_ON[q.item][b];
-    return [fanOf(b, q.x) + aside(q) + dx * 0.95, -dy * 0.95];
+    if (!b) return [q.dx ?? 0, 0];
+    const [dx, dy] = SITS_ON[q.item][b.item];
+    return [(b.dx ?? 0) + dx * 0.95, -dy * 0.95];
   };
   // What lies where somebody has fallen or is lying is UNDER them, not painted across their face.
   const downed = poses.filter(p => ["lie_down", "fall_over", "faint"].includes((standing(p.character) ?? actionOf(p.character))?.name ?? "")).map(p => p.x);
@@ -718,13 +750,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             {cg && (
               <svg width={0} height={0} style={{ position: "absolute" }}>
                 <defs>
-                  <filter id="chargrade" colorInterpolationFilters="sRGB">
+                  <filter id="chargrade" x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
                     <feColorMatrix type="matrix" values={`${cg[0]} 0 0 0 0  0 ${cg[1]} 0 0 0  0 0 ${cg[2]} 0 0  0 0 0 1 0`} />
                   </filter>
                 </defs>
               </svg>
             )}
-            <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, filter: cg ? "url(#chargrade)" : undefined }}>
+            <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920 }}>
               {worldBits.map(b => b && <Fragment key={"s" + b.key}>{b.shadow}</Fragment>)}
               {/* hidden things come before the bodies in the page, so the body covers them */}
               {things.filter(q => q.shown && tucked(q)).map(q => { const hand = hands.get(q.holder!), at = hand && onWay(q, hand); return at ? <ThingArt key={"h" + q.item} name={q.item} x={at.x} y={at.y} pop={1 - 0.2 * tucking(q)} held seen={seenAs(q.item)} z={0} op={seeThrough.get(q.holder!)} /> : null; })}
@@ -797,7 +829,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         })}
         {tags.map(g => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: g.y, width: 300, textAlign: "center", zIndex: 55, opacity: g.op }}>
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: g.y, width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}
@@ -857,8 +889,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
               const { em, big, move } = look(w);
-              const color = em?.style === "red_big" ? "#d92d2d" : em?.style === "yellow_big" ? "#c2620a" : said.tone === "whisper" ? "#6f6880" : "#3b2a50";
-              return <span key={w.index} style={{ fontSize: big ? 68 : said.tone === "shout" ? 62 : said.tone === "whisper" ? 42 : 52, fontWeight: 700, fontStyle: said.tone === "whisper" ? "italic" : undefined, textTransform: said.tone === "shout" ? "uppercase" : undefined, color, transform: move, display: "inline-block", borderRadius: 12, background: w.index === word.index ? "#ffe27a" : "transparent" }}>{w.text}</span>;
+              const color = em?.style === "red_big" ? "#d92d2d" : em?.style === "yellow_big" ? "#c2620a" : said.tone === "whisper" ? "#4e4766" : "#3b2a50";
+              return <span key={w.index} style={{ fontSize: big ? 68 : said.tone === "shout" ? 62 : said.tone === "whisper" ? 48 : 52, fontWeight: 700, fontStyle: said.tone === "whisper" ? "italic" : undefined, textTransform: said.tone === "shout" ? "uppercase" : undefined, color, transform: move, display: "inline-block", borderRadius: 12, background: w.index === word.index ? "#ffe27a" : "transparent" }}>{w.text}</span>;
             })}
           </div>
           {tag && (!shot || shot.k < 0.15) && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}

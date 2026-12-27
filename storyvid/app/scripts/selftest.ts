@@ -14,11 +14,11 @@ import { repair } from "../src/repair";
 import { validate } from "../src/validate";
 import { checkEvery, fixEveryText, postKit } from "../src/check";
 import { speakerCentre, buildCameras, camX } from "../src/camera";
-import { sample } from "../src/world";
+import { sample, sampleThings, buildWorld } from "../src/world";
 import { looseHeld, trackThings } from "../src/things";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { editNotes } from "../src/edit";
-import { estimate, END_HOLD, lineSeconds } from "../src/timing";
+import { estimate, END_HOLD, lineSeconds, anchorTime } from "../src/timing";
 import { lookAt, unlitAt, openAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
 import { toDigits, spoken, spokenCount } from "../src/numbers";
@@ -412,6 +412,7 @@ try {
   for (const s of ["question icon", "kiki question icon", "momo taps calculator", "momo turns to camera", "momo winks at the camera"])
     t(`reader: "${s}" is understood`, !compile("park", s).wanted.length, compile("park", s).wanted.join(" | "));
   const taught: [string, string[]][] = [
+    ["home_living", ["momo tucks kiki in", "momo stirs the soup", "momo draws", "momo sweeps", "momo washes cup", "momo fixes clock", "momo plants flower"]],
     ["park", ["momo goes to the bench", "momo sits on the bench", "momo knocks", "momo waits", "momo walks away", "momo comes back",
       "momo walks over", "momo hands cookie back", "momo turns back", "momo kneels", "momo ducks", "momo pats kiki", "momo rolls her eyes", "momo crosses her arms"]],
     ["bakery_inside", ["momo goes into the kitchen", "momo goes outside", "momo bakes bread", "momo opens the door"]],
@@ -805,6 +806,24 @@ try {
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
   t("prompt: trip and hug are taught", md.includes("they get up by themselves") && md.includes("cheering up when hugged"));
 } catch (err) { fails++; console.log(`FAIL  trip and hug self-test crashed: ${(err as Error).message}`); }
+
+// ---- a thing on the floor never slides when another is put down or picked up (creator 2026-12-27)
+try {
+  const room = { schemaVersion: "1.0", series: { title: "F", slug: "f" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
+  const sees = ["momo takes out cookie", "momo puts cookie down", "momo takes out bread", "momo puts bread down", "kiki takes out apple", "kiki puts apple down", "momo takes cookie", "kiki takes bread"];
+  const made = compileScripts("EPISODE 1: T\nSCENE: park | night | cozy_slow\nHERE: momo, kiki\n" + sees.map(x => `momo: Look at this one now.\nSEE: ${x}`).join("\n"), room as any)[0]!.episode;
+  const tm = estimate(made), w = buildWorld(room as any, made, { lines: tm.lines, anchor: (a: any) => anchorTime(made, tm, a) })[0]!;
+  const rest = new Map<string, number>(), moved: string[] = [];
+  let most = 0;
+  for (let u = 0; u < tm.total; u += 0.1) {
+    const down = sampleThings(w, u).filter(q => q.shown && !q.holder && q.x !== undefined);
+    most = Math.max(most, down.length);
+    for (const q of down) { const x = q.x! + (q.dx ?? 0), was = rest.get(`${q.item}|${q.since}`); if (was !== undefined && was !== x) moved.push(q.item); rest.set(`${q.item}|${q.since}`, x); }
+    const xs = down.map(q => q.x! + (q.dx ?? 0)).sort((a, b) => a - b);
+    if (xs.some((x, i) => i > 0 && x - xs[i - 1]! < 170)) moved.push("overlap");
+  }
+  t("floor things: none slides or overlaps as others come and go", most >= 2 && !moved.length, `${most} at once; ${[...new Set(moved)].join()}`);
+} catch (err) { fails++; console.log(`FAIL  floor things self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

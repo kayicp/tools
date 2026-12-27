@@ -31,7 +31,7 @@ export function buildCameras(worlds: SceneWorld[], speakerFn: (t: number) => str
     seen.add(sw.location);
     // keep filming through the silence after the last line (until the next scene starts; the video's end has no next scene).
     // It used to stop at the last spoken word, so whoever walked during a PAUSE left the picture.
-    return planScene(sw, speakerFn, quietFn, talkingFn, first, Math.max(sw.t1, worlds[i + 1]?.t0 ?? sw.t1 + 8));
+    return planScene(sw, speakerFn, quietFn, talkingFn, first, Math.max(sw.t1, worlds[i + 1]?.t0 ?? sw.t1 + 8), i === worlds.length - 1);
   });
 }
 
@@ -63,7 +63,7 @@ function listener(sw: SceneWorld, t: number, ps: Pose[], sp: Pose): Pose | undef
   return hit ? find(hit.speaker) : [...others].sort((a, b) => Math.abs(a.x - sp.x) - Math.abs(b.x - sp.x))[0];
 }
 
-function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet = false, talking = speaker !== undefined): Focus | undefined {
+function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet = false, talking = speaker !== undefined, final = false): Focus | undefined {
   // A group shot whenever everyone fits. Otherwise the camera stays on `x`, placed so the others are not sliced by the frame edge.
   const shot = (ps: Pose[], x: number): Focus => {
     const xs = ps.map(p => p.x), lo = Math.min(...xs), hi = Math.max(...xs);
@@ -71,6 +71,15 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
     return { x: speakerCentre(xs, x, sw.width), slack: 0 };
   };
   const at = (u: number) => sample(sw, u, speaker).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
+  // 0. The video's last words are over: see the friend go, then come back, so the video ends on whoever stays (not on an empty door).
+  const last = sw.talk[sw.talk.length - 1];
+  if (final && !talking && last && t >= last.t0) {
+    const exit = (id: string) => sw.tracks.find(tr => tr.character === id)?.segs.find(s => s.kind === "exit" && s.t0 >= last.t0);
+    const ps = at(t + 0.3), gone = ps.map(p => exit(p.character)).filter(s => s !== undefined), stay = ps.filter(p => !exit(p.character));
+    if (stay.length && gone.length && gone.every(s => t >= s.t0 + 0.8 * (s.t1 - s.t0))) return shot(stay, stay[0]!.x);
+    // once they are out of `ps` altogether: keep looking at whoever stayed
+    if (stay.length && !gone.length && sw.tracks.some(tr => exit(tr.character))) return shot(stay, stay[0]!.x);
+  }
   // 1. Entrances and exits (door, window, poof, drop, dig, zoom_up) are THE action: look ahead and frame them before they start.
   for (let d = 0; d <= LOOK + 1e-9; d += 0.2) {
     const ps = at(t + d), fx = ps.find(p => p.appear !== "none" || p.leave !== "none");
@@ -106,7 +115,7 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
   return ps.length && Math.max(...xs) - Math.min(...xs) <= FIT ? shot(ps, xs[0]!) : undefined;
 }
 
-function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean, talkingFn: (t: number) => boolean, first: boolean, end: number): CamPath {
+function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean, talkingFn: (t: number) => boolean, first: boolean, end: number, final = false): CamPath {
   const maxCam = Math.max(0, sw.width - VIEW), mid = maxCam / 2;
   if (sw.legacy || maxCam === 0) return { t0: sw.t0, xs: [mid], establishing: false, legacy: sw.legacy };
   const n = Math.max(1, Math.ceil((end - sw.t0) / STEP)) + 1;
@@ -136,7 +145,7 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
     const s = i * STEP, t = sw.t0 + s;
     const talking = talkingFn(t), quiet = quietFn(t);
     // just before a line, set off for whoever says it, so their first word is in the picture
-    const f = focusOf(sw, t, speakerFn(!talking && !quiet ? t + 0.4 : t), quiet, talking);
+    const f = focusOf(sw, t, speakerFn(!talking && !quiet ? t + 0.4 : t), quiet, talking, final);
     if (f !== undefined) { target = f.x; slack = f.slack; }
     if (establishing && s < PAN) {
       const u = s / PAN, k = u * u * (3 - 2 * u);
