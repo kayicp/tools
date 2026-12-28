@@ -35,6 +35,9 @@ function withSeries(text: string): string {
     return kept ? `${kept}\n${text}` : text;
   } catch { return text; } // no storage, or a strange paste: the checker says what is wrong
 }
+/** The pasted reply is kept in this browser, so a reload or crash does not lose it. Clear forgets it. */
+const TEXT_KEY = "storyvid-text";
+const readText = () => { try { return localStorage.getItem(TEXT_KEY) ?? ""; } catch { return ""; } };
 const safeCheck = (text: string, ep?: number): Result => {
   try { return checkPasted(text, ep); }
   catch (e) { return { buildList: "", fixed: [], warnings: [], errors: [`Something unexpected broke while checking: ${(e as Error).message}`], series: undefined, episode: undefined }; }
@@ -81,6 +84,9 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
   const autosaveNow = React.useRef(autosave); autosaveNow.current = autosave;
   const sentPost = React.useRef(""); // the posting text of the episode that was sent to render (another may be picked meanwhile)
   const id = job?.id, status = job?.status;
+  const began = React.useRef(0);
+  const p = job?.progress ?? 0;
+  const left = p >= 20 && began.current ? Math.ceil(((Date.now() - began.current) * (100 - p)) / p / 60000) : 0;
   React.useEffect(() => {
     if (!id || status !== "running") return;
     let stopped = false;
@@ -108,6 +114,7 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
   const start = async (preview: boolean) => {
     setErr("");
     final.current = !preview;
+    began.current = Date.now();
     sentPost.current = postText;
     try {
       // The recorded voice clips go to the local server first (one small request per line); the render then takes them by this id. The id is not a secret: the server only answers this computer.
@@ -150,7 +157,7 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
           {running && (
             <>
               <div style={{ height: 10, borderRadius: 5, background: "#3a2f28", overflow: "hidden" }}><div style={{ width: `${job.progress}%`, height: "100%", background: "#f4c542" }} /></div>
-              <div style={{ color: "#b9a595", marginTop: 6 }}>{job.progress > 0 ? `${job.progress}%` : "Preparing (the first render downloads a browser: needs internet)"}</div>
+              <div style={{ color: "#b9a595", marginTop: 6 }}>{job.progress > 0 ? `${job.progress}%${left ? `, about ${left} min left` : ""}` : "Preparing (the first render downloads a browser: needs internet)"}</div>
             </>
           )}
           {status === "failed" && <div style={{ ...pre, color: "#ff9d8f" }}>The render failed. Copy this to Claude:{"\n"}{job.log.slice(-8).join("\n")}</div>}
@@ -168,17 +175,11 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
 };
 
 const App: React.FC = () => {
-  const [text, setText] = React.useState("");
+  const [text, setText] = React.useState(readText);
+  React.useEffect(() => { try { localStorage.setItem(TEXT_KEY, text); } catch { /* just not kept */ } }, [text]);
   const [sel, setSel] = React.useState<number | undefined>();
   const [note, setNote] = React.useState("");
   const [clips, setClips] = React.useState<Clip[]>([]);
-  // The story is saved nowhere, so closing or reloading the tab with one in it asks first.
-  React.useEffect(() => {
-    if (!text.trim()) return;
-    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
-    addEventListener("beforeunload", ask);
-    return () => removeEventListener("beforeunload", ask);
-  }, [text]);
   // Every episode in the paste is checked; the one shown is the picked one, else the first with errors, else the first.
   const full = React.useMemo(() => withSeries(text), [text]);
   const all = React.useMemo(() => (full.trim() ? safeEvery(full) : []), [full]);
@@ -213,7 +214,7 @@ const App: React.FC = () => {
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 28, padding: 24, maxWidth: 1100, margin: "0 auto" }}>
       <div style={{ flex: "1 1 320px", minWidth: 0 }}>
         <h1 style={{ margin: "0 0 4px" }}>storyvid</h1>
-        <div style={{ color: "#b9a595", marginBottom: 14 }}>Type your idea, then paste DeepSeek's reply. The story is not saved: closing this tab forgets it (the cast and places are remembered).</div>
+        <div style={{ color: "#b9a595", marginBottom: 14 }}>Type your idea, then paste DeepSeek's reply. This browser keeps the reply until you press Clear.</div>
         <Prompts />
         <div style={{ fontWeight: 700 }}>2. DeepSeek's reply</div>
         <textarea value={text} onChange={e => { setText(e.target.value); setSel(undefined); }} rows={10} placeholder="Paste the reply here (Ctrl+V)"
@@ -261,7 +262,7 @@ const App: React.FC = () => {
             {post.filter(p => p.label !== "Caption" && p.label !== "Hashtags").map(p => <Copy key={p.label} text={p.value} label={`Copy ${p.label.toLowerCase()}`} />)}
           </div>
         )}
-        {props && <Voice key={props.episode.episode.number} lines={props.episode.voiceover.map(l => ({ id: l.id, text: l.text }))} clips={clips} onClips={setClips} />}
+        {props && <Voice key={props.episode.episode.number} pasted={text} lines={props.episode.voiceover.map(l => ({ id: l.id, speaker: l.speaker, text: l.text }))} clips={clips} onClips={setClips} />}
         {buildText && (
           <div style={box("#eef3ff", "#8aa4e0")}>
             <div style={pre}>{buildText}</div>

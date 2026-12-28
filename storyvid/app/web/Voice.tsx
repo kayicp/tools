@@ -3,8 +3,10 @@
 import * as React from "react";
 import { autoCuts, envelope, levelled, mono, peaks as mkPeaks, threshold, trimRange, wav } from "../src/voice";
 import type { Clip } from "../src/timing";
+import { oddLines, readingScript, takeNotes } from "../src/takes";
 
-type Line = { id: string; text: string };
+type Line = { id: string; speaker: string; text: string };
+const CUTS_KEY = "storyvid-cuts"; // the dragged cuts of the last recording, so a reload does not lose them
 type Decoded = { samples: Float32Array; sr: number; seconds: number; name: string };
 
 const btn: React.CSSProperties = { font: "inherit", padding: "6px 12px", borderRadius: 10, border: "2px solid #6b5646", background: "#2b2420", color: "inherit", cursor: "pointer", marginRight: 8 };
@@ -38,7 +40,7 @@ const clipOf = (id: string, d: Decoded, a: number, b: number, thr: number): Clip
   return { id, src: URL.createObjectURL(new Blob([wav(part, d.sr)], { type: "audio/wav" })), seconds: part.length / d.sr };
 };
 
-export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]) => void }> = ({ lines, clips, onClips }) => {
+export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]) => void; pasted: string }> = ({ lines, clips, onClips, pasted }) => {
   const [mode, setMode] = React.useState<"long" | "each">("long");
   const [rec, setRec] = React.useState<Decoded | undefined>();
   const [cuts, setCuts] = React.useState<number[]>([]);
@@ -71,6 +73,17 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
     bounds.slice(0, -1).forEach((t, i) => { g.fillStyle = "#f1e6dc"; g.fillText(String(i + 1), (t / rec.seconds) * W + 5, 14); });
   }, [pk, cuts, rec]);
 
+  const cutsOf = (d: Decoded) => `${d.name}|${d.seconds.toFixed(2)}|${key}`;
+  React.useEffect(() => {
+    if (rec && cuts.length === want) try { localStorage.setItem(CUTS_KEY, JSON.stringify({ of: cutsOf(rec), cuts })); } catch { /* not remembered */ }
+  }, [cuts]);
+  const notes = React.useMemo(() => (rec ? takeNotes(rec.samples, rec.sr) : []), [rec]);
+  const script = readingScript(lines, pasted);
+  const saveScript = () => {
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([script], { type: "text/plain;charset=utf-8" }));
+    a.href = url; a.download = "reading-script.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+
   const load = async (f: File | undefined) => {
     if (!f) return;
     setMsg("Reading the file...");
@@ -78,8 +91,10 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
       const d = await decode(f);
       const guess = autoCuts(d.samples, d.sr, lines.length);
       setRec(d);
-      setCuts(fillCuts(guess, d.seconds, want));
-      setMsg(guess.length < want
+      let kept: number[] | undefined;
+      try { const j = JSON.parse(localStorage.getItem(CUTS_KEY) ?? ""); if (j.of === cutsOf(d) && j.cuts.length === want) kept = j.cuts; } catch { /* none kept */ }
+      setCuts(kept ?? fillCuts(guess, d.seconds, want));
+      setMsg(kept ? "Your earlier cuts for this recording are back." : guess.length < want
         ? `I only found ${guess.length} clear pauses for ${want} cuts, so I guessed the rest. Drag the red cuts to the right places.`
         : `Found ${want} cuts at the longest pauses. Check them: drag a red cut to move it.`);
     } catch {
@@ -140,9 +155,15 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
   };
 
   const bounds = rec ? [0, ...cuts, rec.seconds] : [];
+  const odd = rec ? oddLines(lines.map(l => l.text), bounds.slice(1).map((b, i) => b - bounds[i])) : [];
   return (
     <div style={panel}>
       <div style={{ fontWeight: 700, marginBottom: 8 }}>Voiceover ({lines.length} lines)</div>
+      <details style={{ marginBottom: 10 }}>
+        <summary style={{ cursor: "pointer" }}>Reading script (send it to your phone before recording)</summary>
+        <div style={{ whiteSpace: "pre-wrap", fontSize: 18, lineHeight: 1.5, margin: "8px 0" }}>{script}</div>
+        <button style={btn} onClick={saveScript}>Download as text</button>
+      </details>
       <div style={{ marginBottom: 8 }}>
         <button style={{ ...btn, borderColor: mode === "long" ? "#f1e6dc" : "#6b5646" }} onClick={() => setMode("long")}>One long recording</button>
         <button style={{ ...btn, borderColor: mode === "each" ? "#f1e6dc" : "#6b5646" }} onClick={() => setMode("each")}>One file per line</button>
@@ -166,6 +187,7 @@ export const Voice: React.FC<{ lines: Line[]; clips: Clip[]; onClips: (c: Clip[]
                   </div>
                 ))}
                 <button style={btn} onClick={stop}>Stop</button>
+                {[...notes, ...(odd.length ? [`Listen to line ${odd.join(", ")}: the length does not fit the words.`] : [])].map(n => <div key={n} style={{ color: "#ff9d8f", marginTop: 6 }}>{n}</div>)}
               </div>
             </>
           )}
