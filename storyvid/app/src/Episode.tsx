@@ -107,16 +107,41 @@ const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, si
 };
 
 // A thing: real art when the item is drawn (assets items.tsx), else the labelled chip. (x, y) = the chip centre from thingXY: on the ground y = GROUND - 36 (floor line = GROUND + 4), in a hand y = the hand.
-const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1 }) => {
+const BALLOON_STRING = 185; // px of extra string between the hand and a floating balloon
+// `over` = the holder's centre line: an open umbrella goes up over that head (it sat at the hip, so rain looked ignored).
+const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number; over?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1, over }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;
+  if (name === "umbrella" && held && over !== undefined && seen.open && seen.look === "normal") {
+    const S = 320, rim = y - 405, side = x < over ? -1 : 1, pole = over + side * 112, cx = over + side * 40; // rim = canopy's lower edge, above the ears; the shaft runs beside the head, never across the face
+    const top = rim - S * 0.52; // the canopy ends at 104 of the art's 200
+    return (
+      <>
+        {/* the canopy: only the top part of the art (its own short handle is cut off; the long shaft is drawn below) */}
+        <div style={{ position: "absolute", left: cx - S / 2, top, width: S, height: S, clipPath: "inset(0 0 48% 0)", transform: `scale(${pop})`, transformOrigin: "50% 52%", zIndex: 0, opacity: op }}>
+          <Looked name={name} size={S} seen={seen} />
+        </div>
+        <svg width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", zIndex: z, opacity: op }}>
+          <path d={`M${pole} ${rim - 14} L${pole} ${y - 110} Q${pole} ${y} ${x} ${y + 6}`} fill="none" stroke="#6b4a36" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </>
+    );
+  }
   // a balloon in a hand floats: bigger, with the end of its string in the hand
   const afloat = held && name === "balloon" && seen.look === "normal" && !seen.open;
   const S = afloat ? 230 : held ? 140 : 190;
-  const top = afloat ? y - S * ITEM_FLOOR : held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
+  const lift = afloat ? BALLOON_STRING : 0; // high enough that it does not cover the holder's face
+  const top = afloat ? y - lift - S * ITEM_FLOOR : held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
   return (
+    <>
+    {afloat && (
+      <svg width={40} height={lift} style={{ position: "absolute", left: x - 20, top: y - lift, overflow: "visible", zIndex: z, opacity: op }}>
+        <path d={`M20 0 Q32 ${lift * 0.3} 20 ${lift * 0.55} T20 ${lift}`} fill="none" stroke="#6b5646" strokeWidth={3} strokeLinecap="round" />
+      </svg>
+    )}
     <div style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${afloat ? ITEM_FLOOR * 100 : held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
       <Looked name={name} size={S} seen={seen} />
     </div>
+    </>
   );
 };
 // The sparkle that says "this snap is intended" (pick_up / put_down / give / reveal). `p` = 0..1.
@@ -173,7 +198,7 @@ const MoodBits: React.FC<{ mood: string; x: number; y: number; side: number; f: 
 
 // Two characters together: little hearts float up out of a hug, a star pops where the hands of a high five meet. x = between the two, `age` = seconds since the move began.
 const HEART = "M0 14 C-28 -4 -15 -28 0 -11 C15 -28 28 -4 0 14 Z";
-const GIFTS = ["flower", "cake", "cookie", "pie", "bread", "gift_box", "ice_cream", "balloon", "apple", "banana"]; // handing one of these to a friend gets a heart (a coin or a key does not)
+const GIFTS = ["flower", "cake", "cookie", "pie", "bread", "gift_box", "ice_cream", "balloon", "apple", "banana", "carrot"]; // handing one of these to a friend gets a heart (a coin or a key does not)
 const TOOLS: Record<string, string> = { stir: "tool_spoon", sweep: "tool_broom", scrub: "tool_sponge", draw: "tool_brush", hammer: "tool_hammer" };
 const PairFx: React.FC<{ name: string; x: number; age: number }> = ({ name, x, age }) => {
   const hit = (age - 0.45) / 0.5; // the hands meet at 0.45 s (effects.ts high_five)
@@ -287,7 +312,13 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (anchorTime(episode, tl, e.at) <= t) { expr[e.character] = e.value; exprSince[e.character] = anchorTime(episode, tl, e.at); }
   }
   // Heart eyes are a moment, not a new face: after a few seconds they settle into a smile (also when carried into the next place).
-  for (const id in expr) if (expr[id] === "love" && t - (exprSince[id] ?? s0) > LOVE_HOLD) expr[id] = "happy";
+  for (const id in expr) {
+    if (expr[id] !== "love") continue;
+    // Carried into this place: the hold counts from when the hearts first showed, not from the new scene (they started over at every scene).
+    const earlier = exprSince[id] ?? episode.scenes.slice(0, episode.scenes.indexOf(scene)).flatMap(sc => sc.events)
+      .reduce<number | undefined>((since, e) => e.type === "expression" && e.character === id ? (e.value === "love" ? anchorTime(episode, tl, e.at) : undefined) : since, undefined);
+    if (t - (earlier ?? s0) > LOVE_HOLD) expr[id] = "happy";
+  }
   const chunk = Math.floor(word.index / 4) * 4;
   const caption = tl.words.filter(w => w.line === line.id && w.index >= chunk && w.index < chunk + 4);
   const end = episode.episode.endCard.show && t >= tl.total - 1.5;
@@ -432,6 +463,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     return actionFx(best.name, t - best.T0);
   };
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
+  const middles = new Map<string, number>(); // each character's centre line on screen
   const backs = new Map<string, { x: number; y: number }>(); // just behind each character: where a hidden thing peeks out
   const seeThrough = new Map<string, number>(); // how solid each character is (doors, poofs): what they carry fades with them
   const layerOf = new Map<string, number>(); // drawing layer of each body (who is in front): what they hold is drawn on the same one
@@ -565,7 +597,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const tick = (f + i * 53) % 131, flick = !talking && tick < 12 ? Math.sin(tick / 12 * Math.PI * 2) * 10 : 0; // a quiet character flicks one ear now and then
     const said0 = tl.lines[line.id], age = t - said0.start, len = said0.end - said0.start;
     const act = !free || afx.calm || sleepy || age < 0 || !series.cast.some(x => x.id === line.speaker) ? undefined
-      : line.speaker === c.id ? (age < len ? speakerAct(line.text, age, len) : undefined) : listenerAct(age, len);
+      : line.speaker === c.id ? (age < len ? speakerAct(line.text, age, len) : undefined) : listenerAct(line.text, age, len, series.cast.filter(x => x.id !== line.speaker).findIndex(x => x.id === c.id));
     const shadowW = w * 0.7 * Math.max(0, shade) * (1 - bounce / 200);
     // Hands (viewBox units of the rig, forward = +x): swing while travelling, a small gesture while talking, a slow float when idle, a reach toward an item.
     const U = 1.12, sway = rate ? step : 0, still = !rate;
@@ -595,6 +627,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
     layerOf.set(p.character, paired === "pat" ? 5 : rankOf.get(p.character)!); // the patting paw is in front of the friend's head
+    middles.set(p.character, sx + shift);
     backs.set(p.character, { x: sx + shift - dir * 102 * sc, y: GROUND - 108 + lift }); // half of the thing peeks out past the hip (tuned on stills)
     const acc = c.accessories as Record<string, string>;
     const worn: Record<string, string> = { ...(loose.get(acc.held) === c.id ? Object.fromEntries(Object.entries(acc).filter(([slot]) => slot !== "held")) : acc) };
@@ -624,7 +657,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           expression={(expr[p.character] ?? "neutral") as CharacterProps["expression"]}
           mouth={afx.mouth ?? (talking ? FLAP[Math.floor(f / 3) % FLAP.length] : "auto")}
           blink={blinking || sleepy}
-          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop + (act?.head ?? 0), earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy, handsBack: tuck > 0.5 }} />
+          pose={{ squashX: 1 - breathe, squashY: 1 + breathe, headRot: bob * 3 + afx.head + droop + (act?.head ?? 0), gaze: act?.gaze, earLRot: bob * 4, earRRot: bob * -4 + flick, handRDx: rdx, handRDy: rdy, handLDx: ldx, handLDy: ldy, handsBack: tuck > 0.5 }} />
       </div>
     );
     return {
@@ -820,7 +853,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
                 const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
                 if (u >= 0 && u < 1 && from && to) { flying = true; spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 }; }
               }
-              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
+              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} over={q.holder && !flying ? middles.get(q.holder) : undefined} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
             })}
             {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
             {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (

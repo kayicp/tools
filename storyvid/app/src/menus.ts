@@ -24,7 +24,7 @@ export const EMOTES = m(`exclaim question heart sweat_drop anger_mark sparkle zz
   skull_dramatic`);
 export const PROPS = m(`pie cake bread cookie key letter map gift_box balloon umbrella flower coin gem
   flashlight basket trophy clock calculator pen banana apple egg fish crown candle coin_bag padlock box ball ice_cream
-  ticket phone cup book`);
+  ticket phone cup book carrot`);
 export const PROP_ENTER = m("none pop_in drop_in slide_in_left slide_in_right fade_in");
 export const CAMERA_MOVES = m(`static slow_zoom_in slow_zoom_out punch_in punch_out pan_left pan_right pan_up pan_down
   shake_small shake_big whip_left whip_right follow dutch_tilt push_to_face`);

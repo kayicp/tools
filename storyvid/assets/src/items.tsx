@@ -206,6 +206,13 @@ const ART: Record<ItemName, () => React.ReactElement> = {
     {line("M48 148 C76 172 116 174 150 154", T.caramel.base, 3, 0.55)}
   </g>,
 
+  carrot: () => <g transform="translate(100 128) rotate(52)">
+    {([[-14, -35], [14, 35], [0, 0]] as const).map(([x, a]) => <g key={x} transform={`rotate(${a} ${x} -48)`}><Shaded shape={ell(x, -62, 11, 26)} tone={T.leaf_green} /></g>)}
+    <Shaded shape={path("M0 -44 C28 -44 32 -18 25 4 C18 30 8 62 0 74 C-8 62 -18 30 -25 4 C-32 -18 -28 -44 0 -44 Z", [-30, -44, 60, 118])} tone={T.sunset_orange} />
+    {line("M-22 -8 L-6 -4", T.sunset_orange.shadow, 4, 0.7)}
+    {line("M20 16 L6 19", T.sunset_orange.shadow, 4, 0.7)}
+  </g>,
+
   apple: () => <g>
     <Shaded shape={path("M100 100 C118 82 166 86 164 132 C162 172 132 186 114 182 C106 180 94 180 86 182 C68 186 38 172 36 132 C34 86 82 82 100 100 Z", [35, 86, 130, 98])} tone={T.rose_red} />
     <Ink d="M100 100 Q98 78 112 64" tone={T.cocoa_brown} w={8} />

@@ -11,7 +11,8 @@
 8. Voiceover: all lines in one take, in order (the narrator too), about 1.5 s of silence between lines, quiet room,
    phone 15-20 cm away. Page -> Voiceover -> choose file -> check the cuts -> **Use these clips**.
    Changing the words of the story clears the one-take recording.
-9. **Small preview** again, then **Final 1080p**, download, upload.
+9. **Small preview** again, then **Final 1080p**. The video, cover and posting text save to Downloads by themselves
+   (a soft sound says it is done; if the browser asks about several downloads, allow it). Upload.
    The **For posting** box has copy buttons for the caption, hashtags, cover text and pinned comment.
 
 After a few days: send Claude the reply + average watch time + "watched full video" %.

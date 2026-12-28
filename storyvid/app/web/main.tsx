@@ -60,17 +60,46 @@ const Copy: React.FC<{ text: string; label: string }> = ({ text, label }) => {
 
 // Render + download (SPEC/03 G). The server (scripts/app.ts) runs the same renderer as `npm run render` in a temp folder; we poll its progress.
 type JobInfo = { status: "running" | "done" | "failed"; progress: number; log: string[]; files: string[] };
-const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boolean; clips: Clip[]; lineCount: number; levels: Levels }> = ({ series, episode, hasNeeds, clips, lineCount, levels }) => {
+// A final render takes minutes and its files are deleted by the next render, so they are saved to Downloads by themselves (can be switched off).
+const AUTOSAVE_KEY = "storyvid-autosave";
+const readAutosave = () => { try { return localStorage.getItem(AUTOSAVE_KEY) !== "off"; } catch { return true; } };
+const saveFiles = (id: string, files: string[]) => files.forEach((f, i) => setTimeout(() => {
+  const a = document.createElement("a"); a.href = `/api/file/${id}/${f}`; a.download = f; document.body.appendChild(a); a.click(); a.remove();
+}, i * 700));
+const saveText = (name: string, text: string) => {
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
+/** A soft sound when a render ends (an existing effect, played low), so nobody has to sit and watch the bar. A browser that refuses is fine. */
+const chime = () => { try { const a = new Audio("/api/sound/sfx/sparkle.wav"); a.volume = 0.6; void a.play().catch(() => {}); } catch { /* silent */ } };
+const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boolean; clips: Clip[]; lineCount: number; levels: Levels; postText: string }> = ({ series, episode, hasNeeds, clips, lineCount, levels, postText }) => {
   const [job, setJob] = React.useState<{ id: string } & JobInfo>();
   const [err, setErr] = React.useState("");
   const [sending, setSending] = React.useState(false);
+  const [autosave, setAutosave] = React.useState(readAutosave);
+  const final = React.useRef(false); // only the final video saves itself: small previews would fill Downloads
+  const autosaveNow = React.useRef(autosave); autosaveNow.current = autosave;
+  const sentPost = React.useRef(""); // the posting text of the episode that was sent to render (another may be picked meanwhile)
   const id = job?.id, status = job?.status;
   React.useEffect(() => {
     if (!id || status !== "running") return;
+    let stopped = false;
     const t = setInterval(async () => {
       try {
         const r = await fetch(`/api/job/${id}`);
-        if (r.ok) setJob({ id, ...(await r.json() as JobInfo) });
+        if (r.ok) {
+          const info = await r.json() as JobInfo;
+          if (stopped) return; // a slow earlier answer must not save or chime twice
+          if (info.status !== "running") {
+            stopped = true; chime();
+            if (info.status === "done" && final.current && autosaveNow.current) {
+              saveFiles(id, info.files);
+              const video = info.files.find(f => f.endsWith(".mp4"));
+              if (video && sentPost.current) saveText(video.replace(/(-final)?\.mp4$/, "-post.txt"), sentPost.current);
+            }
+          }
+          setJob({ id, ...info });
+        }
         else if (r.status === 404) { setJob(undefined); setErr("The render was lost (did you restart npm run app?). Start it again."); }
       } catch { /* the server may be busy: try again on the next tick */ }
     }, 1000);
@@ -78,6 +107,8 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
   }, [id, status]);
   const start = async (preview: boolean) => {
     setErr("");
+    final.current = !preview;
+    sentPost.current = postText;
     try {
       // The recorded voice clips go to the local server first (one small request per line); the render then takes them by this id. The id is not a secret: the server only answers this computer.
       let clipsId: string | undefined;
@@ -108,6 +139,9 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
       <div style={{ fontWeight: 700, marginBottom: 8 }}>Make the video</div>
       <button style={{ ...btn, opacity: running ? 0.5 : 1 }} disabled={running} onClick={() => start(true)}>Small preview (fast)</button>
       <button style={{ ...btn, opacity: running ? 0.5 : 1 }} disabled={running} onClick={() => start(false)}>Final 1080p</button>
+      <label style={{ display: "block", fontSize: 14, marginTop: 8 }}>
+        <input type="checkbox" checked={autosave} onChange={e => { setAutosave(e.target.checked); try { localStorage.setItem(AUTOSAVE_KEY, e.target.checked ? "on" : "off"); } catch { /* just not remembered */ } }} /> Save the final video to Downloads by itself
+      </label>
       {hasNeeds && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>The BUILD LIST has items: those show as placeholders or are left out. Look at the small preview before the final one.</div>}
       {clips.length > 0 && <div style={{ color: "#b9a595", fontSize: 14, marginTop: 8 }}>{sending ? "Sending your voice clips to the renderer..." : `Your recorded voice (${clips.length} of ${lineCount} lines) goes into the video, and the timing follows it.${clips.length < lineCount ? " Lines without a clip are silent." : ""}`}</div>}
       {err && <div style={{ color: "#ff9d8f", fontSize: 14, marginTop: 8 }}>{err}</div>}
@@ -123,7 +157,7 @@ const RenderPanel: React.FC<{ series: unknown; episode: unknown; hasNeeds: boole
           {status === "done" && (
             <div>Done. Download:
               {job.files.map(f => <div key={f}><a style={{ color: "#f4c542" }} href={`/api/file/${job.id}/${f}`} download>{f}</a></div>)}
-              <div style={{ color: "#b9a595", marginTop: 6 }}>These files live in a temp folder until the next render or until you stop npm run app. Save them now.</div>
+              <div style={{ color: "#b9a595", marginTop: 6 }}>{final.current && autosave ? "Saved to your Downloads (if the browser asks to allow several downloads, say yes; a missing file can be clicked above)." : "These files live in a temp folder until the next render or until you stop npm run app. Save them now."}</div>
             </div>
           )}
           {running && last && <div style={{ color: "#8f7d6e", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{last}</div>}
@@ -158,7 +192,7 @@ const App: React.FC = () => {
   }, [full]);
   const notes = season.scripts ? notesEvery(all, season.undescribed) : "";
   const buildText = season.scripts ? season.list : res?.buildList ?? "";
-  const post = React.useMemo(() => postKit(text), [text]);
+  const post = React.useMemo(() => postKit(text, shown?.num), [text, shown?.num]);
   // TikTok has one caption field: the caption and the hashtags go in together.
   const postBoth = post.filter(p => p.label === "Caption" || p.label === "Hashtags").map(p => p.value).join("\n");
   // Errors, warnings and auto-fixes of everything pasted, always copyable.
@@ -176,8 +210,8 @@ const App: React.FC = () => {
   };
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 1fr) 380px", gap: 28, padding: 24, maxWidth: 1100, margin: "0 auto" }}>
-      <div>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 28, padding: 24, maxWidth: 1100, margin: "0 auto" }}>
+      <div style={{ flex: "1 1 320px", minWidth: 0 }}>
         <h1 style={{ margin: "0 0 4px" }}>storyvid</h1>
         <div style={{ color: "#b9a595", marginBottom: 14 }}>Type your idea, then paste DeepSeek's reply. The story is not saved: closing this tab forgets it (the cast and places are remembered).</div>
         <Prompts />
@@ -236,7 +270,7 @@ const App: React.FC = () => {
         )}
       </div>
 
-      <div>
+      <div style={{ flex: "0 0 380px", maxWidth: "100%" }}>
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Preview</div>
         {props ? (
           <>
@@ -267,7 +301,7 @@ const App: React.FC = () => {
               <span style={{ color: "#b9a595" }}>Tell Claude: effects {levels.sfxDb}, music {levels.musicDb}. The rendered video uses these too.</span>
             </div>
             <div style={{ color: "#b9a595", marginTop: 8, fontSize: 14 }}>{clips.length ? "Timing follows your recorded clips." : "Timing is estimated (no voiceover yet)."} Use the bar to scrub.</div>
-            <RenderPanel series={props.series} episode={props.episode} hasNeeds={!!res?.buildList} clips={clips} lineCount={props.episode.voiceover.length} levels={levels} />
+            <RenderPanel series={props.series} episode={props.episode} hasNeeds={!!res?.buildList} clips={clips} lineCount={props.episode.voiceover.length} levels={levels} postText={post.map(p => `${p.label}: ${p.value}`).join("\n")} />
           </>
         ) : (
           <div style={{ width: 360, height: 640, borderRadius: 12, background: "#2b2420", display: "grid", placeItems: "center", color: "#b9a595", textAlign: "center", padding: 20, boxSizing: "border-box" }}>
@@ -276,7 +310,7 @@ const App: React.FC = () => {
         )}
       </div>
 
-      <div style={{ gridColumn: "1 / -1" }}>
+      <div style={{ flex: "1 1 100%", minWidth: 0 }}>
         <Sounds />
         <Gallery />
       </div>

@@ -707,6 +707,8 @@ try {
   // the paste carries its own cast: without it, a speaker with one line is not known
   const r = checkEvery(`{"schemaVersion":"1.0","series":{"title":"T"},"cast":[{"id":"momo"},{"id":"kiki"}],"locations":[{"id":"park","backdrop":"park"}]}\n${script}`)[0]!;
   const kit = postKit("POST\n**Caption:** He tried\nHashtags: #a #b\nCover text:\n");
+  const two = "EPISODE 1: A\nCaption: first\n## **EPISODE 2: B**\nCaption: second\nEPISODE 3: C\nnarrator: no post lines";
+  t("posting text follows the picked episode", [1, 2, 3].map(n => postKit(two, n).map(p => p.value).join()).join("|") === "first|second|", JSON.stringify([1, 2, 3].map(n => postKit(two, n))));
   t("posting text is read, an empty line is skipped", kit.map(p => `${p.label}=${p.value}`).join("|") === "Caption=He tried|Hashtags=#a #b", JSON.stringify(kit));
   t("left out SEE: listed as fixed, not as a warning", r.fixed.some(x => x.includes("juggles")) && !r.warnings.some(x => x.includes("juggles")), JSON.stringify([r.fixed, r.warnings]));
 } catch (err) { fails++; console.log(`FAIL  brackets/left-out self-test crashed: ${(err as Error).message}`); }
@@ -792,7 +794,7 @@ try {
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
   const { speakerAct, listenerAct } = await import("../src/acting");
   t("prompt: acting from punctuation is taught", md.includes("The app acts out your punctuation"));
-  t("acting: each punctuation moves differently, and the listener nods", speakerAct("Go!", 0.17, 2).lift < -20 && speakerAct("Why?", 1, 2).head < 0 && speakerAct("Oh...", 1, 2).head > 0 && speakerAct("Yes.", 1, 2).head === 0 && listenerAct(2.28, 2).head > 8 && listenerAct(5, 2).head === 0);
+  t("acting: each punctuation moves differently, and the listener nods", speakerAct("Go!", 0.17, 2).lift < -20 && speakerAct("Why?", 1, 2).head < 0 && speakerAct("Oh...", 1, 2).head > 0 && speakerAct("Yes.", 1, 2).head === 0 && listenerAct("Yes.", 2.28, 2).head > 8 && listenerAct("Yes.", 5, 2).head === 0 && listenerAct("Go!", 0.3, 2).lift < -8 && listenerAct("Go!", 0.3, 2, 1).lift === 0 && listenerAct("Yes.", 1, 2).gaze > 6);
   const slips = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmommo: Hi.\nSEE mommo starts to dance\nkiki: Yay.\n(kiki smiles happily)\nmomo: Ha.\nSEE: momo and kiki laugh together", { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "park", backdrop: "park" }] })[0]!;
   t("slips: name typo, SEE without colon, bracketed direction, start / adverb / together are all read", !slips.wanted.length && (slips.episode as any).voiceover.length === 3 && (slips.episode as any).scenes[0].events.some((e: any) => e.name === "dance"), slips.wanted.join(" | "));
   t("prompt: tidying after a time jump is taught", md.includes("are tidied away"));
@@ -868,6 +870,25 @@ try {
   const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
   t("sounds: eating, sweeping and fireworks have their own, and the prompt lists them", ["munch", "swish", "firework"].every(n => got.includes(n)) && md.includes("munch, swish, tap_tap, firework"), got.join());
 } catch (err) { fails++; console.log(`FAIL  chore sound self-test crashed: ${(err as Error).message}`); }
+
+// ---- carrot, "behind his back", "waters the plant", a colour the app lacks (2026-12-28)
+try {
+  const cast = { cast: [{ id: "momo" }, { id: "kiki" }] };
+  const c = compileScripts("EPISODE 1: T\nSCENE: home_living | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: momo holds carrot behind his back\nkiki: Two.\nSEE: kiki waters the plant", cast)[0]!;
+  const ev = c.episode!.scenes.flatMap((s: any) => s.events) as any[];
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  t("carrot is a thing, hidden behind a back and listed in the prompt", !c.wanted?.length && ev.some(e => e.item === "carrot" && e.to === "hidden") && md.includes("banana, carrot,"), JSON.stringify([c.wanted, ev.filter(e => e.item)]));
+  t("waters the plant waters a flower", ev.some(e => e.item === "flower" && e.type === "change"), JSON.stringify(ev.filter(e => e.item)));
+  const r = repair({ cast: [{ id: "pip", colors: { main: "cloud_gray" } }] }, {});
+  t("an unknown colour takes the nearest one and says so", (r.series as any).cast[0].colors.main === "silver" && r.fixed.some(x => x.includes("cloud_gray")), JSON.stringify(r));
+} catch (err) { fails++; console.log(`FAIL  carrot/colour self-test crashed: ${(err as Error).message}`); }
+
+// ---- an umbrella opened in the rain is picked up, so it can go over the head (2026-12-28)
+try {
+  const c = compileScripts("EPISODE 1: T\nSCENE: burrow_village | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: rain\nkiki: Two.\nSEE: momo opens umbrella", { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;
+  const ev = c.episode!.scenes.flatMap((s: any) => s.events) as any[];
+  t("opens umbrella: it is in the hand, not left on the ground", ev.some(e => e.type === "pick_up" && e.item === "umbrella" && e.character === "momo"), JSON.stringify(ev.filter(e => e.item)));
+} catch (err) { fails++; console.log(`FAIL  umbrella self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

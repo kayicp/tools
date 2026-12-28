@@ -105,6 +105,7 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:reaches (?:for|out)|sniffs|peeks|searches)\b.*$/, "leans in"],
   [/^(?:tiptoes|creeps up) (to .+)$/, "sneaks $1"], [/^(?:rushes|hurries) (to .+)$/, "runs $1"], [/^heads (?:back )?(to .+)$/, "walks $1"],
   [/^(?:stands (?:by|next to|beside)|moves (?:closer )?to|steps closer to|follows) (.+)$/, "walks to $1"],
+  [/^(?:holds|keeps|puts) (?!(?:his|her|their) )(.+?) behind (?:(?:his|her|their|the) )?back$/, "hides $1"], [/^waters (?:(?:the|a|her|his|their) )?(?:plants?|flowers|garden)$/, "waters flower"],
   [/^sits (?:down )?(?:next to|beside) .+$/, "sits"], [/^hides behind (?!(?:his|her|their) back)(.+)$/, "sneaks to $1"],
   [/^(?:starts (?:to cry|crying)|bursts into tears)$/, "cries"], [/^(?:stops crying|calms down|wakes up)$/, "neutral"], [/^panics$/, "scared"], [/^(smiles|waves|bows|nods|laughs|winks|grins) back$/, "$1"],
   [/^(?:stomps(?: (?:his|her|their) (?:foot|feet))?|glares(?: at .+)?)$/, "angry"], [/^(?:wonders|raises an eyebrow|scratches (?:his|her|their) head)$/, "confused"],
@@ -171,6 +172,12 @@ const PLAIN_TRANSITIONS = ["cut", "fade_black", "time_skip"];
 const has = (xs: readonly string[], x: string) => xs.includes(x);
 // Models decorate headings and lines: **bold**, ## , === EPISODE 1 ===, [SEE: ...], (SEE: ...). All of that is noise here.
 const clean = (l: string) => l.replace(/\uff1a/g, ":").replace(/^[\s>#*\-•|_]*(?:(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u25a0-\u25ff\uFE0F\u200D])\s*)+/u, "").replace(/^\s*\{(\s*(?:SEE|PAUSE)\b.*?)\}?\s*$/i, "$1").replace(/^(\s*\|?\s*(?:SEE|PAUSE))\s*\|/i, "$1: ").replace(/\*\*|__|`/g, "").replace(/^[\s>#*\-•|_]+/, "").replace(/[\s*_|]+$/, "").replace(/^\[(.*)\]$/, "$1").replace(/^\((.*)\)$/, "$1").trim();
+/** The episode number a line starts ("## **EPISODE 2: Title**" -> 2), else undefined. */
+export const headingNum = (line: string): number | undefined => {
+  const m = line.replace(/[*#>_`]/g, "").trim().match(HEADING);
+  if (!m) return undefined;
+  return Number(m[1]) || ["one", "two", "three", "four", "five", "six", "seven", "eight"].indexOf(m[1]!.toLowerCase()) + 1;
+};
 const HEADING = /^(?:=+\s*|\[\s*)?(?:HANDOFF START:\s*)?(?:EPISODE|EP|PART(?=\s*\d+\s*(?:[:—–|\-=]|$)))\.?\s*#?\s*(\d+|one|two|three|four|five|six|seven|eight)\b(.*)$/i;
 const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
 const OPENER = /^(SCENE|SETTING|LATER)\b\s*(?:\d+\s*)?[:\-–—.]?\s*(.*)$/i;
@@ -950,7 +957,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           waitingThere(c, item);
           const lies = lying.get(item);
           let walked: any;
-          if (![...hand.values()].includes(item)) { if (lies && lies.loc === loc.id) walked = goTo(c, lies.spot, item); else take(c, item, true); }
+          if (![...hand.values()].includes(item)) { if (lies && lies.loc === loc.id && item !== "umbrella" && item !== "flashlight") walked = goTo(c, lies.spot, item); else take(c, item, true); }
           const when = walked ?? onceHeld(item);
           if (item !== "umbrella" && item !== "flashlight") ev({ at: when, type: "action", character: c, name: "lean_in" });
           ev({ at: when, type: "change", item, to: on ? "open" : "closed" }); sfx(STATES[item]!.sound, when);

@@ -11,6 +11,7 @@ export type MouthMode = "auto" | "closed" | "open_small" | "open_wide";
 export type Tone = { base: string; shadow: string; highlight: string; outline: string };
 export type Pose = {
   bodyRot?: number; headRot?: number; headDx?: number; headDy?: number;
+  gaze?: number; // open dot eyes look this far forward (the way the body faces), in rig units
   armLRot?: number; armRRot?: number; legLRot?: number; legRRot?: number;
   tailRot?: number; earLRot?: number; earRRot?: number;
   squashX?: number; squashY?: number;

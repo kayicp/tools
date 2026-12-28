@@ -15,7 +15,7 @@ export const MUSIC_GAIN_ALONE: Record<number, number> = { 1: 0.45, 2: 0.63, 3: 0
 /** The sfx files are leveled so every effect's loudest 200 ms is the same (-15.5 LUFS, see assets/audio/tools/dsp.py), so they all play at the same gain. */
 export const SFX_GAIN = 0.7;
 /** The final mix is scaled (one fixed gain, measured on the whole mix) to this loudness. The usual level for phone/social video. */
-export const TARGET_LUFS = -16;
+export const TARGET_LUFS = -14;
 
 /** The creator's ears: how much louder (+) or quieter (-) the effects and the music are than the built-in balance, in dB (the sliders under the page preview, or STORYVID_LEVELS=sfxDb,musicDb for `npm run render`).
  *  LEVELS_DEFAULT is what a render uses when nothing is given: when the creator finds a balance they like, put the two numbers here. The final loudness is re-measured, so only the balance matters. */
@@ -81,7 +81,7 @@ export function autoSounds(episode: EpisodeT, tl: ReturnType<typeof timelineOf>,
     // rain that is SEEN is HEARD for as long as it falls (it was silent unless the story asked for one 3 s rain sound). Indoors: muffled, so quieter.
     const raining = sc.timeOfDay === "rainy" || (sc.events as any[]).some(e => e.type === "screen" && e.name === "rain");
     if (raining) for (let at = t0; at < (next ? tl.lines[next.from]!.start : tl.total) - 1; at += 2.95) out.push({ name: "rain_loop", start: at, gain: indoor ? 0.15 : 0.35 });
-    if (sc.timeOfDay !== "rainy" && !indoor) {
+    if (!raining && !indoor) { // no birdsong in the rain, however the rain was started
       for (let at = t0 + 0.8; at < t1 - 1; at += 6.5) out.push({ name: sc.timeOfDay === "night" ? "crickets" : "birds", start: at, gain: 0.2 });
     }
   });

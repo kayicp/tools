@@ -5,7 +5,7 @@
 // It never invents story (no new characters, props, lines or places), but it DOES fix staging: it keeps or walks in cast members who speak or act. Everything it changes is returned in `fixed`, shown on the page as "auto-fixed", never hidden.
 // Anything it cannot fix with certainty stays an error for the WAM. Pure: no node-only code (the page uses it).
 import { Series, Episode } from "./schema";
-import { PROPS, EMOTES, EXPRESSIONS, MAGIC_OUT } from "./menus";
+import { PROPS, EMOTES, EXPRESSIONS, MAGIC_OUT, COLORS } from "./menus";
 import { AREAS } from "../../assets/src/backdrops/spots";
 
 /** An icon written as an actor's face -> the closest face. */
@@ -84,11 +84,26 @@ function snap(o: J, key: string, ids: string[], where: string, fixed: string[]) 
 
 export type Repaired = { series: J; episode: J; fixed: string[] };
 
+// A colour the app does not have ("cloud_gray", "brown") stopped the whole video: take the nearest one by its colour word.
+const COLOR_WORDS: Record<string, string> = { gray: "silver", grey: "silver", white: "snow_white", black: "charcoal", brown: "cocoa_brown", tan: "caramel", beige: "cream", orange: "sunset_orange", peach: "sunset_orange",
+  yellow: "honey_yellow", gold: "honey_yellow", golden: "honey_yellow", green: "leaf_green", teal: "mint", blue: "sky_blue", navy: "ocean_blue", purple: "grape_purple", violet: "lavender", lilac: "lavender", pink: "bubblegum_pink", red: "rose_red" };
+function colors(s: J, fixed: string[]) {
+  const sets = [...(Array.isArray(s.cast) ? s.cast.map((c: J) => c?.colors) : []), s.series?.themeColors];
+  for (const set of sets) if (isObj(set)) for (const [k, v] of Object.entries(set)) {
+    if (typeof v !== "string" || (COLORS as readonly string[]).includes(v)) continue;
+    const word = v.toLowerCase().split(/[^a-z]+/).reverse().find(w => Object.hasOwn(COLOR_WORDS, w));
+    if (!word) continue; // no colour word in it: the checker names the allowed ones
+    (set as J)[k] = COLOR_WORDS[word];
+    fixed.push(`colour "${v}" is not one the app has: used ${COLOR_WORDS[word]}.`);
+  }
+}
+
 export function repair(rawSeries: unknown, rawEp: unknown): Repaired {
   const fixed: string[] = [];
   if (!isObj(rawSeries) || !isObj(rawEp)) return { series: rawSeries, episode: rawEp, fixed };
   const s: J = clone(rawSeries), ep: J = clone(rawEp);
   try {
+    colors(s, fixed);
     schemaPass(Series, s, "series.json ", fixed);
     schemaPass(Episode, ep, "", fixed);
     story(s, ep, fixed);
@@ -252,7 +267,7 @@ function story(s: J, ep: J, fixed: string[]) {
     const lastId = String(sc.to), pause = pauseOf(lastId);
     // (A line that already showed something, a high five or a throw, has earned its quiet: a "..." on top read as awkward silence.)
     const busy = events.some(ev => isObj(ev?.at) && ev.at.line === lastId && ["action", "move", "enter", "give", "pick_up", "put_down", "eat", "change"].includes(ev.type) && ev.name !== "idle");
-    if (pause > 0 && !busy && lines.indexOf(lastId) >= 0 && !events.some(ev => isObj(ev?.at) && ev.at.line === lastId && (ev.at.edge === "end" ? (ev.at.offsetMs ?? 0) > 0 : (ev.at.offsetMs ?? 0) > 1500))) {
+    if (pause > 0 && !busy && lines.indexOf(lastId) >= 0 && !events.some(ev => isObj(ev?.at) && ev.at.line === lastId && (ev.at.edge === "end" ? (ev.at.offsetMs ?? 0) > 0 || (ev.type === "expression" && ev.value !== "neutral") : (ev.at.offsetMs ?? 0) > 1500))) {
       const here = [...(Array.isArray(sc.actors) ? sc.actors : []).map((a: J) => a?.character), ...events.filter(ev => ev?.type === "enter").map(ev => ev.character)].filter((x): x is string => typeof x === "string");
       const speaker = vo.find(l => l.id === lastId)?.speaker as string | undefined;
       const who = speaker && here.includes(speaker) ? speaker : here[0];

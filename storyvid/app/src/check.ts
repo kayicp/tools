@@ -3,7 +3,7 @@ import { validate } from "./validate";
 import type { Result } from "./validate";
 import { takeNeeds, buildList } from "./needs";
 import { pick, episodesIn, allOf } from "./extract";
-import { compileScripts } from "./compile";
+import { compileScripts, headingNum } from "./compile";
 import { timelineOf, anchorTime } from "./timing";
 import { buildWorld, thingProblems, speakerAt } from "./world";
 import { buildCameras } from "./camera";
@@ -62,8 +62,16 @@ export function reportEvery(all: { num?: number; errors: string[]; warnings: str
 }
 
 /** The posting text the writer puts after the script, ready to copy. The newest copy of each line wins. */
-export function postKit(text: string): { label: string; value: string }[] {
-  const plain = text.replace(/\*\*/g, "");
+export function postKit(text: string, ep?: number): { label: string; value: string }[] {
+  // Each episode has its own posting lines: read only the ones under this episode's heading (every EP used to get the last one's caption).
+  let now: number | undefined, headed = false;
+  const own: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const n = headingNum(line);
+    if (n !== undefined) { now = n; headed = true; }
+    if (now === ep) own.push(line);
+  }
+  const plain = (ep !== undefined && headed ? own.join("\n") : text).replace(/\*\*/g, "");
   return ["Caption", "Hashtags", "Pinned comment", "Cover text"].flatMap(label => {
     const hit = [...plain.matchAll(new RegExp(`^[\\s>#*\\-•]*${label}[ \\t]*:[ \\t]*(.+)$`, "gim"))].at(-1);
     return hit ? [{ label, value: hit[1]!.trim() }] : [];

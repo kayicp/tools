@@ -121,7 +121,7 @@ const MouthShape = ({ kind, mood, x, y, noTeeth }: { kind: ClosedMouth | OpenMou
 
 export type FaceAnchors = { eyeL: [number, number]; eyeR: [number, number]; mouth: [number, number]; blushL: [number, number]; blushR: [number, number] };
 
-export const Face = ({ expression, blink, mouth, a, furDark = false, buck = false }: { expression: Expression; blink: boolean; mouth: MouthMode; a: FaceAnchors; furDark?: boolean; buck?: boolean }): React.ReactElement => {
+export const Face = ({ expression, blink, mouth, a, furDark = false, buck = false, gaze = 0 }: { gaze?: number; expression: Expression; blink: boolean; mouth: MouthMode; a: FaceAnchors; furDark?: boolean; buck?: boolean }): React.ReactElement => {
   const s = SPECS[expression] ?? SPECS.neutral;
   const openable: EyeKind[] = ["dot", "wide", "big_wide", "half", "heart", "sparkle"];
   const eye: EyeKind = blink && openable.includes(s.eye) ? "lids" : s.eye;
@@ -142,8 +142,8 @@ export const Face = ({ expression, blink, mouth, a, furDark = false, buck = fals
         <Shaded key={i} shape={ell(p[0] + (i ? 26 : -26), p[1] + 12, 6, 6)} tone={tone("sky_blue")} />)}
       {furDark && [a.eyeL, a.eyeR].map((p, i) =>
         <ellipse key={`halo${i}`} cx={p[0]} cy={p[1]} rx={31} ry={35} fill={tone("cream").base} opacity={0.92} />)}
-      <Eye k={eye} x={a.eyeL[0]} y={a.eyeL[1]} look={s.look} side="L" />
-      <Eye k={eye} x={a.eyeR[0]} y={a.eyeR[1]} look={s.look} side="R" />
+      <Eye k={eye} x={a.eyeL[0]} y={a.eyeL[1]} look={[(s.look?.[0] ?? 0) + gaze, s.look?.[1] ?? 0]} side="L" />
+      <Eye k={eye} x={a.eyeR[0]} y={a.eyeR[1]} look={[(s.look?.[0] ?? 0) + gaze, s.look?.[1] ?? 0]} side="R" />
       {s.brows && <g><Brow c={furDark ? tone("cream").base : INK} x={a.eyeL[0]} y={a.eyeL[1] - 44 + s.brows.dyl} a={s.brows.l} /><Brow c={furDark ? tone("cream").base : INK} x={a.eyeR[0]} y={a.eyeR[1] - 44 + s.brows.dyr} a={s.brows.r} /></g>}
       <Mouth kind={kind} mood={s.mood} x={a.mouth[0]} y={a.mouth[1]} buck={buck} />
     </g>

@@ -44,7 +44,7 @@ PLACES. Spot names are the places a character can walk to. Scenery is background
 - home_living: cosy home, living room and bed. Spots: front_door (door), sofa, window, table, bookshelf, bed
 
 THINGS (use these exact names):
-pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon, umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
+pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon, umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, carrot, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
 Colour: umbrella, balloon, flower, cup, gift_box, apple, book and ball can be any plain colour. Say it once, like "a yellow umbrella", and it stays that colour for the whole episode.
 This list is all there is. If my idea needs another thing, use the closest one on this list and call it by that name in the lines.
 
@@ -271,7 +271,7 @@ MOMENTS THAT WORK WELL (each line below is its own SEE line, under its own spoke
  a night show     SCENE: a park place | night                then   SEE: kiki looks up; fireworks
 
 Rules that keep the picture right:
-- A thing with a second picture can start either way. If the story needs it a certain way at first, say so before the first line that needs it ("umbrella starts open"). Drinking empties the cup by itself; an umbrella in the rain is up by itself.
+- A thing with a second picture can start either way. If the story needs it a certain way at first, say so before the first line that needs it ("umbrella starts open"). Drinking empties the cup by itself; an umbrella in the rain is up by itself. There is only one umbrella, so two friends cannot each hold one.
 - After a jump in time, things left lying around that the story never uses again are tidied away. If one still matters, give it a SEE line after the jump.
 - Anyone who speaks is on screen. If a character has left, give them "enters" before they speak again.
 - A character holds one thing at a time.

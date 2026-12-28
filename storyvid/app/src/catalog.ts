@@ -28,7 +28,7 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     clock: "small brass wrist clock on a worn leather strap",
     calculator: "grey palm-size calculator, cracked dark screen, one red button",
     pen: "short chewed wooden pen with a steel nib and a chain link",
-    banana: "yellow curved banana with brown tips", apple: "round red apple with a leaf", egg: "one cream egg", fish: "small blue fish with a darker tail",
+    banana: "yellow curved banana with brown tips", carrot: "orange carrot with three green leaves", apple: "round red apple with a leaf", egg: "one cream egg", fish: "small blue fish with a darker tail",
     crown: "gold crown with red and blue jewels (as a thing, not worn)", candle: "cream candle on a dish with an orange flame", coin_bag: "tied brown money sack with a star coin; the story can open it",
     padlock: "gold padlock with a grey loop; the story can open it", box: "taped brown cardboard box; the story can open it", ball: "red ball with a white stripe", ice_cream: "pink scoop with a cherry on a cone",
     ticket: "yellow ticket with a red star and notched sides",

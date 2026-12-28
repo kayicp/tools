@@ -1,5 +1,5 @@
 // Contact sheet of a whole story: one small frame every N seconds, so motion can be looked over without rendering a video.
-//   npx tsx scripts/frames.ts --file scripts/showcase.txt        (EVERY=2 seconds, FROM=0, TO=end; output: out/frames-<n>.jpg)
+//   npx tsx scripts/frames.ts --file scripts/showcase.txt        (EVERY=2 seconds, FROM=0, TO=end, SCALE=0.25; output: out/frames-<n>.jpg)
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,7 +11,7 @@ import { webpackOverride } from "./webpack";
 import type { Props } from "../src/Episode";
 
 const { series, episode, out } = load();
-const every = Number(process.env.EVERY ?? 2), from = Number(process.env.FROM ?? 0), to = Number(process.env.TO ?? Infinity);
+const scale = Number(process.env.SCALE ?? 0.25), every = Number(process.env.EVERY ?? 2), from = Number(process.env.FROM ?? 0), to = Number(process.env.TO ?? Infinity);
 const browserExecutable = process.env.STORYVID_BROWSER || null;
 const chromeMode = (process.env.STORYVID_CHROME_MODE || "headless-shell") as ChromeMode;
 await ensureBrowser({ browserExecutable, chromeMode });
@@ -23,7 +23,7 @@ const browser = await openBrowser("chrome", { browserExecutable, chromeMode });
 const times: number[] = [];
 for (let t = from; t < Math.min(to, composition.durationInFrames / composition.fps); t += every) times.push(t);
 for (const [i, t] of times.entries())
-  await renderStill({ serveUrl, composition, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(t * composition.fps)), output: path.join(tmp, `${String(i).padStart(4, "0")}.png`), scale: 0.25, puppeteerInstance: browser });
+  await renderStill({ serveUrl, composition, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(t * composition.fps)), output: path.join(tmp, `${String(i).padStart(4, "0")}.png`), scale, puppeteerInstance: browser });
 await browser.close({ silent: true });
 fs.mkdirSync(out, { recursive: true });
 for (const f of fs.readdirSync(out)) if (/^frames-\d+\.jpg$/.test(f)) fs.rmSync(path.join(out, f));
