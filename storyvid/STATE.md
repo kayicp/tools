@@ -1,12 +1,14 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-27.md (older: -12-21, -12-20, -12-18)
 
 ## Creator TODO
+- DeepSeek test (session 129): paste replies into app/out/ds-0.txt (the old one they disliked) ... ds-4.txt (ideas are inside; new chat each; prompt = prompts/dist/story.md), then say "continue". They have NOT said what they dislike: read the replies and judge first, then ask.
 The creator CANNOT run commands (2026-12-26). Do not ask them to. Work by reading + sandbox checks and say what is unverified.
 - Watch one story in the page: does the bed scene look right, and are close-ups clear?
 - Paste the warnings the page shows after a real DeepSeek reply (the notes box). That tells which mistakes to automate next.
 - Voice: one real clip is still untested (realme 10, WAV, quiet room).
 
 ## Resume here
+2026-12-29 session 129 (creator dislikes DeepSeek's output; wants the agent to see it itself): wrote test files app/out/ds-0..4.txt. No code change, no reply seen yet. ds-1..4 replies received (ds-0 trashed: creator's own idea is never run). Ran in sandbox (0 errors, stills only). Found: (a) flower (ds-4) and padlock (ds-1) on the floor long before used; (b) "bo lies down on the bed" at scene start = stands, walks there; (c) "puts candle on cake"/"cake on table" land on the floor; "padlock on gift_box" dropped; (d) same framing nearly all video, lower ~40% empty; (e) story: castle drawn as a cake (ds-3). NEXT: creator picks order (recommended: a-c bugs, then d, then story.md).
 2026-12-28 session 126 (sandbox + disk; creator: first real story soon, "automate, polish, fix"): voice clips -> page render RUN end to end with synthetic audio (18/18 cuts, preview mp4, -14 LUFS). NEW: reading script + download, take warnings (noisy/quiet/clipping/odd line length, src/takes.ts), pasted reply and cuts kept in the browser, render time left. verify All PASS. Not tried: real voice, final 1080p. Seen: lower ~40% of the frame is empty floor; reading script loses the (how to say it) note on lines with numbers.
 2026-12-28 session 125 (creator: "continue" = B): listeners' eyes now turn to the speaker (new pose.gaze) and each reacts a beat apart, by punctuation: shout = small start back, question = head to one side, "..." = leans in (acting.ts listenerAct(text, age, len, seat)). verify All PASS; stills only, not seen moving. NEXT offered: A music follows the story.
 2026-12-28 session 124 (creator: KEEP the current art style, rejected matte/paper looks; wants sfx, music, animations, events, volume, composition): measured mix of 2 stories (even, -16 LUFS); TARGET_LUFS now -14; no birds when rain is started by "SEE: rain" (mix.ts). verify All PASS. Not heard. Offered next: A music follows the story, B characters face/react to each other, C fewer overlapping effects.
