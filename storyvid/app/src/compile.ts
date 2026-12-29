@@ -532,12 +532,12 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
       // "momo wakes up" (or is still in bed) as the scene opens: she starts IN the bed, not standing somewhere and walking to it.
       const first = rs.beats[0];
       if (first && loc.backdrop === "home_living") {
-        const ASLEEP = /^(?:wakes(?: up)?(?: in (?:the |his |her |their )?bed)?|gets out of bed|is (?:still )?(?:asleep|sleeping|in bed)(?: .*)?)$/;
+        const ASLEEP = /^(?:wakes(?: up)?(?: in (?:the |his |her |their )?bed)?|gets out of bed|(?:lies|lays)(?: down)? (?:on|in|into|onto) (?:the |his |her |their )?bed|is (?:still )?(?:asleep|sleeping|in bed)(?: .*)?)$/;
         const who = [...first.see].map(subject).find(s => s && present.has(s.who) && ASLEEP.test(s.rest))?.who;
         if (who) {
           present.set(who, "bed");
           const rises = rs.beats.some(b => [...b.see, ...b.after].some(c => { const s = subject(c); return s?.who === who && /^(?:gets (?:up|out of bed)|stands up|sits up|walks|goes|runs|hops)\b/.test(s.rest); }));
-          const kept = first.see.filter(c => { const s = subject(c); return !(s?.who === who && /^(?:lies|lays)\b|^falls asleep$/.test(s.rest)); });
+          const kept = first.see.filter(c => { const s = subject(c); return !(s?.who === who && /^(?:lies|lays)\b|^(?:falls asleep|goes to sleep)$/.test(s.rest)); });
           const woke = kept.findIndex(c => { const s = subject(c); return s?.who === who && /^wakes/.test(s.rest); });
           if (woke >= 0 && !rises) kept.splice(woke + 1, 0, `${who} gets up`);
           first.see = [`${who} lies down`, `${who} is sleepy`, ...kept];
