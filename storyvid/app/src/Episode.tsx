@@ -19,7 +19,7 @@ import { lookAt, sizeAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./lo
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
-import { shotLevels, shotZoom } from "./shots";
+import { shotsOf, frameShot, type Span } from "./shots";
 import { closeupAt, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
@@ -360,31 +360,34 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
     ...scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), intensity: e.intensity }]; }),
   ].filter(c => punchOk(c.move, c.t0)), t, maxPunch);
-  // Shot rhythm (shots.ts): a wished zoom around the middle, capped so that whoever is in the picture stays whole. A punch-in wins when it is stronger.
+  // Shot rhythm (shots.ts): cuts between wide and closer framings, capped so that whoever is in the picture stays whole. A punch-in wins when it is stronger.
   const down = new Map<string, [number, number][]>(); // who is off their feet, from when to when (fall, faint, lie down; the next action gets them up)
   const acts = scene.events.flatMap(e => e.type === "action" ? [{ who: e.character, name: e.name as string, T: anchorTime(episode, tl, e.at) }] : []).sort((x, y) => x.T - y.T);
   acts.forEach((a, i) => { if (["fall_over", "faint", "lie_down"].includes(a.name)) down.set(a.who, [...(down.get(a.who) ?? []), [a.T, acts.slice(i + 1).find(n => n.who === a.who)?.T ?? Infinity]]); });
-  const roomAt = (u: number): number => {
-    if (!world) return 1;
+  const spanAt = (u: number): Span | null => {
+    if (!world) return null;
     const c = camX(cp, u), here = (x: number) => x - c >= 0 && x - c <= 1080;
-    const reach = [
-      // lying, fallen or in bed = a body much wider than a standing one
-      ...sample(sw, u, speakerAt(episode, tm, u)).filter(p => p.visible && here(p.x)).map(p => Math.abs(p.x - c - 540) + (p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : 175)),
-      ...sampleThings(sw, u).flatMap(q => q.shown && q.x !== undefined && !q.holder && here(q.x) ? [Math.abs(q.x + (q.dx ?? 0) - c - 540) + 110] : []),
+    const all = sample(sw, u, speakerAt(episode, tm, u)), stuff = sampleThings(sw, u);
+    const brolly = stuff.find(q => q.item === "umbrella" && q.shown && q.holder)?.holder;
+    const reach: [number, number][] = [
+      // lying, fallen or in bed = a body much wider than a standing one; an umbrella overhead is wider too
+      ...all.filter(p => p.visible && here(p.x)).map((p): [number, number] => [p.x - c, p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : p.character === brolly ? 260 : 175]),
+      // a thing stuck up high is drawn left of its spot (looks.ts up_high): keep it where it is seen
+      ...stuff.flatMap((q): [number, number][] => q.shown && q.x !== undefined && !q.holder && here(q.x) ? [[q.x + (q.dx ?? 0) - c - (scene.events.some(e => e.type === "change" && e.item === q.item && e.to === "up_high") ? 120 : 0), 110]] : []),
     ];
-    return reach.length ? Math.max(1, 540 / Math.max(...reach)) : 1;
+    return reach.length ? [Math.min(...reach.map(([x, r]) => x - r)), Math.max(...reach.map(([x, r]) => x + r))] : null;
   };
-  let room = 0; // averaged over most of a second, so someone walking in never makes the picture jump
-  for (let j = -12; j <= 12; j += 2) room += roomAt(Math.min(s1 + 1, Math.max(s0, t + j / FPS)));
-  room /= 13;
-  const shotLines = episode.voiceover.map(l => ({ ...tl.lines[l.id]!, speaker: l.speaker, text: l.text }));
+  // the cuts of this scene; a pause at its end belongs to its last shot
+  const nextStart = episode.scenes[idx + 1] ? tl.lines[episode.scenes[idx + 1]!.from]!.start : tl.total;
+  const sceneLines = episode.voiceover.slice(episode.voiceover.findIndex(l => l.id === scene.from), episode.voiceover.findIndex(l => l.id === scene.to) + 1).map(l => ({ start: tl.lines[l.id]!.start, speaker: l.speaker, text: l.text }));
+  const framed = frameShot(shotsOf(sceneLines, idx === 0, nextStart), idx === 0, t, spanAt);
   const overheadUp = world && sampleThings(sw, t).some(q => q.item === "umbrella" && q.shown && !!q.holder);
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
   const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
   const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
     e => world && e.target && e.target !== "scene" ? (sample(sw, t).find(p => p.character === e.target && p.visible)?.x ?? (cam! + 540)) - cam! : 540);
   const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
-  const rhythm = world ? 1 + (Math.min(shotZoom(shotLines, shotLevels(shotLines), t), room, overheadUp ? 1.08 : 2) - 1) * calm : 1;
+  const rhythm = world ? 1 + (Math.min(framed.zoom, overheadUp ? 1.18 : 2) - 1) * calm : 1;
   const zoom = zoomBase * Math.max(cf.zoom, rhythm / zoomBase); // the scene's own slow zoom does not stack on top of it
   const poses = world ? sample(sw, t, speakerAt(episode, tm, t)) : [];
   const things = world ? sampleThings(sw, t) : [];
@@ -405,12 +408,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   }
   // a face zoom (push_to_face on a character) grows around that character, not around the middle of the screen; from face to face it glides
   const zooms = heldZooms<{ move: string; t0: number; dur?: number; target?: string }>(scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), target: e.target }]; }));
-  const originX = originAt(zooms, t, e => {
+  const faceX = originAt(zooms, t, e => {
     if (!e.target || e.target === "scene") return 540;
     const p = world ? poses.find(q => q.character === e.target) : undefined;
     const x = world ? (p?.visible ? p.x - (cam ?? 0) : undefined) : stage.x[e.target];
     return x === undefined ? undefined : Math.min(880, Math.max(200, x));
   });
+  // The shot grows around the middle of what it shows; a punch-in or a face zoom keeps its own centre.
+  const shotX = rhythm > 1.001 ? Math.min(1080, Math.max(0, (framed.mid * rhythm - 540) / (rhythm - 1))) : 540;
+  const originX = lerp(faceX, shotX, calm * (1 - smooth(clamp01((zoomBase * cf.zoom - rhythm + 0.04) / 0.08))));
   // The spotlight follows the character it was asked for (it used to light the middle of the screen, whoever was named).
   const lit = [...scene.events].reverse().find(e => e.type === "screen" && e.name === "spotlight" && !!e.target && anchorTime(episode, tl, e.at) <= t);
   const litId = lit?.type === "screen" ? lit.target : undefined;
