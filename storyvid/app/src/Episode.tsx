@@ -19,7 +19,8 @@ import { lookAt, sizeAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./lo
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
-import { closeupAt, heldZooms, originAt, lineWeight, lerp } from "./zoom";
+import { shotLevels, shotZoom } from "./shots";
+import { closeupAt, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
 
@@ -359,7 +360,32 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
     ...scene.events.flatMap(e => { if (e.type !== "camera") return []; const T0 = anchorTime(episode, tl, e.at); return [{ move: e.move, t0: T0, dur: durOf(e, T0), intensity: e.intensity }]; }),
   ].filter(c => punchOk(c.move, c.t0)), t, maxPunch);
-  const zoom = zoomBase * cf.zoom;
+  // Shot rhythm (shots.ts): a wished zoom around the middle, capped so that whoever is in the picture stays whole. A punch-in wins when it is stronger.
+  const down = new Map<string, [number, number][]>(); // who is off their feet, from when to when (fall, faint, lie down; the next action gets them up)
+  const acts = scene.events.flatMap(e => e.type === "action" ? [{ who: e.character, name: e.name as string, T: anchorTime(episode, tl, e.at) }] : []).sort((x, y) => x.T - y.T);
+  acts.forEach((a, i) => { if (["fall_over", "faint", "lie_down"].includes(a.name)) down.set(a.who, [...(down.get(a.who) ?? []), [a.T, acts.slice(i + 1).find(n => n.who === a.who)?.T ?? Infinity]]); });
+  const roomAt = (u: number): number => {
+    if (!world) return 1;
+    const c = camX(cp, u), here = (x: number) => x - c >= 0 && x - c <= 1080;
+    const reach = [
+      // lying, fallen or in bed = a body much wider than a standing one
+      ...sample(sw, u, speakerAt(episode, tm, u)).filter(p => p.visible && here(p.x)).map(p => Math.abs(p.x - c - 540) + (p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : 175)),
+      ...sampleThings(sw, u).flatMap(q => q.shown && q.x !== undefined && !q.holder && here(q.x) ? [Math.abs(q.x + (q.dx ?? 0) - c - 540) + 110] : []),
+    ];
+    return reach.length ? Math.max(1, 540 / Math.max(...reach)) : 1;
+  };
+  let room = 0; // averaged over most of a second, so someone walking in never makes the picture jump
+  for (let j = -12; j <= 12; j += 2) room += roomAt(Math.min(s1 + 1, Math.max(s0, t + j / FPS)));
+  room /= 13;
+  const shotLines = episode.voiceover.map(l => ({ ...tl.lines[l.id]!, speaker: l.speaker, text: l.text }));
+  const overheadUp = world && sampleThings(sw, t).some(q => q.item === "umbrella" && q.shown && !!q.holder);
+  // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
+  const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
+  const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
+    e => world && e.target && e.target !== "scene" ? (sample(sw, t).find(p => p.character === e.target && p.visible)?.x ?? (cam! + 540)) - cam! : 540);
+  const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
+  const rhythm = world ? 1 + (Math.min(shotZoom(shotLines, shotLevels(shotLines), t), room, overheadUp ? 1.08 : 2) - 1) * calm : 1;
+  const zoom = zoomBase * Math.max(cf.zoom, rhythm / zoomBase); // the scene's own slow zoom does not stack on top of it
   const poses = world ? sample(sw, t, speakerAt(episode, tm, t)) : [];
   const things = world ? sampleThings(sw, t) : [];
   // what has happened to each thing so far (the whole video: a broken thing stays broken; an eaten one that comes back is whole again)
@@ -807,6 +833,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 60) / 120); // full by 180: from about 155 the talker's face was cut at full zoom
         x = lerp(x, (point.x + s.x) / 2, w); y = lerp(y, (point.y + GROUND - 300) / 2, w);
         most = lerp(most, Math.min(base, Math.max(0, 540 / (apart / 2 + 140) - 1)), w);
+      }
+      // A SECOND friend left half in the picture at the edge: push in a little more, so they are out of it cleanly (the hook showed half a face).
+      if (c.count <= 1 && !overhead(c)) for (const p of poses) {
+        if (!p.visible || p.character === holder) continue;
+        const d = Math.abs(p.x - (cam ?? 0) - x), half = 540 / (1 + most), tighter = d > 185 ? 540 / (d - 185) - 1 : 0;
+        if (d - 175 < half && d + 150 > half && tighter > most && tighter - most < 0.2 && tighter <= base) most = tighter;
       }
       return { x, y, most };
     });

@@ -188,7 +188,7 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
     // Who is stretched out when: the camera needs their width (camera.ts). From "lies down" until they do something else or walk.
     for (const tr of tracks.values()) {
       const acts = sc.events.flatMap(e => (e.type === "action" && e.character === tr.character ? [{ name: (e as { name?: string }).name ?? "", T: tm.anchor(e.at) }] : [])).sort((a, b) => a.T - b.T);
-      tr.lies = acts.filter(a => a.name === "lie_down").map(a => [a.T, Math.min(
+      tr.lies = acts.filter(a => a.name === "lie_down" || a.name === "fall_over" || a.name === "faint").map(a => [a.T, Math.min(
         ...acts.filter(b => b.T > a.T && !["lie_down", "stretch", "nod", "shake_head", "tremble"].includes(b.name)).map(b => b.T),
         ...tr.segs.filter(s => s.t0 > a.T).map(s => s.t0), Infinity)] as [number, number]);
     }
