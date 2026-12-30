@@ -109,7 +109,7 @@ const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, si
 };
 
 // A thing: real art when the item is drawn (assets items.tsx), else the labelled chip. (x, y) = the chip centre from thingXY: on the ground y = GROUND - 36 (floor line = GROUND + 4), in a hand y = the hand.
-const BALLOON_STRING = 185; // px of extra string between the hand and a floating balloon
+const BALLOON_STRING = 300; // px of extra string between the hand and a floating balloon
 // `over` = the holder's centre line: an open umbrella goes up over that head (it sat at the hip, so rain looked ignored).
 const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number; over?: number; friend?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1, over, friend }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;

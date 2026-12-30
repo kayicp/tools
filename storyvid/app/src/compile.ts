@@ -110,7 +110,7 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:starts (?:to cry|crying)|bursts into tears)$/, "cries"], [/^(?:stops crying|calms down|wakes up)$/, "neutral"], [/^panics$/, "scared"], [/^(smiles|waves|bows|nods|laughs|winks|grins) back$/, "$1"],
   [/^(?:stomps(?: (?:his|her|their) (?:foot|feet))?|glares(?: at .+)?)$/, "angry"], [/^(?:wonders|raises an eyebrow|scratches (?:his|her|their) head)$/, "confused"],
   // plain ways of saying something the app already draws
-  [/^falls down$/, "falls"], [/^trips over(?: .+)?$/, "trips"], [/^(?:trembles|shakes) (?:with|in) (?:fear|fright)$/, "trembles"], [/^(?:moves|comes|scoots) closer$/, "leans in"], [/^whispers (?:something )?to \w+$/, "leans in"],
+  [/^falls down$/, "falls"], [/^trips over(?: .+)?$/, "trips"], [/^(?:trembles?|shakes?) (?:with|in) (?:fear|fright)$/, "trembles"], [/^(?:moves|comes|scoots) closer$/, "leans in"], [/^whispers (?:something )?to \w+$/, "leans in"],
   [/^(smiles|grins) (?:\w+ly )?at \w+$/, "$1"], [/^has an idea$/, "gasps"], [/^(?:does nothing|long pause|silence)$/, "waits"],
   [/^splits (?!up\b)(.+?)(?: with \w+)?(?: in (?:two|half))?$/, "breaks $1"], // "in two" is how the app draws a broken thing
   // from the phrase probe: only the close matches. What has no close move stays unknown, so it is still reported
@@ -122,7 +122,7 @@ const IDIOMS: [RegExp, string][] = [
   [/^shares (?!.*(?:pie|cake|bread|cookie|banana|apple|fish|ice.?cream)\b)(.+) with (\w+)$/, "gives $1 to $2"], [/^counts ((?:[2-5]|two|three|four|five) .+)$/, "shows $1"],
   [/^(?:takes a bite (?:of|out of)|tastes) (.+)$/, "eats $1"],
   // third batch: longer ways to say a move that exists
-  [/^(?:jumps|hops) up and down$/, "bounces"], [/^(?:jumps|hops) with joy$/, "jumps"], [/^spins around$/, "spins"], [/^shakes with (?:fear|fright)$/, "trembles"],
+  [/^(?:jumps|hops) up and down$/, "bounces"], [/^(?:jumps|hops) with joy$/, "jumps"], [/^spins around$/, "spins"], [/^shakes? with (?:fear|fright)$/, "trembles"],
   [/^claps for (?!the\b)\w+$/, "claps"], [/^laughs out loud$/, "laughs"], [/^bows (?:his|her|their) head$/, "droops"], [/^stands (?:very )?still$/, "waits"],
   // second batch from the phrase probe (2026-12-26)
   [/^(?:jumps|leaps) back$/, "jolt back"], [/^freezes (?:in place|solid|up)$/, "freezes"], [/^holds (?:his|her|their) breath$/, "scared"],
@@ -454,6 +454,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
   const hand = new Map<string, string>(); // character -> item
   const lying = new Map<string, { loc: string; spot: string }>();
   const eaten = new Set<string>(); // gone for good; if the story brings one back, it is a new one out of a pocket
+  const stuck = new Map<string, any>(); // a thing that floated up and hangs there -> the event that sent it up (turned into "gone for good" if nobody ever gets it)
   const opened = new Set<string>(); // gift boxes and boxes that have their lid off
   const tucked = new Set<string>(); // things held behind a back right now
   const firstScene = new Map<string, any>(), count = new Map<string, number>(); // firstScene: location -> first scene there since time last passed
@@ -701,6 +702,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           declare(item, l.spot);
         }
         const when = goTo(c, l.spot, word);
+        if (stuck.delete(item)) ev({ at: when, type: "change", item, to: "normal" }); // got it down, the moment it is in the hand
         ev({ at: when, type: "pick_up", character: c, item });
         lying.delete(item); hand.set(c, item); sfx("pop", when);
       };
@@ -815,10 +817,10 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if (/^(?:(?:the|a|her|his|their|\w+'s) )?balloon (?:floats|flies|drifts)(?: (?:away|off|up)(?: .+)?)$|^\w+ lets go of (?:the |her |his |their )?balloon$/.test(low) && area && !eaten.has("balloon")) {
           putInPicture("balloon");
           const holder = [...hand].find(([, it]) => it === "balloon")?.[0];
-          const when = at("balloon"), gone = { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 2600) };
-          ev({ at: when, type: "change", item: "balloon", to: "float_away" }); sfx("wind", when);
-          if (holder) { ev({ at: gone, type: "put_down", character: holder, item: "balloon" }); hand.delete(holder); }
-          lying.delete("balloon"); eaten.add("balloon");
+          const said = at("balloon"), when = holder ? { ...said, offsetMs: Math.min(12000, (said.offsetMs ?? 0) + 900) } : said; // in the hand long enough to be seen before it goes
+          if (holder) { ev({ at: when, type: "put_down", character: holder, item: "balloon" }); hand.delete(holder); lying.set("balloon", { loc: loc.id, spot: present.get(holder)! }); }
+          ev({ at: when, type: "change", item: "balloon", to: "up_high" }); sfx("wind", when); // after it has left the hand
+          stuck.set("balloon", sc.events[sc.events.length - 1]);
           return;
         }
         // rain, spotlight, letterbox... last until the scene ends; this stops them with the line before this one
@@ -855,7 +857,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         }
         // a place is not a thing: "big crate_stack" or a bare spot name must not ask for new art (creator's paste 2026-12-23)
         if (spot(slug(low.replace(/^(?:big|close-?up(?: of)?|zoom on)\s+/, "").replace(/^the\s+/, "")))) return;
-        if ((m = low.match(/^(?:big|close-?up(?: of)?|zoom on)\s+(.+)$/))) { const q = counted(m[1]!), item = thing(q.name), when = at(item.replace(/^new:/, "")); putInPicture(item); ev({ at: when, type: "closeup", item, ...(q.count ? { count: q.count } : {}) }); sfx("shimmer_chime", when); return; }
+        if ((m = low.match(/^(?:big|close-?up(?: of)?|zoom on)\s+(.+)$/))) { const q = counted(m[1]!), item = thing(q.name), when = at(item.replace(/^new:/, "")); if (stuck.has(item)) return; putInPicture(item); ev({ at: when, type: "closeup", item, ...(q.count ? { count: q.count } : {}) }); sfx("shimmer_chime", when); return; }
         if ((m = low.match(/^sound\s+(.+)$/))) { const n = slug(m[1]!.replace(/^new[:_]\s*/, "")); sfx(has(M.SFX, n) ? n : `new:${n}`, at()); return; }
         if ((m = low.match(/^music\s+(.+)$/))) { const n = slug(m[1]!); if (has(M.MUSIC, n)) { ev({ at: at(), type: "music", track: n }); mood = n; } return; }
         if ((m = low.match(/^screen\s+(\w+)(?:\s+on\s+(.+))?$/))) {
@@ -1421,6 +1423,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
     s.onScreenText.push({ at: { line: s.from, edge: "start" }, text: "LATER", style: "chapter" });
     notes.push(`EP${r.num}: line ${s.from.slice(1)} comes after a jump in time and nothing said so: "LATER" is shown on screen.`);
   }
+  for (const e of stuck.values()) e.to = "float_away"; // nobody ever got it: it drifts off and fades, as before
   return {
     num: r.num, notes, wanted, fix: selfCheck(r, voiceover, scenes, carried, new Set([...filled, ...bubbles.map(x => x.line)]), added.length),
     lines: r.scenes.flatMap(s => s.beats).map((b, i) => ({ id: `L${i + 1}`, who: b.speaker, text: b.text, see: [...b.see, ...b.after] })),

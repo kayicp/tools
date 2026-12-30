@@ -21,9 +21,9 @@ const EDGE_IN = 110;        // a thing on show keeps this far inside the frame
 const PAIR = 800;           // speaker and listener this close (px) can both be shown whole, even when a third one cannot
 
 /** What the camera must have in the picture besides the talkers: a thing in close-up (lying there, or with whoever holds it), or a sleeper the narrator speaks of. */
-export type ShowCue = { t0: number; len: number; item?: string; who?: string };
+export type ShowCue = { t0: number; len: number; item?: string; who?: string; dx?: number };
 const ASLEEP_WORD = /\b(?:asleep|sleeping|sleeps|snor\w*)\b/i;
-type ShowInput = { voiceover: { id: string; speaker: string; text: string }[]; scenes: { events: { type: string; at?: any; item?: string; name?: string; character?: string }[] }[] };
+type ShowInput = { voiceover: { id: string; speaker: string; text: string }[]; scenes: { events: { type: string; at?: any; item?: string; to?: string; name?: string; character?: string }[] }[] };
 export function showCues(ep: ShowInput, tm: { lines: Record<string, { start: number; end: number }>; words?: { line: string; text: string; start: number }[]; anchor: (at: any) => number }): ShowCue[] {
   const events = ep.scenes.flatMap(s => s.events);
   const cues: ShowCue[] = events.flatMap(e => (e.type === "closeup" ? [{ t0: tm.anchor(e.at), len: 2, item: e.item }] : []));
@@ -37,6 +37,11 @@ export function showCues(ep: ShowInput, tm: { lines: Record<string, { start: num
     const t0 = /^there (?:s?he|they)\b/i.test(l.text) ? at.start : Math.max(at.start, word ? word.start - 0.8 : at.end - 0.4);
     cues.push({ t0, len: at.end + 0.6 - t0, who: bed.who });
   }
+  // A thing hanging up high (the balloon in the tree) is what everyone is trying to reach: it stays in the picture until someone has it.
+  for (const e of events) if (e.type === "change" && e.to === "up_high") {
+    const t0 = tm.anchor(e.at), down = events.filter(d => d.type === "change" && d.item === e.item && d.to === "normal").map(d => tm.anchor(d.at)).find(T => T > t0);
+    cues.push({ t0, len: (down ?? t0 + 600) - t0, item: e.item, dx: -120 }); // it drifts a little to the left as it rises (looks.ts)
+  }
   return cues;
 }
 export function thingOnShow(cues: ShowCue[]): (sw: SceneWorld, t: number) => number | undefined {
@@ -46,7 +51,7 @@ export function thingOnShow(cues: ShowCue[]): (sw: SceneWorld, t: number) => num
     const q = c.who === undefined ? sampleThings(sw, Math.max(t, c.t0)).find(z => z.item === c.item && z.shown) : undefined;
     const who = c.who ?? q?.holder;
     if (who) return sample(sw, Math.max(t, c.t0)).find(p => p.character === who && p.visible && p.x >= 0 && p.x <= sw.width)?.x; // "there she was, with the bread": the holder was off screen
-    return q && q.x !== undefined ? q.x + (q.dx ?? 0) : undefined;
+    return q && q.x !== undefined ? q.x + (q.dx ?? 0) + (c.dx ?? 0) : undefined;
   };
 }
 
