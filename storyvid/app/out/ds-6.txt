@@ -1,0 +1,63 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Walk You Home","slug":"walk-you-home","logline":"Twenty steps through the rain, and Pim counts every one.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"ocean_blue","accent":"honey_yellow"}},
+"cast":[{"id":"pim","displayName":"Pim","species":"bunny","colors":{"main":"cream","belly":"snow_white","accent":"sky_blue"},"accessories":{"face":"glasses_round"}},
+{"id":"nib","displayName":"Nib","species":"bunny","colors":{"main":"cocoa_brown","belly":"caramel","accent":"rose_red"},"accessories":{"neck":"bandana"}}],
+"locations":[{"id":"village","backdrop":"burrow_village","label":"The Village"}]}
+```
+
+EPISODE 1: Walk You Home
+SCENE: village | rainy | uneasy_drone
+HERE: pim
+narrator: Big rain, and home is very far away.
+SEE: pim shiver; pim scared
+pim (small, shaky): Twenty steps. I counted them. Twenty.
+SEE: pim determined
+pim: One. Two. *Three*.
+SEE: pim hop; pim scared
+pim (squeaking): Cold! Cold! Cold!
+SEE: pim runs to path; pim droop
+pim (mumbling): Twenty is a lot of steps when the sky is falling.
+SEE: pim sits; pim sad
+PAUSE 1
+narrator: Then the bakery door swung open.
+SEE: pim stands up; pim surprised; nib enters from bakery_door
+nib (calling): Forgot your umbrella again?
+SEE: nib smug
+nib: Good thing I own one.
+SEE: nib takes out umbrella; nib opens umbrella
+nib (proud): It's my aunt's. Don't ask me about the ducks.
+SEE: nib grins; nib swings umbrella
+nib (brisk): Under. Now.
+SEE: nib goes to pim
+pim (worried): You'll get soaked on the outside.
+SEE: pim looks worried
+nib (grinning): I'm already soaked on the inside. Let's go.
+SEE: nib happy; pim goes to path; nib goes to pim
+PAUSE 1.5
+narrator: Halfway there, the wind found them both.
+SEE: sound wind; umbrella flips
+pim (shrieking): It flipped!
+SEE: pim scared; pim jumps back
+nib (shouting over the rain): Umbrellas do that! It's fine!
+SEE: nib determined
+pim (laughing): You're soaked on the outside now!
+SEE: pim laugh; pim runs to house_door; nib runs to house_door
+pim (panting): Home. Twenty steps. And I did it.
+SEE: pim happy; pim points at house_door; umbrella is fixed
+PAUSE 1.5
+pim (warm): Thank you, Nib. Really.
+SEE: pim love; pim hugs nib; music tender_sad
+pim (determined): Now I walk *you* home.
+SEE: nib hands umbrella to pim; pim determined; music hopeful_march
+nib (surprised): You'll get soaked.
+SEE: nib surprised
+pim (smug): Twenty steps. I counted.
+SEE: pim smug; pim goes to path; nib goes to pim
+narrator: And off they went again, both of them soaked.
+SEE: nib laugh; pim laugh; sound sting_cheerful_close
+
+POST
+Caption: Pim counted twenty steps out loud, the whole way
+Cover text: TWENTY STEPS
+Hashtags: #animatedstory #bunny #rainyday #cutestory #cozyanimation
+Pinned comment: Would you have counted the steps too, or just run?

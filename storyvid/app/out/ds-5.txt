@@ -1,0 +1,66 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"The Bread Is Gone","slug":"the-bread-is-gone","logline":"Opening day at a tiny bakery. One loaf. Three friends. Zero calm.","handle":"@bakerybunch","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"cocoa_brown"}},
+"cast":[{"id":"bo","displayName":"Bo","species":"chimp","colors":{"main":"cocoa_brown","belly":"cream","accent":"sunset_orange"},"accessories":{"body":"apron"}},
+{"id":"nib","displayName":"Nib","species":"rat","colors":{"main":"silver","belly":"snow_white","accent":"sky_blue"},"accessories":{"neck":"bandana"}},
+{"id":"pip","displayName":"Pip","species":"rat","colors":{"main":"honey_yellow","belly":"cream","accent":"bubblegum_pink"},"accessories":{"head":"bow_red"}}],
+"locations":[{"id":"bakery","backdrop":"bakery_inside","label":"Bo's Bakery"}]}
+```
+
+EPISODE 1: The Bread Is Gone
+SCENE: bakery | day | quirky_playful
+HERE: bo, nib, pip
+narrator: Opening day at the bakery. The bread is gone.
+SEE: shout NO BREAD!; bo surprised; music uneasy_drone
+bo (loud): Check everywhere! Move, move!
+SEE: bo points at counter; nib jumps back
+nib (fast, jittery): The case is empty. Very, very empty.
+SEE: nib covers mouth; nib tremble
+pip (sleepy): Maybe it walked off.
+SEE: pip shrugs; pip sleepy
+bo (flat): Bread does not walk, Pip.
+SEE: bo angry
+narrator: They checked the flour sacks.
+SEE: nib runs to flour_sacks; nib shakes head
+narrator: They checked the cold oven.
+SEE: bo goes to oven; bo confused
+pip (small): Under the counter?
+SEE: pip ducks
+PAUSE 1.5
+nib (whispering): Wait. Do you hear snoring?
+SEE: nib freezes in place; pip zzz
+narrator: It came from the flour sack.
+SEE: bo goes to flour_sacks; bo looks at pip
+narrator: There she was. Asleep. Hugging the bread.
+SEE: pip lies down; pip takes out bread; big bread
+PAUSE 1
+pip (mumbling, dreamy): Mm. Guarded it. All night.
+SEE: pip love
+bo (soft): She slept in the flour to guard our bread.
+SEE: bo happy; music tender_sad
+nib (guilty): And we blamed her.
+SEE: nib sad
+PAUSE 1.5
+narrator: But the bread was covered in flour.
+SEE: bread gets dirty; bo surprised
+pip (waking, bright): It's only flour! Two brushes.
+SEE: pip stands up; pip stretches
+narrator: ...and the bread was bread again.
+SEE: bread is fixed; sound shimmer_chime
+bo (proud): Our first loaf. Right here.
+SEE: pip gives bread to bo; bo goes to display_case; bo puts bread on display_case; big bread
+narrator: Then Pip pulled out 3 more.
+SEE: pip takes out 3 bread; bo surprised
+pip (sleepy, smug): I baked backup. 3 more.
+SEE: pip smug
+bo (laughing): Pip, you beautiful genius!
+SEE: bo laughs out loud; bo high fives pip; pip goes to display_case; pip puts 3 bread on display_case
+narrator: First day open. *Four* loaves.
+SEE: screen confetti; music triumphant_bright
+PAUSE 1.5
+SEE: pip falls asleep; bo and nib smile
+
+POST
+Caption: Three friends, one loaf, and the worst opening day ever
+Cover text: THE BREAD IS GONE
+Hashtags: #animatedstory #bakery #cutestory #storytime #cozyanimation
+Pinned comment: Would you check the flour sack first?
