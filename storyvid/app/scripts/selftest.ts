@@ -524,6 +524,10 @@ try {
   t("prompt: waking and getting up are taught", md.includes("momo wakes up") && md.includes("getting up opens them"));
   t("waking up: momo rises and the eyes open", woke.some((e: any) => e.type === "action" && e.name === "idle") && woke.filter((e: any) => e.type === "expression").at(-1)?.value === "neutral", JSON.stringify(woke));
   t("opening line \"lies down on the bed\": starts in the bed", run("momo lies down on the bed; momo falls asleep").episode.scenes[0].actors.some((a: any) => a.character === "momo" && a.at === "bed"));
+  // one bed (2026-12-30): the second one there dozes sitting beside it
+  const two = run("momo lies down on the bed; kiki lies down on the bed");
+  t("one bed: the second sleeper sits beside it", acts(two, "lie_down") === 1 && acts(two, "sit") === 1 && validate(full, two.episode).errors.length === 0, JSON.stringify(two.episode.scenes[0].events));
+  t("prompt: one bed is taught", md.includes("there is one bed"));
   const { getUpFx } = await import("../src/effects");
   t("get up: starts lying, ends standing", getUpFx(5, 0).rot === -90 && Math.abs(getUpFx(5, 1).rot) < 1e-9 && Math.abs(getUpFx(5, 1).sy - 1) < 1e-9 && getUpFx(5, 0.5).rot > -90);
   const sleepy = run("momo waves\nkiki: Sleep now.\nSEE: momo lies down on the bed; momo falls asleep").episode, ev = sleepy.scenes[0].events;

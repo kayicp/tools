@@ -293,7 +293,8 @@ const WorkProp: React.FC<{ name: "stir" | "draw"; x: number; z?: number; grade?:
 export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const f = useCurrentFrame(), t = f / FPS;
   const tl = timelineOf(episode, audio, clips);
-  const word = [...tl.words].reverse().find(w => w.start <= t) ?? tl.words[0];
+  // a dash standing alone ("Oh — and") is a breath, not a word: the highlight stays on the word before it
+  const word = [...tl.words].reverse().find(w => w.start <= t && (w.index === 0 || /[\p{L}\p{N}]/u.test(w.text))) ?? tl.words[0];
   const line = episode.voiceover.find(l => l.id === word.line)!;
   const said = line as { tone?: "whisper" | "shout" };
   // The scene is the latest one that has started: a pause between two scenes belongs to the scene before it (it used to fall back to the LAST scene = the black flash before a time_skip).
@@ -339,12 +340,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const sw = plan.worlds[idx], cp = plan.cams[idx];
   const world = !!sw && !sw.legacy;
   const cam = world ? camX(cp, t) : undefined;
-  // A punch-in stops before it would cut a character off at the sides (but still jumps at least 1.06x, so it reads). 125 = half a character; the slow zoom of the scene counts too.
+  // A punch-in stops before it would cut a character off at the sides (but still jumps at least 1.06x, so it reads). 175 = half a character (about 160, measured on stills) and a little air; the slow zoom of the scene counts too.
   // Averaged over the last half second: someone walking into the picture used to make the zoom jump in one frame.
   const capAt = (u: number): number => {
     if (!world) return 1.5;
     const c = camX(cp, u), off = sample(sw, u, speakerAt(episode, tm, u)).filter(p => p.visible && p.x - c >= 0 && p.x - c <= 1080).map(p => Math.abs(p.x - c - 540));
-    return off.length ? Math.min(1.5, Math.max(1.06, 540 / (Math.max(...off) + 125) / zoomBase)) : 1.5;
+    return off.length ? Math.min(1.5, Math.max(1.06, 540 / (Math.max(...off) + 175) / zoomBase)) : 1.5;
   };
   let capSum = 0;
   for (let j = 0; j < 15; j++) capSum += capAt(Math.max(s0, t - j / FPS));
@@ -971,11 +972,11 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       {!end && !talker && stillUp && (
         <div style={{ position: "absolute", left: 130, right: 130, top: lerp(450, 1060, shot?.k ?? 0), display: "flex", justifyContent: "center" }}>
           {/* in a close-up the words drop under the picture: at the top they covered the face */}
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 20, rowGap: 0, flexWrap: "wrap", padding: "6px 30px 12px", borderRadius: 44, background: caption.length ? "rgba(59,42,80,0.34)" : "transparent" }}>
+          <div style={{ textAlign: "center", textWrap: "balance", padding: "6px 30px 12px", borderRadius: 44, background: caption.length ? "rgba(59,42,80,0.34)" : "transparent" }}>
           {caption.map(w => {
             const { em, big, move } = look(w);
             const color = em?.style === "red_big" ? "#ff4d4d" : em?.style === "yellow_big" ? "#ffd23f" : w.index === word.index ? "#f4c542" : "#fff";
-            return <span key={w.index} style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, display: "inline-block", WebkitTextStroke: "11px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{w.text}</span>;
+            return <Fragment key={w.index}><span style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, margin: "0 3px", display: "inline-block", WebkitTextStroke: "11px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{w.text}</span>{" "}</Fragment>;
           })}
           </div>
         </div>

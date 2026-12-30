@@ -190,7 +190,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo stretches         (both arms up high: waking up, tired, relaxed)
  momo looks up          (tips the head back: the sky, something high)
  momo covers mouth      (both hands: a secret, shock, a held-back giggle; good just before or after a reveal)
- momo lies down         (also "momo lies down on the bed"; stays lying until "momo gets up" or a walk; "momo wakes up" only opens the eyes; getting up opens them too)
+ momo lies down         (also "momo lies down on the bed"; stays lying until "momo gets up" or a walk; "momo wakes up" only opens the eyes; getting up opens them too; there is one bed, so a second friend who lies down dozes sitting beside it)
  momo high fives kiki   (hands meet with a pop; also "momo and kiki high five"; kiki must be on screen)
  momo blows out candle  (holds it up, puffs, the flame goes out)     momo lights candle   (also "candle goes out")
  momo thinks of cookie  (thought bubble with one thing)

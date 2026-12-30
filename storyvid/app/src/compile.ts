@@ -449,6 +449,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
   const waiting = new Map<string, string[]>(); // location id -> who was still there when the story moved elsewhere
   let outside = ""; // the last outdoor backdrop, to come back to
 
+  let bedOwner: string | undefined; // whose bed it is: the last one who lay down in it
   const present = new Map<string, string>(); // character -> spot
   const hand = new Map<string, string>(); // character -> item
   const lying = new Map<string, { loc: string; spot: string }>();
@@ -1069,7 +1070,12 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           ev({ at: when, type: "action", character: c, name: "clap" }); sfx("sparkle", when);
         } else if ((m = rest.match(/^(?:lies|lays|lie)(?: back)? down(?: (?:on|in|under|by|at|next to|beside) (?:the |a )?(.+))?$/)) || (m = rest.match(/^lies (?:on|in) (?:the |a )?(.+)$/))) {
           const bed = m[1] ? spotLike(m[1]) : undefined, when = bed?.kind === "ground" && present.get(c) !== bed.name ? goTo(c, bed.name) : settled.get(c) ?? at();
-          ev({ at: when, type: "action", character: c, name: "lie_down" });
+          // there is one bed: it is its sleeper's while they are by it; a second one dozes off sitting beside it (lying down too put them on the floor, over the watermark)
+          const inBed = bed ? bed.name === "bed" : present.get(c) === "bed"; // someone who opens the scene in bed has no "on the bed" left to read
+          const taken = inBed && !!bedOwner && bedOwner !== c && present.get(bedOwner) === "bed";
+          if (inBed && !taken) bedOwner = c;
+          ev({ at: when, type: "action", character: c, name: taken ? "sit" : "lie_down" });
+          if (taken) { ev({ at: when, type: "expression", character: c, value: "sleepy" }); ev({ at: when, type: "emote", character: c, name: "zzz" }); }
           // a far bed takes longer to reach than the line lasts: hold the silence long enough to arrive and lie down, else the scene ends mid-walk
           if (when.offsetMs) { const v = voiceover[voiceover.length - 1], beyond = when.offsetMs / 1000 - (when.edge === "start" ? seconds : 0); v.pause = Math.min(4, Math.max(v.pause ?? 0, beyond + 1.8)); }
           settled.set(c, { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 900) });

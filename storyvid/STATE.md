@@ -2,8 +2,9 @@
 
 ## Creator TODO
 - (Creator 2026-12-30: a plain "continue" = go with the agent's recommendations.)
-- git commit + push the sessions 144-145 changes (on your disk, not committed).
+- git commit + push the session 146 changes (on your disk, not committed; 144-145 are pushed).
 - Watch one story as video (door, narrator backing, close-ups).
+- Choose (session 146): (a) park_gate does not swing for "opens the door" (needs new art; agent says leave it until a story uses it); (b) in a close-up the bubble slides down across the face for a split second (agent says keep, unless it bothers you on video).
 - DeepSeek test (session 129): paste replies into app/out/ds-0.txt (the old one they disliked) ... ds-4.txt (ideas are inside; new chat each; prompt = prompts/dist/story.md), then say "continue". They have NOT said what they dislike: read the replies and judge first, then ask.
 The creator CANNOT run commands (2026-12-26). Do not ask them to. Work by reading + sandbox checks and say what is unverified.
 - Watch one story in the page: does the bed scene look right, and are close-ups clear?
@@ -11,6 +12,7 @@ The creator CANNOT run commands (2026-12-26). Do not ask them to. Work by readin
 - Voice: one real clip is still untested (realme 10, WAV, quiet room).
 
 ## Resume here
+2026-12-30 session 146 (creator away, "don't stop"; sandbox + written to disk): FIXED (1) punch-in cut a character at an edge door (Episode.tsx: half width is 175, was 125); (2) one bed: a second friend who lies down now dozes sitting beside it, not on the floor (compile.ts bedOwner; story.md + selftest); (3) a lone dash was highlighted as a word; (4) narrator words balance over two lines (no lonely last word). ds-1..6 stills looked at. verify All PASS incl. sounds. Not seen moving. Also: fuzz 3000 (3 rare camera misses, left), 1500 random prompt-phrase stories 0 errors, page loads a story with no errors; all test stories looked at. Queue 4 checks SKIPPED on purpose (more warnings to paste, little gain). NEXT: wait for the creator's notes on a watched video; open choices below.
 2026-12-30 session 145: DONE the three recommendations: (1) "opens/closes the door" swings a real door (door.tsx, event type door; "closes" no longer read as "opens"); (2) name tags leave under an open umbrella after line 2, bubble carries the name; (3) soft backing behind narrator words, raised to y 450. verify All PASS, stills checked, not seen moving. NEXT: check the final punch_in, a character standing at an edge door looked cut at the left.
 2026-12-30 session 144: FIXED ds-4 "one very asleep friend": under a narrator line with asleep/sleeping/snoring the camera goes to whoever lies down (camera.ts showCues). verify All PASS, stills checked, not seen moving. Left: open door art for "opens the door" (new art: ask first) + the two choices in Creator TODO. Next useful input: creator's notes on a watched video.
 2026-12-30 session 143: FIXED close-up of an umbrella held overhead cut the canopy off (ds-6 "inside out"): aims higher, pushes in less, faces stay above the words. verify All PASS, stills checked. All six ds stories have now been looked at. Seen, open: ds-4 sleeper off screen while the narrator names him; "opens the door" shows no open door.
