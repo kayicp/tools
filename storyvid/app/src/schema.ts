@@ -27,7 +27,7 @@ export const Series = z.strictObject({
       held: z.string().min(1).optional(), // anything the character carries; free name, unbuilt ones go on the BUILD LIST
     }).default({}),
     traits: z.array(z.string()).default([]), speechTag: z.string().optional(),
-  })).min(2).max(6),
+  })).min(1).max(6),
   locations: z.array(z.strictObject({ id, backdrop: e(M.BACKDROPS), label: z.string().default("") })).min(1),
 });
 

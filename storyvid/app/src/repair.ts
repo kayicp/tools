@@ -5,7 +5,8 @@
 // It never invents story (no new characters, props, lines or places), but it DOES fix staging: it keeps or walks in cast members who speak or act. Everything it changes is returned in `fixed`, shown on the page as "auto-fixed", never hidden.
 // Anything it cannot fix with certainty stays an error for the WAM. Pure: no node-only code (the page uses it).
 import { Series, Episode } from "./schema";
-import { PROPS, EMOTES, EXPRESSIONS, MAGIC_OUT, COLORS } from "./menus";
+import { PROPS, EMOTES, EXPRESSIONS, MAGIC_OUT, COLORS, ACCESSORIES } from "./menus";
+import { findWord } from "./validate";
 import { AREAS } from "../../assets/src/backdrops/spots";
 
 /** An icon written as an actor's face -> the closest face. */
@@ -98,12 +99,31 @@ function colors(s: J, fixed: string[]) {
   }
 }
 
+/** A piece of clothing listed in the wrong place (a bandana on the neck) is moved or swapped. Clothes are never worth stopping the video. */
+function clothes(s: J, fixed: string[]) {
+  const menus = ACCESSORIES as unknown as Record<string, readonly string[]>;
+  (Array.isArray(s.cast) ? s.cast : []).forEach((c: J, i: number) => {
+    const a = isObj(c) ? (c.accessories as J) : undefined;
+    if (!isObj(a)) return;
+    for (const slot of Object.keys(a)) {
+      const v = (a as J)[slot], menu = menus[slot];
+      if (!menu || typeof v !== "string" || menu.includes(v) || /^new[:_]/.test(v)) continue;
+      delete (a as J)[slot];
+      const home = Object.keys(menus).find(k => menus[k]!.includes(v) && !(a as J)[k]);
+      const next = slot === "neck" && v === "bandana" ? "scarf_red" : undefined;
+      if (next) (a as J)[slot] = next; else if (home) (a as J)[home] = v;
+      fixed.push(`series.json cast[${i}].accessories.${slot}: "${v}" cannot be worn there, ${next ? `used "${next}"` : home ? `moved to "${home}"` : "left off"}.`);
+    }
+  });
+}
+
 export function repair(rawSeries: unknown, rawEp: unknown): Repaired {
   const fixed: string[] = [];
   if (!isObj(rawSeries) || !isObj(rawEp)) return { series: rawSeries, episode: rawEp, fixed };
   const s: J = clone(rawSeries), ep: J = clone(rawEp);
   try {
     colors(s, fixed);
+    clothes(s, fixed);
     schemaPass(Series, s, "series.json ", fixed);
     schemaPass(Episode, ep, "", fixed);
     story(s, ep, fixed);
@@ -126,6 +146,16 @@ function story(s: J, ep: J, fixed: string[]) {
   vo.forEach((l, i) => snap(l, "speaker", ["narrator", ...cast], `voiceover[${i}].speaker`, fixed));
   snap(ep.episode, "coverLine", lines, "episode.coverLine", fixed);
   (Array.isArray(ep.emphasis) ? ep.emphasis : []).forEach((x: J, i: number) => { if (isObj(x)) { snap(x, "line", lines, `emphasis[${i}].line`, fixed); fixWord(x, x, text(x.line), `emphasis[${i}]`, false, fixed); } });
+  // Emphasis only colours a caption word: "Three" finds "3", and a word that is nowhere in its line is dropped, never an error.
+  if (Array.isArray(ep.emphasis)) ep.emphasis = ep.emphasis.filter((x: J, i: number) => {
+    if (!isObj(x) || typeof x.word !== "string" || !lines.includes(x.line as string)) return true;
+    const said = String(text(x.line)), has = (w: string) => findWord(said, w).length > 0;
+    if (has(x.word)) return true;
+    const n = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].indexOf(x.word.toLowerCase().replace(/[^a-z]/g, ""));
+    if (n >= 0 && has(String(n))) { x.word = String(n); delete x.occurrence; return true; }
+    fixed.push(`emphasis[${i}]: "${x.word}" is not in line ${x.line}, so it is not highlighted.`);
+    return false;
+  });
 
   scenes.forEach((sc, i) => {
     const w = `scenes[${i}]`;

@@ -80,7 +80,7 @@ THE EXACT OUTPUT FORMAT (my app reads this text, so copy the shapes)
 ---------------------------------------------------------------------
 Your reply has these parts in this order and nothing else. No greeting, no explanation.
 
-PART A. The series block: one JSON object that starts with "schemaVersion", inside a ```json fence, with the characters this video uses. Colors for a new character: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, silver. Accessories, one or two per character, only these: head (bow_red, bow_blue, top_hat, sun_hat, bandana, crown, flower_crown), face (glasses_round, glasses_sun), neck (scarf_red, scarf_blue, necklace, bowtie), body (apron, cape), back (backpack). A character may also have "held": carrot, watering_can, magnifier or scroll, a thing they always carry (never name it in SEE, and give that character nothing else to hold). "locations" lists each place you use; its "label" is an optional short place name, shown the first time the camera looks around there.
+PART A. The series block: one JSON object that starts with "schemaVersion", inside a ```json fence, with the characters this video uses. Colors for a new character: cream, snow_white, sunset_orange, honey_yellow, leaf_green, mint, sky_blue, ocean_blue, lavender, grape_purple, bubblegum_pink, rose_red, cocoa_brown, caramel, silver. Accessories, one or two per character, only these: head (bow_red, bow_blue, top_hat, sun_hat, bandana, crown, flower_crown), face (glasses_round, glasses_sun), neck (scarf_red, scarf_blue, necklace, bowtie), body (apron, cape), back (backpack). Each name works only in its own slot (a bandana is head, never neck). A character may also have "held": carrot, watering_can, magnifier or scroll, a thing they always carry (never name it in SEE, and give that character nothing else to hold). "locations" lists each place you use; its "label" is an optional short place name, shown the first time the camera looks around there.
 
 PART B. The script. These are the line shapes:
 EPISODE 1: title               (the title appears on screen; 2 to 5 words)
@@ -271,6 +271,8 @@ MOMENTS THAT WORK WELL (each line below is its own SEE line, under its own spoke
  bedtime          SEE: kiki goes to bed; kiki yawns          then   SEE: momo tucks kiki in   then   SEE: kiki falls asleep
  making dinner    SEE: momo stirs the soup                   then   SEE: momo gives bread to kiki
  a gift, only if my idea has one  SEE: momo takes out gift_box; momo hides gift_box   then   SEE: momo shows gift_box   then   SEE: kiki opens gift_box
+ a walk somewhere (start at one end, then name a spot further along each time; "path" is one spot, not a road)
+                  HERE: momo at tree_bench   then   SEE: momo goes to bakery_window; kiki goes to momo   then   SEE: momo goes to well; kiki goes to momo   then   SEE: momo goes to house_door
  a night show     SCENE: a park place | night                then   SEE: kiki looks up; fireworks
 
 Rules that keep the picture right:

@@ -109,15 +109,16 @@ const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, si
 // A thing: real art when the item is drawn (assets items.tsx), else the labelled chip. (x, y) = the chip centre from thingXY: on the ground y = GROUND - 36 (floor line = GROUND + 4), in a hand y = the hand.
 const BALLOON_STRING = 185; // px of extra string between the hand and a floating balloon
 // `over` = the holder's centre line: an open umbrella goes up over that head (it sat at the hip, so rain looked ignored).
-const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number; over?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1, over }) => {
+const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number; over?: number; friend?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1, over, friend }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;
   if (name === "umbrella" && held && over !== undefined && seen.open && seen.look === "normal") {
-    const S = 320, rim = y - 405, side = x < over ? -1 : 1, pole = over + side * 112, cx = over + side * 40; // rim = canopy's lower edge, above the ears; the shaft runs beside the head, never across the face
+    // with a friend close by, a wider canopy sits between them and the shaft goes on the friend's side, so both are under it
+    const two = friend !== undefined, S = two ? 500 : 340, rim = y - 385, side = two ? (friend < over ? -1 : 1) : x < over ? -1 : 1, pole = over + side * 112, cx = two ? (over + friend) / 2 : over + side * 40; // rim = canopy's lower edge, above the ears; the shaft runs beside the head, never across the face
     const top = rim - S * 0.52; // the canopy ends at 104 of the art's 200
     return (
       <>
         {/* the canopy: only the top part of the art (its own short handle is cut off; the long shaft is drawn below) */}
-        <div style={{ position: "absolute", left: cx - S / 2, top, width: S, height: S, clipPath: "inset(0 0 48% 0)", transform: `scale(${pop})`, transformOrigin: "50% 52%", zIndex: 0, opacity: op }}>
+        <div style={{ position: "absolute", left: cx - S / 2, top, width: S, height: S, clipPath: "inset(0 0 48% 0)", transform: `scale(${pop})`, transformOrigin: "50% 52%", zIndex: z, opacity: op }}>
           <Looked name={name} size={S} seen={seen} />
         </div>
         <svg width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", zIndex: z, opacity: op }}>
@@ -303,7 +304,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   };
   const zoomBase = scene.camera.move === "slow_zoom_in" ? interpolate(t, [s0, s1], [1, 1.08], { extrapolateRight: "clamp" })
     : scene.camera.move === "slow_zoom_out" ? interpolate(t, [s0, s1], [1.08, 1], { extrapolateRight: "clamp" }) : 1;
-  const sf = screenFx(scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0), target: e.target }]; }), t);
+  // a rainy scene outdoors must SHOW rain (only the sky turned grey and the sound played; indoors it is seen through the windows)
+  const skyRain = scene.timeOfDay === "rainy" && !["bakery_inside", "home_living"].includes(series.locations.find(l => l.id === scene.location)?.backdrop ?? "") && !scene.events.some(e => e.type === "screen" && e.name === "rain");
+  const sf = screenFx([...(skyRain ? [{ name: "rain", t0: s0 - 1, dur: undefined, target: undefined }] : []), ...scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0), target: e.target }]; })], t);
   const loc = series.locations.find(l => l.id === scene.location)!;
   const expr: Record<string, string> = Object.fromEntries(scene.actors.map(a => [a.character, a.expression]));
   const exprSince: Record<string, number> = {};
@@ -853,7 +856,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
                 const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
                 if (u >= 0 && u < 1 && from && to) { flying = true; spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 }; }
               }
-              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} over={q.holder && !flying ? middles.get(q.holder) : undefined} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
+              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} over={q.holder && !flying ? middles.get(q.holder) : undefined} friend={q.holder ? [...middles].filter(([id, m]) => id !== q.holder && Math.abs(m - middles.get(q.holder!)!) < 340).map(([, m]) => m)[0] : undefined} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
             })}
             {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
             {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (
