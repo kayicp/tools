@@ -44,7 +44,7 @@ PLACES. Spot names are the places a character can walk to. Scenery is background
 - home_living: cosy home, living room and bed. Spots: front_door (door), sofa, window, table, bookshelf, bed
 
 THINGS (use these exact names):
-pie, cake, sand_castle, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon, umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, carrot, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
+pie, cake, sand_castle, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon, umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, carrot, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"; it can sit on a sand castle: "momo puts crown on sand_castle"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
 Colour: umbrella, balloon, flower, cup, gift_box, apple, book and ball can be any plain colour. Say it once, like "a yellow umbrella", and it stays that colour for the whole episode.
 This list is all there is. If my idea needs another thing, use the closest one on this list and call it by that name in the lines.
 

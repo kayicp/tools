@@ -74,6 +74,12 @@ export function lookAt(marks: readonly Mark[], item: string, t: number): { look:
   if (look === "shaking" && (t - since > 1.6 || marks.some(m => m.item === item && m.to === "open" && m.T >= since && m.T <= t))) return { look: "normal", since: -Infinity };
   return { look, since };
 }
+/** Grown or shrunk is a size, not a passing look: it stays while the thing glows or shakes (a huge castle shrank when it began to glow). */
+export function sizeAt(marks: readonly Mark[], item: string, t: number): number {
+  let k = 1, since = -Infinity;
+  for (const m of marks) if (m.item === item && m.T <= t && m.T >= since && (m.to === "huge" || m.to === "tiny" || m.to === "normal")) { k = m.to === "huge" ? 1.7 : m.to === "tiny" ? 0.5 : 1; since = m.T; }
+  return k;
+}
 /** A candle stays blown out until something lights it again. */
 export function unlitAt(marks: readonly Mark[], item: string, t: number): boolean {
   // a candle that the story LIGHTS has no flame before that (it used to be burning already)

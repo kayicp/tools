@@ -1,6 +1,6 @@
 // Camera (SPEC/03 E): where the left edge of the 1080-wide view sits in the strip, at any time t.
 // Pure and deterministic (Remotion renders frames out of order): a fixed-step simulation per scene, built once, then looked up.
-import { sample } from "./world";
+import { sample, sampleThings } from "./world";
 import type { SceneWorld, Pose } from "./world";
 
 export const VIEW = 1080;   // visible strip width (frame is 1080 wide)
@@ -16,7 +16,32 @@ const ZOOM = 1.08;          // the slow zoom at its strongest
 const IN = VIEW / 2 / ZOOM - HALF; // a character this close to the view centre (375 px) is whole, even while zoomed
 const OUT = VIEW / 2 + HALF;       // a character this far away is completely out of the picture
 const FIT = 2 * IN;         // if EVERYONE on screen fits in this width, frame them all
+const EDGE_IN = 110;        // a thing on show keeps this far inside the frame
 const PAIR = 800;           // speaker and listener this close (px) can both be shown whole, even when a third one cannot
+
+/** A close-up of a thing: where it is in the strip (lying there, or with whoever holds it), from a moment before the close-up until it ends. */
+export type ThingCue = { t0: number; len: number; item: string };
+export function thingOnShow(cues: ThingCue[]): (sw: SceneWorld, t: number) => number | undefined {
+  return (sw, t) => {
+    const c = cues.find(q => q.t0 >= sw.t0 - 0.01 && q.t0 < sw.t1 && t >= q.t0 - LOOK && t < q.t0 + q.len);
+    if (!c) return undefined;
+    const q = sampleThings(sw, Math.max(t, c.t0)).find(z => z.item === c.item && z.shown);
+    if (q?.holder) return sample(sw, Math.max(t, c.t0)).find(p => p.character === q.holder && p.visible && p.x >= 0 && p.x <= sw.width)?.x; // "there she was, with the bread": the holder was off screen
+    return q && q.x !== undefined ? q.x + (q.dx ?? 0) : undefined;
+  };
+}
+
+/** The thing on show has to be in the frame (the push-in cannot zoom on what the camera does not see). The talker stays whole; then as many others as fit. */
+function withThing(sw: SceneWorld, t: number, f: Focus | undefined, x: number, speaker: string | undefined): Focus | undefined {
+  const seen = VIEW / 2 - EDGE_IN;
+  if (f && Math.abs(x - f.x) <= seen) return f;
+  const ps = sample(sw, t + 0.3, speaker).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
+  const talker = speaker ? ps.find(p => p.character === speaker) : undefined;
+  if (talker) return Math.abs(talker.x - x) <= seen + IN ? { x: clamp(talker.x, x - seen, x + seen), slack: 0 } : f;
+  let lo = x, hi = x;
+  for (const p of [...ps].sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))) if (Math.max(hi, p.x) - Math.min(lo, p.x) <= FIT) { lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); }
+  return { x: clamp((lo + hi) / 2, x - seen, x + seen), slack: 0 };
+}
 
 export type CamPath = { t0: number; xs: number[]; establishing: boolean; legacy: boolean };
 
@@ -24,14 +49,15 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), h
 
 /** One path per scene. `speakerFn(t)` = who talks at t (undefined = narrator). First scene in an area gets an establishing pan. */
 export function buildCameras(worlds: SceneWorld[], speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean = () => false,
-  talkingFn: (t: number) => boolean = t => !quietFn(t) && speakerFn(t) !== undefined): CamPath[] { // talkingFn: words are being said right now
+  talkingFn: (t: number) => boolean = t => !quietFn(t) && speakerFn(t) !== undefined, // talkingFn: words are being said right now
+  thingFn: (sw: SceneWorld, t: number) => number | undefined = () => undefined): CamPath[] {
   const seen = new Set<string>();
   return worlds.map((sw, i) => {
     const first = !seen.has(sw.location);
     seen.add(sw.location);
     // keep filming through the silence after the last line (until the next scene starts; the video's end has no next scene).
     // It used to stop at the last spoken word, so whoever walked during a PAUSE left the picture.
-    return planScene(sw, speakerFn, quietFn, talkingFn, first, Math.max(sw.t1, worlds[i + 1]?.t0 ?? sw.t1 + 8), i === worlds.length - 1);
+    return planScene(sw, speakerFn, quietFn, talkingFn, first, Math.max(sw.t1, worlds[i + 1]?.t0 ?? sw.t1 + 8), i === worlds.length - 1, t => thingFn(sw, t));
   });
 }
 
@@ -117,11 +143,13 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
   return ps.length && Math.max(...xs) - Math.min(...xs) <= FIT ? shot(ps, xs[0]!) : undefined;
 }
 
-function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean, talkingFn: (t: number) => boolean, first: boolean, end: number, final = false): CamPath {
+function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean, talkingFn: (t: number) => boolean, first: boolean, end: number, final = false, thingAt: (t: number) => number | undefined = () => undefined): CamPath {
   const maxCam = Math.max(0, sw.width - VIEW), mid = maxCam / 2;
   if (sw.legacy || maxCam === 0) return { t0: sw.t0, xs: [mid], establishing: false, legacy: sw.legacy };
   const n = Math.max(1, Math.ceil((end - sw.t0) / STEP)) + 1;
-  const start = focusOf(sw, sw.t0, speakerFn(sw.t0));
+  let start = focusOf(sw, sw.t0, speakerFn(sw.t0));
+  const first0 = thingAt(sw.t0);
+  if (first0 !== undefined) start = withThing(sw, sw.t0, start, first0, speakerFn(sw.t0));
   let target = start?.x, slack = start?.slack ?? DEAD;
   if (target === undefined) {
     const all = sample(sw, sw.t0, undefined).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
@@ -140,14 +168,16 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
   }
   // No pan when someone comes or goes in these first seconds: the camera was still travelling while they walked through the door.
   const busy = sw.tracks.some(tr => tr.segs.some(s => s.kind !== "move" && s.t0 < sw.t0 + PAN));
-  const establishing = first && !busy && Math.abs(far - goal) > 300;
+  const establishing = first && !busy && first0 === undefined && Math.abs(far - goal) > 300; // opening on a close-up: no pan away from it
   let cam = establishing ? far : goal;
   const xs: number[] = [];
   for (let i = 0; i < n; i++) {
     const s = i * STEP, t = sw.t0 + s;
     const talking = talkingFn(t), quiet = quietFn(t);
     // just before a line, set off for whoever says it, so their first word is in the picture
-    const f = focusOf(sw, t, speakerFn(!talking && !quiet ? t + 0.4 : t), quiet, talking, final);
+    const who = speakerFn(!talking && !quiet ? t + 0.4 : t), shown = thingAt(t);
+    let f = focusOf(sw, t, who, quiet, talking, final);
+    if (shown !== undefined) f = withThing(sw, t, f ?? { x: target!, slack }, shown, who);
     if (f !== undefined) { target = f.x; slack = f.slack; }
     // The next speaker would be out of the picture when they start (walking in from the far end): leave early enough to be there.
     const next = talking ? undefined : sw.talk.find(l => l.t0 > t && l.t0 - t < 1.6);

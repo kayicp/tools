@@ -8,14 +8,14 @@ import type { EpisodeT, SeriesT } from "./schema";
 import { KAWAII } from "./fonts";
 import { buildWorld, sample, sampleThings, speakerAt } from "./world";
 import type { SceneWorld, Timing, ThingPose } from "./world";
-import { buildCameras, camX } from "./camera";
+import { buildCameras, camX, thingOnShow } from "./camera";
 import type { CamPath } from "./camera";
 import { actionFx, getUpFx, cameraFx, screenFx, NO_FX } from "./effects";
 import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
 import { SITS_ON, looseHeld } from "./things";
-import { lookAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./looks";
+import { lookAt, sizeAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./looks";
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { closeupAt, heldZooms, originAt, lineWeight, lerp } from "./zoom";
@@ -64,7 +64,8 @@ function planOf(series: SeriesT, episode: EpisodeT, tm: Timing): Plan {
   // quiet = a real silence, not the short breath between two lines
   const quiet = (t: number) => !Object.values(tm.lines).some(l => t >= l.start - 0.8 && t < l.end + 0.25);
   const talking = (t: number) => Object.values(tm.lines).some(l => t >= l.start && t < l.end);
-  const plan = { worlds, cams: buildCameras(worlds, t => speakerAt(episode, tm, t), quiet, talking) };
+  const onShow = episode.scenes.flatMap(s => s.events.flatMap(ev => (ev.type === "closeup" ? [{ t0: tm.anchor(ev.at), len: 2, item: ev.item }] : [])));
+  const plan = { worlds, cams: buildCameras(worlds, t => speakerAt(episode, tm, t), quiet, talking, thingOnShow(onShow)) };
   PLANS.set(episode, { key, plan });
   return plan;
 }
@@ -86,14 +87,14 @@ const Chip: React.FC<{ name: string; x: number; y: number; pop: number }> = ({ n
   <div style={{ position: "absolute", left: x - 70, top: y - 32, width: 140, height: 64, borderRadius: 20, background: "#fff6d8", border: "5px solid #f4c542", fontSize: 28, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${pop})`, zIndex: 5 }}>{nice(name)}</div>
 );
 // The item art with what has happened to it (looks.ts): broken in two, glowing, shrunk, flipped, faded, dirty...
-type Seen = { look: Look; age: number; f: number; open?: boolean; unlit?: boolean; tint?: string };
+type Seen = { look: Look; age: number; f: number; size?: number; open?: boolean; unlit?: boolean; tint?: string };
 const NORMAL: Seen = { look: "normal", age: 0, f: 0 };
 const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, size, seen }) => {
   // a popped balloon is a limp scrap, not two halves (two red halves read as a broken heart)
   if (name === "balloon" && seen.look === "broken") seen = { ...seen, look: "normal", open: true };
   const css = lookCss(seen.look, seen.age, seen.f);
   return (
-    <div style={{ position: "relative", width: size, height: size, transform: css.transform, filter: css.filter, opacity: css.opacity, transformOrigin: "50% 70%" }}>
+    <div style={{ position: "relative", width: size, height: size, transform: (seen.size ?? 1) === 1 ? css.transform : `scale(${seen.size}) ${css.transform ?? ""}`, filter: css.filter, opacity: css.opacity, transformOrigin: "50% 70%" }}>
       {css.halves
         ? css.halves.map((h, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: size, height: size, transform: h.transform }}><div style={{ width: size, height: size, clipPath: h.clipPath }}><Item name={name} size={size} open={seen.open} unlit={seen.unlit} tint={seen.tint} /></div></div>)
         : <Item name={name} size={size} open={seen.open} unlit={seen.unlit} tint={seen.tint} />}
@@ -367,7 +368,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // an umbrella in the rain is up, unless the story says anything about it
   const rainy = scene.timeOfDay === "rainy" || scene.events.some(e => e.type === "screen" && e.name === "rain");
   const rainUp = (item: string) => item === "umbrella" && rainy && !marks.some(m => m.item === item && ["open", "closed", "starts_open", "starts_closed"].includes(m.to));
-  const seenAs = (item: string): Seen => ({ ...lookOf(item), tint: episode.tints?.[item] });
+  const seenAs = (item: string): Seen => { const s = lookOf(item); return { ...s, size: s.look === "huge" || s.look === "tiny" ? 1 : sizeAt(marks, item, t), tint: episode.tints?.[item] }; };
   const lookOf = (item: string): Seen => { const s = lookAt(marks, item, t), open = openAt(marks, item, t) || rainUp(item), unlit = unlitAt(marks, item, t); return s.look === "normal" ? { ...NORMAL, open, unlit } : { look: s.look, age: t - s.since, f, open, unlit }; };
   // impact: a crash or a thud jolts the whole picture for a quarter second, dying away
   let jolt = 0;
@@ -415,6 +416,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const T = anchorTime(episode, tl, e.at);
     return e.name === "lie_down" && e.at.line === sc.from && e.at.edge === "start" && !e.at.offsetMs && sc.actors.some((a: any) => a.character === e.character && a.at === "bed") ? T - 5 : T;
   };
+  // Small movements by someone lying down leave them lying ("bo stretches" in bed stood him up beside it).
+  const IN_BED = ["stretch", "nod", "shake_head", "tremble"];
   const actionOf = (id: string): { T0: number; name: string } | undefined => {
     for (let k = idx; k >= 0; k--) {
       const sc = episode.scenes[k];
@@ -423,6 +426,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       for (const e of sc.events) {
         if (e.type !== "action" || e.character !== id) continue;
         const T0 = timeOfAction(sc, e);
+        if (best?.name === "lie_down" && IN_BED.includes(e.name)) continue;
         if (T0 <= t && (!best || T0 >= best.T0)) best = { T0, name: e.name };
       }
       if (!best) continue;
@@ -440,7 +444,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     let lie: number | undefined, up: number | undefined, dur = 0.7;
     for (const a of acts) {
       if (a.name === "lie_down") { lie = a.T0; up = undefined; }
-      else if (a.name !== "idle") lie = undefined; // another motion replaces the lying pose at once
+      else if (a.name !== "idle" && !(lie !== undefined && IN_BED.includes(a.name))) lie = undefined; // another motion replaces the lying pose at once
       else if (lie !== undefined) up ??= a.T0;
     }
     if (lie === undefined) return undefined;
@@ -747,14 +751,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const onWay = (q: ThingPose, hand: { x: number; y: number }) => { const b = backs.get(q.holder ?? ""), k = tucking(q); return b && k ? { x: lerp(hand.x, b.x, k), y: lerp(hand.y, b.y, k) } : hand; };
   // Where a lying thing rests beside its spot was decided when it landed (world.ts placeThings), so it never slides.
   // A small thing that lies at the same spot as its base (SITS_ON) is drawn ON the base; if the base is taken, it drops to the floor.
-  const baseOf = (q: ThingPose): ThingPose | undefined => q.holder || q.x === undefined || !SITS_ON[q.item] ? undefined : things.find(n => n !== q && n.shown && !n.holder && n.x === q.x && SITS_ON[q.item][n.item]);
+  const baseOf = (q: ThingPose): ThingPose | undefined => q.holder || q.x === undefined || !SITS_ON[q.item] ? undefined : things.find(n => n !== q && n.shown && !n.holder && n.x !== undefined && Math.abs(n.x - q.x!) < 500 && SITS_ON[q.item][n.item]);
   // [sideways px, up px] of a thing
   const fan = (q: ThingPose): [number, number] => {
     if (q.holder || q.x === undefined) return [0, 0];
     const b = baseOf(q);
     if (!b) return [q.dx ?? 0, 0];
     const [dx, dy] = SITS_ON[q.item][b.item];
-    return [(b.dx ?? 0) + dx * 0.95, -dy * 0.95];
+    return [b.x! - q.x! + (b.dx ?? 0) + dx * 0.95, -dy * 0.95 * sizeAt(marks, b.item, t)];
   };
   // What lies where somebody has fallen or is lying is UNDER them, not painted across their face.
   const downed = poses.filter(p => ["lie_down", "fall_over", "faint"].includes((standing(p.character) ?? actionOf(p.character))?.name ?? "")).map(p => p.x);
@@ -770,17 +774,19 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       const p = poses.find(q => q.character === l.speaker && q.visible), w = p && tl.lines[l.id] ? lineWeight(t, tl.lines[l.id].start, tl.lines[l.id].end) : 0;
       return p && w > 0 ? [{ x: p.x - (cam ?? 0), w }] : [];
     });
+    const overhead = (c: (typeof cues)[number]) => c.item === "umbrella" && things.some(z => z.item === c.item && z.shown && z.holder) && seenAs(c.item).open === true;
     const pointOf = (c: (typeof cues)[number]) => {
       let q = things.find(z => z.item === c.item && z.shown);
       for (let u = Math.max(t, c.t0); !q && world && u <= c.t0 + c.len; u += 0.1) q = sampleThings(sw, u).find(z => z.item === c.item && z.shown);
       const at = q && thingXY(q);
-      if (q && at) return { x: at.x + fan(q)[0], y: at.y - fan(q)[1] };
+      // an open umbrella is over the holder's head, far above the hand: aim between, or the close-up cuts the canopy off
+      if (q && at) return { x: at.x + fan(q)[0], y: at.y - fan(q)[1] - (overhead(c) ? 300 : 0) };
       const me = poses.find(p => p.character === episode.voiceover.find(l => l.id === c.line)?.speaker && p.visible);
       return me ? { x: me.x - (cam ?? 0), y: GROUND - 300 } : { x: 540, y: 960 };
     };
     // A close-up never pushes the one who is TALKING out of the picture: aim between the two and push in less. Eases into the full close-up after the words.
     const move = closeupAt(cues, t, (c): Aim => {
-      const point = pointOf(c), base = c.count > 1 ? 0.6 : 0.9;
+      const point = pointOf(c), base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9;
       let x = point.x, y = point.y, most = base;
       for (const s of talk) {
         const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 180) / 160);
@@ -789,7 +795,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       }
       return { x, y, most };
     });
-    if (move) shot = { ...pointOf(move.cue), k: move.k, own: move.own, item: move.cue.item, count: move.cue.count, aimX: move.aim.x, aimY: move.aim.y, most: move.aim.most };
+    if (move) shot = { x: pointOf(move.cue).x, y: pointOf(move.cue).y + (overhead(move.cue) ? 300 : 0), k: move.k, own: move.own, item: move.cue.item, count: move.cue.count, aimX: move.aim.x, aimY: move.aim.y, most: move.aim.most };
   }
   // Where that point is on screen after the other camera moves; grow around it, slide it toward the middle, never past the picture's edge.
   let lens: React.CSSProperties | undefined;

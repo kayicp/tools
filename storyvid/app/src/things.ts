@@ -11,7 +11,7 @@ export type SceneThings = { start: { item: string; spot?: string; holder?: strin
 type TSeries = { locations: { id: string; backdrop: string }[]; cast?: { id: string; accessories?: Record<string, unknown> }[] };
 export const GIVE_REACH = 460; // px between the two spots of a hand-over (neighbouring spots are 325-410 apart)
 /** A small thing that may be put down ON another thing at the same spot, and is drawn on top of it (Episode.tsx). Offsets [dx, dy] are in item-art units (the art box is 200 wide; dy < 0 = up). Keep the catalog.ts line of each sitter in step (it tells WAM). */
-export const SITS_ON: Record<string, Record<string, [number, number]>> = {}; // no sitter is drawn at the moment
+export const SITS_ON: Record<string, Record<string, [number, number]>> = { crown: { sand_castle: [0, -105] } }; // sitter -> base -> where on it
 export const mayShare = (a: string, b: string) => !!SITS_ON[a]?.[b] || !!SITS_ON[b]?.[a];
 
 /** A "held" accessory that this episode also uses as a thing (given, put down, lying at a spot) is ONE object, not two:

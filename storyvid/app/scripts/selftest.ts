@@ -20,7 +20,7 @@ import { looseHeld, trackThings } from "../src/things";
 import { AREAS } from "../../assets/src/backdrops/spots";
 import { editNotes } from "../src/edit";
 import { estimate, END_HOLD, lineSeconds, anchorTime } from "../src/timing";
-import { lookAt, unlitAt, openAt } from "../src/looks";
+import { lookAt, sizeAt, unlitAt, openAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
 import { toDigits, spoken, spokenCount } from "../src/numbers";
 
@@ -576,6 +576,9 @@ try {
   const lid = (run("momo opens gift_box") as any).events.find((e: any) => e.to === "open");
   t("present: still closed while the question is asked", lid.at.edge === "start" && lid.at.offsetMs >= lineSeconds("Is that for me?") * 1000 - 1, JSON.stringify(lid.at));
   t("a shake ends by itself", lookAt([{ T: 1, item: "phone", to: "shaking" }], "phone", 2).look === "shaking" && lookAt([{ T: 1, item: "phone", to: "shaking" }], "phone", 4).look === "normal");
+  t("a huge thing stays huge while it glows", sizeAt([{ T: 1, item: "sand_castle", to: "huge" }, { T: 2, item: "sand_castle", to: "glowing" }], "sand_castle", 3) === 1.7 && sizeAt([{ T: 1, item: "sand_castle", to: "huge" }, { T: 2, item: "sand_castle", to: "normal" }], "sand_castle", 3) === 1);
+  const offCrown = (compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo\nmomo: A crown for me.\nSEE: momo takes out crown; momo wears a crown\nmomo: Not for me.\nSEE: momo takes off the crown; momo puts crown on sand_castle\n", { cast: [{ id: "momo" }] })[0]!.episode as any).scenes[0].events;
+  t("a crown taken off the head is seen again", offCrown.some((e: any) => e.type === "change" && e.item === "crown" && e.to === "normal") && offCrown.filter((e: any) => e.type === "put_down" && e.item === "crown").length === 2, JSON.stringify(offCrown));
   t("a candle that gets lit is not burning before", unlitAt([{ T: 5, item: "candle", to: "lit" }], "candle", 1) && !unlitAt([{ T: 5, item: "candle", to: "lit" }], "candle", 6) && !unlitAt([{ T: 5, item: "candle", to: "out" }], "candle", 1));
   const sw: any = { location: "market", width: 2160, t0: 0, t1: 6, legacy: false, talk: [{ t0: 0, speaker: "momo" }], tracks: [
     { character: "momo", x0: 1331, facing0: "right", spawnT: 0, segs: [{ t0: 1, t1: 2.1, x0: 1331, x1: 1670, how: "walk", kind: "exit", origin: "door" }] },

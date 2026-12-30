@@ -941,6 +941,9 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const when = onFriend ? beside(who) : settled.get(c) ?? at();
           if (onFriend) ev({ at: when, type: "action", character: c, name: "lean_in" });
           ev({ at: later(when, onFriend ? 500 : 0), type: "wear", character: who, slot, item: off ? "" : item });
+          // what went from a hand onto the head is a thing again once it is off (it stayed invisible: "puts crown on sand castle" showed nothing)
+          const back = off ? thing(piece) : "";
+          if (back && eaten.delete(back)) { ev({ at: when, type: "change", item: back, to: "normal" }); ev({ at: when, type: "reveal", character: who, item: back, from: "pocket" }); hand.set(who, back); }
           // a crown that was in the hand is now on the head; a key in the hand is what goes on the necklace (it was dropped and left on the floor)
           const held = item === "necklace" && !onFriend && hand.get(c) === "key" ? "key" : thing(piece);
           if (!off && [...hand.values()].includes(held)) {

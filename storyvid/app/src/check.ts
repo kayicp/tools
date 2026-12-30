@@ -6,7 +6,7 @@ import { pick, episodesIn, allOf } from "./extract";
 import { compileScripts, headingNum } from "./compile";
 import { timelineOf, anchorTime } from "./timing";
 import { buildWorld, thingProblems, speakerAt } from "./world";
-import { buildCameras } from "./camera";
+import { buildCameras, thingOnShow } from "./camera";
 import { framingWarnings } from "./framing";
 import { pacingWarnings } from "./pacing";
 import { repair } from "./repair";
@@ -22,7 +22,8 @@ export function checkStory(s: any, e: any, bad: string[]) {
     const tm = { lines: tl.lines, anchor: (at: any) => anchorTime(ep, tl, at) }, worlds = buildWorld(r.series, ep, tm);
     r.warnings.push(...thingProblems(worlds));
     // Is the speaker in view? Same camera as the renderer. A warning only: the video still renders.
-    r.warnings.push(...framingWarnings(worlds, buildCameras(worlds, t => speakerAt(ep, tm, t)), ep, tm));
+    const onShow = ep.scenes.flatMap(sc => sc.events.flatMap(ev => (ev.type === "closeup" ? [{ t0: tm.anchor(ev.at), len: 2, item: ev.item }] : [])));
+    r.warnings.push(...framingWarnings(worlds, buildCameras(worlds, t => speakerAt(ep, tm, t), undefined, undefined, thingOnShow(onShow)), ep, tm));
     // How long it runs, how long scenes hold, how often place / time of day change, and whether sound is used (src/pacing.ts).
     r.warnings.push(...pacingWarnings(ep, tl));
   }

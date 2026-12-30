@@ -1,6 +1,8 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-27.md (older: -12-21, -12-20, -12-18)
 
 ## Creator TODO
+- git commit + push the sessions 140-143 changes (on your disk, not committed), so the agent's sandbox can clone them.
+- Choose, or ignore to keep as is: name tags draw over the open umbrella (hide them then?); white narrator text is faint on the living room wall (soft backing?).
 - DeepSeek test (session 129): paste replies into app/out/ds-0.txt (the old one they disliked) ... ds-4.txt (ideas are inside; new chat each; prompt = prompts/dist/story.md), then say "continue". They have NOT said what they dislike: read the replies and judge first, then ask.
 The creator CANNOT run commands (2026-12-26). Do not ask them to. Work by reading + sandbox checks and say what is unverified.
 - Watch one story in the page: does the bed scene look right, and are close-ups clear?
@@ -8,6 +10,10 @@ The creator CANNOT run commands (2026-12-26). Do not ask them to. Work by readin
 - Voice: one real clip is still untested (realme 10, WAV, quiet room).
 
 ## Resume here
+2026-12-30 session 143: FIXED close-up of an umbrella held overhead cut the canopy off (ds-6 "inside out"): aims higher, pushes in less, faces stay above the words. verify All PASS, stills checked. All six ds stories have now been looked at. Seen, open: ds-4 sleeper off screen while the narrator names him; "opens the door" shows no open door.
+2026-12-30 session 142 (creator away): FIXED (1) "bo stretches" stood a sleeper up beside the bed (Episode.tsx IN_BED); (2) a close-up of a HELD thing now frames the holder (ds-5 "there she was... hugging the bread" showed only Bo). verify All PASS, stills checked. NEXT: ds-5 end + ds-6 stills. Seen, open: ds-4 narrator says "very asleep friend" while the sleeper is off screen.
+2026-12-30 session 141 (creator away): FIXED "puts crown on sand_castle" showed nothing: a crown taken off the head is visible again and sits on top of the castle (SITS_ON); a huge thing no longer shrinks when it glows or shakes (looks.ts sizeAt); story.md teaches crown on castle. verify All PASS, stills checked. NEXT: look at ds-4..6 stills.
+2026-12-30 session 140 (creator away): FIXED "big cookie" on the table zoomed on a friend with the cookie cut off at the frame edge (ds-2 opening): the camera now frames a lying thing shown in close-up (camera.ts thingOnShow/withThing). verify All PASS, stills checked. NEXT: go on looking at ds-1..6 stills.
 2026-12-30 session 139 (creator away, "don't stop"; sandbox + written to disk): FIXED (1) "pip looks at house_door" and every other look/turn/stare wording never drops; (2) ~55 natural phrasings (phrasing.ts) + jolts back/somersaults/slams down/floats up; ds-1..6 compile with nothing left out; (3) app timing notes no longer listed under AUTO-FIXED; (4) inside-out umbrella stays overhead; (5) narrator words no longer gap or touch the watermark in close-ups; (6) key put on a necklace no longer drops; (7) friends walking together no longer overlap; (8) frames.ts lost frames, so earlier still checks skipped moments. verify All PASS except sound files (sandbox). Lower empty area left as is: that is where phone apps put their own text, and bigger characters were dropped (session 101).
 2026-12-30 session 138: walk: the app travels fine when spots are named (checked stills with an edited copy of ds-6); added a "walk somewhere" example to story.md + dist. Not tested on DeepSeek. NEXT: creator reruns ds-6; then flipped umbrella art, framing, render ds-1..5.
 2026-12-30 session 137: FIXED open umbrella: drawn in front, spans a friend within 340 px (Episode.tsx ThingArt), stills checked on ds-6. NEXT for ds-6: the walk home never travels; flipped umbrella looks like a bowl; framing. Then render ds-1..5.
