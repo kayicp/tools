@@ -584,7 +584,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         const near = then.filter(q => q !== me && q.visible && Math.abs(q.x - me.x) <= 460).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
         if (near) flat = near.x > me.x ? 1 : -1;
         else if (x - flat * 330 < 0 || x - flat * 330 > 1080) flat = -flat;
-        const head = x - flat * 420, over = head < 120 ? 120 - head : head > 960 ? 960 - head : 0; // still off the edge: the body slides in a little
+        const head = x - flat * 420, over = head < 240 ? 240 - head : head > 840 ? 840 - head : 0; // a head is about 150 to each side: the body slides in until all of it shows
         afx = { ...afx, dx: afx.dx + Math.max(-190, Math.min(190, over)) * flat * Math.min(1, -afx.rot / 90) };
       }
     }
@@ -793,8 +793,16 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const move = closeupAt(cues, t, (c): Aim => {
       const point = pointOf(c), base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9;
       let x = point.x, y = point.y, most = base;
+      // A friend standing next to a lying thing is never sliced by the frame edge: the close-up widens into the two of them.
+      const lying = things.some(z => z.item === c.item && z.shown && !z.holder);
+      const beside = lying && c.count <= 1 ? poses.filter(p => p.visible).map(p => p.x - (cam ?? 0) - point.x).sort((a, b) => Math.abs(a) - Math.abs(b))[0] : undefined;
+      if (beside !== undefined) {
+        const apart = Math.abs(beside), side = beside < 0 ? -1 : 1, w = clamp01((apart - 120) / 80) * clamp01((520 - apart) / 80);
+        x = lerp(x, point.x + side * (apart + 175 - 90) / 2, w); // from the far edge of the thing to the far edge of the friend
+        most = lerp(most, Math.min(base, Math.max(0, 540 / ((apart + 265) / 2 + 20) - 1)), w);
+      }
       for (const s of talk) {
-        const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 180) / 160);
+        const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 60) / 120); // full by 180: from about 155 the talker's face was cut at full zoom
         x = lerp(x, (point.x + s.x) / 2, w); y = lerp(y, (point.y + GROUND - 300) / 2, w);
         most = lerp(most, Math.min(base, Math.max(0, 540 / (apart / 2 + 140) - 1)), w);
       }
@@ -939,15 +947,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           const sx = world ? (pose?.visible ? pose.x - (cam ?? 0) : undefined) : stage.x[e.character];
           if (sx === undefined) return null;
           let back = world ? (pose?.facing === "left" ? 1 : -1) : sx > 540 ? 1 : -1;
-          if (sx + back * 220 < 160 || sx + back * 220 > 920) back = -back; // no room there
-          const cx = sx + back * 220, top = GROUND - 560;
+          if (sx + back * 280 < 240 || sx + back * 280 > 840) back = -back; // no room there
+          const cx = sx + back * 280, top = GROUND - 560; // near edge 160 px from the thinker's middle: a body is about 175 to each side
           const a = clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.2));
           const dot = (dx: number, dy: number, d: number) => <div style={{ position: "absolute", left: sx + back * dx - d / 2, top: top + dy, width: d, height: d, borderRadius: "50%", background: "#fffaf0", border: "5px solid #3b2a50", opacity: op, zIndex: 24 }} />;
           return (
             <Fragment key={"h" + i}>
-              {dot(100, 300, 46)}{dot(65, 355, 28)}
-              <div style={{ position: "absolute", left: cx - 140, top, width: 280, height: 280, borderRadius: "50%", background: "#fffaf0", border: "8px solid #3b2a50", opacity: op, transform: `scale(${0.7 + 0.3 * a})`, zIndex: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 700, color: "#3b2a50", textAlign: "center" }}>
-                {IMPLEMENTED_ITEMS.includes(e.item) ? <Item name={e.item} size={220} tint={episode.tints?.[e.item]} /> : nice(e.item)}
+              {dot(172, 262, 40)}{dot(146, 310, 24)}
+              <div style={{ position: "absolute", left: cx - 120, top, width: 240, height: 240, borderRadius: "50%", background: "#fffaf0", border: "8px solid #3b2a50", opacity: op, transform: `scale(${0.7 + 0.3 * a})`, zIndex: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 700, color: "#3b2a50", textAlign: "center" }}>
+                {IMPLEMENTED_ITEMS.includes(e.item) ? <Item name={e.item} size={190} tint={episode.tints?.[e.item]} /> : nice(e.item)}
               </div>
             </Fragment>
           );

@@ -207,7 +207,7 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
   return built;
 }
 
-const EDGE = 150; // px: standing apart never pushes anyone closer than this to the end of the set
+const EDGE = 200; // px: standing apart never pushes anyone closer than this to the end of the set
 const AWAY = 0.6; // s somebody who left stays gone before they can come in again (they used to leave and reappear across town on the same frame)
 const CLEAR = 170, BODY = 120; // px a lying thing keeps from another thing / from the middle of someone standing there
 /** Where each lying thing rests beside its spot (dx). Decided ONCE, when it lands (or when first seen), and kept until it is taken:

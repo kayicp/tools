@@ -23,14 +23,18 @@ const PAIR = 800;           // speaker and listener this close (px) can both be 
 export type ShowCue = { t0: number; len: number; item?: string; who?: string };
 const ASLEEP_WORD = /\b(?:asleep|sleeping|sleeps|snor\w*)\b/i;
 type ShowInput = { voiceover: { id: string; speaker: string; text: string }[]; scenes: { events: { type: string; at?: any; item?: string; name?: string; character?: string }[] }[] };
-export function showCues(ep: ShowInput, tm: { lines: Record<string, { start: number; end: number }>; anchor: (at: any) => number }): ShowCue[] {
+export function showCues(ep: ShowInput, tm: { lines: Record<string, { start: number; end: number }>; words?: { line: string; text: string; start: number }[]; anchor: (at: any) => number }): ShowCue[] {
   const events = ep.scenes.flatMap(s => s.events);
   const cues: ShowCue[] = events.flatMap(e => (e.type === "closeup" ? [{ t0: tm.anchor(e.at), len: 2, item: e.item }] : []));
-  // "One very asleep friend": the camera was still on the other one. It sets off late in that line, after what was said first.
+  // "One very asleep friend": the camera was still on the other one. It sets off just before the sleep word, after what was said first.
   const beds = events.flatMap(e => (e.type === "action" && e.name === "lie_down" ? [{ who: e.character, T: tm.anchor(e.at) }] : []));
   for (const l of ep.voiceover) {
     const at = tm.lines[l.id], bed = at && l.speaker === "narrator" && ASLEEP_WORD.test(l.text) ? beds.filter(b => b.T <= at.end).pop() : undefined;
-    if (at && bed) cues.push({ t0: Math.max(at.start, at.end - 0.4), len: 1, who: bed.who });
+    if (!at || !bed) continue;
+    const word = tm.words?.find(w => w.line === l.id && ASLEEP_WORD.test(w.text));
+    // "There she was. Asleep." points at them from the first word; otherwise set off just before the sleep word (at the end of the line was too late)
+    const t0 = /^there (?:s?he|they)\b/i.test(l.text) ? at.start : Math.max(at.start, word ? word.start - 0.8 : at.end - 0.4);
+    cues.push({ t0, len: at.end + 0.6 - t0, who: bed.who });
   }
   return cues;
 }
