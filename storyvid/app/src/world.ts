@@ -57,14 +57,24 @@ type Key = { t: number; off: number; set: boolean }; // from time t the step-asi
 const LANES = new WeakMap<Track[], Map<string, Key[]>>();
 const ease01 = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
 
+/** Two on the same walk (same way, close together, ending close) are not passing each other: they keep their gap all the way (one was drawn right on top of the other). */
+function together(tracks: Track[], tr: Track, cur: Seg, b: number): boolean {
+  return tracks.some(o => {
+    if (o === tr || b < o.spawnT) return false;
+    let s: Seg | undefined;
+    for (const q of o.segs) if (q.t0 <= b) s = q;
+    return !!s && b < s.t1 && Math.sign(s.x1 - s.x0) === Math.sign(cur.x1 - cur.x0) && Math.abs(s.x1 - cur.x1) < GAP && Math.abs(xAt(o, b) - xAt(tr, b)) < GAP;
+  });
+}
+
 /** Where this character counts for spacing at time b (undefined = not there, off screen, or still walking past). `from` = the side they came from (breaks a tie). */
-function restAt(tr: Track, b: number, width: number): { x: number; from: number } | undefined {
+function restAt(tracks: Track[], tr: Track, b: number, width: number): { x: number; from: number } | undefined {
   if (b < tr.spawnT) return undefined;
   let cur: Seg | undefined;
   for (const s of tr.segs) if (s.t0 <= b) cur = s;
   if (cur?.kind === "exit" && b >= cur.t1) return undefined;
   let x = xAt(tr, b);
-  if (cur && b < cur.t1 && cur.x1 !== cur.x0) { if (b < cur.t1 - BLEND) return undefined; x = cur.x1; }
+  if (cur && b < cur.t1 && cur.x1 !== cur.x0) { if (b >= cur.t1 - BLEND) x = cur.x1; else if (!together(tracks, tr, cur, b)) return undefined; } // walking together: spaced from where they are now
   return x >= 0 && x <= width ? { x, from: cur?.x0 ?? tr.x0 } : undefined;
 }
 
@@ -73,9 +83,11 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
   if (hit) return hit;
   const out = new Map<string, Key[]>(tracks.map(tr => [tr.character, [] as Key[]]));
   const times = [...new Set(tracks.flatMap(tr => [tr.spawnT, ...tr.segs.flatMap(s => [s.t0, s.t1, Math.max(s.t0, s.t1 - BLEND)])]))].sort((a, b) => a - b);
+  const last = new Map<Track, number>();
   for (const t of times) {
     const b = t + 1e-6;
-    const there = tracks.flatMap(tr => { const r = restAt(tr, b, width); return r ? [{ tr, x: r.x, from: r.from, to: r.x }] : []; }).sort((p, q) => p.x - q.x || p.from - q.from);
+    // two ending on one spot keep the order they stood or walked in just before (they swapped sides on arrival)
+    const there = tracks.flatMap(tr => { const r = restAt(tracks, tr, b, width); return r ? [{ tr, x: r.x, from: r.from, to: r.x }] : []; }).sort((p, q) => p.x - q.x || (last.has(p.tr) && last.has(q.tr) ? last.get(p.tr)! - last.get(q.tr)! : 0) || p.from - q.from);
     // (the sleeper in bed counts as the rightmost and does not move; the others step left)
     const abed = (p: { tr: Track; x: number }) => !!p.tr.sleeps && Math.abs(p.x - BED) < 140;
     there.sort((p, q) => Number(abed(p)) - Number(abed(q)));
@@ -86,6 +98,8 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
       // ...but never past the end of the set, where no camera can show them (someone stood half outside the picture and talked)
         for (const p of [a, c]) if (p.x >= 0 && p.x <= width) p.to = Math.min(Math.max(p.to, Math.min(p.x, EDGE)), Math.max(p.x, width - EDGE));
       }
+    last.clear();
+    for (const p of there) last.set(p.tr, p.to);
     for (const tr of tracks) {
       if (b < tr.spawnT) continue;
       const me = there.find(p => p.tr === tr), keys = out.get(tr.character)!;

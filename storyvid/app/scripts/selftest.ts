@@ -44,6 +44,40 @@ const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol;
   t("\"evening\" and \"happy music\" are understood", e.timeOfDay === "sunset" && e.music?.track === "bouncy_happy", `${e.timeOfDay} ${e.music?.track}`);
 }
 
+// no SEE line the writer is likely to send is dropped (2026-12-30): every motion, face and icon the prompt lists, and every way of looking
+{
+  const md = fs.readFileSync(new URL("../../prompts/src/story.md", import.meta.url), "utf8");
+  const list = (label: string) => md.match(new RegExp(`^${label}[^:\n]*: (.+)$`, "m"))![1]!.replace(/\([^)]*\)/g, "").split(", ").map(x => x.trim());
+  const conj = (v: string) => { const [a, ...r] = v.split(" "); return [a!.replace(/(sh|ch|x)$/, "$1e") + "s", ...r].join(" "); };
+  const sees: [string, string][] = [];
+  for (const m of list("MOTIONS")) for (const v of [m, conj(m)]) sees.push([`momo ${v}${/^high five/.test(v) ? " kiki" : ""}`, "park"]);
+  for (const f of [...list("FACES"), ...list("ICONS")]) sees.push([`momo ${f}`, "park"]);
+  for (const spot of AREAS.burrow_village.spots) sees.push([`momo goes to ${spot.name}; momo looks at ${spot.name}`, "burrow_village"]);
+  for (const v of ["looks at", "turns to", "stares at", "looks back at", "looks up at", "gazes at"]) {
+    sees.push([`momo goes to kiki; momo ${v} kiki`, "park"]);
+    for (const th of ["the sky", "the door", "her feet", "the house"]) sees.push([`momo ${v} ${th}`, "burrow_village"]);
+  }
+  for (const [see, backdrop] of sees) {
+    const got = compileScripts(`EPISODE 1: T\nSCENE: x | day | cozy_slow\nHERE: momo, kiki\nmomo: Oh.\nSEE: ${see}\nkiki: Well?`, { cast: [{ id: "momo" }, { id: "kiki" }], locations: [{ id: "x", backdrop }] })[0]!;
+    t(`prompt word: "${see}" is understood`, !got.wanted.length, got.wanted.join(" | "));
+  }
+}
+
+// natural ways of saying what the app can show (2026-12-30): none of these may be dropped
+for (const see of ["bun walks pip to house_door", "bun runs back to pip", "bun comes back to pip", "rain gets heavier", "umbrella flips inside out", "pip taps foot", "pip opens house_door", "bun is soaked",
+  "pip waits at house_door", "bun splashes in a puddle", "pip watches bun", "pip calls after bun", "pip stops", "pip dries bun's ears"]) {
+  const got = compileScripts(`EPISODE 1: T\nSCENE: x | rainy | cozy_slow\nHERE: bun, pip\nbun: Oh.\nSEE: bun takes out umbrella\nbun: Hm.\nSEE: ${see}\npip: Well?`, { cast: [{ id: "bun" }, { id: "pip" }], locations: [{ id: "x", backdrop: "burrow_village" }] })[0]!;
+  t(`natural see: "${see}" is understood`, !got.wanted.length, got.wanted.join(" | "));
+}
+
+// a key put on a necklace goes to the neck, not onto the floor
+{
+  const got = compileScripts("EPISODE 1: T\nSCENE: x | day | cozy_slow\nHERE: nell\nnell: A key!\nSEE: nell takes out key\nnell: On it goes.\nSEE: nell wears a necklace", { cast: [{ id: "nell" }], locations: [{ id: "x", backdrop: "park" }] })[0]!;
+  t("the key in the hand becomes the necklace", got.episode.scenes[0].events.some((e: any) => e.type === "change" && e.item === "key" && e.to === "gone"));
+}
+
+t("prompt teaches looking at a spot or the sky", fs.readFileSync(new URL("../../prompts/src/story.md", import.meta.url), "utf8").includes('"looks at house_door" for a spot, "looks at the sky"'));
+
 // numbers: shown as digits, timed and counted as spoken
 for (const [from, to] of [["Three hours later.", "3 hours later."], ["twenty-five cookies", "25 cookies"], ["One hundred and five!", "105!"], ["a thousand times", "1000 times"],
   ["one day, no one came", "one day, no one came"], ["High five!", "High five!"], ["One, two, three.", "One, 2, 3."], ["two and three", "2 and 3"], ["*forty* coins", "*40* coins"]])

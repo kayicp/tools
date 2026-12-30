@@ -29,7 +29,7 @@ const STAGE: Record<string, string[]> = {
 /** a body motion that would look oddly silent gets a soft sound by itself */
 const MOTION_SOUND: Record<string, string> = { jump: "boing", bounce: "boing", hop: "boing", fall_over: "thud", faint: "thud", slam_down: "thud", clap: "tap_tap", spin: "swish", somersault: "swish" };
 const FACES: Record<string, string> = { ...MORE_FACES, mad: "angry", afraid: "scared", nervous: "scared", worried: "scared", shocked: "surprised", proud: "smug", cries: "cry", crying: "cry", laughs: "laugh", laughing: "laugh", puzzled: "confused", sneaky: "mischievous", tired: "sleepy", loving: "love", smiles: "happy", smiling: "happy", grins: "mischievous", frowns: "sad", gasps: "surprised", blushes: "shy", giggles: "laugh", yawns: "sleepy", winks: "mischievous", sobs: "cry", pouts: "sad", freezes: "surprised", cheers: "excited" };
-const MOVES: Record<string, string> = { trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", stretches: "stretch", "looks up": "look_up", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
+const MOVES: Record<string, string> = { somersaults: "somersault", "jolts back": "jolt_back", "slams down": "slam_down", "floats up": "float_up", "highs five": "high_five", idles: "idle", shouts: "bounce", yells: "bounce", trips: "fall_over", slips: "fall_over", "turns around": "spin", sighs: "droop", celebrates: "dance", jumps: "jump", hops: "hop", bounces: "bounce", spins: "spin", nods: "nod", "shakes head": "shake_head", "shakes her head": "shake_head", "shakes his head": "shake_head", waves: "wave", points: "point", shivers: "shiver", trembles: "tremble", dances: "dance", "falls over": "fall_over", falls: "fall_over", faints: "faint", droops: "droop", slumps: "droop", "leans in": "lean_in", "backs away": "back_away", "steps back": "back_away", "looks left": "look_left", "looks right": "look_right", sits: "sit", "sits down": "sit", "stands up": "idle", "gets up": "idle", "sits up": "sit", bows: "bow", claps: "clap", shrugs: "shrug", stretches: "stretch", "looks up": "look_up", "thumps chest": "thump_chest", "thumps his chest": "thump_chest", "thumps her chest": "thump_chest" };
 const FACE_SOUND: Record<string, string> = { surprised: "pop", laugh: "giggle_tinkle", excited: "sparkle" };
 
 // DOORS. You are inside these; leaving them goes through their door, not off the side of the picture.
@@ -941,8 +941,8 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const when = onFriend ? beside(who) : settled.get(c) ?? at();
           if (onFriend) ev({ at: when, type: "action", character: c, name: "lean_in" });
           ev({ at: later(when, onFriend ? 500 : 0), type: "wear", character: who, slot, item: off ? "" : item });
-          // a crown that was in the hand is now on the head
-          const held = thing(piece);
+          // a crown that was in the hand is now on the head; a key in the hand is what goes on the necklace (it was dropped and left on the floor)
+          const held = item === "necklace" && !onFriend && hand.get(c) === "key" ? "key" : thing(piece);
           if (!off && [...hand.values()].includes(held)) {
             const holder = [...hand].find(([, it]) => it === held)![0];
             ev({ at: later(when, onFriend ? 500 : 0), type: "change", item: held, to: "gone" }); ev({ at: later(when, 700), type: "put_down", character: holder, item: held }); hand.delete(holder); eaten.add(held);
@@ -1280,16 +1280,19 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           }
         } else {
           // "looks at kiki" turns that way; "points at kiki", "smiles at kiki" = the motion or face (they already face who is talking)
-          const aim = s.rest.replace(/^(then |suddenly )+/, "").match(/^(.+?)\s+(?:at|to|toward|towards)\s+(?:the\s+)?(.+)$/);
-          if (aim && /^(looks|turns|stares|glances)$/.test(aim[1]!)) {
-            const what = aim[2]!, item = thing(what), isThing = !names.has(what) && !item.startsWith("new:");
+          const aim = s.rest.replace(/^(then |suddenly )+/, "").match(/^(.+?)\s+(?:at|to|toward|towards)\s+(?:(?:the|a|his|her|their)\s+)?(.+)$/);
+          // any way of looking ("looks back at", "stares up at", "turns to face"): the writer never has to be told that one did not work
+          const eyes = aim && /^(?:looks|turns|stares|glances|gazes|peeks|peers|squints)(?: (back|up|down|over|out|around))?$/.exec(aim[1]!);
+          if (aim && eyes) {
+            const what = aim[2]!.replace(/^face (?:(?:the|a) )?/, ""), item = thing(what), isThing = !names.has(what) && !item.startsWith("new:");
             const holder = isThing ? [...hand].find(([, it]) => it === item)?.[0] : undefined;
             if (isThing && !holder) putInPicture(item); // looked at = it has to be there (does nothing if it already is, or was eaten)
             const seen = lying.get(item), there = seen?.loc === loc.id, who = names.get(what) ?? holder;
-            const x = who === c ? undefined : spot(present.get(who ?? "") ?? (there ? seen!.spot : slug(what)))?.x, mine = spot(present.get(c) ?? "")?.x;
-            // to one side: turn that way. In their own hand, or right where they stand: bend toward it.
-            const name = x !== undefined && mine !== undefined && x !== mine ? (x < mine ? "look_left" : "look_right") : holder || (isThing && there) ? "lean_in" : undefined;
-            if (name) ev({ at: at(), type: "action", character: c, name }); else wanted.push(clause);
+            const x = who === c ? undefined : spot(present.get(who ?? "") ?? (there ? seen!.spot : spotLike(what)?.name ?? ""))?.x, mine = spot(present.get(c) ?? "")?.x;
+            // to one side: turn that way. The sky (or "looks up at"): head back. In their own hand, right where they stand, or anything not drawn: bend toward it.
+            const aside = x !== undefined && mine !== undefined && x !== mine;
+            const above = !who && (eyes[1] === "up" || /^(?:sky|stars?|moon|sun|clouds?|ceiling|rain|snow|fireworks)$/.test(what));
+            ev({ at: at(), type: "action", character: c, name: aside ? (x! < mine! ? "look_left" : "look_right") : above ? "look_up" : "lean_in" });
             return;
           }
           const verb = aim?.[1]!.replace(/^(is|looks) /, "");

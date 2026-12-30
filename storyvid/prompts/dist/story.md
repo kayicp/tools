@@ -200,7 +200,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  everyone jumps         (everyone on screen; also "momo and kiki smile")
  momo nods              (also "shakes head", "claps", "shrugs", "bows", "leans in", "backs away", "faints", "slumps", "looks left")
  momo gasps             (also "looks worried", "nervous", "proud", "puzzled", "grins", "frowns")
- momo looks at kiki     (turns that way; also "looks at pie" for any thing, in a hand or lying around)
+ momo looks at kiki     (turns that way; also "looks at pie" for any thing, "looks at house_door" for a spot, "looks at the sky")
  momo points at kiki    (also "waves at", "bows to", "smiles at")
  momo pats kiki ; momo and kiki hold hands ; momo tucks kiki in   (kiki lies down under a blanket)
  momo feeds kiki cookie ; momo and kiki share the pie             (food only; it is eaten)

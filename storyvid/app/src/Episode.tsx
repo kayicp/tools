@@ -111,7 +111,9 @@ const BALLOON_STRING = 185; // px of extra string between the hand and a floatin
 // `over` = the holder's centre line: an open umbrella goes up over that head (it sat at the hip, so rain looked ignored).
 const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held: boolean; seen: Seen; z?: number; op?: number; over?: number; friend?: number }> = ({ name, x, y, pop, held, seen, z = 5, op = 1, over, friend }) => {
   if (!IMPLEMENTED_ITEMS.includes(name)) return <Chip name={name} x={x} y={y} pop={pop} />;
-  if (name === "umbrella" && held && over !== undefined && seen.open && seen.look === "normal") {
+  if (name === "umbrella" && held && over !== undefined && seen.open && (seen.look === "normal" || seen.look === "upside_down")) {
+    // blown inside out it stays up there, the canopy turned into a cup (turned around in the hand it became a little bowl at the feet)
+    const flip = seen.look === "upside_down" ? Math.min(1, seen.age / 0.25) : 0;
     // with a friend close by, a wider canopy sits between them and the shaft goes on the friend's side, so both are under it
     const two = friend !== undefined, S = two ? 500 : 340, rim = y - 385, side = two ? (friend < over ? -1 : 1) : x < over ? -1 : 1, pole = over + side * 112, cx = two ? (over + friend) / 2 : over + side * 40; // rim = canopy's lower edge, above the ears; the shaft runs beside the head, never across the face
     const top = rim - S * 0.52; // the canopy ends at 104 of the art's 200
@@ -119,7 +121,9 @@ const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held
       <>
         {/* the canopy: only the top part of the art (its own short handle is cut off; the long shaft is drawn below) */}
         <div style={{ position: "absolute", left: cx - S / 2, top, width: S, height: S, clipPath: "inset(0 0 48% 0)", transform: `scale(${pop})`, transformOrigin: "50% 52%", zIndex: z, opacity: op }}>
-          <Looked name={name} size={S} seen={seen} />
+          <div style={{ width: S, height: S, transform: `scaleY(${1 - 2 * flip})`, transformOrigin: "50% 31%" }}>
+            <Looked name={name} size={S} seen={{ ...seen, look: "normal" }} />
+          </div>
         </div>
         <svg width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", zIndex: z, opacity: op }}>
           <path d={`M${pole} ${rim - 14} L${pole} ${y - 110} Q${pole} ${y} ${x} ${y + 6}`} fill="none" stroke="#6b4a36" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
@@ -946,7 +950,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       </AbsoluteFill>
       </AbsoluteFill>
       {!end && !talker && stillUp && (
-        <div style={{ position: "absolute", left: 130, right: 130, top: lerp(500, 1100, shot?.k ?? 0), display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+        <div style={{ position: "absolute", left: 130, right: 130, top: lerp(500, 1060, shot?.k ?? 0), display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 20, rowGap: 0, flexWrap: "wrap" }}>
           {/* in a close-up the words drop under the picture: at the top they covered the face */}
           {caption.map(w => {
             const { em, big, move } = look(w);

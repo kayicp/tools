@@ -20,7 +20,42 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
   const face = t.match(/^(\w+) (?:(?:(?:shows|makes|pulls|has) )?(?:an? )?(\w+) face|(?:face|expression)\s*:?\s+(\w+)|(?:turns|becomes) (\w+))$/i);
   const word = (face?.[2] ?? face?.[3] ?? face?.[4])?.toLowerCase();
   if (face && word && isFace(word)) return [`${face[1]} ${word}`];
+  // one walks the other somewhere = both go
+  const escort = t.match(/^(\w+) walks (?:with )?(?!(?:back|over|off|away|up|down|on|in|into|out|home|straight|all|right|to|toward|towards)\b)(\w+) (?:back )?(?:to|toward|towards) (.+)$/i);
+  if (escort) return [`${escort[1]} goes to ${escort[3]}`, `${escort[2]} goes to ${escort[1]}`];
+  // nothing to draw: the picture already does this, or the camera is the app's own job
+  if (/^(?:\w+ lets go|(?:\w+|\w+ and \w+) (?:stops?(?: walking)?|leads? the way)|pan (?:to|over to) .+|screen fade)$/i.test(t)) return [];
+  if (/^(?:the )?rain (?:gets|grows|becomes|pours) (?:heavier|harder|stronger|down)(?: .*)?$/i.test(t)) return ["sound rain_loop"];
+  if (/^(?:(?:the )?wind (?:blows|howls|picks up)|(?:a )?gust of wind(?: .*)?)$/i.test(t)) return ["sound wind"];
+  if (/^(?:thunder(?: rumbles| claps| booms)?|lightning(?: flashes| strikes)?)$/i.test(t)) return ["screen flash_white"];
+  if (/^(?:the )?puddle splashes$/i.test(t)) return ["sound plop"];
+  const splash = t.match(/^(\w+) (?:splashes|jumps|hops|steps) (?:in|into|over|through) (?:a |the )?puddle$/i);
+  if (splash) return [`${splash[1]} jumps`, "sound plop"];
   const rules: [RegExp, string][] = [
+    [/^(\w+) (?:stops|stays|waits) (?:at|by|beside) (?:the )?/i, "$1 goes to "],
+    [/^(\w+) (?:stomps|trudges|marches|wanders|strolls|shuffles|splashes) (?:over )?to /i, "$1 walks to "],
+    [/^(\w+) (runs|walks|goes|hops) back to (?=\w)/i, "$1 $2 to "],
+    [/^(\w+) comes back to (?=\w)/i, "$1 goes to "],
+    [/^(\w+) (?:walks|runs|storms|marches) (?:off|away) (?:into|in) .+$/i, "$1 leaves"],
+    [/^(\w+) (?:starts|begins) to (?:leave|go)$/i, "$1 turns back"],
+    [/^(\w+) (?:opens|unlocks|closes|shuts) (?:the |his |her |their )?(?:\w+_)?door$/i, "$1 opens the door"],
+    [/^(\w+) (?:is (?:soaked|drenched|dripping|wet)|drips|gets (?:soaked|drenched|wet))(?: .*)?$/i, "$1 sweat drop"],
+    [/^(\w+) (?:rubs (?:(?:his|her|their) )?arms|hugs (?:himself|herself|themselves)|wrings (?:(?:his|her|their) )?ears)$/i, "$1 shivers"],
+    [/^(\w+) (?:flexes|puffs (?:out|up) (?:(?:his|her|their) )?chest|stands tall)$/i, "$1 thumps chest"],
+    [/^(\w+) puffs (?:out |up )?(?:(?:his|her|their) )?cheeks$/i, "$1 pouts"],
+    [/^(\w+) taps (?:(?:a|his|her|their) )?(?:foot|feet)$/i, "$1 crosses her arms"],
+    [/^(\w+) rolls (?:(?:his|their) )?eyes$/i, "$1 rolls her eyes"],
+    [/^(\w+) elbows /i, "$1 nudges "],
+    [/^(\w+) (?:dries|wipes) (\w+)'s \w+$/i, "$1 pats $2"],
+    [/^(\w+) stares in (?:disbelief|shock)$/i, "$1 surprised"],
+    [/^(\w+) freezes mid[ -]?\w+$/i, "$1 freezes"],
+    [/^(\w+) looks (\w+) of (?:himself|herself|themselves)$/i, "$1 $2"],
+    [/^(\w+) looks up and down$/i, "$1 looks up"],
+    [/^(\w+) watches (\w+)(?: (?:go|leave|walk away))?$/i, "$1 looks at $2"],
+    [/^(\w+) calls (?:out )?(?:after|to) /i, "$1 waves at "],
+    [/^(?:the )?umbrella (?:flips|turns|blows) inside[ -]out$/i, "umbrella flips"],
+    [/^(?:the )?(?:wind (?:flips|catches) (?:the )?umbrella|umbrella (?:blows|flies) away)$/i, "umbrella flips"],
+    [/^(\w+) chases (?:after )?(?:the )?umbrella$/i, "$1 leans in"],
     [/^(sound|music|screen)\s*:\s*/i, "$1 "],
     [/^sfx\b\s*:?\s*/i, "sound "],
     [/^sound effect\s*:?\s*/i, "sound "],
@@ -59,7 +94,7 @@ export function reword(clause: string, isFace: (word: string) => boolean): strin
   return [hit ? t.replace(hit[0], hit[1]) : clause];
 }
 
-const EXTRA = / (?:together|happily|excitedly|sadly|slowly|quickly|nervously|proudly|quietly|gently|softly|carefully|angrily|shyly|suddenly|brightly)\b/gi;
+const EXTRA = / (?:together|happily|excitedly|sadly|slowly|quickly|nervously|proudly|quietly|gently|softly|carefully|angrily|shyly|suddenly|brightly|sheepishly)\b/gi;
 const STARTED: Record<string, string> = Object.fromEntries([["dance", "dancing", "dances"], ["cry", "crying", "cries"], ["laugh", "laughing", "laughs"], ["jump", "jumping", "jumps"], ["wave", "waving", "waves"], ["clap", "clapping", "claps"], ["shiver", "shivering", "shivers"], ["smile", "smiling", "smiles"]].flatMap(([a, b, c]) => [[a!, c!], [b!, c!]]));
 
 /** Feeling words with no face of their own -> the nearest face. "looks guilty", "is relieved", "looks guilty at the floor" all end up here. */

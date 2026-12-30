@@ -110,7 +110,8 @@ export function checkPasted(text: string, ep?: number) {
   const noArt = script ? t.needs.map(n => `The app has no ${n.kind} "${n.name}". Use one from the list, or leave it out.`) : [];
   return {
     buildList: !script && t.needs.length ? buildList(t.needs) : "",
-    fixed: [...(script?.notes ?? []), ...fixed, ...leftOut],
+    // a script's own timing and filler bubbles are the app tidying after itself: nothing the writer did, so not listed
+    fixed: [...new Set([...(script?.notes ?? []), ...(script ? fixed.filter(f => !/^scenes\[\d+\]/.test(f)) : fixed), ...leftOut])],
     // For a script, the JSON-level notes mean nothing to the WAM: it gets the script's own self-check instead (compile.ts).
     warnings: script?.fix ? [...script.fix, ...noArt] : r.warnings,
     errors: r.errors,

@@ -19,15 +19,16 @@ const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.tsx"), we
 const inputProps: Props = { series, episode };
 const composition = await selectComposition({ serveUrl, id: "Episode", inputProps, browserExecutable, chromeMode });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "frames-"));
+// jpeg frames share one pixel format: mixed png formats restarted ffmpeg's tile filter and frames were silently lost
 const browser = await openBrowser("chrome", { browserExecutable, chromeMode });
 const times: number[] = [];
 for (let t = from; t < Math.min(to, composition.durationInFrames / composition.fps); t += every) times.push(t);
 for (const [i, t] of times.entries())
-  await renderStill({ serveUrl, composition, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(t * composition.fps)), output: path.join(tmp, `${String(i).padStart(4, "0")}.png`), scale, puppeteerInstance: browser });
+  await renderStill({ serveUrl, composition, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(t * composition.fps)), output: path.join(tmp, `${String(i).padStart(4, "0")}.jpg`), imageFormat: "jpeg", scale, puppeteerInstance: browser });
 await browser.close({ silent: true });
 fs.mkdirSync(out, { recursive: true });
 for (const f of fs.readdirSync(out)) if (/^frames-\d+\.jpg$/.test(f)) fs.rmSync(path.join(out, f));
-execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(tmp, "%04d.png"), "-vf", "tile=6x3:padding=8:color=black", "-fps_mode", "passthrough", path.join(out, "frames-%d.jpg")]);
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(tmp, "%04d.jpg"), "-vf", "tile=6x3:padding=8:color=black", "-fps_mode", "passthrough", path.join(out, "frames-%d.jpg")]);
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.rmSync(serveUrl, { recursive: true, force: true });
 console.log(`${times.length} frames, one every ${every} s (left to right, top to bottom, 18 per sheet): ${out}/frames-*.jpg`);
