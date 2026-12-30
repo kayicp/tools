@@ -24,6 +24,7 @@ export const CATALOG: Record<Group, Record<string, string>> = {
     gem: "cut blue gem with white glints",
     flashlight: "grey flashlight with a red switch; off or shining",
     basket: "woven tan basket with a handle; empty or full",
+    sand_castle: "yellow sand castle with two towers and a red flag",
     trophy: "gold trophy cup on a brown base",
     clock: "small brass wrist clock on a worn leather strap",
     calculator: "grey palm-size calculator, cracked dark screen, one red button",

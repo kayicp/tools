@@ -44,7 +44,7 @@ PLACES. Spot names are the places a character can walk to. Scenery is background
 - home_living: cosy home, living room and bed. Spots: front_door (door), sofa, window, table, bookshelf, bed
 
 THINGS (use these exact names):
-pie, cake, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon, umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, carrot, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
+pie, cake, sand_castle, bread, cookie, key, letter, map, gift_box (a present; it can be opened), balloon, umbrella, flower, coin, gem, flashlight, basket, trophy, clock (wrist clock), calculator, pen, banana, carrot, apple, egg, fish, crown (it can be held, or worn: "momo wears a crown"), candle, coin_bag (it can be opened: coins show), padlock (it can be opened), box (cardboard; it can be opened), ball, ice_cream, ticket, phone, cup (mug of tea), book
 Colour: umbrella, balloon, flower, cup, gift_box, apple, book and ball can be any plain colour. Say it once, like "a yellow umbrella", and it stays that colour for the whole episode.
 This list is all there is. If my idea needs another thing, use the closest one on this list and call it by that name in the lines.
 
@@ -67,7 +67,7 @@ A viewer decides in two seconds and may have the sound off. So the PICTURE must 
 - Cause, then reaction: after anything happens, the other character reacts (a face, "momo gasps", "momo trips").
 - Give a goal the viewer can follow with their eyes: a thing to find, carry, hide, buy or open.
 - One turn in the second half that grows out of MY IDEA itself. Put a PAUSE just before it. A closed box, a surprise present or a birthday is used ONLY if my idea asks for one.
-- Stay on my idea to the end. The thing my idea is about (a cookie, a sand castle) is what the ending is about; show it. Do not swap it for something else. If the app cannot draw it, use the nearest thing and say its real name only in the words.
+- Stay on my idea to the end. The thing my idea is about (a cookie, a sand castle) is what the ending is about; show it. Do not swap it for something else. If the app cannot draw it, use the nearest thing in the picture, but the words and the title still call it what MY IDEA calls it (a sand castle is never called a cake).
 - Everything has a reason the viewer has already seen or heard. No rain, thing or helper arrives from nowhere just to finish the story.
 - Show the ending, do not explain it: the last lines never sum up a lesson ("So they learned...", "So it got one after all.").
 - Use doors and walking to change places inside the story (go into the bakery, come back out with the bread).
@@ -270,7 +270,7 @@ WHAT THE CARING AND CHORE COMMANDS LOOK LIKE (so you can write lines that match 
 MOMENTS THAT WORK WELL (each line below is its own SEE line, under its own spoken line):
  bedtime          SEE: kiki goes to bed; kiki yawns          then   SEE: momo tucks kiki in   then   SEE: kiki falls asleep
  making dinner    SEE: momo stirs the soup                   then   SEE: momo gives bread to kiki
- a surprise gift  SEE: momo takes out gift_box; momo hides gift_box   then   SEE: momo shows gift_box   then   SEE: kiki opens gift_box
+ a gift, only if my idea has one  SEE: momo takes out gift_box; momo hides gift_box   then   SEE: momo shows gift_box   then   SEE: kiki opens gift_box
  a night show     SCENE: a park place | night                then   SEE: kiki looks up; fireworks
 
 Rules that keep the picture right:

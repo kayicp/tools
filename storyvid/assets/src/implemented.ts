@@ -19,7 +19,7 @@ export const IMPLEMENTED_EMOTES: string[] = [...EMOTE_NAMES];
 
 // Items = the PROPS menu (assets/src/items.tsx draws every one of these). React-free list so needs.ts can read it.
 export const ITEM_NAMES = ["pie", "cake", "bread", "cookie", "key", "letter", "map", "gift_box", "balloon", "umbrella", "flower", "coin", "gem", "flashlight", "basket", "trophy", "clock", "calculator", "pen",
-  "banana", "apple", "egg", "fish", "crown", "candle", "coin_bag", "padlock", "box", "ball", "ice_cream", "ticket", "phone", "cup", "book", "carrot"] as const;
+  "banana", "apple", "egg", "fish", "crown", "candle", "coin_bag", "padlock", "box", "ball", "ice_cream", "sand_castle", "ticket", "phone", "cup", "book", "carrot"] as const;
 export const IMPLEMENTED_ITEMS: string[] = [...ITEM_NAMES];
 
 // Sound effects that exist as files in assets/audio/sfx/ (made by assets/audio/tools/make_sfx.py). Add a name here when its .wav exists. `npm run audio-check` tells you if a file is missing.

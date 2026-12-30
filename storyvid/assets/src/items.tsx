@@ -145,6 +145,14 @@ const ART: Record<ItemName, () => React.ReactElement> = {
     <Shaded shape={rrect(28, 100, 144, 16, 8)} tone={T.caramel} />
   </g>,
 
+  sand_castle: () => <g>
+    <Shaded shape={rrect(52, 108, 96, 78, 6)} tone={T.honey_yellow} />
+    <Shaded shape={path("M20 186 L20 74 L32 74 L32 86 L42 86 L42 74 L56 74 L56 86 L66 86 L66 74 L76 74 L76 186 Z", [20, 74, 56, 112])} tone={T.honey_yellow} />
+    <Shaded shape={path("M124 186 L124 74 L134 74 L134 86 L144 86 L144 74 L158 74 L158 86 L168 86 L168 74 L180 74 L180 186 Z", [124, 74, 56, 112])} tone={T.honey_yellow} />
+    <Shaded shape={path("M82 186 L82 154 Q100 126 118 154 L118 186 Z", [82, 140, 36, 46])} tone={T.cocoa_brown} />
+    <Ink d="M100 108 L100 40" tone={T.cocoa_brown} w={7} />
+    <Shaded shape={path("M104 40 L146 54 L104 70 Z", [104, 40, 42, 30])} tone={T.rose_red} />
+  </g>,
   trophy: () => <g>
     <Ink d="M58 52 Q20 52 34 92 Q42 106 66 100" tone={T.honey_yellow} w={10} />
     <Ink d="M142 52 Q180 52 166 92 Q158 106 134 100" tone={T.honey_yellow} w={10} />
