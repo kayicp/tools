@@ -11,6 +11,7 @@ const MAXV = 1100;          // camera never moves faster than this (px/s); long 
 const LOOK = 1.6;           // the camera starts moving this early (s) toward an entrance or exit that is about to happen, so the viewer sees it
 const PAN = 1.6;            // establishing pan length on the first visit to an area (s)
 const HALF = 125;           // half a character's body width
+const LIE = 100;            // somebody lying down reaches this much further, to both sides (feet one way, head the other)
 const FACE_L = 150, FACE_R = 930; // an opening pan keeps the talker's face inside this band of the frame
 const ZOOM = 1.08;          // the slow zoom at its strongest
 const IN = VIEW / 2 / ZOOM - HALF; // a character this close to the view centre (375 px) is whole, even while zoomed
@@ -110,7 +111,7 @@ function listener(sw: SceneWorld, t: number, ps: Pose[], sp: Pose): Pose | undef
 function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet = false, talking = speaker !== undefined, final = false): Focus | undefined {
   // A group shot whenever everyone fits. Otherwise the camera stays on `x`, placed so the others are not sliced by the frame edge.
   const shot = (ps: Pose[], x: number): Focus => {
-    const xs = ps.map(p => p.x), lo = Math.min(...xs), hi = Math.max(...xs);
+    const xs = ps.flatMap(p => (p.lies ? [p.x - LIE, p.x + LIE] : [p.x])), lo = Math.min(...xs), hi = Math.max(...xs);
     if (hi - lo <= FIT) return { x: (lo + hi) / 2, slack: Math.min(DEAD, (FIT - (hi - lo)) / 2) };
     return { x: speakerCentre(xs, x, sw.width), slack: 0 };
   };

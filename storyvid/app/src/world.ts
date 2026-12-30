@@ -28,13 +28,13 @@ export type Timing = { lines: Record<string, { start: number; end: number }>; an
 
 export type Origin = "edge" | "door" | "window" | "spot" | "poof" | "drop" | "dig" | "zoom_up"; // poof/drop/dig/zoom_up = magic entrance or exit
 export type Seg = { t0: number; t1: number; x0: number; x1: number; how: How; kind: "move" | "enter" | "exit"; origin: Origin };
-export type Track = { character: string; x0: number; facing0: Dir; spawnT: number; segs: Seg[]; sleeps?: boolean };
+export type Track = { character: string; x0: number; facing0: Dir; spawnT: number; segs: Seg[]; sleeps?: boolean; lies?: [number, number][] }; // lies = [from, until] stretched out
 export type SceneWorld = { id: string; location: string; backdrop: string; width: number; t0: number; t1: number; legacy: boolean; tracks: Track[]; things: ThingTrack[]; ops: ThingOp[]; talk: { t0: number; speaker: string }[] }; // talk = every line that starts before the scene ends (who talked to whom, for facing)
 export type ThingOp = { T: number; kind: Kind; character: string; to?: string; item: string; x?: number; dx?: number };
 export type ThingTrack = { item: string; x0?: number; holder0?: string; dx0?: number; ops: ThingOp[] };
 export type ThingPose = { item: string; x?: number; dx?: number; holder?: string; since: number; shown: boolean };
 // depth = drawing order (whoever set off last is in front). pass = 0..1 while walking past IN FRONT of someone, 0..-1 for the one being passed.
-export type Pose = { character: string; x: number; visible: boolean; facing: Dir; how: How | "idle"; phase: number; appear: "none" | "door" | "window" | "poof" | "drop" | "dig"; leave: "none" | "poof" | "zoom_up" | "dig" | "door"; depth: number; pass: number };
+export type Pose = { character: string; x: number; visible: boolean; facing: Dir; how: How | "idle"; phase: number; appear: "none" | "door" | "window" | "poof" | "drop" | "dig"; leave: "none" | "poof" | "zoom_up" | "dig" | "door"; depth: number; pass: number; lies?: boolean };
 
 /** Position of a track at time T, following its segments (a new segment cuts the previous one short). */
 function xAt(tr: Track, T: number): number {
@@ -185,6 +185,13 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
     const left: Record<string, { x1: number; how: How }> = {};
     // Whoever goes to sleep keeps the bed: a friend who walked up to the same spot used to shove them out of it, and they lay down upside down on the floor.
     if (backdrop === "home_living") for (const e of sc.events) if (e.type === "action" && e.name === "lie_down") { const tr = e.character ? tracks.get(e.character) : undefined; if (tr) tr.sleeps = true; }
+    // Who is stretched out when: the camera needs their width (camera.ts). From "lies down" until they do something else or walk.
+    for (const tr of tracks.values()) {
+      const acts = sc.events.flatMap(e => (e.type === "action" && e.character === tr.character ? [{ name: (e as { name?: string }).name ?? "", T: tm.anchor(e.at) }] : [])).sort((a, b) => a.T - b.T);
+      tr.lies = acts.filter(a => a.name === "lie_down").map(a => [a.T, Math.min(
+        ...acts.filter(b => b.T > a.T && !["lie_down", "stretch", "nod", "shake_head", "tremble"].includes(b.name)).map(b => b.T),
+        ...tr.segs.filter(s => s.t0 > a.T).map(s => s.t0), Infinity)] as [number, number]);
+    }
     const list = [...tracks.values()], lanes = lanesOf(list, width);
     for (const tr of list) {
       const last = tr.segs[tr.segs.length - 1];
@@ -307,7 +314,8 @@ export function sample(sw: SceneWorld, t: number, speaker?: string): Pose[] {
       : r.lastDir ? (r.lastDir > 0 ? "right" : "left") : r.tr.facing0;
     const appear = m?.kind === "enter" && ["door", "window", "poof", "drop", "dig"].includes(m.origin) ? (m.origin as Pose["appear"]) : "none";
     const leave = m?.kind === "exit" && (["poof", "zoom_up", "dig"].includes(m.origin) || (m.origin === "door" && (t - m.t0) / (m.t1 - m.t0) > 0.7)) ? (m.origin as Pose["leave"]) : "none"; // door: only the last steps, so the name tag stays while they walk up
-    return { character: r.tr.character, x: r.x, visible: r.visible, facing, how: m && m.x1 !== m.x0 ? m.how : "idle", phase: m ? (t - m.t0) / (m.t1 - m.t0) : 0, appear, leave, depth: r.depth, pass: r.pass };
+    return { character: r.tr.character, x: r.x, visible: r.visible, facing, how: m && m.x1 !== m.x0 ? m.how : "idle", phase: m ? (t - m.t0) / (m.t1 - m.t0) : 0, appear, leave, depth: r.depth, pass: r.pass,
+      lies: !(r.tr.sleeps && Math.abs(r.x - BED) < 140) && !!r.tr.lies?.some(([a, b]) => t >= a && t < b) };
   });
 }
 
