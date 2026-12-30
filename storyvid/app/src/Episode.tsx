@@ -793,13 +793,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const move = closeupAt(cues, t, (c): Aim => {
       const point = pointOf(c), base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9;
       let x = point.x, y = point.y, most = base;
-      // A friend standing next to a lying thing is never sliced by the frame edge: the close-up widens into the two of them.
-      const lying = things.some(z => z.item === c.item && z.shown && !z.holder);
-      const beside = lying && c.count <= 1 ? poses.filter(p => p.visible).map(p => p.x - (cam ?? 0) - point.x).sort((a, b) => Math.abs(a) - Math.abs(b))[0] : undefined;
+      // A friend next to the thing (lying there, or in someone else's hand) is never sliced by the frame edge: the close-up widens to take them in.
+      const holder = things.find(z => z.item === c.item && z.shown)?.holder;
+      const beside = c.count <= 1 && !overhead(c) ? poses.filter(p => p.visible && p.character !== holder).map(p => p.x - (cam ?? 0) - point.x).sort((a, b) => Math.abs(a) - Math.abs(b))[0] : undefined;
       if (beside !== undefined) {
         const apart = Math.abs(beside), side = beside < 0 ? -1 : 1, w = clamp01((apart - 120) / 80) * clamp01((520 - apart) / 80);
-        x = lerp(x, point.x + side * (apart + 175 - 90) / 2, w); // from the far edge of the thing to the far edge of the friend
-        most = lerp(most, Math.min(base, Math.max(0, 540 / ((apart + 265) / 2 + 20) - 1)), w);
+        const held = poses.find(p => p.character === holder && p.visible);
+        const other = held ? Math.max(90, 175 - side * (held.x - (cam ?? 0) - point.x)) : 90; // room on the far side of the thing: for it, or for who holds it
+        x = lerp(x, point.x + side * (apart + 175 - other) / 2, w);
+        most = lerp(most, Math.min(base, Math.max(0, 540 / ((apart + 175 + other) / 2 + 20) - 1)), w);
       }
       for (const s of talk) {
         const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 60) / 120); // full by 180: from about 155 the talker's face was cut at full zoom
