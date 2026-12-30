@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { repair } from "../src/repair";
 import { validate } from "../src/validate";
 import { checkEvery, fixEveryText, postKit, checkStory } from "../src/check";
-import { speakerCentre, buildCameras, camX } from "../src/camera";
+import { speakerCentre, buildCameras, showCues, camX } from "../src/camera";
 import { pick } from "../src/extract";
 import { sample, sampleThings, buildWorld } from "../src/world";
 import { looseHeld, trackThings } from "../src/things";
@@ -579,6 +579,10 @@ try {
   t("a huge thing stays huge while it glows", sizeAt([{ T: 1, item: "sand_castle", to: "huge" }, { T: 2, item: "sand_castle", to: "glowing" }], "sand_castle", 3) === 1.7 && sizeAt([{ T: 1, item: "sand_castle", to: "huge" }, { T: 2, item: "sand_castle", to: "normal" }], "sand_castle", 3) === 1);
   const offCrown = (compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo\nmomo: A crown for me.\nSEE: momo takes out crown; momo wears a crown\nmomo: Not for me.\nSEE: momo takes off the crown; momo puts crown on sand_castle\n", { cast: [{ id: "momo" }] })[0]!.episode as any).scenes[0].events;
   t("a crown taken off the head is seen again", offCrown.some((e: any) => e.type === "change" && e.item === "crown" && e.to === "normal") && offCrown.filter((e: any) => e.type === "put_down" && e.item === "crown").length === 2, JSON.stringify(offCrown));
+  const shows = showCues({ voiceover: [{ id: "L1", speaker: "narrator", text: "One very asleep friend." }, { id: "L2", speaker: "momo", text: "He is asleep." }], scenes: [{ events: [{ type: "action", name: "lie_down", character: "bo", at: "L1" }] }] }, { lines: { L1: { start: 0, end: 4 }, L2: { start: 5, end: 7 } }, anchor: () => 0 });
+  t("the narrator speaks of a sleeper: the camera goes to them", shows.length === 1 && shows[0]!.who === "bo" && shows[0]!.t0 > 3, JSON.stringify(shows));
+  const doorEv = (see: string) => (compileScripts(`EPISODE 1: T\nSCENE: burrow_village | day | cozy_slow\nHERE: momo\nmomo: Home.\nSEE: ${see}\n`, { cast: [{ id: "momo" }] })[0]!.episode as any).scenes[0].events.find((e: any) => e.type === "door");
+  t("opens / closes the door reach the picture", doorEv("momo opens the door")?.open === true && doorEv("momo closes the door")?.open === false, JSON.stringify(doorEv("momo opens the door")));
   t("a candle that gets lit is not burning before", unlitAt([{ T: 5, item: "candle", to: "lit" }], "candle", 1) && !unlitAt([{ T: 5, item: "candle", to: "lit" }], "candle", 6) && !unlitAt([{ T: 5, item: "candle", to: "out" }], "candle", 1));
   const sw: any = { location: "market", width: 2160, t0: 0, t1: 6, legacy: false, talk: [{ t0: 0, speaker: "momo" }], tracks: [
     { character: "momo", x0: 1331, facing0: "right", spawnT: 0, segs: [{ t0: 1, t1: 2.1, x0: 1331, x1: 1670, how: "walk", kind: "exit", origin: "door" }] },

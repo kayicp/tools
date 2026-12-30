@@ -1004,6 +1004,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         } else if (/^(?:opens|closes|shuts)\s+(?:the\s+|a\s+)?(?:\w+\s+)?door$/.test(rest)) {
           const when = at();
           ev({ at: when, type: "action", character: c, name: "lean_in" }); sfx("bell_double_bright", when);
+          ev({ at: when, type: "door", character: c, open: rest.startsWith("opens") });
         } else if (/^(waits|stays|stays? here|keeps waiting)$/.test(rest)) {
           return; // standing there is already what the picture shows
         } else if (/^(?:walks|runs|comes|hops) over$/.test(rest)) {

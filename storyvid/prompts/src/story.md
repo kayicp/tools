@@ -136,7 +136,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo hands cookie back (to the other character)
  momo kneels            momo ducks              momo pats kiki
  momo rolls her eyes    momo crosses her arms
- momo opens the door    momo waits
+ momo opens the door    momo waits   (at a door spot the door swings open; "momo closes the door" shuts it)
  momo goes into the bakery      (walks through its door and is gone from the street; from the market or the village)
  momo goes home                 (village only: through the house door)
  momo goes outside              (from inside a bakery or home: out through its door)

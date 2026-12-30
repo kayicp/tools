@@ -53,6 +53,7 @@ const Event = z.discriminatedUnion("type", [
   z.strictObject({ at, type: z.literal("eat"), character: z.string(), item: propName }), // lifted to the mouth, then gone for good (things.ts)
   z.strictObject({ at, type: z.literal("prop"), name: propName, op: e(["show", "hide"]), slot: e(M.SLOTS).optional(), enter: e(M.PROP_ENTER).optional() }),
   z.strictObject({ at, type: z.literal("music"), track: e(M.MUSIC), volume: intensity.optional() }),
+  z.strictObject({ at, type: z.literal("door"), character: z.string(), open: z.boolean() }), // the door beside them swings open or shut (door.tsx)
   // SPEC/03 E (v1.1). Spot names depend on the location's backdrop, so validate.ts checks them, not zod.
   z.strictObject({ at, type: z.literal("move"), character: z.string(), to: z.string(), how: e(M.MOVE_HOW).default("walk"), inside: z.boolean().optional(), walkMs: z.number().int().min(0).max(12000).optional() }), // walkMs: how long the walk takes; timing.ts does not cut away before it is over // inside: on a door spot, true = they go through it and are gone; false = they only stand at it
   z.strictObject({ at, type: z.literal("enter"), character: z.string(), from: z.string(), to: z.string(), walkMs: z.number().int().min(0).max(12000).optional() }),

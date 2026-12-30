@@ -8,7 +8,7 @@ import type { EpisodeT, SeriesT } from "./schema";
 import { KAWAII } from "./fonts";
 import { buildWorld, sample, sampleThings, speakerAt } from "./world";
 import type { SceneWorld, Timing, ThingPose } from "./world";
-import { buildCameras, camX, thingOnShow } from "./camera";
+import { buildCameras, camX, thingOnShow, showCues } from "./camera";
 import type { CamPath } from "./camera";
 import { actionFx, getUpFx, cameraFx, screenFx, NO_FX } from "./effects";
 import type { Fx } from "./effects";
@@ -18,6 +18,7 @@ import { SITS_ON, looseHeld } from "./things";
 import { lookAt, sizeAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./looks";
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
+import { OpenDoor, DOORS } from "./door";
 import { closeupAt, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
@@ -64,8 +65,7 @@ function planOf(series: SeriesT, episode: EpisodeT, tm: Timing): Plan {
   // quiet = a real silence, not the short breath between two lines
   const quiet = (t: number) => !Object.values(tm.lines).some(l => t >= l.start - 0.8 && t < l.end + 0.25);
   const talking = (t: number) => Object.values(tm.lines).some(l => t >= l.start && t < l.end);
-  const onShow = episode.scenes.flatMap(s => s.events.flatMap(ev => (ev.type === "closeup" ? [{ t0: tm.anchor(ev.at), len: 2, item: ev.item }] : [])));
-  const plan = { worlds, cams: buildCameras(worlds, t => speakerAt(episode, tm, t), quiet, talking, thingOnShow(onShow)) };
+  const plan = { worlds, cams: buildCameras(worlds, t => speakerAt(episode, tm, t), quiet, talking, thingOnShow(showCues(episode, tm))) };
   PLANS.set(episode, { key, plan });
   return plan;
 }
@@ -713,6 +713,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const stillUp = line.id === episode.voiceover[episode.voiceover.length - 1]!.id || t <= tl.lines[line.id].end + 0.3;
   const talker = !end && stillUp && series.cast.some(c => c.id === line.speaker) ? line.speaker : undefined;
   const tag = tags.find(g => g.id === talker);
+  // Under an open umbrella the tags leave, once the opening two lines have named everyone (creator 2026-12-30). The bubble then carries the name.
+  const brolly = things.find(q => q.item === "umbrella" && q.shown && q.holder), brollyAt = brolly && seenAs("umbrella").open ? middles.get(brolly.holder!) : undefined;
+  const second = episode.voiceover[Math.min(1, episode.voiceover.length - 1)]!.id, known = clamp01((t - tl.lines[second].end) / 0.5);
+  const covered = (x: number) => (brollyAt !== undefined && Math.abs(x - brollyAt) < 340 ? known : 0);
   // While a character talks, the other name tags fade to half, so the viewer sees who it is (creator 2026-12-27). Nobody (or the narrator) talking: all full.
   const voice = (id: string) => Math.max(0, ...episode.voiceover.filter(l => l.speaker === id).map(l => clamp01(Math.min((t - tl.lines[l.id].start) / 0.15, (tl.lines[l.id].end + 0.2 - t) / 0.15))));
   const loud = new Map(tags.map(g => [g.id, voice(g.id)]));
@@ -826,6 +830,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           ? <Backdrop name={loc.backdrop} timeOfDay={scene.timeOfDay as "day" | "sunset" | "night" | "rainy"} frame={f} camX={cam} />
           : <div style={{ position: "absolute", left: 0, right: 0, top: 1180, bottom: 0, background: "#69b34c" }} />}
         <Ambient backdrop={loc.backdrop} timeOfDay={scene.timeOfDay} f={f} camX={cam} />
+        {world && scene.events.map((ev, i) => {
+          if (ev.type !== "door") return null;
+          const T0 = anchorTime(episode, tl, ev.at), me = t >= T0 ? sample(sw, T0).find(p => p.character === ev.character) : undefined;
+          // the door they stand at (the nearest drawn one within reach); the latest word on it wins
+          const near = me && Object.keys(DOORS).filter(d => d.startsWith(`${loc.backdrop}:`)).map(d => ({ d, far: Math.abs(DOORS[d]![0] + DOORS[d]![2] / 2 - me.x) })).sort((a, b) => a.far - b.far)[0];
+          if (!near || near.far > 500) return null;
+          const k = clamp01((t - T0) / 0.35);
+          return <OpenDoor key={"door" + i} door={near.d} k={ev.open ? k : 1 - k} camX={cam ?? 0} />;
+        })}
         {labelOp > 0 && <div style={{ position: "absolute", left: 120, top: 180, fontSize: 38, color: "#fff", opacity: labelOp }}>{loc.label}</div>}
         {world ? (
           <>
@@ -911,7 +924,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         })}
         {tags.map(g => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, 800 + (NAME_TOP - 800 - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) }}>
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, 800 + (NAME_TOP - 800 - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}
@@ -956,18 +969,20 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       </AbsoluteFill>
       </AbsoluteFill>
       {!end && !talker && stillUp && (
-        <div style={{ position: "absolute", left: 130, right: 130, top: lerp(500, 1060, shot?.k ?? 0), display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 20, rowGap: 0, flexWrap: "wrap" }}>
+        <div style={{ position: "absolute", left: 130, right: 130, top: lerp(450, 1060, shot?.k ?? 0), display: "flex", justifyContent: "center" }}>
           {/* in a close-up the words drop under the picture: at the top they covered the face */}
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 20, rowGap: 0, flexWrap: "wrap", padding: "6px 30px 12px", borderRadius: 44, background: caption.length ? "rgba(59,42,80,0.34)" : "transparent" }}>
           {caption.map(w => {
             const { em, big, move } = look(w);
             const color = em?.style === "red_big" ? "#ff4d4d" : em?.style === "yellow_big" ? "#ffd23f" : w.index === word.index ? "#f4c542" : "#fff";
             return <span key={w.index} style={{ fontSize: big ? 92 : 68, fontWeight: 700, color, transform: move, display: "inline-block", WebkitTextStroke: "11px #3b2a50", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(59,42,80,0.45)" }}>{w.text}</span>;
           })}
+          </div>
         </div>
       )}
       {talker && (
         <div style={{ position: "absolute", left: lerp(bubbleLeft, 540 - BUBBLE_W / 2, shot?.k ?? 0), bottom: 1920 - lerp(bubbleBottom, 1275, shot?.k ?? 0), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
-          {(!tag || shot || fade >= 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
+          {(!tag || shot || fade >= 0.5 || covered(tag.x) > 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
               const { em, big, move } = look(w);

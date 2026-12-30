@@ -19,14 +19,28 @@ const FIT = 2 * IN;         // if EVERYONE on screen fits in this width, frame t
 const EDGE_IN = 110;        // a thing on show keeps this far inside the frame
 const PAIR = 800;           // speaker and listener this close (px) can both be shown whole, even when a third one cannot
 
-/** A close-up of a thing: where it is in the strip (lying there, or with whoever holds it), from a moment before the close-up until it ends. */
-export type ThingCue = { t0: number; len: number; item: string };
-export function thingOnShow(cues: ThingCue[]): (sw: SceneWorld, t: number) => number | undefined {
+/** What the camera must have in the picture besides the talkers: a thing in close-up (lying there, or with whoever holds it), or a sleeper the narrator speaks of. */
+export type ShowCue = { t0: number; len: number; item?: string; who?: string };
+const ASLEEP_WORD = /\b(?:asleep|sleeping|sleeps|snor\w*)\b/i;
+type ShowInput = { voiceover: { id: string; speaker: string; text: string }[]; scenes: { events: { type: string; at?: any; item?: string; name?: string; character?: string }[] }[] };
+export function showCues(ep: ShowInput, tm: { lines: Record<string, { start: number; end: number }>; anchor: (at: any) => number }): ShowCue[] {
+  const events = ep.scenes.flatMap(s => s.events);
+  const cues: ShowCue[] = events.flatMap(e => (e.type === "closeup" ? [{ t0: tm.anchor(e.at), len: 2, item: e.item }] : []));
+  // "One very asleep friend": the camera was still on the other one. It sets off late in that line, after what was said first.
+  const beds = events.flatMap(e => (e.type === "action" && e.name === "lie_down" ? [{ who: e.character, T: tm.anchor(e.at) }] : []));
+  for (const l of ep.voiceover) {
+    const at = tm.lines[l.id], bed = at && l.speaker === "narrator" && ASLEEP_WORD.test(l.text) ? beds.filter(b => b.T <= at.end).pop() : undefined;
+    if (at && bed) cues.push({ t0: Math.max(at.start, at.end - 0.4), len: 1, who: bed.who });
+  }
+  return cues;
+}
+export function thingOnShow(cues: ShowCue[]): (sw: SceneWorld, t: number) => number | undefined {
   return (sw, t) => {
     const c = cues.find(q => q.t0 >= sw.t0 - 0.01 && q.t0 < sw.t1 && t >= q.t0 - LOOK && t < q.t0 + q.len);
     if (!c) return undefined;
-    const q = sampleThings(sw, Math.max(t, c.t0)).find(z => z.item === c.item && z.shown);
-    if (q?.holder) return sample(sw, Math.max(t, c.t0)).find(p => p.character === q.holder && p.visible && p.x >= 0 && p.x <= sw.width)?.x; // "there she was, with the bread": the holder was off screen
+    const q = c.who === undefined ? sampleThings(sw, Math.max(t, c.t0)).find(z => z.item === c.item && z.shown) : undefined;
+    const who = c.who ?? q?.holder;
+    if (who) return sample(sw, Math.max(t, c.t0)).find(p => p.character === who && p.visible && p.x >= 0 && p.x <= sw.width)?.x; // "there she was, with the bread": the holder was off screen
     return q && q.x !== undefined ? q.x + (q.dx ?? 0) : undefined;
   };
 }
