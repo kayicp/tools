@@ -1,0 +1,64 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Hold On, Balloon","slug":"hold-on-balloon","logline":"A balloon escapes. A small friend has a plan.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"sky_blue","accent":"rose_red"}},
+"cast":[{"id":"bun","displayName":"Bun","species":"bunny","colors":{"main":"honey_yellow","belly":"cream","accent":"rose_red"},"accessories":{"head":"bow_red"}},
+{"id":"pip","displayName":"Pip","species":"rat","colors":{"main":"cocoa_brown","belly":"cream","accent":"sky_blue"},"accessories":{"neck":"scarf_blue"}}],
+"locations":[{"id":"park","backdrop":"park","label":""}]}
+```
+
+EPISODE 1: Hold On, Balloon
+SCENE: park | day | bouncy_happy
+HERE: bun
+narrator: Bun's red balloon has one job: escape.
+SEE: bun holds up balloon; balloon floats away
+bun: My balloon! It's getting away!
+SEE: bun jump; bun scared; sound swish
+narrator: Up it goes, into the big oak tree.
+SEE: big balloon
+bun (calling up): Come back down! Please!
+SEE: bun looks up; bun sad
+narrator: Bun is not very tall.
+SEE: bun cry
+PAUSE 1
+pip (soft): Rough day?
+SEE: pip enters; pip sad
+bun (pointing up): My balloon is stuck up there!
+SEE: bun points at oak_tree
+pip: Whoa. That is very high.
+SEE: pip looks up; pip sweat drop
+pip (deep breath): Okay. Tall guy. That's me.
+SEE: pip determined; pip jump; sound boing
+narrator: Pip is not very tall either.
+SEE: pip droop
+bun: Try again! You almost had it!
+SEE: pip jump; pip trips
+pip (puffing): "Almost" is doing a lot of work.
+SEE: pip sad
+PAUSE 1.5
+pip (slow grin): Wait. I have an umbrella.
+SEE: pip idea bulb; pip takes out umbrella; music hopeful_march
+bun: An umbrella? For a balloon?
+SEE: bun confused; pip opens umbrella
+pip: For the wind. And for catching.
+SEE: pip holds up umbrella; pip looks up
+PAUSE 1.5
+SEE: pip catches balloon
+bun (screaming): *You* got it! You got it!
+SEE: bun excited; bun jumps with joy; sound ding_rising_pair
+pip (shaky): Never do that to me again.
+SEE: pip shiver; pip happy
+bun: Here. Hold it while I say thank you.
+SEE: bun gives balloon to pip
+pip (proud): Oh, I'll hold it. I'm a professional.
+SEE: pip smug
+PAUSE 1
+SEE: pip floats up; pip scared
+bun (laughing): Professional!
+SEE: bun laugh
+pip (tiny): Bun. I'm a *kite* now.
+SEE: pip shake with fear
+
+POST
+Caption: One balloon, one tree, and one friend who did not think this through
+Cover text: HOLD ON, BALLOON
+Hashtags: #animatedstory #balloon #cutestory #storytime #parkday
+Pinned comment: Would you have tried the umbrella, or just climbed the tree?
