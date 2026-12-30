@@ -821,13 +821,18 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       let x = point.x, y = point.y, most = base;
       // A friend next to the thing (lying there, or in someone else's hand) is never sliced by the frame edge: the close-up widens to take them in.
       const holder = things.find(z => z.item === c.item && z.shown)?.holder;
-      const beside = c.count <= 1 && !overhead(c) ? poses.filter(p => p.visible && p.character !== holder).map(p => p.x - (cam ?? 0) - point.x).sort((a, b) => Math.abs(a) - Math.abs(b))[0] : undefined;
-      if (beside !== undefined) {
-        const apart = Math.abs(beside), side = beside < 0 ? -1 : 1, w = clamp01((apart - 120) / 80) * clamp01((520 - apart) / 80);
+      // A pile is wide, so there the FARTHEST friend near it sets the width; one thing: the nearest.
+      const near = overhead(c) ? [] : poses.filter(p => p.visible && p.character !== holder).map(p => ({ d: p.x - (cam ?? 0) - point.x, lies: !!p.lies })).filter(q => Math.abs(q.d) < 520).sort((a, b) => Math.abs(a.d) - Math.abs(b.d));
+      const beside = c.count > 1 ? near[near.length - 1] : near[0];
+      if (beside) {
+        // someone stretched out reaches much further than someone standing, and can be cut even when centred on the thing
+        const apart = Math.abs(beside.d), side = beside.d < 0 ? -1 : 1, reach = beside.lies ? 320 : 175;
+        const w = (beside.lies ? 1 : clamp01((apart - 120) / 80)) * clamp01((520 - apart) / 80);
         const held = poses.find(p => p.character === holder && p.visible);
-        const other = held ? Math.max(90, 175 - side * (held.x - (cam ?? 0) - point.x)) : 90; // room on the far side of the thing: for it, or for who holds it
-        x = lerp(x, point.x + side * (apart + 175 - other) / 2, w);
-        most = lerp(most, Math.min(base, Math.max(0, 540 / ((apart + 175 + other) / 2 + 20) - 1)), w);
+        const pile = c.count > 1 ? 210 : 90;
+        const other = held ? Math.max(pile, 175 - side * (held.x - (cam ?? 0) - point.x)) : pile; // room on the far side of the thing: for it, or for who holds it
+        x = lerp(x, point.x + side * (apart + reach - other) / 2, w);
+        most = lerp(most, Math.min(base, Math.max(0, 540 / ((apart + reach + other) / 2 + 20) - 1)), w);
       }
       for (const s of talk) {
         const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 60) / 120); // full by 180: from about 155 the talker's face was cut at full zoom

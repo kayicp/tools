@@ -72,7 +72,8 @@ A viewer decides in two seconds and may have the sound off. So the PICTURE must 
 - Show the ending, do not explain it: the last lines never sum up a lesson ("So they learned...", "So it got one after all.").
 - Use doors and walking to change places inside the story (go into the bakery, come back out with the bread).
 - Move faster for jokes ("runs", "hops", "cut"); slow down for feelings (PAUSE, "zoom on name").
-- End on a picture that answers line 1, then one small surprise.
+- One problem only. Once it is solved, do not start a second one (the found bread does not then get dirty).
+- End on a picture that answers line 1, then one small surprise. The surprise uses a thing, habit or line the viewer ALREADY saw or heard in this video; it is never a new thing that appears for the ending (no "then she pulled out three more").
 - The app acts out your punctuation: "?" tilts the head and lifts a hand, "!" makes a little hop, "..." lowers the head, and friends nod after listening. So punctuate the way the line should feel.
 
 ---------------------------------------------------------------------
