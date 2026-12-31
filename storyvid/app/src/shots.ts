@@ -42,14 +42,14 @@ export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: st
   }
   for (const c of taken.sort((a, b) => a.t - b.t)) {
     const prev = out[out.length - 1];
-    let wish = c.wish;
-    // the same subject again: change the size, or the cut looks like a hiccup
-    if (prev && String(prev.subject) === String(c.subject)) {
-      if (!c.subject || c.t - prev.start < SHOT.shortest) continue;
-      wish = prev.wish > SHOT.medium ? SHOT.medium : SHOT.single;
+    let { wish, subject } = c;
+    // the same subject again: step back to everyone. (Two sizes of one single often came out as the same zoom, held there by a neighbour.)
+    if (prev && String(prev.subject) === String(subject)) {
+      if (!subject || c.t - prev.start < SHOT.shortest) continue;
+      wish = 1; subject = null;
     }
     if (prev) prev.end = c.t;
-    out.push({ start: c.t, end, wish, subject: c.subject });
+    out.push({ start: c.t, end, wish, subject });
   }
   return out;
 }
