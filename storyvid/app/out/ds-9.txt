@@ -1,0 +1,8 @@
+TEST 9: trade chain (many hand-overs, one goal, walking)
+
+MY IDEA:
+a small rat has only one carrot but wants to get a red balloon for his friend. the balloon seller does not want a carrot. so the rat must trade: carrot for something, that for something else, again and again, and each trade has a problem. when he finally gets the balloon and brings it to his friend, she says she only wanted a carrot
+
+
+DEEPSEEK REPLY (paste below this line)
+------------------------------------------------------------

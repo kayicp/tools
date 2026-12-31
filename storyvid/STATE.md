@@ -14,7 +14,8 @@
 ## Resume here
 2026-12-31 session 166 DONE, SAVED (validate.ts, pace.ts): one-scene replies are fine. Scripts never showed the 5-8 scene warning (only the JSON path did); the unused minimum is removed. ds-1..8: 0 errors, 0 warnings. Sandbox verify PASS except sound files. STATE.md shrunk.
 VERDICT: app + prompt are good enough for the creator's own idea. Do not comb ds stories further without a new fault.
-NEXT: a fresh DeepSeek test story of the agent's own, or the creator's real run.
+NEXT: see session 167.
+2026-12-31 session 167: creator tried their own idea and is NOT satisfied (no details). Old tests moved to ../trashbin/. NEW harder tests app/out/ds-9..14.txt (trade chain, growing lie, memory, mystery, escalating comedy, split-up). Waiting for replies. Then: run each, stills, judge STORY and PICTURE against the idea (what was dropped or squeezed). Suspect, untested: story.md limits (145 words, 'One problem only', one of each thing) squeeze rich ideas.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A pair overlaps a little (GAP 320 vs head ~315 + rat ears). ds-5 far give: loaf passes across the middle friend.
