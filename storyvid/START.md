@@ -19,6 +19,13 @@ Chat memory is NOT memory; these files are.
 
 ## 2. Work loop
 - Do what the creator asked. If they only said "continue", take the first item of the Queue in `STATE.md`.
+- **Save-as-you-go rule (creator 2026-12-31, work was lost twice):** the sandbox dies with the chat, so only
+  the creator's disk counts. (1) Before editing, write the task and the faults found to STATE.md on disk.
+  (2) As soon as ONE fix typechecks, apply it to disk with `edit_file` (changed lines only) and note
+  "saved, not fully verified" in STATE.md. (3) Only then start the next fix. (4) Run the full checks after,
+  and update the note. Never hold two unsaved fixes. Never wait for a final full run to save.
+- **General over particular:** test stories are only for finding faults. Fix the app or story.md for every
+  story with that fault, and where possible add an automated check that catches it in random stories.
 - **Write-ahead rule:** after each finished unit (a file, a fix, a milestone) update `STATE.md`
   (Done line, Resume here, Queue). You can be cut off by a usage limit at any moment.
 - Need the creator (run a command, look at an image, listen to audio, decide something)? Put it in

@@ -59,7 +59,7 @@ export const Character = (props: CharacterProps): React.ReactElement => {
             <Shaded shape={def.head} tone={c.main} />
             {furDark && !def.ownMuzzlePatch && <Shaded shape={ell(def.face.mouth[0], def.face.mouth[1] - 8, 50, 38)} tone={patch} shadow={false} />}
             {def.muzzle(c)}
-            <Face gaze={p.gaze} expression={expression} blink={blink} mouth={mouth} a={def.face} furDark={furDark && !def.faceMask} buck={def.buckTeeth} />
+            <g data-face=""><Face gaze={p.gaze} expression={expression} blink={blink} mouth={mouth} a={def.face} furDark={furDark && !def.faceMask} buck={def.buckTeeth} /></g>
             <FaceAccessory name={accessories.face} def={def} />
             <HeadAccessory name={accessories.head} def={def} />
           </g>

@@ -17,6 +17,7 @@ const ZOOM = 1.08;          // the slow zoom at its strongest
 const IN = VIEW / 2 / ZOOM - HALF; // a character this close to the view centre (375 px) is whole, even while zoomed
 const OUT = VIEW / 2 + HALF;       // a character this far away is completely out of the picture
 const FIT = 2 * IN;         // if EVERYONE on screen fits in this width, frame them all
+const WHOLE = VIEW - 2 * HALF; // wider than FIT but still all whole at no zoom: centre them exactly (three friends were left with one cut in half)
 const EDGE_IN = 110;        // a thing on show keeps this far inside the frame
 const PAIR = 800;           // speaker and listener this close (px) can both be shown whole, even when a third one cannot
 
@@ -118,6 +119,7 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
   const shot = (ps: Pose[], x: number): Focus => {
     const xs = ps.flatMap(p => (p.lies ? [p.x - LIE, p.x + LIE] : [p.x])), lo = Math.min(...xs), hi = Math.max(...xs);
     if (hi - lo <= FIT) return { x: (lo + hi) / 2, slack: Math.min(DEAD, (FIT - (hi - lo)) / 2) };
+    if (hi - lo <= WHOLE) return { x: (lo + hi) / 2, slack: 0 };
     return { x: speakerCentre(xs, x, sw.width), slack: 0 };
   };
   const at = (u: number) => sample(sw, u, speaker).filter(p => p.visible && p.x >= 0 && p.x <= sw.width);
@@ -156,7 +158,7 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
   // 3. The speaker, with the one they talk to.
   if (sp) {
     const mate = listener(sw, t, ps, sp), xs = ps.map(p => p.x);
-    if (mate && Math.max(...xs) - Math.min(...xs) > FIT && Math.abs(mate.x - sp.x) <= PAIR) return { x: (sp.x + mate.x) / 2, slack: 0 };
+    if (mate && Math.max(...xs) - Math.min(...xs) > WHOLE && Math.abs(mate.x - sp.x) <= PAIR) return { x: (sp.x + mate.x) / 2, slack: 0 };
     return shot(ps, sp.x);
   }
   // 4. Narrator or nobody talking: follow whoever moves; else hold, but not on empty ground if everyone fits in one picture.
@@ -164,7 +166,7 @@ function focusOf(sw: SceneWorld, t: number, speaker: string | undefined, quiet =
   // Someone went out through a door or off the side: keep looking where they went. (It snapped to whoever was left.)
   if (sw.tracks.some(tr => tr.segs.some(s => s.kind === "exit" && s.t0 <= t + 0.3))) return undefined;
   const xs = ps.map(p => p.x);
-  return ps.length && Math.max(...xs) - Math.min(...xs) <= FIT ? shot(ps, xs[0]!) : undefined;
+  return ps.length && Math.max(...xs) - Math.min(...xs) <= WHOLE ? shot(ps, xs[0]!) : undefined;
 }
 
 function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined, quietFn: (t: number) => boolean, talkingFn: (t: number) => boolean, first: boolean, end: number, final = false, thingAt: (t: number) => number | undefined = () => undefined): CamPath {
