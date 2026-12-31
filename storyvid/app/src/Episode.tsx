@@ -19,7 +19,7 @@ import { lookAt, sizeAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./lo
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
-import { shotsOf, frameShot, type Span } from "./shots";
+import { shotsOf, frameShot, type Who } from "./shots";
 import { closeupAt, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
@@ -340,7 +340,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const plan = planOf(series, episode, tm);
   const sw = plan.worlds[idx], cp = plan.cams[idx];
   const world = !!sw && !sw.legacy;
-  const cam = world ? camX(cp, t) : undefined;
+  let cam = world ? camX(cp, t) : undefined;
   // A punch-in stops before it would cut a character off at the sides (but still jumps at least 1.06x, so it reads). 175 = half a character (about 160, measured on stills) and a little air; the slow zoom of the scene counts too.
   // Averaged over the last half second: someone walking into the picture used to make the zoom jump in one frame.
   const capAt = (u: number): number => {
@@ -364,23 +364,28 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const down = new Map<string, [number, number][]>(); // who is off their feet, from when to when (fall, faint, lie down; the next action gets them up)
   const acts = scene.events.flatMap(e => e.type === "action" ? [{ who: e.character, name: e.name as string, T: anchorTime(episode, tl, e.at) }] : []).sort((x, y) => x.T - y.T);
   acts.forEach((a, i) => { if (["fall_over", "faint", "lie_down"].includes(a.name)) down.set(a.who, [...(down.get(a.who) ?? []), [a.T, acts.slice(i + 1).find(n => n.who === a.who)?.T ?? Infinity]]); });
-  const spanAt = (u: number): Span | null => {
-    if (!world) return null;
-    const c = camX(cp, u), here = (x: number) => x - c >= 0 && x - c <= 1080;
-    const all = sample(sw, u, speakerAt(episode, tm, u)), stuff = sampleThings(sw, u);
+  const whoAt = (u: number): Who[] => {
+    if (!world) return [];
+    const c = camX(cp, u), all = sample(sw, u, speakerAt(episode, tm, u)), stuff = sampleThings(sw, u);
     const brolly = stuff.find(q => q.item === "umbrella" && q.shown && q.holder)?.holder;
-    const reach: [number, number][] = [
+    const doing = new Set(scene.events.flatMap(e => e.type === "action" && ["hug", "pat", "feed", "hold_hands", "high_five", "give", "share"].includes(e.name) ? [{ e, T: anchorTime(episode, tl, e.at) }] : [])
+      .filter(a => u >= a.T - 0.3 && u < a.T + 1.8).flatMap(a => [(a.e as { character?: string }).character, (a.e as { target?: string }).target]));
+    return [
       // lying, fallen or in bed = a body much wider than a standing one; an umbrella overhead is wider too
-      ...all.filter(p => p.visible && here(p.x)).map((p): [number, number] => [p.x - c, p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : p.character === brolly ? 260 : 175]),
-      // a thing stuck up high is drawn left of its spot (looks.ts up_high): keep it where it is seen
-      ...stuff.flatMap((q): [number, number][] => q.shown && q.x !== undefined && !q.holder && here(q.x) ? [[q.x + (q.dx ?? 0) - c - (scene.events.some(e => e.type === "change" && e.item === q.item && e.to === "up_high") ? 120 : 0), 110]] : []),
+      ...all.filter(p => p.visible).map((p): Who => ({
+        id: p.character, x: p.x - c, busy: p.how !== "idle" || p.appear !== "none" || p.leave !== "none" || doing.has(p.character),
+        reach: p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : p.character === brolly ? 260 : 165,
+      })),
+      // a thing stuck up high (drawn left of its spot, looks.ts up_high) belongs in the WIDE shots; a single leaves it out
+      ...stuff.flatMap((q): Who[] => q.shown && q.x !== undefined && !q.holder && scene.events.some(e => e.type === "change" && e.item === q.item && e.to === "up_high" && anchorTime(episode, tl, e.at) <= u)
+        ? [{ id: "thing:" + q.item, x: q.x + (q.dx ?? 0) - c - 120, reach: 110, busy: false }] : []),
     ];
-    return reach.length ? [Math.min(...reach.map(([x, r]) => x - r)), Math.max(...reach.map(([x, r]) => x + r))] : null;
   };
   // the cuts of this scene; a pause at its end belongs to its last shot
   const nextStart = episode.scenes[idx + 1] ? tl.lines[episode.scenes[idx + 1]!.from]!.start : tl.total;
-  const sceneLines = episode.voiceover.slice(episode.voiceover.findIndex(l => l.id === scene.from), episode.voiceover.findIndex(l => l.id === scene.to) + 1).map(l => ({ start: tl.lines[l.id]!.start, speaker: l.speaker, text: l.text }));
-  const framed = frameShot(shotsOf(sceneLines, idx === 0, nextStart), idx === 0, t, spanAt);
+  const sceneLines = episode.voiceover.slice(episode.voiceover.findIndex(l => l.id === scene.from), episode.voiceover.findIndex(l => l.id === scene.to) + 1).map(l => ({ start: tl.lines[l.id]!.start, end: tl.lines[l.id]!.end, speaker: l.speaker, text: l.text }));
+  const reactions = scene.events.flatMap(e => e.type === "expression" || (e.type === "action" && ["fall_over", "faint", "jump"].includes(e.name)) ? [{ t: anchorTime(episode, tl, e.at), who: (e as { character: string }).character }] : []);
+  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)]);
   const overheadUp = world && sampleThings(sw, t).some(q => q.item === "umbrella" && q.shown && !!q.holder);
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
   const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
@@ -389,6 +394,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
   const rhythm = world ? 1 + (Math.min(framed.zoom, overheadUp ? 1.18 : 2) - 1) * calm : 1;
   const zoom = zoomBase * Math.max(cf.zoom, rhythm / zoomBase); // the scene's own slow zoom does not stack on top of it
+  // A closer shot takes the camera TO its subject (a cut, then it follows). Zooming alone could not centre someone near the side of the
+  // wider view, and the neighbour stayed in the picture with half a face.
+  let shotMid = framed.mid;
+  if (world) {
+    const to = Math.min(Math.max(cam! + (framed.mid - 540) * calm * clamp01((rhythm - 1) / 0.25), 0), Math.max(0, sw.width - 1080));
+    shotMid -= to - cam!;
+    cam = to;
+  }
   const poses = world ? sample(sw, t, speakerAt(episode, tm, t)) : [];
   const things = world ? sampleThings(sw, t) : [];
   // what has happened to each thing so far (the whole video: a broken thing stays broken; an eaten one that comes back is whole again)
@@ -415,7 +428,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     return x === undefined ? undefined : Math.min(880, Math.max(200, x));
   });
   // The shot grows around the middle of what it shows; a punch-in or a face zoom keeps its own centre.
-  const shotX = rhythm > 1.001 ? Math.min(1080, Math.max(0, (framed.mid * rhythm - 540) / (rhythm - 1))) : 540;
+  // a closer shot grows from lower down, so that the face comes up towards the upper part of the screen
+  const originY = 800 + 230 * clamp01((rhythm - 1) / 0.9);
+  const shotX = rhythm > 1.001 ? Math.min(1080, Math.max(0, (shotMid * rhythm - 540) / (rhythm - 1))) : 540;
   const originX = lerp(faceX, shotX, calm * (1 - smooth(clamp01((zoomBase * cf.zoom - rhythm + 0.04) / 0.08))));
   // The spotlight follows the character it was asked for (it used to light the middle of the screen, whoever was named).
   const lit = [...scene.events].reverse().find(e => e.type === "screen" && e.name === "spotlight" && !!e.target && anchorTime(episode, tl, e.at) <= t);
@@ -759,7 +774,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const bubblePop = 0.7 + 0.3 * popK + 0.09 * Math.sin(Math.PI * popK);
   const BUBBLE_W = Math.min(720, Math.max(340, line.text.length * 29 + 100));
   const headX = tag ? originX + (tag.x - originX) * zoom + cf.ox : 540;
-  const headY = tag ? 800 + (tag.y - 800) * zoom + cf.oy : 640;
+  const headY = tag ? originY + (tag.y - originY) * zoom + cf.oy : 640;
   const bubbleLeft = Math.min(960 - BUBBLE_W, Math.max(120, headX - BUBBLE_W / 2));
   const bubbleBottom = Math.max(560, headY - 34);
   const look = (w: (typeof tl.words)[number]) => {
@@ -848,8 +863,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       // A SECOND friend left half in the picture at the edge: push in a little more, so they are out of it cleanly (the hook showed half a face).
       if (c.count <= 1 && !overhead(c)) for (const p of poses) {
         if (!p.visible || p.character === holder) continue;
-        const d = Math.abs(p.x - (cam ?? 0) - x), half = 540 / (1 + most), tighter = d > 185 ? 540 / (d - 185) - 1 : 0;
-        if (d - 175 < half && d + 150 > half && tighter > most && tighter - most < 0.2 && tighter <= base) most = tighter;
+        const d = Math.abs(p.x - (cam ?? 0) - x), half = 540 / (1 + most), tighter = d > 185 ? 540 / (d - 165) - 1 : 0;
+        if (d - 165 < half && d + 150 > half && tighter > most && tighter <= 1.4) most = tighter;
       }
       return { x, y, most };
     });
@@ -860,11 +875,11 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   if (shot) {
     const S = zoom * (tc?.scale ?? 1);
     const qx = Math.min(1080, Math.max(0, originX + (shot.aimX - originX) * S + cf.ox + (tc?.tx ?? 0)));
-    const qy = Math.min(1920, Math.max(0, 800 + (shot.aimY - 800) * S + cf.oy));
+    const qy = Math.min(1920, Math.max(0, originY + (shot.aimY - originY) * S + cf.oy));
     const z = 1 + shot.most * shot.k;
     const slide = (want: number, p: number, size: number) => Math.min(p * (z - 1), Math.max(-(size - p) * (z - 1), want));
     // the words drop to 1275 in a close-up (their top is near 1100): lift the picture until the thing itself is above them
-    const ty = Math.min(1920, Math.max(0, 800 + (shot.y - 800) * S + cf.oy));
+    const ty = Math.min(1920, Math.max(0, originY + (shot.y - originY) * S + cf.oy));
     const up = Math.min((960 - qy) * shot.k, CLOSEUP_FLOOR - (qy + (ty - qy) * z));
     lens = { transform: `translate(${slide((540 - qx) * shot.k, qx, 1080)}px, ${slide(lerp((960 - qy) * shot.k, up, shot.k), qy, 1920)}px) scale(${z})`, transformOrigin: `${qx}px ${qy}px` };
   }
@@ -879,7 +894,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         </Sequence>
       ))}
       <AbsoluteFill style={lens}>
-      <AbsoluteFill style={{ transform: `translate(${cf.ox + (tc?.tx ?? 0)}px, ${cf.oy + jolt}px) rotate(${cf.rot}deg) scale(${zoom * (tc?.scale ?? 1) * (tc?.scaleX ?? 1)}, ${zoom * (tc?.scale ?? 1)})`, transformOrigin: `${originX}px 800px`, filter: pictureFilter }}>
+      <AbsoluteFill style={{ transform: `translate(${cf.ox + (tc?.tx ?? 0)}px, ${cf.oy + jolt}px) rotate(${cf.rot}deg) scale(${zoom * (tc?.scale ?? 1) * (tc?.scaleX ?? 1)}, ${zoom * (tc?.scale ?? 1)})`, transformOrigin: `${originX}px ${originY}px`, filter: pictureFilter }}>
         {IMPLEMENTED_BACKDROPS.includes(loc.backdrop)
           ? <Backdrop name={loc.backdrop} timeOfDay={scene.timeOfDay as "day" | "sunset" | "night" | "rainy"} frame={f} camX={cam} />
           : <div style={{ position: "absolute", left: 0, right: 0, top: 1180, bottom: 0, background: "#69b34c" }} />}
@@ -978,7 +993,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         })}
         {tags.map(g => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, 800 + (NAME_TOP - 800 - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) }}>
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}
@@ -1011,7 +1026,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         {sf.layers.map(l => <div key={l.key} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: litX !== undefined && l.key.startsWith("spotlight@") ? `radial-gradient(circle at ${Math.round(litX)}px 970px, rgba(0,0,0,0) 300px, rgba(0,0,0,0.78) 700px)` : l.background, opacity: l.opacity, zIndex: 50, pointerEvents: "none" }} />)}
         {sf.parts.map(p => {
           const on = p.target ? poses.find(q => q.character === p.target && q.visible) : undefined; // a butterfly rests on somebody's head
-          return <Particles key={p.key} name={p.name} age={p.age} len={p.len} k={p.k} spot={on ? { x: originX + (on.x - (cam ?? 0) - originX) * zoom + cf.ox, y: 800 + (GROUND - 440 - 800) * zoom + cf.oy } : undefined} />;
+          return <Particles key={p.key} name={p.name} age={p.age} len={p.len} k={p.k} spot={on ? { x: originX + (on.x - (cam ?? 0) - originX) * zoom + cf.ox, y: originY + (GROUND - 440 - originY) * zoom + cf.oy } : undefined} />;
         })}
         {sf.bars > 0 && (
           <>
@@ -1044,7 +1059,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               return <span key={w.index} style={{ fontSize: big ? 68 : said.tone === "shout" ? 62 : said.tone === "whisper" ? 48 : 52, fontWeight: 700, fontStyle: said.tone === "whisper" ? "italic" : undefined, textTransform: said.tone === "shout" ? "uppercase" : undefined, color, transform: move, display: "inline-block", borderRadius: 12, background: w.index === word.index ? "#ffe27a" : "transparent" }}>{w.text}</span>;
             })}
           </div>
-          {tag && (!shot || shot.k < 0.15) && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}
+          {tag && headX > 0 && headX < 1080 && (!shot || shot.k < 0.15) && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}
         </div>
       )}
       {!end && scene.onScreenText.map((o, i) => {

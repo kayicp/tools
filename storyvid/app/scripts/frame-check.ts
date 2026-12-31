@@ -75,7 +75,7 @@ const probe = `(speaker) => {
     const s = shownShare(body), fs = shownShare(face);
     if (id === speaker && fs < 0.5) out.push("speaker's face out of the picture");
     else if (id === speaker && fs < 0.98) out.push("speaker's face cut at the side");
-    else if (s > 0.15 && s < 0.7) out.push("a friend cut in half at the side");
+    else if (fs > 0.15 && fs < 0.85) out.push("a face sliced by the edge");
   }
   const bubble = document.querySelector("[data-bubble]");
   if (bubble && seen(bubble)) { const q = union([bubble]); if (q) for (const f of faces) if (over(q, f.face) > 0.2 * (f.face.r - f.face.l) * (f.face.b - f.face.t)) out.push(f.id === speaker ? "bubble over the speaker's face" : "bubble over a listener's face"); }
