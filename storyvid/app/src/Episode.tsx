@@ -314,7 +314,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     : scene.camera.move === "slow_zoom_out" ? interpolate(t, [s0, s1], [1.08, 1], { extrapolateRight: "clamp" }) : 1;
   // a rainy scene outdoors must SHOW rain (only the sky turned grey and the sound played; indoors it is seen through the windows)
   const skyRain = scene.timeOfDay === "rainy" && !["bakery_inside", "home_living"].includes(series.locations.find(l => l.id === scene.location)?.backdrop ?? "") && !scene.events.some(e => e.type === "screen" && e.name === "rain");
-  const sf = screenFx([...(skyRain ? [{ name: "rain", t0: s0 - 1, dur: undefined, target: undefined }] : []), ...scene.events.flatMap(e => { if (e.type !== "screen") return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0), target: e.target }]; })], t);
+  const sf = screenFx([...(skyRain ? [{ name: "rain", t0: s0 - 1, dur: undefined, target: undefined }] : []), ...scene.events.flatMap(e => { if (e.type !== "screen" || (e.name === "night_tint" && scene.timeOfDay === "night")) return []; const T0 = anchorTime(episode, tl, e.at); return [{ name: e.name, t0: T0, dur: durOf(e, T0), target: e.target }]; })], t);
   const loc = series.locations.find(l => l.id === scene.location)!;
   const expr: Record<string, string> = Object.fromEntries(scene.actors.map(a => [a.character, a.expression]));
   const exprSince: Record<string, number> = {};

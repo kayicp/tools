@@ -991,5 +991,11 @@ try {
   t("held beside accessories is moved inside, not deleted", kept.cast[0].accessories?.held === "magnifier", JSON.stringify(kept));
 }
 
+// ds-12 (session 170): a found thing is not on screen before it is found
+{
+  const got = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo: It is gone.\nkiki: Look!\nSEE: momo finds cake", { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!.episode.scenes[0];
+  t("finds: nothing lies there beforehand, it appears at that moment", !got.props.length && got.events.some((e: any) => e.type === "reveal" && e.item === "cake" && e.at.line === "L2"), JSON.stringify([got.props, got.events]));
+}
+
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

@@ -1284,11 +1284,11 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         } else if ((m = rest.match(/^(?:takes out|pulls out|takes|picks up|answers|checks|gets|finds|holds up|holds|shows)\s+(.+?)(?:\s+from\s+.+)?$/))) {
           const q = counted(m[1]!), item = thing(q.name);
           // picked up = it was there to be seen first, even for someone who has only just walked in ("takes out" = from a pocket)
-          if (/^(takes(?! out)|picks up|finds)\b/.test(rest)) waitingThere(c, item);
+          if (/^(takes(?! out)|picks up)\b/.test(rest)) waitingThere(c, item); // "finds" is not here: a found thing (a clue, the missing cake) must not be on screen before
           // "takes out balloon" after the first one popped means a NEW one, not the scrap on the floor
           const another = /^(takes out|pulls out)\b/.test(rest) && spoiled.has(item) && hand.get(c) !== item;
           if (another) { lying.delete(item); eaten.add(item); }
-          take(c, item, /^(shows|holds up|holds|pulls out|takes out)/.test(rest));
+          take(c, item, /^(shows|holds up|holds|pulls out|takes out|finds)/.test(rest));
           if (another) { spoiled.delete(item); ev({ at: at(item.replace(/^new:/, "")), type: "change", item, to: "normal" }); }
           if (hand.get(c) === item && tucked.has(item)) untuck(item, at());
           if (q.count || /^(shows|holds up)/.test(rest)) {

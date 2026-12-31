@@ -148,7 +148,7 @@ THE ONLY SEE INSTRUCTIONS THE APP UNDERSTANDS. One instruction each, separated b
  momo takes cookie      (a thing already lying around)
  momo takes out cookie  (from their pocket: for anything that was not there before)
  momo picks up cookie   (same as "takes")          momo holds up cup   (same as "shows")
- momo finds key         (it was lying beside momo)
+ momo finds key         (a clue or a lost thing: it is not on screen until this moment, so write nothing that shows it earlier)
  momo opens gift_box    (it stays closed while the line is said, then shakes and the lid comes off; also "momo opens box")
  momo takes flower out of gift_box    (opens it first if needed; also "out of box")
  gift_box opens         (by itself)
