@@ -3,6 +3,7 @@
 ## Creator TODO
 - RULES (creator 2026-12-31, override the older items below): never ask them what is wrong with a video or reply; they will not share their idea or its reply. Finding faults is the agent's job. Do not ask for voice lines until the agent has said the quality is high enough. Save to disk after every fix (START.md).
 - (Creator 2026-12-30: a plain "continue" = go with the agent's recommendations.)
+- (Creator 2026-12-31: they only say "continue" and git push; the agent decides and does everything until app + prompt are good enough to feed their idea to DeepSeek.)
 - git commit + push the session 147 changes: app/src/Episode.tsx, camera.ts, world.ts and STATE.md (146 is pushed).
 - Watch one story as video (door, narrator backing, close-ups).
 - Choose (session 146): (a) park_gate does not swing for "opens the door" (needs new art; agent says leave it until a story uses it); (b) in a close-up the bubble slides down across the face for a split second (agent says keep, unless it bothers you on video).
@@ -13,6 +14,7 @@ The creator CANNOT run commands (2026-12-26). Do not ask them to. Work by readin
 - Voice: one real clip is still untested (realme 10, WAV, quiet room).
 
 ## Resume here
+2026-12-31 session 162 STARTED: framing variety (long stretches look the same, e.g. ds-6). First measure how long one framing holds (ds-1..7 + random), then change shots.ts. No code changed yet.
 2026-12-31 session 161: looked at 'thing cut at the side'. Random stories: mostly a spare floor cookie half out of a wide shot (harmless). ds: only ds-3 matters (big sand_castle, screen x ~935 at zoom 1, ~43 s and ~50 s); it is the camera PATH (camera.ts), not the close-up. LEFT ON PURPOSE (small gain, risk to every story). Random 7 sliced face not fixed. NEXT suggestion: variety of framing (long stretches look the same, e.g. ds-6).
 2026-12-31 session 160: NEW speed buttons 0.5x-4x under the preview (web/main.tsx; typecheck ok, tried in sandbox page at 4x). Sandbox can open the real page: `npx tsx scripts/app.ts` + global playwright, paste into textarea 'Paste the reply...', 4x + screenshots = one story in ~20 s (stills only; frame-check.ts still needed to find faults). ds-6 played through: faces whole. Creator: commit web/main.tsx, STATE.md.
 2026-12-31 session 159: close-up fix SAVED (zoom.ts cleanFrame + slices, Episode.tsx, selftest.ts), judged per frame, only when the plain close-up would slice. ds-1..7: sliced only ds-6 2.5 s (old), speaker only ds-4 72 s (listener look); random 3, 11 fixed; 7 not. Typecheck + selftest pass. THEN: averaged over 1 s (ds jumps 3, old code 5) and umbrella close-ups included. Final: ds-1..7 no sliced face (ds-4 72 s listener look only); 54 random sliced 20 -> 10 stories, 24 -> 12 moments (measured before the umbrella part), no speaker cut; fuzz same 3; verify PASS except sound files (sandbox). Stills only, not seen moving. Creator: commit Episode.tsx, zoom.ts, selftest.ts, STATE.md. NEXT: 'thing cut at the side', random 7.
