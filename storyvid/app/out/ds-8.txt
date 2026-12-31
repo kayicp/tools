@@ -1,0 +1,74 @@
+TEST 8: shy feelings (a letter, a mix-up, two places)
+
+MY IDEA:
+a small rat writes a letter to a friend but is too shy to give it. the friend thinks the letter is for someone else and helps to deliver it
+
+
+DEEPSEEK REPLY (paste below this line)
+------------------------------------------------------------
+```json
+{"schemaVersion":"1.0","series":{"title":"The Shy Letter","slug":"the-shy-letter","logline":"A shy rat writes a letter she cannot hand over.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"sky_blue","accent":"bubblegum_pink"}},
+"cast":[{"id":"mo","displayName":"Mo","species":"rat","colors":{"main":"silver","belly":"cream","accent":"sky_blue"},"accessories":{"face":"glasses_round","neck":"scarf_blue"}},
+{"id":"bun","displayName":"Bun","species":"bunny","colors":{"main":"caramel","belly":"cream","accent":"bubblegum_pink"},"accessories":{"head":"bow_red"}}],
+"locations":[{"id":"village","backdrop":"burrow_village","label":"Burrow Village"}]}
+```
+
+EPISODE 1: The Shy Letter
+SCENE: village | day | cozy_slow
+HERE: mo
+narrator: Mo wrote a letter. Mo cannot give it.
+SEE: letter on tree_bench; big letter; mo sad
+mo (whispering): Just walk over. Say "here." That's 2 words.
+SEE: mo takes letter; bun enters from path; mo freezes in place
+bun (cheerful): Morning, Mo! What's that?
+SEE: bun happy; mo hides letter
+mo (squeaky): Nothing. A shopping list.
+SEE: mo nervous; mo sweat drop
+bun (squinting): A shopping list with a heart on it?
+SEE: bun puzzled
+mo: It's for someone else. Not me.
+SEE: mo shy
+bun (bright): Then let's deliver it! Come on!
+SEE: bun determined; bun grabs letter from mo; bun runs to house_door
+mo (tiny): Oh no.
+SEE: mo scared; mo runs to bun
+bun: Knock knock! Anyone home?
+SEE: bun knocks
+PAUSE 1
+SEE: bun confused
+mo (hopeful): Nobody's home. Shame. We tried.
+SEE: mo happy
+bun: The bakery, then. Someone's always there.
+SEE: bun runs to bakery_door; mo runs to bun; mo droops
+narrator: Bun knocked on 6 doors. Mo died 6 times.
+SEE: bun knocks; mo faint
+PAUSE 1.5
+SEE: mo idle
+bun (tired): Nobody knows who this is for.
+SEE: bun sad; bun hands letter back
+bun: Wait. Maybe the name is inside.
+SEE: bun takes letter; bun opens letter
+PAUSE 1.5
+SEE: bun surprised; zoom on bun
+bun (loud): Bun! It says Bun!
+SEE: bun excited; shout BUN?!; screen confetti; sound ding_rising_pair
+mo (crying): You carried your own letter all day.
+SEE: mo cry; music tender_sad
+bun (soft): Why didn't you just say?
+SEE: bun goes to mo; bun happy
+mo (small): Words are hard.
+SEE: mo shy
+bun (soft): Read it to me. Slowly.
+SEE: bun hands letter back; bun hugs mo; mo love
+mo (reading): "Dear Bun. You are my best friend."
+SEE: mo determined; bun love
+mo (reading): "P.S. Buy bread."
+SEE: mo mischievous; mo thinks of bread; bun laugh; sound giggle_tinkle
+bun: So it *was* a shopping list!
+SEE: mo gives letter to bun; bun smug; mo happy; music bouncy_happy
+
+POST
+Caption: Mo had one letter and zero courage
+Cover text: THE LETTER SHE COULDN'T GIVE
+Hashtags: #animatedstory #shystory #cutestory #rat #cozyanimation
+Pinned comment: Would you have said it out loud, or written it too?
