@@ -32,6 +32,7 @@ const X = { far_left: 130, left: 267, center_left: 403, center: 540, center_righ
 // Characters get the same colour grade as the buildings (VillageStrip GRADE), about 30% weaker so they stay readable. r,g,b multipliers; day = none.
 const CHAR_GRADE: Record<string, [number, number, number] | undefined> = { sunset: [1, 0.88, 0.78], night: [0.8, 0.83, 0.98], rainy: [0.88, 0.92, 0.96] };
 const GROUND = 1250;
+const TRIO = 0.85; // character size when three share a scene
 const NAME_TOP = 90; // screen px: a close-up never pushes a name tag past this, so it is not cut off at the top edge
 // Creator's mark, so a re-upload still says whose it is. CHANGE THE TEXT to your channel name; "" turns it off.
 // Drawn centred just under the feet: cropping it out costs the floor, and it sits above most apps' caption area.
@@ -581,6 +582,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (bedK > 0) poses.filter(q => q.visible && q.x > 1450 - 230 && !lieOf(q.character)).sort((a, b) => b.x - a.x).forEach((q, n) => { q.x += (Math.min(q.x, 1450 - n * 230) - q.x) * bedK; });
   }
   // Every body gets its own layer, even two who set off together: a thing shares its holder's layer, so whoever is in front covers both.
+  // Three heads of ~315 px in a 1080 frame touch each other, so a scene with three friends draws them a little smaller (one size for the whole scene: nobody grows or shrinks mid-scene).
+  const trio = new Set([...scene.actors.map(x => x.character), ...scene.events.flatMap(e => (e.type === "enter" ? [e.character] : []))]).size >= 3 ? TRIO : 1;
   const rankOf = new Map([...poses].sort((a, b) => a.depth - b.depth).map((p, i) => [p.character, i]));
   // the time-of-day tint goes on each body: one tint around all of them made a single flat layer, and held things were painted over passers-by
   const grade = CHAR_GRADE[scene.timeOfDay] ? "url(#chargrade)" : undefined;
@@ -591,15 +594,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const h = 560, w = h * 0.8, feet = h * 0.96;
     const talking = line.speaker === c.id && t < tl.lines[line.id].end;
     const ph = clamp01(p.phase), ease = ph * ph * (3 - 2 * ph);
-    let op = 1, sc = 1, dy = 0, sy = 1, shade = 1, puff = -1, mound = -1, clip = false;
-    if (p.appear === "door" || p.appear === "window") { op = clamp01(ph / 0.25); sc = 0.85 + 0.15 * op; }
-    else if (p.appear === "poof") { sc = ease; shade = ease; puff = ph; }
+    let op = 1, sc = trio, dy = 0, sy = 1, shade = 1, puff = -1, mound = -1, clip = false;
+    if (p.appear === "door" || p.appear === "window") { op = clamp01(ph / 0.25); sc = trio * (0.85 + 0.15 * op); }
+    else if (p.appear === "poof") { sc = trio * ease; shade = ease; puff = ph; }
     else if (p.appear === "drop") { dy = -1500 * (1 - ph * ph); shade = ph * ph; }
     else if (p.appear === "dig") { dy = (1 - ease) * h * 0.95; shade = ease; mound = ph; clip = true; }
-    if (p.leave === "poof") { sc = 1 - ease; shade = 1 - ease; puff = ph; }
+    if (p.leave === "poof") { sc = trio * (1 - ease); shade = 1 - ease; puff = ph; }
     else if (p.leave === "zoom_up") { dy = -ph * ph * 2400; sy = 1 + 0.2 * ph; shade = 1 - ph; }
     else if (p.leave === "dig") { dy = ease * h * 0.95; shade = 1 - ease; mound = ph; clip = true; }
-    else if (p.leave === "door") { const k = clamp01((ph - 0.7) / 0.3); op = 1 - k; sc = 1 - 0.15 * k; shade = 1 - k; } // steps into the doorway: the reverse of coming out of it
+    else if (p.leave === "door") { const k = clamp01((ph - 0.7) / 0.3); op = 1 - k; sc = trio * (1 - 0.15 * k); shade = 1 - k; } // steps into the doorway: the reverse of coming out of it
     // walking past someone: a small step toward the viewer, so it reads as passing in front, not through
     const front = Math.max(0, p.pass), near = 28 * front;
     sc *= 1 + 0.04 * front;
@@ -752,7 +755,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const tags: { id: string; x: number; y: number; op: number }[] = world
     ? poses.flatMap(p => {
         const x = p.x - (cam ?? 0);
-        return p.visible && x > 0 && x < 1080 && p.appear === "none" && p.leave === "none" ? [{ id: p.character, x, y: GROUND - 560 * 0.96 - 56 - 60 * Math.max(0, -p.pass), op: 1 }] : []; // the one being passed lifts their name out of the way
+        return p.visible && x > 0 && x < 1080 && p.appear === "none" && p.leave === "none" ? [{ id: p.character, x, y: GROUND - 560 * 0.96 * trio - 56 - 60 * Math.max(0, -p.pass), op: 1 }] : []; // the one being passed lifts their name out of the way
       })
     : scene.actors.map(a => ({ id: a.character, x: stage.x[a.character], y: GROUND - stage.height * 0.96 - 56, op: 1 }));
   const nameOf = (id: string) => series.cast.find(c => c.id === id)?.displayName ?? id;

@@ -1,7 +1,7 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-31.md (older: -12-27, -12-21, -12-20, -12-18)
 
 ## Creator TODO
-- git commit + push the session 168 files (see Resume here).
+- git commit + push the session 168/169 files (see Resume here).
 - Try your own idea: paste prompts/dist/story.md into DeepSeek (new chat), idea at the bottom, then paste the reply into the app page. You never have to show the agent the idea or the reply.
 
 ## Creator rules (newest win)
@@ -19,8 +19,8 @@ NEXT: see session 167.
 
 Session 168 DONE, SAVED (compile.ts, repair.ts, Episode.tsx, selftest.ts, story.md src+dist): ds-9..14 rendered. Fixed: memory no longer carries people in; hidden thing stays hidden when the hand takes another; "held" beside accessories kept; story.md teaches near misses. Sandbox verify PASS except sound files; disk copy itself not run. Stills: first 54 s of each only (+ fixed parts re-rendered).
 Story beats mostly survived: the 145-word-squeeze suspicion is NOT supported.
-Left: (1) three on screen = shoulder-to-shoulder huddle, trades hard to read (ds-9, ds-12) <- NEXT;
-(2) a thing first named later ("finds cake") lies there from the start and spoils a mystery (ds-12);
+Left: (1) FIXED, SAVED (session 169, Episode.tsx): a scene with three draws them at 0.85 (TRIO); stills of ds-9, ds-12 checked, motion not watched. Verify PASS except sound files and dist/story.md (differs only by the pasted idea).
+(2) <- NEXT: a thing first named later ("finds cake") lies there from the start and spoils a mystery (ds-12);
 (3) thing hidden in hand still peeks out (ds-10); night_tint looks murky (ds-12).
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
