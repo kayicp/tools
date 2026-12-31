@@ -8,7 +8,7 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, reaction: 1.8, most: 2.1, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, most: 2.1, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
 export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number): Shot[] {
@@ -91,7 +91,10 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   if (!width) return flat;
   const fit = 1080 / width;
   const out = Math.max(0, ...[...apart.values()].map(d => (d > SHOT.faceEdge ? 540 / (d - SHOT.faceEdge) : 0))); // zoom that leaves them all out
-  const wish = s.subject && members.size <= s.subject.length ? s.wish : members.size < everyone.length ? SHOT.medium : 1.08;
+  // Friends too close to be shot apart give the same picture line after line: every other such shot comes in on all of them.
+  const single = !!s.subject && members.size <= s.subject.length;
+  const near = !single && i % 2 === 1 && members.size === everyone.length;
+  const wish = single ? s.wish : near ? SHOT.near : members.size < everyone.length ? SHOT.medium : most < SHOT.near ? 1 : 1.08; // an umbrella overhead caps the zoom: go wider instead, so the two sizes still differ
   let zoom = Math.max(1, Math.min(fit, most, Math.max(wish, out)));
   if (out > zoom + 0.05) zoom = 1; // no clean way to leave them out: show the whole picture
   const age = Math.min(1, Math.max(0, (t - s.start) / (s.end - s.start)));

@@ -93,14 +93,22 @@ const probe = `(speaker) => {
 
 const STEP = 0.25, LASTS = 4; // a fault counts once it stays 1 s
 const found = new Map<string, { at: string[]; stories: Set<string> }>();
+// SAME PICTURE TOO LONG: the same faces at about the same size (12%) for over STILL seconds. Not a broken frame, but a dull one.
+const STILL = 8, faceSizes = `[...document.querySelectorAll("[data-who]")].flatMap(w => { let l = 1e9, r = -1e9; for (const e of w.querySelectorAll("[data-face] *")) { const q = e.getBoundingClientRect(); if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right); } } return r > l && Math.min(r, 1080) - Math.max(l, 0) > 0.5 * (r - l) ? [{ id: w.dataset.who, w: r - l }] : []; })`;
+const dull: string[] = []; let still = 0, total = 0;
 for (const s of stories) {
   const tl = timelineOf(s.episode, undefined, undefined), frames = Math.ceil(tl.total * FPS);
   await page.evaluate(([p, n]: any) => (window as any).show(p, n), [{ series: s.series, episode: s.episode }, frames]);
   const run = new Map<string, number>();
+  let pic = "", size = 0, from = 0;
+  const held = (to: number) => { const d = to - from; total += d; if (d > 6) still += d; if (d > STILL) dull.push(`${s.name} @${from.toFixed(0)} for ${d.toFixed(0)} s`); };
   for (let t = 0; t < tl.total; t += STEP) {
     await page.evaluate((f: number) => (window as any).seek(f), Math.min(frames - 1, Math.round(t * FPS)));
     const speaker = s.episode.voiceover.find((v: any) => t >= tl.lines[v.id]!.start && t < tl.lines[v.id]!.end)?.speaker ?? "";
     const now: string[] = await page.evaluate(`(${probe})(${JSON.stringify(speaker)})`);
+    const faces: { id: string; w: number }[] = await page.evaluate(faceSizes);
+    const who = faces.map(f => f.id).sort().join("+"), w = faces.reduce((a, f) => a + f.w, 0) / (faces.length || 1);
+    if (who !== pic || Math.abs(w - size) > 0.12 * size) { held(t); pic = who; size = w; from = t; }
     for (const k of run.keys()) if (!now.includes(k)) run.delete(k);
     for (const k of now) {
       run.set(k, (run.get(k) ?? 0) + 1);
@@ -108,7 +116,9 @@ for (const s of stories) {
         if (shots) await page.screenshot({ path: path.join(shots, `${k.replace(/\W+/g, "_")}--${s.name.replace(/\W+/g, "_")}--${Math.round(t)}.jpg`), type: "jpeg", quality: 70 }); }
     }
   }
+  held(tl.total);
 }
+console.log(`time in a picture unchanged over 6 s: ${Math.round(100 * still / total)}%; over ${STILL} s: ${dull.length} times\n   ${dull.slice(0, 8).join(" | ")}`);
 console.log("measured:", JSON.stringify(await page.evaluate(() => (window as any).stats)));
 await browser.close();
 fs.rmSync(dir, { recursive: true, force: true });
