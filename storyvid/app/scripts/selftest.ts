@@ -23,6 +23,7 @@ import { estimate, END_HOLD, lineSeconds, anchorTime } from "../src/timing";
 import { lookAt, sizeAt, unlitAt, openAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
 import { toDigits, spoken, spokenCount } from "../src/numbers";
+import { shotsOf } from "../src/shots";
 
 let fails = 0;
 const t = (name: string, ok: boolean, detail = "") => {
@@ -935,6 +936,25 @@ try {
   const ev = c.episode!.scenes.flatMap((s: any) => s.events) as any[];
   t("opens umbrella: it is in the hand, not left on the ground", ev.some(e => e.type === "pick_up" && e.item === "umbrella" && e.character === "momo"), JSON.stringify(ev.filter(e => e.item)));
 } catch (err) { fails++; console.log(`FAIL  umbrella self-test crashed: ${(err as Error).message}`); }
+
+// ---- a look at a listener always comes back to the speaker (2026-12-31)
+try {
+  const names: [string, string][] = [["momo", "Momo"], ["kiki", "Kiki"]];
+  let seed = 7; const rnd = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const bad: string[] = [];
+  for (let run = 0; run < 500; run++) {
+    let at = 0;
+    const lines = Array.from({ length: 6 }, (_, i) => { const start = at, end = start + 1 + rnd(80) / 10; at = end + 0.5; return { start, end, speaker: i % 2 ? "kiki" : "momo", text: "Look." }; });
+    const reactions = Array.from({ length: 5 }, () => ({ t: rnd(Math.floor(at * 10)) / 10, who: rnd(2) ? "kiki" : "momo" }));
+    const shots = shotsOf(lines, reactions, names, at);
+    for (const l of lines) {
+      // the line must not END on a picture without its speaker
+      const last = shots.filter(s => s.start < l.end && s.end > l.start).at(-1);
+      if (last?.subject && !last.subject.includes(l.speaker) && last.start >= l.start) bad.push(`${run}: ${l.speaker} ${l.start}-${l.end}, ${last.subject} from ${last.start}`);
+    }
+  }
+  t("a look at a listener comes back to the speaker before the line ends", !bad.length, `${bad.length} e.g. ${bad[0]}`);
+} catch (err) { fails++; console.log(`FAIL  shot self-test crashed: ${(err as Error).message}`); }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);
