@@ -55,6 +55,11 @@ const BED = 1950; // x of the bed spot at home
 const SIDESTEP = 800; // px/s: the fastest a step-aside moves. A big one takes longer than BLEND (550 px in half a second looked like a teleport)
 type Key = { t: number; off: number; set: boolean }; // from time t the step-aside heads for `off`; set = take it at once (they are only just appearing)
 const LANES = new WeakMap<Track[], Map<string, Key[]>>();
+// A pair that only talks stands WIDE apart, so that each can have the picture to themselves (a single, shots.ts). From the scene's first
+// touch or hand-over they stand GAP apart again.
+export const WIDE = 440;
+const TOUCHING = ["hug", "pat", "feed", "hold_hands", "high_five", "give", "share"];
+const TOUCH = new WeakMap<Track[], number>(); // when the scene of these tracks first has one
 const ease01 = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
 
 /** Two on the same walk (same way, close together, ending close) are not passing each other: they keep their gap all the way (one was drawn right on top of the other). */
@@ -82,7 +87,8 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
   const hit = LANES.get(tracks);
   if (hit) return hit;
   const out = new Map<string, Key[]>(tracks.map(tr => [tr.character, [] as Key[]]));
-  const times = [...new Set(tracks.flatMap(tr => [tr.spawnT, ...tr.segs.flatMap(s => [s.t0, s.t1, Math.max(s.t0, s.t1 - BLEND)])]))].sort((a, b) => a - b);
+  const touch = TOUCH.get(tracks) ?? Infinity, near = touch - 0.8;
+  const times = [...new Set([...(Number.isFinite(near) && near > 0 ? [near] : []), ...tracks.flatMap(tr => [tr.spawnT, ...tr.segs.flatMap(s => [s.t0, s.t1, Math.max(s.t0, s.t1 - BLEND)])])])].sort((a, b) => a - b);
   const last = new Map<Track, number>();
   for (const t of times) {
     const b = t + 1e-6;
@@ -91,9 +97,10 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
     // (the sleeper in bed counts as the rightmost and does not move; the others step left)
     const abed = (p: { tr: Track; x: number }) => !!p.tr.sleeps && Math.abs(p.x - BED) < 140;
     there.sort((p, q) => Number(abed(p)) - Number(abed(q)));
+    const gap = there.length === 2 && b < near ? WIDE : GAP;
     for (let pass = 0; pass < 12; pass++)
       for (let i = 1; i < there.length; i++) {
-        const a = there[i - 1]!, c = there[i]!, d = GAP - (c.to - a.to);
+        const a = there[i - 1]!, c = there[i]!, d = gap - (c.to - a.to);
         if (d > 0) { if (abed(c)) a.to -= d; else { a.to -= d / 2; c.to += d / 2; } }
       // ...but never past the end of the set, where no camera can show them (someone stood half outside the picture and talked)
         for (const p of [a, c]) if (p.x >= 0 && p.x <= width) p.to = Math.min(Math.max(p.to, Math.min(p.x, EDGE)), Math.max(p.x, width - EDGE));
@@ -192,7 +199,10 @@ export function buildWorld(series: WorldSeries, ep: WorldInput, tm: Timing, area
         ...acts.filter(b => b.T > a.T && !["lie_down", "stretch", "nod", "shake_head", "tremble"].includes(b.name)).map(b => b.T),
         ...tr.segs.filter(s => s.t0 > a.T).map(s => s.t0), Infinity)] as [number, number]);
     }
-    const list = [...tracks.values()], lanes = lanesOf(list, width);
+    const list = [...tracks.values()];
+    TOUCH.set(list, Math.min(Infinity, ...sc.events.flatMap(e => (e as { type: string }).type === "action" && TOUCHING.includes((e as { name: string }).name) ? [tm.anchor(e.at)] : []),
+      ...th.scenes[si]!.ops.filter(o => o.kind === "give").map(o => tm.anchor(o.ev.at))));
+    const lanes = lanesOf(list, width);
     for (const tr of list) {
       const last = tr.segs[tr.segs.length - 1];
       if (last?.kind === "exit") mem[tr.character] = null;

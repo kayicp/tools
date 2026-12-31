@@ -45,7 +45,7 @@ export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: st
 }
 
 /** Zoom and zoom centre for time t. `at` lists who is where at a moment. */
-export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: number) => Who[], set: (u: number) => [left: number, right: number] = () => [0, 1080]): { zoom: number; mid: number } {
+export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: number) => Who[], set: (u: number) => [left: number, right: number] = () => [0, 1080], most = SHOT.most): { zoom: number; mid: number } {
   let i = 0;
   while (i + 1 < shots.length && t >= shots[i + 1]!.start) i++;
   const s = shots[i], flat = { zoom: 1, mid: 540 };
@@ -82,7 +82,7 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   const fit = 1080 / width;
   const out = Math.max(0, ...[...apart.values()].map(d => (d > SHOT.faceEdge ? 540 / (d - SHOT.faceEdge) : 0))); // zoom that leaves them all out
   const wish = s.subject && members.size <= s.subject.length ? s.wish : members.size < everyone.length ? SHOT.medium : 1.08;
-  let zoom = Math.max(1, Math.min(fit, SHOT.most, Math.max(wish, out)));
+  let zoom = Math.max(1, Math.min(fit, most, Math.max(wish, out)));
   if (out > zoom + 0.05) zoom = 1; // no clean way to leave them out: show the whole picture
   const age = Math.min(1, Math.max(0, (t - s.start) / (s.end - s.start)));
   zoom = Math.max(1, zoom * (1 + SHOT.creep * (opening && i === 0 ? -age : age)));
@@ -95,6 +95,6 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
     const half = 540 / z, c = Math.min(Math.max(mid, left + half), right - half);
     return others.some(o => [c - half, c + half].some(edge => Math.abs(o.x - edge) < SHOT.faceEdge * 0.8));
   };
-  if (zoom > 1.2) for (let z = zoom; z <= Math.min(SHOT.most, fit); z += 0.05) if (!sliced(z)) return { zoom: z, mid };
+  if (zoom > 1.2) for (let z = zoom; z <= Math.min(most, fit); z += 0.05) if (!sliced(z)) return { zoom: z, mid };
   return { zoom, mid };
 }

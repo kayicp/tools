@@ -56,7 +56,7 @@ fs.writeFileSync(path.join(dir, "i.html"), `<!doctype html><body style="margin:0
 const browser = await chromium.launch(process.env.STORYVID_BROWSER ? { executablePath: process.env.STORYVID_BROWSER } : {});
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 await page.goto("file://" + path.join(dir, "i.html"));
-await page.evaluate(() => { (window as any).stats = { frames: 0, faces: 0, bubbles: 0, things: 0 }; });
+await page.evaluate(() => { (window as any).stats = { company: 0, single: 0, frames: 0, faces: 0, bubbles: 0, things: 0 }; });
 const shots = process.env.SHOTS; if (shots) fs.mkdirSync(shots, { recursive: true });
 
 // runs in the page: every fault visible in this one frame
@@ -86,6 +86,7 @@ const probe = `(speaker) => {
     if (s > 0.05 && s < 0.7) out.push("thing cut at the side");
     for (const f of faces) if (over(q, f.face) > 0.35 * (f.face.r - f.face.l) * (f.face.b - f.face.t)) out.push("thing over a face");
   }
+  if (window.stats) { const all = [...document.querySelectorAll("[data-who] [data-face]")].map(e => union(e.querySelectorAll("*"))).filter(Boolean); if (all.length > 1) { window.stats.company++; if (all.filter(q => shownShare(q) > 0.5).length === 1) window.stats.single++; } }
   if (window.stats) { window.stats.frames++; window.stats.faces += faces.length; if (bubble && seen(bubble)) window.stats.bubbles++; window.stats.things += document.querySelectorAll("[data-thing]").length; }
   return [...new Set(out)];
 }`;

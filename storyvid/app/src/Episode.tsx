@@ -385,14 +385,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const nextStart = episode.scenes[idx + 1] ? tl.lines[episode.scenes[idx + 1]!.from]!.start : tl.total;
   const sceneLines = episode.voiceover.slice(episode.voiceover.findIndex(l => l.id === scene.from), episode.voiceover.findIndex(l => l.id === scene.to) + 1).map(l => ({ start: tl.lines[l.id]!.start, end: tl.lines[l.id]!.end, speaker: l.speaker, text: l.text }));
   const reactions = scene.events.flatMap(e => e.type === "expression" || (e.type === "action" && ["fall_over", "faint", "jump"].includes(e.name)) ? [{ t: anchorTime(episode, tl, e.at), who: (e as { character: string }).character }] : []);
-  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)]);
   const overheadUp = world && sampleThings(sw, t).some(q => q.item === "umbrella" && q.shown && !!q.holder);
+  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined);
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
   const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
   const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
     e => world && e.target && e.target !== "scene" ? (sample(sw, t).find(p => p.character === e.target && p.visible)?.x ?? (cam! + 540)) - cam! : 540);
   const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
-  const rhythm = world ? 1 + (Math.min(framed.zoom, overheadUp ? 1.18 : 2) - 1) * calm : 1;
+  const rhythm = world ? 1 + (Math.min(framed.zoom, 2) - 1) * calm : 1;
   const zoom = zoomBase * Math.max(cf.zoom, rhythm / zoomBase); // the scene's own slow zoom does not stack on top of it
   // A closer shot takes the camera TO its subject (a cut, then it follows). Zooming alone could not centre someone near the side of the
   // wider view, and the neighbour stayed in the picture with half a face.
