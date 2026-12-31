@@ -15,7 +15,7 @@ import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
 import { SITS_ON, looseHeld } from "./things";
-import { lookAt, sizeAt, lookCss, tuckAt, openAt, unlitAt, OPENABLE } from "./looks";
+import { lookAt, sizeAt, lookCss, tuckAt, hiddenAt, openAt, unlitAt, OPENABLE } from "./looks";
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
@@ -408,6 +408,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // A lid never comes off before the words of its line are said ("is that for me?"). compile.ts times it from an ESTIMATE; a recorded voice can be longer.
   const afterWords = (T: number, line: string, to: string, item: string) => to === "open" && OPENABLE.includes(item) ? Math.max(T, tl.lines[line]!.end) : T;
   const marks: Mark[] = episode.scenes.flatMap(sc => sc.events.flatMap((e): Mark[] => e.type === "change" ? [{ T: afterWords(anchorTime(episode, tl, e.at), e.at.line, e.to, e.item), item: e.item, to: e.to as Look }] : e.type === "eat" ? [{ T: anchorTime(episode, tl, e.at) + 0.01, item: e.item, to: "normal" }] : []));
+  for (const q of things) if (!q.holder && hiddenAt(marks, q.item, t)) q.shown = false; // set aside while still hidden: stays out of sight
   // an umbrella in the rain is up, unless the story says anything about it
   const rainy = scene.timeOfDay === "rainy" || scene.events.some(e => e.type === "screen" && e.name === "rain");
   const rainUp = (item: string) => item === "umbrella" && rainy && !marks.some(m => m.item === item && ["open", "closed", "starts_open", "starts_closed"].includes(m.to));

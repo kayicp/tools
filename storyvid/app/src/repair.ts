@@ -103,7 +103,10 @@ function colors(s: J, fixed: string[]) {
 function clothes(s: J, fixed: string[]) {
   const menus = ACCESSORIES as unknown as Record<string, readonly string[]>;
   (Array.isArray(s.cast) ? s.cast : []).forEach((c: J, i: number) => {
-    const a = isObj(c) ? (c.accessories as J) : undefined;
+    if (!isObj(c)) return;
+    const top = c as J; // writers put "held" beside "accessories": it used to be deleted as an unknown field
+    if (typeof top.held === "string") { top.accessories = { held: top.held, ...(isObj(top.accessories) ? top.accessories : {}) }; delete top.held; }
+    const a = top.accessories as J;
     if (!isObj(a)) return;
     for (const slot of Object.keys(a)) {
       const v = (a as J)[slot], menu = menus[slot];

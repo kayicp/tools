@@ -219,7 +219,8 @@ export function usableSeries(raw: any, text: string): { series: any; notes: stri
     const id = slug(str(c?.id, str(c?.displayName, `friend${i + 1}`))) || `friend${i + 1}`;
     const accessories: Record<string, string> = {};
     for (const [slot, menu] of Object.entries(M.ACCESSORIES)) { const v = c?.accessories?.[slot]; if (typeof v === "string" && (has(menu, v) || fresh(v))) accessories[slot] = v; }
-    if (typeof c?.accessories?.held === "string" && c.accessories.held) accessories.held = c.accessories.held;
+    const held = c?.accessories?.held ?? c?.held; // writers often put it beside "accessories" instead of inside
+    if (typeof held === "string" && held) accessories.held = held;
     return {
       id, displayName: str(c?.displayName, title(id)), species: fresh(c?.species) ? c.species : from(c?.species, M.SPECIES, "bunny"),
       colors: { main: from(c?.colors?.main, M.COLORS, tints[i % tints.length]!), belly: from(c?.colors?.belly, M.COLORS, "cream"), accent: from(c?.colors?.accent, M.COLORS, "sky_blue") },
@@ -517,7 +518,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
     // Who is there when the scene opens: listed in HERE, or speaks/acts before ever "entering".
     if (fresh) {
       // time passed in the same place without a LATER heading (a card, the sky changing): whoever was there is still there
-      const stayed = prev?.location === loc.id && (rs.carry || (jumped && !rs.later)) ? [...present.keys()] : [];
+      const stayed = !elsewhen && prev?.location === loc.id && (rs.carry || (jumped && !rs.later)) ? [...present.keys()] : [];
       present.clear();
       const enters = new Set<string>(), here = new Set<string>(rs.here);
       for (const b of rs.beats) {
@@ -678,25 +679,25 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if (behind) wentIn.set(c, behind);
         else if (INDOOR.includes(loc.backdrop) && door !== "kitchen_door") wentIn.set(c, `out:${loc.backdrop}`);
       };
-      const drop = (c: string, when: any): void => {
+      const drop = (c: string, when: any, keepHidden = false): void => {
         const item = hand.get(c);
         if (!item || !area) return;
         ev({ at: when, type: "put_down", character: c, item });
-        untuck(item, when);
+        if (!keepHidden) untuck(item, when); // a hidden thing stays out of sight when the hand is needed for something else
         hand.delete(c); lying.set(item, { loc: loc.id, spot: present.get(c)! });
       };
       /** c ends up holding item, however it has to happen. */
       const take = (c: string, item: string, brought = false): void => {
         if (!area || hand.get(c) === item) return;
         const word = item.replace(/^new:/, "");
-        if (hand.has(c)) drop(c, at());
+        if (hand.has(c)) drop(c, at(), tucked.has(hand.get(c)!));
         const holder = [...hand].find(([, it]) => it === item)?.[0];
         if (holder) { give(holder, c, item); return; }
         let l = lying.get(item);
         if ((!l || l.loc !== loc.id) && (brought || arrived.has(c) || eaten.has(item))) { // out of their pocket
           const when = at(word);
           ev({ at: when, type: "reveal", character: c, item, from: "pocket" });
-          lying.delete(item); hand.set(c, item); sfx("pop", when); return;
+          lying.delete(item); hand.set(c, item); untuck(item, when); sfx("pop", when); return;
         }
         if (!l || l.loc !== loc.id) { // it was not anywhere yet: it has been lying next to them since we came in
           l = { loc: loc.id, spot: present.get(c)! };
@@ -705,7 +706,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         const when = goTo(c, l.spot, word);
         if (stuck.delete(item)) ev({ at: when, type: "change", item, to: "normal" }); // got it down, the moment it is in the hand
         ev({ at: when, type: "pick_up", character: c, item });
-        lying.delete(item); hand.set(c, item); sfx("pop", when);
+        lying.delete(item); hand.set(c, item); untuck(item, when); sfx("pop", when);
       };
       const give = (a: string, z: string, item: string, toss = false): void => {
         if (!area) return;

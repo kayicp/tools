@@ -447,6 +447,8 @@ try {
   // said by real writers (2026-12-26): must be read, not reported back
   for (const s of ["question icon", "kiki question icon", "momo taps calculator", "momo turns to camera", "momo winks at the camera", "momo falls down", "momo trips over", "momo trembles with fear", "momo moves closer", "momo whispers to kiki", "momo smiles warmly at kiki", "momo has an idea", "momo does nothing"])
     t(`reader: "${s}" is understood`, !compile("park", s).wanted.length, compile("park", s).wanted.join(" | "));
+  const sentences = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  t("prompt teaches near misses and where held goes", sentences.includes('the first one must "leaves" before the second one "enters"') && sentences.includes('Inside "accessories" a character may also have "held"'));
   const taught: [string, string[]][] = [
     ["home_living", ["momo tucks kiki in", "momo stirs the soup", "momo draws", "momo sweeps", "momo washes cup", "momo fixes clock", "momo plants flower"]],
     ["park", ["momo goes to the bench", "momo sits on the bench", "momo knocks", "momo waits", "momo walks away", "momo comes back",
@@ -975,6 +977,18 @@ try {
   const got = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: bo\n" + sees.map(x => `bo: Look at this one now.\nSEE: ${x}`).join("\n"), { cast: [{ id: "bo" }], locations: [] })[0]!.episode;
   const ev = got.scenes[0]!.events.filter((e: any) => e.item === "balloon" && e.at.line === got.voiceover[3]!.id).map((e: any) => e.type);
   t("take out: a popped balloon is replaced", ev.includes("reveal") && !ev.includes("pick_up"), ev.join());
+}
+
+// ds-10..12 (session 168): a memory carries nobody in, a hidden thing stays hidden, "held" beside accessories is kept
+{
+  const cast = { cast: [{ id: "momo" }, { id: "kiki" }, { id: "bo" }] };
+  const mem = compileScripts("EPISODE 1: T\nSCENE: park | sunset | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSCENE: park | day | cozy_slow | fade_white\nHERE: momo, bo\nbo: Two.", cast)[0]!.episode.scenes[1];
+  t("memory: only those in its HERE, even when the sky changes", mem.actors.map((a: any) => a.character).sort().join() === "bo,momo", JSON.stringify(mem.actors));
+  const hid = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: momo takes out cup; momo hides cup\nmomo: Two.\nSEE: momo takes out flower\nmomo: Three.\nSEE: momo takes cup", cast)[0]!.episode;
+  const marks = hid.scenes[0].events.filter((e: any) => e.type === "change" && e.item === "cup").map((e: any) => `${e.to}@${e.at.line}`).join();
+  t("hide: still hidden after the hand takes something else, seen again when picked up", marks === "hidden@L1,unhidden@L3", marks);
+  const kept = repair({ cast: [{ id: "momo", held: "magnifier" }] }, { scenes: [], voiceover: [] }).series as any;
+  t("held beside accessories is moved inside, not deleted", kept.cast[0].accessories?.held === "magnifier", JSON.stringify(kept));
 }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
