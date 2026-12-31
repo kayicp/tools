@@ -406,4 +406,4 @@ CHECK 8, TIME: find every LATER line, and every SCENE line with a new time of da
 ---------------------------------------------------------------------
 MY IDEA
 ---------------------------------------------------------------------
-[PASTE YOUR STORY IDEA HERE]
+two friends fight over one umbrella in the rain and walk home in different directions. then each one feels bad and goes to look for the other: one with the umbrella, one with a flower to say sorry. they keep missing each other by a second at doors and shops. they finally meet, both soaked, and the umbrella has been closed the whole time

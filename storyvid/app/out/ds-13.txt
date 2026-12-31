@@ -6,3 +6,68 @@ a bunny must sleep early because she has a big race tomorrow. her rat friend wan
 
 DEEPSEEK REPLY (paste below this line)
 ------------------------------------------------------------
+```json
+{"schemaVersion":"1.0","series":{"title":"The Loudest Cheer","slug":"the-loudest-cheer","logline":"She needs sleep. He needs to practice.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"sky_blue","accent":"honey_yellow"}},
+"cast":[{"id":"pip","displayName":"Pip","species":"bunny","colors":{"main":"cream","belly":"snow_white","accent":"rose_red"},"accessories":{"head":"bow_red"}},
+{"id":"nib","displayName":"Nib","species":"rat","colors":{"main":"cocoa_brown","belly":"caramel","accent":"sky_blue"},"accessories":{"neck":"scarf_blue"}}],
+"locations":[{"id":"home","backdrop":"home_living","label":""},{"id":"park","backdrop":"park","label":""}]}
+```
+
+EPISODE 1: The Loudest Cheer
+SCENE: home | night | cozy_slow
+HERE: pip, nib
+narrator: Big race tomorrow, and Pip needs to sleep.
+SEE: candle on table; pip thinks of trophy; pip yawns
+nib (excited, loud): Go Pip go! Pip is the *best*!
+SEE: nib takes out book; nib bounce; nib excited
+pip (tired): Nib. A little quieter, please. Just a little.
+SEE: pip sleepy; pip sits
+narrator: He got louder.
+SEE: nib thump chest; shout LA LA LA!; screen shake
+pip (flat): Lights out!
+SEE: pip blows out candle
+nib (singing in the dark): Pip! Pip! Pip! She never stops!
+SEE: shout LOUDER!; nib jump
+pip: Here. Tea. For your throat.
+SEE: pip pours nib tea
+nib (sipping, refreshed): Wet throat. Better singing.
+SEE: nib drinks tea; nib happy
+pip (firm): Give me that songbook.
+SEE: pip grabs book from nib; pip determined
+nib (thrilled): Even better! I know every word!
+SEE: pip hides book; shout LOUDER!
+pip (defeated): Fine. Sing all night. See if I care.
+SEE: pip droop; music tender_sad
+PAUSE 1
+pip (humming): ...go Pip go... Pip is the best...
+SEE: pip lies down; pip sleepy
+nib (soft): You got it. Night, Pip.
+SEE: nib sits; nib falls asleep
+PAUSE 1.5
+narrator: Morning. Pip is awake. Nib is not.
+LATER: park | day | triumphant_bright | time_skip
+HERE: pip, nib
+SEE: pip stretches; nib sits on the bench; nib falls asleep
+pip: Nib! Nib, wake up! It's the race!
+SEE: pip goes to nib; pip excited
+nib (asleep): Go Pip go...
+SEE: nib sleepy; pip surprised
+pip (soft): He sang all night. For me.
+SEE: pip love
+pip (determined): Then he runs it with me.
+SEE: pip takes out book; big book
+PAUSE 1
+narrator: The snore was the song.
+SEE: pip looks at nib; pip happy
+pip (shouting, running): GO PIP GO! PIP IS THE *BEST*!
+SEE: pip runs to oak_tree; pip holds up book
+narrator: Still asleep, Nib kept the beat.
+SEE: pip runs to pond; nib music note
+pip (over her shoulder): Keep it going, Nib! I can hear you!
+SEE: pip runs to park_gate; pip laugh; screen confetti
+
+POST
+Caption: He promised to cheer her on. He just picked the wrong hour to practice.
+Cover text: SING ALL NIGHT
+Hashtags: #animatedstory #bunny #cutestory #storytime #raceday
+Pinned comment: Which of her three tricks would have worked on you?

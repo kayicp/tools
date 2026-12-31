@@ -6,3 +6,74 @@ two friends fight over one umbrella in the rain and walk home in different direc
 
 DEEPSEEK REPLY (paste below this line)
 ------------------------------------------------------------
+```json
+{"schemaVersion":"1.0","series":{"title":"One Umbrella","slug":"one-umbrella","logline":"Two friends fight over one umbrella, then race to say sorry.","handle":"@burrowtales","captionStyle":"bouncy_pop","themeColors":{"primary":"sunset_orange","accent":"sky_blue"}},
+"cast":[{"id":"bo","displayName":"Bo","species":"bunny","colors":{"main":"honey_yellow","belly":"cream","accent":"sky_blue"},"accessories":{"head":"bow_blue"}},
+{"id":"pip","displayName":"Pip","species":"rat","colors":{"main":"silver","belly":"cream","accent":"rose_red"},"accessories":{"neck":"scarf_red"}}],
+"locations":[{"id":"burrow_village","backdrop":"burrow_village","label":"Burrow Village"},{"id":"market","backdrop":"market","label":"Market Street"}]}
+```
+
+EPISODE 1: One Umbrella
+SCENE: burrow_village | rainy | quirky_playful
+HERE: bo, pip
+narrator: One umbrella. Two friends. And it is pouring.
+SEE: screen rain; umbrella on path; big umbrella
+bo (angry): Mine! I had it *first*, and my house is farther.
+SEE: bo takes umbrella
+pip (angry): You had it yesterday! Give it back!
+SEE: pip grabs umbrella from bo
+bo (angry): Then walk home wet!
+SEE: bo grabs umbrella from pip; bo angry
+pip (angry): Fine! Keep your soggy umbrella!
+SEE: pip leaves
+PAUSE 1
+LATER: burrow_village | rainy | tender_sad | time_skip
+HERE: pip
+narrator: Two minutes later, the rain felt colder.
+SEE: pip shiver; pip sad
+pip (determined): A flower. Then I say sorry.
+SEE: pip takes out flower; flower wilts
+pip: Bo! I picked you a flower!
+SEE: pip runs to bakery_door; pip knocks
+narrator: No answer. Only rain.
+SEE: pip droop; pip leaves
+PAUSE 1
+SCENE: market | rainy | quirky_playful | slide_left
+HERE: pip
+pip (calling): Pip! Wait! I have the umbrella!
+SEE: bo enters; bo runs to bakery_door; bo knocks
+narrator: One second too late.
+SEE: bo sad; bo droop
+PAUSE 1
+SCENE: burrow_village | rainy | tender_sad | cut
+HERE: pip
+narrator: Then, on the path home, someone came the other way.
+SEE: bo enters
+bo (quiet): You're soaked.
+SEE: bo looks at pip; pip shiver
+pip (quiet): So are you. Here. It's for you.
+SEE: pip shows flower
+pip (soft): I'm sorry, Bo.
+SEE: bo love
+bo (quiet): I'm sorry too. Here, take it.
+SEE: bo shows umbrella
+pip (puzzled): Then why are we both wet?
+SEE: pip confused
+bo (flat): ...It's been *closed* the whole time.
+SEE: big umbrella
+PAUSE 1.5
+bo (determined): Well. Not anymore.
+SEE: bo opens umbrella; umbrella flips; sound boing
+shout FLIP!
+bo (warm): Walk home together?
+SEE: pip gives flower to bo; bo laugh
+pip (happy): Yeah. You hold it.
+SEE: pip and bo hug; music hopeful_march
+narrator: Two soaked friends. One terrible umbrella.
+SEE: screen off
+
+POST
+Caption: He brought a flower, he brought the umbrella, neither of them brought a clue
+Cover text: ONE UMBRELLA, TWO FRIENDS
+Hashtags: #animatedstory #cutestory #rainyday #storytime #bunny
+Pinned comment: How long did it take you to notice the umbrella was closed?

@@ -6,3 +6,72 @@ a bunny breaks her friend's favorite cup by accident and hides it. every lie mak
 
 DEEPSEEK REPLY (paste below this line)
 ------------------------------------------------------------
+```json
+{"schemaVersion":"1.0","series":{"title":"The Wind Did It","slug":"the-wind-did-it","logline":"One broken cup, four bad excuses.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"rose_red","accent":"honey_yellow"}},
+"cast":[{"id":"pip","displayName":"Pip","species":"bunny","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"head":"bow_red"}},
+{"id":"nora","displayName":"Nora","species":"bunny","colors":{"main":"snow_white","belly":"cream","accent":"sky_blue"},"accessories":{"neck":"scarf_blue"}},
+{"id":"theo","displayName":"Theo","species":"rat","colors":{"main":"silver","belly":"cream","accent":"leaf_green"},"accessories":{"face":"glasses_round"},"held":"scroll"}],
+"locations":[{"id":"home_living","backdrop":"home_living","label":"home"},{"id":"village","backdrop":"burrow_village","label":"the village"}]}
+```
+
+EPISODE 1: The Wind Did It
+SCENE: home_living | day | quirky_playful
+HERE: pip
+narrator: Nora's favorite cup. Pip carries it like a baby.
+SEE: cup on table; pip takes cup
+pip (careful): Easy does it, easy does it...
+SEE: pip trips; pip drops cup; cup breaks
+narrator: The floor had other ideas.
+SEE: sound thud; pip scared
+pip (fast): 5 minutes till she's back. Hide!
+SEE: pip hides cup
+nora: I'm back! Where's my cup? Where is it?
+SEE: nora enters from front_door; nora happy; pip sweat drop
+pip: Cup. Right. I got you a new one.
+SEE: pip takes out balloon; pip shows balloon
+nora: That's a balloon.
+SEE: nora puzzled
+pip: A round one. Like a cup.
+SEE: nora shakes head; pip puts balloon on table; pip runs off
+SCENE: village | day | quirky_playful | whip_pan
+HERE: pip at flower_cart
+pip (excited): Flower cart! Perfect.
+SEE: pip takes flower; pip runs off
+SCENE: home_living | day | quirky_playful | cut
+HERE: nora
+pip: Flowers go in cups, so it fits.
+SEE: pip enters from front_door; pip shows flower
+nora: It's a flower, Pip. That's not a cup.
+SEE: nora frowns; pip droop
+pip (blurt): And anyway, the wind did it!
+SEE: pip determined; nora looks at window
+nora: The window is shut.
+SEE: nora looks left; pip scared
+pip (fast): Theo was here! Theo did it!
+SEE: theo enters from front_door; theo confused
+theo: I was not even here. I was at the market.
+SEE: theo question; pip shrugs
+PAUSE 1.5
+SEE: pip sad
+pip (quiet): Okay. It was me. I broke it.
+SEE: pip takes cup; pip shows cup
+nora (warm): I know. I saw everything.
+SEE: nora goes to pip; pip surprised
+nora: Every single second. I was waiting for you to say it.
+SEE: theo smiles
+pip (crying): I'm so sorry. I'm really sorry.
+SEE: nora hugs pip; pip cry
+nora (gentle): Give it here.
+SEE: pip gives cup to nora; cup is fixed; music bouncy_happy
+PAUSE 1
+SEE: pip gasps
+pip: You *saw*... you fixed it!
+SEE: pip happy
+nora (smug): The wind did it.
+SEE: nora hands cup back; pip laugh; nora laugh; sound giggle_tinkle
+
+POST
+Caption: Pip had 5 minutes and one very bad idea
+Cover text: THE WIND DID IT
+Hashtags: #animatedstory #bunnies #storytime #cuteanimals #cozyanimation
+Pinned comment: Would you have confessed sooner?

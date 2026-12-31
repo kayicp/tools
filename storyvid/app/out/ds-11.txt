@@ -6,3 +6,73 @@ every evening an old chimp sits on the same park bench with a cup of tea he neve
 
 DEEPSEEK REPLY (paste below this line)
 ------------------------------------------------------------
+```json
+{"schemaVersion":"1.0","series":{"title":"One Rainy Day","slug":"one-rainy-day","logline":"An old chimp keeps a cup for a promise.","handle":"@venice.stories","captionStyle":"bouncy_pop","themeColors":{"primary":"ocean_blue","accent":"honey_yellow"}},
+"cast":[{"id":"bo","displayName":"Bo","species":"chimp","colors":{"main":"cocoa_brown","belly":"cream","accent":"silver"},"accessories":{"head":"sun_hat","neck":"scarf_blue"}},
+{"id":"pip","displayName":"Pip","species":"bunny","colors":{"main":"bubblegum_pink","belly":"snow_white","accent":"honey_yellow"},"accessories":{"head":"bow_blue"}},
+{"id":"nel","displayName":"Nel","species":"rat","colors":{"main":"silver","belly":"cream","accent":"ocean_blue"},"accessories":{"face":"glasses_round"}}],
+"locations":[{"id":"park","backdrop":"park","label":"The Same Bench"}]}
+```
+
+EPISODE 1: One Rainy Day
+SCENE: park | sunset | cozy_slow
+HERE: bo
+narrator: Every evening, this chimp sits here. His cup goes cold.
+SEE: cup on park_bench; bo sits on the bench
+pip (whispering): Same bench. Same cold cup. Every night.
+SEE: pip enters from park_gate; pip goes to the bench; pip determined
+pip (bright): Smile, please, mister!
+SEE: pip takes out flower; pip shows flower
+bo (flat): Mm.
+SEE: bo takes flower; bo sad
+pip: A balloon then! Look how high!
+SEE: pip takes out balloon; pip shows balloon; balloon floats away; sound blip_up
+narrator: Then a song. Still "Mm."
+SEE: pip sings; pip droop
+PAUSE 1.5
+SEE: bo looks at cup; bo thinks of nel; zoom on bo
+bo (soft): He wasn't sad, small one. He was waiting.
+SEE: bo looks at cup
+PAUSE 1
+bo: We drank from this cup. Every evening.
+SEE: music tender_sad
+SCENE: park | day | tender_sad | fade_white
+HERE: bo, nel
+narrator: Long ago, the bench had two friends.
+SEE: screen memory_sepia; bo sits on the bench; nel sits on the bench; sound shimmer_chime
+nel (warm): One rainy day, I'll be back. With my umbrella.
+SEE: cup on park_bench; nel takes out umbrella; nel opens umbrella
+bo (cheerful): Every evening. Promise?
+SEE: bo happy; nel happy
+narrator: Then Nel walked away in the rain.
+SEE: nel leaves; it rains
+SCENE: park | sunset | tender_sad | fade_white
+HERE: bo, pip
+narrator: Back at sunset, the cup still waited for Nel.
+SEE: cup on park_bench; it rains
+pip (quiet): You keep it warm. Every evening.
+SEE: pip sad; bo nods
+pip: Rain! You'll get soaked. Come on!
+SEE: pip pulls bo; bo shakes head
+PAUSE 1
+SEE: nel enters from park_gate; nel takes out umbrella; nel opens umbrella; sound sparkle
+nel (calling): Sorry I'm late! The rain is awful.
+SEE: bo surprised; bo stands up
+bo (shaking): Nel?
+SEE: bo cry; nel happy
+nel (soft): One rainy day. I said I'd *come*.
+SEE: bo hugs nel
+PAUSE 1
+SEE: bo sits on the bench; nel sits on the bench
+narrator: Bo lifted the cup. He never does.
+SEE: bo takes cup; bo drinks tea; sound clink
+bo (soft): *Finally.* Smile, please.
+SEE: pip laugh; bo love
+narrator: Three on the bench. One umbrella.
+SEE: screen vignette; music bouncy_happy; screen confetti
+
+POST
+Caption: He keeps a cup ready for someone who might not come back
+Cover text: SAME BENCH EVERY NIGHT
+Hashtags: #animatedstory #bunny #cutestory #storytime #cozyanimation
+Pinned comment: How many evenings do you think he waited?
