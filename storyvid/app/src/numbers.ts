@@ -34,6 +34,7 @@ export function toDigits(text: string): string {
     if (!n || (n.used === 1 && t[i] === "one")) continue;
     // "you two", "we three", "the two of us" are people, not a count: "What are you 2 doing?" read wrong
     if (n.used === 1 && (t[i] === "two" || t[i] === "three") && joined(i) && (/^(?:you|we|us|them|those|these)$/.test(t[i - 1]!) || (t[i - 1] === "the" && t[i + 1] === "of"))) continue;
+    if (n.used === 1 && (t[i] === "two" || t[i] === "three") && t[i + 1] === "of" && /^(?:them|us|you)$/.test(t[i + 2] ?? "")) continue;
     out += text.slice(done, found[i]!.index!) + String(n.value);
     done = end(i + n.used - 1);
     i += n.used - 1;

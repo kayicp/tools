@@ -368,7 +368,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if (!world) return [];
     const c = camX(cp, u), all = sample(sw, u, speakerAt(episode, tm, u)), stuff = sampleThings(sw, u);
     const brolly = stuff.find(q => q.item === "umbrella" && q.shown && q.holder)?.holder;
-    const doing = new Set(scene.events.flatMap(e => e.type === "action" && ["hug", "pat", "feed", "hold_hands", "high_five", "give", "share"].includes(e.name) ? [{ e, T: anchorTime(episode, tl, e.at) }] : [])
+    const doing = new Set(scene.events.flatMap(e => e.type === "action" && ["hug", "pat", "feed", "hold_hands", "high_five", "give", "share", "bow"].includes(e.name) ? [{ e, T: anchorTime(episode, tl, e.at) }] : [])
       .filter(a => u >= a.T - 0.3 && u < a.T + 1.8).flatMap(a => [(a.e as { character?: string }).character, (a.e as { target?: string }).target]));
     return [
       // lying, fallen or in bed = a body much wider than a standing one; an umbrella overhead is wider too

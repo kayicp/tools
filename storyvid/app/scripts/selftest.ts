@@ -81,7 +81,7 @@ t("prompt teaches looking at a spot or the sky", fs.readFileSync(new URL("../../
 
 // numbers: shown as digits, timed and counted as spoken
 for (const [from, to] of [["Three hours later.", "3 hours later."], ["twenty-five cookies", "25 cookies"], ["One hundred and five!", "105!"], ["a thousand times", "1000 times"],
-  ["one day, no one came", "one day, no one came"], ["High five!", "High five!"], ["One, two, three.", "One, 2, 3."], ["two and three", "2 and 3"], ["*forty* coins", "*40* coins"]])
+  ["one day, no one came", "one day, no one came"], ["High five!", "High five!"], ["One, two, three.", "One, 2, 3."], ["two and three", "2 and 3"], ["Two of them.", "Two of them."], ["*forty* coins", "*40* coins"]])
   t(`numbers: "${from}" is written "${to}"`, toDigits(from!) === to, toDigits(from!));
 t("numbers: 25 is said as two words", spoken("25.").join(" ") === "twenty five" && spokenCount("I have 125 coins") === 7, spoken("25.").join(" "));
 t("numbers: digits take as long as the words", near(lineSeconds("I have 25 coins."), lineSeconds("I have twenty five coins."), 0.01));
