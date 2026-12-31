@@ -165,7 +165,7 @@ export function validate(rawSeries: unknown, rawEp: unknown): Result {
   const early = [...sc0.events, ...sc0.onScreenText].some(x => x.at.line === first.id && (("word" in x.at && (findWord(first.text, x.at.word)[(x.at.occurrence ?? 1) - 1] ?? 99) < 5) || ("edge" in x.at && x.at.edge === "start")));
   if (!early) warnings.push("scenes[0]: nothing happens in the first 2 seconds (weak hook). Add an event on the first words of the first line.");
   if (!ep.episode.endCard.nextTeaser && ep.episode.number < 8) warnings.push("episode.endCard.nextTeaser is empty. Add a cliffhanger teaser.");
-  if (ep.scenes.length > PACE.scenes.max || ep.scenes.length < PACE.scenes.min) warnings.push(`scenes: there are ${ep.scenes.length}. Aim for ${PACE.scenes.min} to ${PACE.scenes.max}: a scene is one place, one time of day and one group of characters, and it runs several lines.`);
+  if (ep.scenes.length > PACE.scenes.max) warnings.push(`scenes: there are ${ep.scenes.length}. Use at most ${PACE.scenes.max}: a scene is one place, one time of day and one group of characters, and it runs several lines.`);
   // Cross-scene continuity (pop-ins, vanishings, teleports, time of day). Story order of an anchor = line index, then word position.
   const order = (at: { line: string; word?: string; occurrence?: number; edge?: string; offsetMs?: number }) => {
     const li = lines.indexOf(at.line), text = ep.voiceover[li]?.text ?? "";

@@ -24,7 +24,7 @@ export const PACE = {
   lines: { min: 14, target: 18, max: 22 },
   pauses: { min: 2, max: 4, maxSeconds: 12 },
   /** a scene = one place + one time of day + one group of characters; it ends when one of those changes or a beat ends */
-  scenes: { min: 5, max: 8, minSeconds: 7, longSeconds: 25 },
+  scenes: { max: 8, minSeconds: 7, longSeconds: 25 },
   /** per episode */
   timeChanges: 1,
   placeChanges: 2,
