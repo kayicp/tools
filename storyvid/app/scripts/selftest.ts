@@ -691,7 +691,11 @@ try {
 
 // ---- several zooms in a row are one camera move (creator 2026-12-25: it snapped back to wide before zooming in again)
 try {
-  const { closeupAt, heldZooms, originAt } = await import("../src/zoom");
+  const { closeupAt, heldZooms, originAt, cleanFrame } = await import("../src/zoom");
+  // close-up on a thing at the picture's edge, a friend on one side: every face in or out (2026-12-31)
+  const faces = [{ d: -175, half: 165, need: true }, { d: -615, half: 165, need: false }];
+  const f = cleanFrame(faces, 100, -1085, -5, 0.9);
+  t("zoom: a close-up never slices a face", !!f && faces.every(q => { const half = 540 / (1 + f.most), d = Math.abs(q.d - f.dx); return d <= half - q.half + 1 || d >= half + q.half - 1; }), JSON.stringify(f));
   const { cameraFx } = await import("../src/effects");
   const cues = [{ t0: 1, len: 2, x: 200 }, { t0: 2.5, len: 2, x: 800 }, { t0: 5, len: 2, x: 400 }];
   const at = (u: number) => closeupAt(cues, u, c => ({ x: c.x, y: 900, most: 0.9 }));

@@ -20,7 +20,7 @@ import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
 import { shotsOf, frameShot, type Who } from "./shots";
-import { closeupAt, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
+import { closeupAt, cleanFrame, slices, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
 
@@ -836,6 +836,18 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       const me = poses.find(p => p.character === episode.voiceover.find(l => l.id === c.line)?.speaker && p.visible);
       return me ? { x: me.x - (cam ?? 0), y: GROUND - 300 } : { x: 540, y: 960 };
     };
+    // The window stops at the picture's edges, so the plain close-up on a thing can leave a face half in it. Only THEN is another
+    // framing looked for (zoom.ts cleanFrame). Judged on the frame being drawn.
+    const clean = (c: (typeof cues)[number], at: number, u: number) => { // at = where the thing is DRAWN (a held thing is off to one side of its holder)
+      if (!world) return undefined;
+      const holder = sampleThings(sw, t).find(z => z.item === c.item && z.shown)?.holder;
+      const speaker = episode.voiceover.find(l => l.id === c.line)?.speaker, base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9, wide = c.count > 1 || overhead(c);
+      const all = u === t ? poses : sample(sw, u, speakerAt(episode, tm, u));
+      const moved = (all.find(p => p.character === holder)?.x ?? 0) - (poses.find(p => p.character === holder)?.x ?? 0); // a held thing travels
+      const faces = all.filter(p => p.visible).map(p => ({ d: p.x - (cam ?? 0) - at - moved, half: p.lies ? 300 : 165, need: p.character === holder || p.character === speaker }));
+      if (!slices(faces, -at, 1080 - at, base)) return undefined;
+      return cleanFrame(faces, wide ? 210 : 100, -at, 1080 - at, base, overhead(c) ? 0.1 : 0.3, wide ? base : 1.5);
+    };
     // A close-up never pushes the one who is TALKING out of the picture: aim between the two and push in less. Eases into the full close-up after the words.
     const move = closeupAt(cues, t, (c): Aim => {
       const point = pointOf(c), base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9;
@@ -866,6 +878,10 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         const d = Math.abs(p.x - (cam ?? 0) - x), half = 540 / (1 + most), tighter = d > 185 ? 540 / (d - 165) - 1 : 0;
         if (d - 165 < half && d + 150 > half && tighter > most && tighter <= 1.4) most = tighter;
       }
+      // averaged over a second, so the framing glides when friends move instead of jumping
+      const around = [-0.4, -0.2, 0, 0.2, 0.4].map(o => { const f = clean(c, point.x, o ? t + o : t); return f ? { x: point.x + f.dx, most: f.most } : { x, most }; });
+      x = around.reduce((n, f) => n + f.x, 0) / around.length;
+      most = around.reduce((n, f) => n + f.most, 0) / around.length;
       return { x, y, most };
     });
     if (move) shot = { x: pointOf(move.cue).x, y: pointOf(move.cue).y + (overhead(move.cue) ? 300 : 0), k: move.k, own: move.own, item: move.cue.item, count: move.cue.count, aimX: move.aim.x, aimY: move.aim.y, most: move.aim.most };

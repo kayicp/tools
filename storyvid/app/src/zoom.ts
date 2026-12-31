@@ -39,6 +39,31 @@ export function closeupAt<C extends Cue>(cues: C[], t: number, aimOf: (c: C) => 
   return { k, aim, cue, own: smooth((t - cue.t0) / PUSH_IN) * smooth((next - t) / PUSH_IN) };
 }
 
+/** Close-ups. Distances are from the thing (screen px before the lens); `left`/`right` = the picture's edges, where the window stops. */
+export type Face = { d: number; half: number; need: boolean }; // need = must be in (the talker, the holder)
+const inOrOut = (f: Face, c: number, half: number) => Math.abs(f.d - c) <= half - f.half + 0.5 || (!f.need && Math.abs(f.d - c) >= half + f.half - 0.5);
+
+/** Would the plain close-up, centred on the thing, leave a face half in the window? */
+export function slices(faces: Face[], left: number, right: number, most: number): boolean {
+  const half = 540 / (1 + most), c = Math.min(Math.max(0, left + half), right - half);
+  return !faces.every(f => inOrOut(f, c, half));
+}
+
+/** A framing where every face is wholly in or wholly out: from the usual zoom outwards, then tighter. Centred as near the thing as possible. */
+export function cleanFrame(faces: Face[], room: number, left: number, right: number, base: number, least = 0.3, tight = 1.5): { dx: number; most: number } | undefined {
+  const tries: number[] = [];
+  for (let m = base; m >= least - 1e-6; m -= 0.05) tries.push(m);
+  for (let m = base + 0.05; m <= tight + 1e-6; m += 0.05) tries.push(m);
+  for (const most of tries) {
+    // the thing stays `room` inside the window, as far as the picture's edges allow that
+    const half = 540 / (1 + most), edge = (v: number) => Math.min(Math.max(v, left + half), right - half), lo = edge(room - half), hi = edge(half - room);
+    const ok = (c: number) => c >= lo - 0.5 && c <= hi + 0.5 && faces.every(f => inOrOut(f, c, half));
+    const best = [0, lo, hi, ...faces.flatMap(f => [-1, 1].flatMap(k => [f.d + k * (half - f.half), f.d + k * (half + f.half)]))].filter(ok).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+    if (best !== undefined) return { dx: best, most };
+  }
+  return undefined;
+}
+
 /** How much a spoken line counts at time t (eases in just before it, out just after), so the framing never jumps when a line starts. */
 export const lineWeight = (t: number, start: number, end: number): number => smooth((t - (start - 0.3)) / 0.35) * smooth((end + 0.35 - t) / 0.35);
 
