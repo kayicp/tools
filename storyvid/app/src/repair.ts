@@ -283,6 +283,22 @@ function story(s: J, ep: J, fixed: string[]) {
       if (!vo[k]!.pause && !vo[k - 1]!.pause && !vo[k + 1]!.pause) { vo[k]!.pause = 1; fixed.push(`voiceover: added a 1 s silent beat after ${vo[k]!.id}.`); break; }
   }
 
+  // A body that sags or drops cannot keep grinning: "mo droops" after an earlier "mo happy" turns the face sad.
+  const CHEERFUL = ["happy", "laugh", "excited", "smug"];
+  scenes.forEach(sc => {
+    const events: J[] = Array.isArray(sc.events) ? sc.events : [];
+    const face: Record<string, unknown> = {};
+    for (const a of Array.isArray(sc.actors) ? sc.actors : []) face[a?.character] = a?.expression;
+    const when = (ev: J) => lines.indexOf(ev?.at?.line) * 1e6 + (ev?.at?.edge === "end" ? 2e5 : ev?.at?.word ? 1e5 : 0) + (ev?.at?.offsetMs ?? 0);
+    for (const ev of [...events].sort((a, b) => when(a) - when(b))) {
+      if (ev?.type === "expression") face[ev.character] = ev.value;
+      else if (ev?.type === "action" && (ev.name === "droop" || ev.name === "faint") && CHEERFUL.includes(face[ev.character] as string)) {
+        events.push({ at: { ...ev.at }, type: "expression", character: ev.character, value: "sad" });
+        face[ev.character] = "sad";
+      }
+    }
+  });
+
   const pauseOf = (id: string): number => { const p = vo.find(l => l.id === id)?.pause; return typeof p === "number" ? p : 0; };
   scenes.forEach((sc, i) => {
     const events: J[] = Array.isArray(sc.events) ? sc.events : [];

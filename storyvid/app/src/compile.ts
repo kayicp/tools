@@ -457,6 +457,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
   const stuck = new Map<string, any>(); // a thing that floated up and hangs there -> the event that sent it up (turned into "gone for good" if nobody ever gets it)
   const opened = new Set<string>(); // gift boxes and boxes that have their lid off
   const tucked = new Set<string>(); // things held behind a back right now
+  const spoiled = new Set<string>(); // things that popped or broke and were not mended
   const firstScene = new Map<string, any>(), count = new Map<string, number>(); // firstScene: location -> first scene there since time last passed
   const face = new Map<string, string>(); // the face each character last made: it stays on through a change of scene
   const voiceover: any[] = [], scenes: any[] = [], emphasis: any[] = [], spoken: Spoken[] = [], filled = new Set<string>(); // filled: lines the app gave a motion itself
@@ -736,6 +737,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if (!visible) { putInPicture(item); ev({ at: when, type: "closeup", item }); }
         const then = visible ? when : { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 600) }; // the camera gets there first, then it happens
         ev({ at: then, type: "change", item, to });
+        if (to === "broken") spoiled.add(item); else if (to === "normal") spoiled.delete(item);
         if (noise) sfx(noise, then);
       };
 
@@ -1282,7 +1284,11 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const q = counted(m[1]!), item = thing(q.name);
           // picked up = it was there to be seen first, even for someone who has only just walked in ("takes out" = from a pocket)
           if (/^(takes(?! out)|picks up|finds)\b/.test(rest)) waitingThere(c, item);
+          // "takes out balloon" after the first one popped means a NEW one, not the scrap on the floor
+          const another = /^(takes out|pulls out)\b/.test(rest) && spoiled.has(item) && hand.get(c) !== item;
+          if (another) { lying.delete(item); eaten.add(item); }
           take(c, item, /^(shows|holds up|holds|pulls out|takes out)/.test(rest));
+          if (another) { spoiled.delete(item); ev({ at: at(item.replace(/^new:/, "")), type: "change", item, to: "normal" }); }
           if (hand.get(c) === item && tucked.has(item)) untuck(item, at());
           if (q.count || /^(shows|holds up)/.test(rest)) {
             // the camera goes there once the hand has it (it may have had to walk first)

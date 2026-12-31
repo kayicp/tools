@@ -960,5 +960,22 @@ try {
   t("a look at a listener comes back to the speaker before the line ends", !bad.length, `${bad.length} e.g. ${bad[0]}`);
 } catch (err) { fails++; console.log(`FAIL  shot self-test crashed: ${(err as Error).message}`); }
 
+// a drooping or fainting friend does not keep an earlier happy face
+{
+  const cast = [{ id: "momo", displayName: "Momo", species: "bunny", colors: { main: "mint" } }];
+  const made = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo\nmomo: Yay.\nSEE: momo happy\nmomo: Oh no.\nSEE: momo droops", { cast, locations: [] })[0]!;
+  const ev = repair({ schemaVersion: "1.0", series: { title: "F", slug: "f" }, cast, locations: [] }, made.episode).episode as any;
+  const faces = ev.scenes[0].events.filter((e: any) => e.type === "expression").map((e: any) => e.value);
+  t("face: a droop ends a happy face", faces.includes("sad"), faces.join());
+}
+
+// after a balloon popped, "takes out balloon" gives a new one (not the scrap on the floor)
+{
+  const sees = ["bo takes out balloon", "bo puts balloon down", "bo pops balloon", "bo takes out balloon"];
+  const got = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: bo\n" + sees.map(x => `bo: Look at this one now.\nSEE: ${x}`).join("\n"), { cast: [{ id: "bo" }], locations: [] })[0]!.episode;
+  const ev = got.scenes[0]!.events.filter((e: any) => e.item === "balloon" && e.at.line === got.voiceover[3]!.id).map((e: any) => e.type);
+  t("take out: a popped balloon is replaced", ev.includes("reveal") && !ev.includes("pick_up"), ev.join());
+}
+
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);
