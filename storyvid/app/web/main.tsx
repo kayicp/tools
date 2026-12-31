@@ -178,6 +178,7 @@ const App: React.FC = () => {
   const [text, setText] = React.useState(readText);
   React.useEffect(() => { try { localStorage.setItem(TEXT_KEY, text); } catch { /* just not kept */ } }, [text]);
   const [sel, setSel] = React.useState<number | undefined>();
+  const [speed, setSpeed] = React.useState(1); // preview only: watch a whole story faster
   const [note, setNote] = React.useState("");
   const [clips, setClips] = React.useState<Clip[]>([]);
   // Every episode in the paste is checked; the one shown is the picked one, else the first with errors, else the first.
@@ -276,11 +277,15 @@ const App: React.FC = () => {
         {props ? (
           <>
             <Player key={`${frames}-${clips.length}`} component={Preview} inputProps={playerProps!} durationInFrames={frames} fps={FPS}
-              compositionWidth={1080} compositionHeight={1920} controls loop style={{ width: 360, height: 640, borderRadius: 12, overflow: "hidden" }}
+              compositionWidth={1080} compositionHeight={1920} controls loop playbackRate={speed} style={{ width: 360, height: 640, borderRadius: 12, overflow: "hidden" }}
               // every sound effect is its own <Html5Audio> mounted for 3 s; the player's default limit is small and a busy moment crashed the preview (creator 2026-12-23, at 17 s)
               numberOfSharedAudioTags={64} // 64: automatic sounds (voices, steps, birds) since 2026-12-24
               // never a bare warning sign: show what broke so it can be copied
               errorFallback={({ error }) => <div style={{ padding: 20, color: "#ff9d8f", background: "#2b2420", height: "100%", overflow: "auto", fontSize: 14 }}>The preview broke. Copy this to Claude:<div style={pre}>{error.message}</div></div>} />
+            <div style={{ marginTop: 8, fontSize: 14 }}>
+              Speed:{" "}
+              {[0.5, 1, 2, 4].map(v => <button key={v} style={{ ...btn, padding: "4px 10px", marginRight: 6, background: v === speed ? "#6b5646" : "#2b2420" }} onClick={() => setSpeed(v)}>{v}x</button>)}
+            </div>
             <label style={{ display: "block", marginTop: 8, fontSize: 14 }}>
               <input type="checkbox" checked={soundOn} onChange={e => setSoundOn(e.target.checked)} /> Sound in the preview{" "}
               <span style={{ color: "#b9a595" }}>{!soundFiles ? "(checking the sound files...)" : soundFiles.sfx.length + soundFiles.music.length === 0 ? "(no sound files yet: run npm run audio)" : "(click play on the bar; use its speaker button for volume)"}</span>
