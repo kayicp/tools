@@ -1,7 +1,7 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-31.md (older: -12-27, -12-21, -12-20, -12-18)
 
 ## Creator TODO
-- git commit + push the session 170 files (see Resume here).
+- git commit + push (sessions 172-173: app/src Episode.tsx, shots.ts, world.ts; STATE.md).
 - Try your own idea: paste prompts/dist/story.md into DeepSeek (new chat), idea at the bottom, then paste the reply into the app page. You never have to show the agent the idea or the reply.
 
 ## Creator rules (newest win)
@@ -23,6 +23,10 @@ Left: (1) FIXED, SAVED (session 169, Episode.tsx): a scene with three draws them
 (2) FIXED, SAVED (session 170): "finds X" appears only at that moment (compile.ts, story.md, selftest); ds-12 stills checked. A mid-scene "X on counter" still lies there from the start (as the prompt says).
 (3) DONE, SAVED (session 171, Episode.tsx): "screen night_tint" is ignored in a night scene (double darkening). Hidden thing peeking past the hip LEFT: it is designed (the viewer sees what is hidden). Verify of 170+171 together: PASS except sound files and dist idea.
 Creator tried their own idea, dislikes story AND video, will not say why. Taste test running: app/out/ds-10.txt (DeepSeek) vs ds-10b.txt (Claude, same rules). Mine clearly better -> fix story.md; both as bad -> fix the app; slightly better -> app first, then prompt. Do not tell them what to look for.
+
+2027-01-01 session 172 TASTE TEST DONE (agent judged, blind second viewer, stills only, sound not heard): ds-10 (DeepSeek) slightly BETTER than ds-10b (Claude). So: fix the APP, not the prompt. Faults in both, by cost: line-up staging for 20-40 s; actions do not read (cup break, holding); one line's caption jumps top/middle/bottom; slow gaps; empty bottom third. Also: ds-10 flower shows twice at ~31 s. FIXED, SAVED (Episode.tsx): a line with a close-up holds its bubble at top 370; verify all PASS in sandbox (disk copy not run), stills of ds-9, 10, 10b, 12. Narrator captions still move in close-ups (left).
+Session 173 (creator away: "keep going with your recommendations"). DONE, SAVED (world.ts WIDE3=400, shots.ts, Episode.tsx): three friends now get close singles. 30 random stories: single frames 689->1135, unchanged >6 s 37%->19%; sliced faces 4->7 (a friend half out of a wide shot; ds-9 ~4.5 s walk-past), LEFT. A reaction shot now names the talker in the bubble. verify PASS in sandbox (disk copy not run).
+NEXT: make a cup break read (now only a crack line); then slow gaps; empty bottom third.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A pair overlaps a little (GAP 320 vs head ~315 + rat ears). ds-5 far give: loaf passes across the middle friend.

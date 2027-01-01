@@ -19,7 +19,7 @@ import { lookAt, sizeAt, lookCss, tuckAt, hiddenAt, openAt, unlitAt, OPENABLE } 
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
-import { shotsOf, frameShot, type Who } from "./shots";
+import { shotsOf, frameShot, SHOT, type Who } from "./shots";
 import { closeupAt, cleanFrame, slices, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
@@ -365,6 +365,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const down = new Map<string, [number, number][]>(); // who is off their feet, from when to when (fall, faint, lie down; the next action gets them up)
   const acts = scene.events.flatMap(e => e.type === "action" ? [{ who: e.character, name: e.name as string, T: anchorTime(episode, tl, e.at) }] : []).sort((x, y) => x.T - y.T);
   acts.forEach((a, i) => { if (["fall_over", "faint", "lie_down"].includes(a.name)) down.set(a.who, [...(down.get(a.who) ?? []), [a.T, acts.slice(i + 1).find(n => n.who === a.who)?.T ?? Infinity]]); });
+  const trio = new Set([...scene.actors.map(x => x.character), ...scene.events.flatMap(e => (e.type === "enter" ? [e.character] : []))]).size >= 3 ? TRIO : 1;
   const whoAt = (u: number): Who[] => {
     if (!world) return [];
     const c = camX(cp, u), all = sample(sw, u, speakerAt(episode, tm, u)), stuff = sampleThings(sw, u);
@@ -375,7 +376,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       // lying, fallen or in bed = a body much wider than a standing one; an umbrella overhead is wider too
       ...all.filter(p => p.visible).map((p): Who => ({
         id: p.character, x: p.x - c, busy: p.how !== "idle" || p.appear !== "none" || p.leave !== "none" || doing.has(p.character),
-        reach: p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : p.character === brolly ? 260 : 165,
+        reach: p.lies || down.get(p.character)?.some(([from, to]) => u >= from - 0.4 && u < to) ? 420 : loc.backdrop === "home_living" && p.x > 1800 ? 270 : p.character === brolly ? 260 : 165 * trio,
       })),
       // a thing stuck up high (drawn left of its spot, looks.ts up_high) belongs in the WIDE shots; a single leaves it out
       ...stuff.flatMap((q): Who[] => q.shown && q.x !== undefined && !q.holder && scene.events.some(e => e.type === "change" && e.item === q.item && e.to === "up_high" && anchorTime(episode, tl, e.at) <= u)
@@ -387,7 +388,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const sceneLines = episode.voiceover.slice(episode.voiceover.findIndex(l => l.id === scene.from), episode.voiceover.findIndex(l => l.id === scene.to) + 1).map(l => ({ start: tl.lines[l.id]!.start, end: tl.lines[l.id]!.end, speaker: l.speaker, text: l.text }));
   const reactions = scene.events.flatMap(e => e.type === "expression" || (e.type === "action" && ["fall_over", "faint", "jump"].includes(e.name)) ? [{ t: anchorTime(episode, tl, e.at), who: (e as { character: string }).character }] : []);
   const overheadUp = world && sampleThings(sw, t).some(q => q.item === "umbrella" && q.shown && !!q.holder);
-  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined);
+  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined, SHOT.faceEdge * trio);
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
   const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
   const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
@@ -583,7 +584,6 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   }
   // Every body gets its own layer, even two who set off together: a thing shares its holder's layer, so whoever is in front covers both.
   // Three heads of ~315 px in a 1080 frame touch each other, so a scene with three friends draws them a little smaller (one size for the whole scene: nobody grows or shrinks mid-scene).
-  const trio = new Set([...scene.actors.map(x => x.character), ...scene.events.flatMap(e => (e.type === "enter" ? [e.character] : []))]).size >= 3 ? TRIO : 1;
   const rankOf = new Map([...poses].sort((a, b) => a.depth - b.depth).map((p, i) => [p.character, i]));
   // the time-of-day tint goes on each body: one tint around all of them made a single flat layer, and held things were painted over passers-by
   const grade = CHAR_GRADE[scene.timeOfDay] ? "url(#chargrade)" : undefined;
@@ -848,7 +848,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       const speaker = episode.voiceover.find(l => l.id === c.line)?.speaker, base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9, wide = c.count > 1 || overhead(c);
       const all = u === t ? poses : sample(sw, u, speakerAt(episode, tm, u));
       const moved = (all.find(p => p.character === holder)?.x ?? 0) - (poses.find(p => p.character === holder)?.x ?? 0); // a held thing travels
-      const faces = all.filter(p => p.visible).map(p => ({ d: p.x - (cam ?? 0) - at - moved, half: p.lies ? 300 : 165, need: p.character === holder || p.character === speaker }));
+      const faces = all.filter(p => p.visible).map(p => ({ d: p.x - (cam ?? 0) - at - moved, half: p.lies ? 300 : 165 * trio, need: p.character === holder || p.character === speaker }));
       if (!slices(faces, -at, 1080 - at, base)) return undefined;
       return cleanFrame(faces, wide ? 210 : 100, -at, 1080 - at, base, overhead(c) ? 0.1 : 0.3, wide ? base : 1.5);
     };
@@ -886,10 +886,18 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       const around = [-0.4, -0.2, 0, 0.2, 0.4].map(o => { const f = clean(c, point.x, o ? t + o : t); return f ? { x: point.x + f.dx, most: f.most } : { x, most }; });
       x = around.reduce((n, f) => n + f.x, 0) / around.length;
       most = around.reduce((n, f) => n + f.most, 0) / around.length;
+      // Three friends stand apart: judge the framing actually USED (the aim above may have moved off the thing) and push in until no face is half in.
+      if (trio < 1 && c.count <= 1 && !overhead(c)) {
+        const cut = (m: number) => { const half = 540 / (1 + m), mid = Math.min(Math.max(x, half), 1080 - half); return poses.some(p => { const d = Math.abs(p.x - (cam ?? 0) - mid), h = 165 * trio * 0.7, talks = p.character === episode.voiceover.find(l => l.id === c.line)?.speaker; return p.visible && d > half - h && (talks || d < half + h); }); }; // the talker is never pushed out
+        for (let m = most; m <= 1.5; m += 0.05) if (!cut(m)) { most = m; break; }
+      }
       return { x, y, most };
     });
     if (move) shot = { x: pointOf(move.cue).x, y: pointOf(move.cue).y + (overhead(move.cue) ? 300 : 0), k: move.k, own: move.own, item: move.cue.item, count: move.cue.count, aimX: move.aim.x, aimY: move.aim.y, most: move.aim.most };
   }
+  // One line, ONE place for its bubble: a line with a close-up in it holds the bubble high, under the title, from start to end (it used to fly down to the feet and back mid-read).
+  const said0 = tl.lines[line.id].start, said1 = tl.lines[line.id].end;
+  const held = !end && scene.events.some(e => { if (e.type !== "closeup") return false; const T0 = anchorTime(episode, tl, e.at); return Math.min(said1, T0 + (durOf(e, T0) ?? 2)) - Math.max(said0, T0) > 0.15; });
   // Where that point is on screen after the other camera moves; grow around it, slide it toward the middle, never past the picture's edge.
   let lens: React.CSSProperties | undefined;
   if (shot) {
@@ -1070,8 +1078,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         </div>
       )}
       {talker && (
-        <div data-bubble={talker} style={{ position: "absolute", left: lerp(bubbleLeft, 540 - BUBBLE_W / 2, shot?.k ?? 0), bottom: 1920 - lerp(bubbleBottom, 1275, shot?.k ?? 0), width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
-          {(!tag || shot || fade >= 0.5 || covered(tag.x) > 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
+        <div data-bubble={talker} style={{ position: "absolute", left: held ? 540 - BUBBLE_W / 2 : bubbleLeft, top: held ? 370 : undefined, bottom: held ? undefined : 1920 - bubbleBottom, width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
+          {(!tag || headX <= 0 || headX >= 1080 || held || shot || fade >= 0.5 || covered(tag.x) > 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
               const { em, big, move } = look(w);
@@ -1079,7 +1087,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               return <span key={w.index} style={{ fontSize: big ? 68 : said.tone === "shout" ? 62 : said.tone === "whisper" ? 48 : 52, fontWeight: 700, fontStyle: said.tone === "whisper" ? "italic" : undefined, textTransform: said.tone === "shout" ? "uppercase" : undefined, color, transform: move, display: "inline-block", borderRadius: 12, background: w.index === word.index ? "#ffe27a" : "transparent" }}>{w.text}</span>;
             })}
           </div>
-          {tag && headX > 0 && headX < 1080 && (!shot || shot.k < 0.15) && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}
+          {tag && headX > 0 && headX < 1080 && !held && (!shot || shot.k < 0.15) && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}
         </div>
       )}
       {!end && scene.onScreenText.map((o, i) => {

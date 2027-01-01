@@ -55,7 +55,7 @@ export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: st
 }
 
 /** Zoom and zoom centre for time t. `at` lists who is where at a moment. */
-export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: number) => Who[], set: (u: number) => [left: number, right: number] = () => [0, 1080], most = SHOT.most): { zoom: number; mid: number } {
+export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: number) => Who[], set: (u: number) => [left: number, right: number] = () => [0, 1080], most = SHOT.most, head = SHOT.faceEdge): { zoom: number; mid: number } { // head = half a head as drawn
   let i = 0;
   while (i + 1 < shots.length && t >= shots[i + 1]!.start) i++;
   const s = shots[i], flat = { zoom: 1, mid: 540 };
@@ -80,7 +80,7 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
       if (members.has(o.id) || o.id.startsWith("thing:")) continue; // a thing may be cut off: only faces matter
       for (const q of m) if (members.has(q.id)) apart.set(o.id, Math.min(apart.get(o.id) ?? Infinity, Math.abs(o.x - q.x)));
     }
-    for (const [id, d] of apart) if (d < 540 / SHOT.most + SHOT.faceEdge && everyone.includes(id)) { members.add(id); grew = true; }
+    for (const [id, d] of apart) if (d < 540 / SHOT.most + head && everyone.includes(id)) { members.add(id); grew = true; }
   }
   const spanOf = (m: Who[]): [number, number] | undefined => {
     const in_ = m.filter(q => members.has(q.id) && (aimed.has(q.id) || seen(q)));
@@ -90,7 +90,7 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   const width = Math.max(0, ...spans.map(p => (p ? p[1] - p[0] : 0)));
   if (!width) return flat;
   const fit = 1080 / width;
-  const out = Math.max(0, ...[...apart.values()].map(d => (d > SHOT.faceEdge ? 540 / (d - SHOT.faceEdge) : 0))); // zoom that leaves them all out
+  const out = Math.max(0, ...[...apart.values()].map(d => (d > head ? 540 / (d - head) : 0))); // zoom that leaves them all out
   // Friends too close to be shot apart give the same picture line after line: every other such shot comes in on all of them.
   const single = !!s.subject && members.size <= s.subject.length;
   const near = !single && i % 2 === 1 && members.size === everyone.length;
@@ -106,8 +106,11 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   const [left, right] = set(t), others = at(t).filter(q => !members.has(q.id));
   const sliced = (z: number) => {
     const half = 540 / z, c = Math.min(Math.max(mid, left + half), right - half);
-    return others.some(o => [c - half, c + half].some(edge => Math.abs(o.x - edge) < SHOT.faceEdge * 0.8));
+    return others.some(o => [c - half, c + half].some(edge => Math.abs(o.x - edge) < head * 0.8));
   };
-  if (zoom > 1.2) for (let z = zoom; z <= Math.min(most, fit); z += 0.05) if (!sliced(z)) return { zoom: z, mid };
+  if (zoom > 1.2) {
+    for (let z = zoom; z <= Math.min(most, fit); z += 0.05) if (!sliced(z)) return { zoom: z, mid };
+    for (let z = zoom - 0.05; z > 1; z -= 0.05) if (!sliced(z)) return { zoom: z, mid }; // no tighter framing is clean (a friend stepped close): pull back
+  }
   return { zoom, mid };
 }

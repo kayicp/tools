@@ -58,6 +58,8 @@ const LANES = new WeakMap<Track[], Map<string, Key[]>>();
 // A pair that only talks stands WIDE apart, so that each can have the picture to themselves (a single, shots.ts). From the scene's first
 // touch or hand-over they stand GAP apart again.
 export const WIDE = 440;
+// Three who only talk stand APART too (they are drawn smaller, Episode TRIO), so the camera can cut to any one of them, the middle one included.
+export const WIDE3 = 400;
 const TOUCHING = ["hug", "pat", "feed", "hold_hands", "high_five", "give", "share"];
 const TOUCH = new WeakMap<Track[], number>(); // when the scene of these tracks first has one
 const ease01 = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
@@ -97,7 +99,7 @@ function lanesOf(tracks: Track[], width: number): Map<string, Key[]> {
     // (the sleeper in bed counts as the rightmost and does not move; the others step left)
     const abed = (p: { tr: Track; x: number }) => !!p.tr.sleeps && Math.abs(p.x - BED) < 140;
     there.sort((p, q) => Number(abed(p)) - Number(abed(q)));
-    const gap = there.length === 2 && b < near ? WIDE : GAP;
+    const gap = b < near && there.length === 2 ? WIDE : b < near && there.length === 3 ? WIDE3 : GAP;
     for (let pass = 0; pass < 12; pass++)
       for (let i = 1; i < there.length; i++) {
         const a = there[i - 1]!, c = there[i]!, d = gap - (c.to - a.to);
