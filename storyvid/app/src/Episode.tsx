@@ -408,13 +408,18 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const sceneLines = episode.voiceover.slice(episode.voiceover.findIndex(l => l.id === scene.from), episode.voiceover.findIndex(l => l.id === scene.to) + 1).map(l => ({ start: tl.lines[l.id]!.start, end: tl.lines[l.id]!.end, speaker: l.speaker, text: l.text }));
   const reactions = scene.events.flatMap(e => e.type === "expression" || (e.type === "action" && ["fall_over", "faint", "jump"].includes(e.name)) ? [{ t: anchorTime(episode, tl, e.at), who: (e as { character: string }).character }] : []);
   const overheadUp = world && sampleThings(sw, t).some(q => q.item === "umbrella" && q.shown && !!q.holder);
-  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined, SHOT.faceEdge * trio);
+  // whose face opens the video: the speaker, else someone the first line names, else whoever does something first, else the first one here
+  const here = scene.actors.map(x => x.character), first = sceneLines[0];
+  const lead = idx !== 0 || !first ? undefined : [first.speaker,
+    ...series.cast.filter(x => new RegExp(`\\b${(x.displayName || x.id).replace(/[^\p{L}\p{N} ]/gu, "")}\\b`, "iu").test(first.text)).map(x => x.id),
+    ...acts.map(a => a.who), ...here].find(id => here.includes(id));
+  const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart, lead), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined, SHOT.faceEdge * trio);
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
   const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
   const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
     e => world && e.target && e.target !== "scene" ? (sample(sw, t).find(p => p.character === e.target && p.visible)?.x ?? (cam! + 540)) - cam! : 540);
   const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
-  const rhythm = world ? 1 + (Math.min(framed.zoom, 2) - 1) * calm : 1;
+  const rhythm = world ? 1 + (Math.min(framed.zoom, idx === 0 ? SHOT.open : 2) - 1) * calm : 1;
   const zoom = zoomBase * Math.max(cf.zoom, rhythm / zoomBase); // the scene's own slow zoom does not stack on top of it
   // A closer shot takes the camera TO its subject (a cut, then it follows). Zooming alone could not centre someone near the side of the
   // wider view, and the neighbour stayed in the picture with half a face.
@@ -588,7 +593,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const tc = tr ? transitionContent(tr.name, tr.u) : undefined;
   const blurPx = Math.max(cf.blur, tc?.blur ?? 0);
   const pictureFilter = [sf.filter, blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : ""].filter(Boolean).join(" ") || undefined;
-  const labelOp = !world ? 1 : cp.establishing ? 1 - clamp01((t - s0 - 1.6) / 0.8) : 0; // place name only while the first-visit pan teaches the place
+  const labelOp = idx === 0 ? 0 : !world ? 1 : cp.establishing ? 1 - clamp01((t - s0 - 1.6) / 0.8) : 0; // place name only while the first-visit pan teaches the place
 
   // whoever stands in front of an occupied bed eases a step to the left, so the sleeper can be seen (done here: body, name tag and bubble all follow)
   if (world && loc.backdrop === "home_living") {
@@ -796,6 +801,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const covered = (x: number) => (brollyAt !== undefined && Math.abs(x - brollyAt) < 340 ? known : 0);
   // While a character talks, the other name tags fade to half, so the viewer sees who it is (creator 2026-12-27). Nobody (or the narrator) talking: all full.
   const voice = (id: string) => Math.max(0, ...episode.voiceover.filter(l => l.speaker === id).map(l => clamp01(Math.min((t - tl.lines[l.id].start) / 0.15, (tl.lines[l.id].end + 0.2 - t) / 0.15))));
+  // The opening title has the top to itself: name tags wait until it is gone (title + caption + tags + place name were four things to read at once).
+  const titled = idx !== 0 ? 0 : Math.max(0, ...scene.onScreenText.map(o => { const T0 = anchorTime(episode, tl, o.at); return o.style === "title" && T0 < 0.05 ? T0 + (durOf(o, T0) ?? 2.2) : 0; }));
+  const tagsIn = clamp01((t - titled) / 0.3);
   const loud = new Map(tags.map(g => [g.id, voice(g.id)]));
   const nameDim = (id: string) => 1 - 0.5 * Math.max(0, Math.max(0, ...[...loud].filter(([other]) => other !== id).map(([, v]) => v)) - (loud.get(id) ?? 0));
   // the speech bubble springs up from the speaker on every new line (not on the very first frame: that one is what a scroller sees)
@@ -1060,9 +1068,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
             </div>
           );
         })}
-        {tags.map(g => (
+        {tags.map(g => ({ g, y: originY + (Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom) - originY) * zoom + cf.oy })).map(({ g, y }) => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) }}>
+          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) * tagsIn * (!talker && stillUp && !held && caption.length && y > 180 && y < 640 ? 0 : 1) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}
@@ -1076,14 +1084,16 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
           const sx = world ? (pose?.visible ? pose.x - (cam ?? 0) : undefined) : stage.x[e.character];
           if (sx === undefined) return null;
           let back = world ? (pose?.facing === "left" ? 1 : -1) : sx > 540 ? 1 : -1;
-          if (sx + back * 280 < 240 || sx + back * 280 > 840) back = -back; // no room there
-          const cx = sx + back * 280, top = GROUND - 560; // near edge 160 px from the thinker's middle: a body is about 175 to each side
+          // in a close shot the bubble comes in smaller and nearer, or the edge of the picture cut it in half
+          const k = Math.max(0.62, Math.min(1, 1.3 / zoom)), far = Math.min(280, 540 / zoom - 120 * k - 12), near = far / 280;
+          if (sx + back * far < 240 || sx + back * far > 840) back = -back; // no room there
+          const cx = sx + back * far, top = GROUND - 560; // near edge 160 px from the thinker's middle: a body is about 175 to each side
           const a = clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.2));
-          const dot = (dx: number, dy: number, d: number) => <div style={{ position: "absolute", left: sx + back * dx - d / 2, top: top + dy, width: d, height: d, borderRadius: "50%", background: "#fffaf0", border: "5px solid #3b2a50", opacity: op, zIndex: 24 }} />;
+          const dot = (dx: number, dy: number, d: number) => <div style={{ position: "absolute", left: sx + back * dx * near - d / 2, top: top + dy, width: d, height: d, borderRadius: "50%", background: "#fffaf0", border: "5px solid #3b2a50", opacity: op, zIndex: 24 }} />;
           return (
             <Fragment key={"h" + i}>
               {dot(172, 262, 40)}{dot(146, 310, 24)}
-              <div style={{ position: "absolute", left: cx - 120, top, width: 240, height: 240, borderRadius: "50%", background: "#fffaf0", border: "8px solid #3b2a50", opacity: op, transform: `scale(${0.7 + 0.3 * a})`, zIndex: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 700, color: "#3b2a50", textAlign: "center" }}>
+              <div style={{ position: "absolute", left: cx - 120, top, width: 240, height: 240, borderRadius: "50%", background: "#fffaf0", border: "8px solid #3b2a50", opacity: op, transform: `scale(${k * (0.7 + 0.3 * a)})`, zIndex: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 700, color: "#3b2a50", textAlign: "center" }}>
                 {IMPLEMENTED_ITEMS.includes(e.item) ? <Item name={e.item} size={190} tint={episode.tints?.[e.item]} /> : nice(e.item)}
               </div>
             </Fragment>
@@ -1120,7 +1130,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       )}
       {talker && (
         <div data-bubble={talker} style={{ position: "absolute", left: held ? 540 - BUBBLE_W / 2 : bubbleLeft, top: held ? 370 : undefined, bottom: held ? undefined : 1920 - bubbleBottom, width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
-          {(!tag || headX <= 0 || headX >= 1080 || held || shot || fade >= 0.5 || covered(tag.x) > 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
+          {(!tag || headX <= 0 || headX >= 1080 || held || shot || fade >= 0.5 || covered(tag.x) > 0.5 || tagsIn < 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
               const { em, big, move } = look(w);
@@ -1141,7 +1151,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         if (o.style === "chapter") return <div key={i} style={{ ...base, top: talker ? 240 : 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
         if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;
         if (o.style === "sfx_comic") return <div key={i} style={{ ...base, top: 1330, transform: `scale(${0.7 + 0.3 * a}) rotate(-8deg)` }}><span style={{ fontSize: 130, fontWeight: 900, color: "#f4c542", WebkitTextStroke: "6px #c0392b", paintOrder: "stroke fill" }}>{o.text}</span></div>;
-        return <div key={i} style={{ ...base, top: talker ? 240 : 290 }}><span style={{ display: "inline-block", padding: talker ? "6px 30px" : "12px 36px", borderRadius: 36, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, border: "6px solid #fffaf0", boxShadow: "0 8px 0 rgba(59,42,80,0.35)", fontSize: talker ? 58 : 72, fontWeight: 700, color: "#fff", WebkitTextStroke: "8px #3b2a50", paintOrder: "stroke fill" }}>{o.text}</span></div>; // title: on its own ribbon, so it never reads as one block with the first caption
+        return <div key={i} style={{ ...base, top: talker ? 240 : 290 }}><span style={{ display: "inline-block", padding: talker ? "6px 30px" : "12px 36px", borderRadius: 36, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, border: "6px solid #fffaf0", boxShadow: "0 8px 0 rgba(59,42,80,0.35)", fontSize: Math.min(talker ? 58 : 72, Math.floor(1350 / o.text.length)), whiteSpace: "nowrap", fontWeight: 700, color: "#fff", WebkitTextStroke: "8px #3b2a50", paintOrder: "stroke fill" }}>{o.text}</span></div>; // title: on its own ribbon, so it never reads as one block with the first caption
       })}
       {tr && <TransitionOverlay name={tr.name} u={tr.u} color={PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base} />}
       {end && (

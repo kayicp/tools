@@ -8,16 +8,18 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
-export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number): Shot[] {
+export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number, lead?: string): Shot[] {
   const ids = new Set(names.map(n => n[0]));
   const named = (text: string): string[] => [...new Set(names.filter(([, n]) => new RegExp(`\\b${n.replace(/[^\p{L}\p{N} ]/gu, "")}\\b`, "iu").test(text)).map(n => n[0]))];
   const cuts: { t: number; subject: string[] | null; wish: number; min: number }[] = [];
   lines.forEach((l, i) => {
     const hit = ids.has(l.speaker) ? [l.speaker] : named(l.text);
-    cuts.push(hit.length === 1 ? { t: l.start, subject: hit, wish: SHOT.single, min: SHOT.shortest } : { t: l.start, subject: null, wish: 1, min: SHOT.shortest });
+    // The very first picture of the video is a face, not a row of small friends: `lead` is whose (the scroll-stopper).
+    if (i === 0 && lead) cuts.push({ t: l.start, subject: [hit.length === 1 && hit[0] === lead ? hit[0] : lead], wish: SHOT.most, min: SHOT.shortest });
+    else cuts.push(hit.length === 1 ? { t: l.start, subject: hit, wish: SHOT.single, min: SHOT.shortest } : { t: l.start, subject: null, wish: 1, min: SHOT.shortest });
     // a long speech: look at who is listening for the rest of it
     const other = lines.slice(0, i).reverse().find(o => o.speaker !== l.speaker && ids.has(o.speaker))?.speaker;
     if (other && ids.has(l.speaker) && l.end - l.start > SHOT.long) cuts.push({ t: l.start + (l.end - l.start) * 0.6, subject: [other], wish: SHOT.medium, min: SHOT.react });
@@ -108,6 +110,9 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   let i = 0;
   while (i + 1 < shots.length && t >= shots[i + 1]!.start) i++;
   let s = shots[i];
+  const first = opening && i === 0 && most === SHOT.most; // the first picture may come closer than any later one
+  const top = first ? SHOT.open : SHOT.most;
+  if (first) most = top;
   const flat = { zoom: 1, mid: 540 };
   if (!s) return flat;
   const moments: Who[][] = [];
@@ -119,7 +124,7 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   // Someone walking through or standing close makes the shot wide only WHILE that lasts. (One step at the start used to keep the whole shot wide, 9 s of tiny faces.)
   const alone = s.subject?.length === 1 ? s.subject[0]! : undefined, edges = set(t);
   const k = Math.floor((t - s.start) / 0.2), here = at(Math.min(Math.max(t, s.start), s.end - 0.02));
-  const groups = alone ? closeOn(here, alone) : [], fits = (ids: string[]) => (m: Who[]) => slid(m, ids, ids.length > 1 ? PAIR : SHOT.most, edges, head) !== undefined;
+  const groups = alone ? closeOn(here, alone) : [], fits = (ids: string[]) => (m: Who[]) => slid(m, ids, ids.length > 1 ? PAIR : top, edges, head) !== undefined;
   const cut = (from: number, to: number) => ({ start: s!.start + from * 0.2, end: to + 1 >= moments.length ? s!.end : s!.start + (to + 1) * 0.2 });
   const creepOf = (u: { start: number; end: number }) => { const age = Math.min(1, Math.max(0, (t - u.start) / (u.end - u.start))); return 1 + SHOT.creep * (opening && i === 0 ? -age : age); };
   // a close shot, over the stretch of the shot in which THIS one can be held. (Each kind is judged by itself: "some close shot fits at every moment" did not mean one fits them all.)
@@ -135,6 +140,8 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
     const zoom = Math.min(most, z * creepOf(cut(run.a, run.b)));
     const mid = slid(here, ids, zoom, set(t), head);
     if (mid !== undefined) return { zoom, mid };
+    const held_ = slid(here, ids, z, set(t), head); // no room for the slow creep (the opening's closest fit): hold still, keep the face
+    if (first && held_ !== undefined) return { zoom: z, mid: held_ };
   }
   if (s.subject) {
     const run = stretch(moments, k, m => m.some(o => !s!.subject!.includes(o.id) && !o.id.startsWith("thing:") && seen(o)
