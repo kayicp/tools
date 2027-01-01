@@ -1,6 +1,8 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-31.md (older: -12-27, -12-21, -12-20, -12-18)
 
 ## Creator TODO
+- git commit + push (session 177: app/src shots.ts, Episode.tsx, app/scripts/selftest.ts, prompts/src+dist story.md, STATE.md).
+- Make your next story with the NEW prompts/dist/story.md (copy it again into a new DeepSeek chat).
 - git commit + push (session 176: app/src shots.ts, compile.ts, timing.ts, app/scripts/selftest.ts, STATE.md).
 - git commit + push (sessions 172-173: app/src Episode.tsx, shots.ts, world.ts; STATE.md).
 - Try your own idea: paste prompts/dist/story.md into DeepSeek (new chat), idea at the bottom, then paste the reply into the app page. You never have to show the agent the idea or the reply.
@@ -45,7 +47,9 @@ Creator rule: NEVER ask for or mention voice recording until the agent says the 
 176e SAVED: ds-10 68 s close (bug: stretch() padded its own padding). Full check: unchanged >6 s 7%, single 2567, sliced 9 (new: ds-14 @21.3), selftest PASS. ds-14 @21.3 (empty shot, friends half out) FIXED, SAVED: 37 stories sliced 8, unchanged >6 s 7%, single 2569, selftest PASS. ds-11 @70 (umbrella caps the zoom) and Nora half cut at ds-10 t=66: LEFT, creator 2027-01-01: not important. NEXT: bigger things (first 3 s / hook, story teaching, empty bottom third).
 
 Session 177 STARTED 2027-01-01 (creator chose "1 and 2", away, keep going). (1) First 3 s: open close on a face, less text stacked over it. (2) story.md teaches trouble + stakes early. This CHANGES the old 'no story-craft lessons' rule, for the opening only (creator approved).
-(1) SAVED, not fully verified (shots.ts, Episode.tsx): first shot is a close face (up to 2.4x); under the title no name tags or place name; title on one line; thought bubble fits close shots. ds-9..14 first 4 s checked as stills; typecheck + selftest PASS in sandbox.
+(1) SAVED, not fully verified (shots.ts, Episode.tsx): first shot is a close face (up to 2.4x); under the title no name tags or place name; title on one line; thought bubble fits close shots. ds-9..14 first 4 s checked as stills; typecheck + selftest PASS in sandbox. frame-check before/after (7 ds + 30 random): single frames up, no new sliced faces or covered faces; one thing cut at ds-10b @3.3.
+(2) DONE, SAVED (story.md src+dist, selftest.ts): line 1 = trouble now (no "Every evening" setup), stake by line 3, CHECK 6 + example say the same. verify in sandbox: PASS except sound files. Example's first 6 s checked as stills: bubble covers the ear tips at 2.4x (face clear; left). NEW PROMPT NOT TRIED with DeepSeek.
+NEXT: judge openings of new replies made with this prompt; if the thing in trouble is not in the first picture for long, show it sooner. Do not comb old ds stories for this.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A SEE timed on a spoken word uses its FIRST occurrence: with repeated words ("easy does it, easy does it") an action can fire early (compile.ts at()).

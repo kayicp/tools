@@ -63,7 +63,8 @@ THE APP DOES THESE BY ITSELF. Never write instructions for them: footsteps; a li
 MAKE IT FUN TO WATCH (like a little game, not a slideshow)
 ---------------------------------------------------------------------
 A viewer decides in two seconds and may have the sound off. So the PICTURE must tell the story too.
-- Start in the middle of trouble: line 1 names the problem or shows the thing that matters ("big cake", "cookie breaks").
+- Start in the middle of trouble: line 1 is something going wrong RIGHT NOW, best said by a character ("Hey! Put my cake down!"). No setting up first: never open with "One day", "Every evening" or "Momo wanted". The SEE line under it shows it. The video opens close on the face of whoever says line 1.
+- By line 3 the viewer knows what will be lost if it is not fixed ("Grandma is here in 5 minutes!").
 - Something visible changes on almost every line: a face, a motion, a walk, a thing. Never two lines in a row where both just stand and talk.
 - Cause, then reaction: after anything happens, the other character reacts (a face, "momo gasps", "momo trips").
 - Give a goal the viewer can follow with their eyes: a thing to find, carry, hide, buy or open.
@@ -323,9 +324,9 @@ It shows the shapes my app reads. Do not reuse its story, characters, objects, l
 EPISODE 1: You Had One Job
 SCENE: bakery | day | quirky_playful
 HERE: momo, kiki
-narrator: Momo has one job. Do not eat that cookie.
+kiki (sharp, quick): Momo! Stop drooling on that cookie!
 SEE: cookie on counter; big cookie
-kiki (bright, quick): Guard it till I get back. Be strong!
+kiki: You have one job. Guard Grandma's cookie. Be strong!
 SEE: kiki takes out clock
 momo (chest out): Me? Strong? I am a wall.
 SEE: momo smug; kiki leaves
@@ -393,7 +394,7 @@ CHECK 4, WHO AND WHERE: go down the script and keep track of who is on screen, a
 
 CHECK 5, LIMITS: at most 2 special transitions, 6 "sound" instructions and 5 starred words.
 
-CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 shows the trouble. Never two lines in a row with nothing new to see. The ending answers line 1 and is about the same thing my idea is about. No box, present or birthday that my idea did not ask for. Nothing comes from nowhere.
+CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 is something going wrong now, with no setting up first. By line 3 the viewer knows what is lost if it is not fixed. Never two lines in a row with nothing new to see. The ending answers line 1 and is about the same thing my idea is about. No box, present or birthday that my idea did not ask for. Nothing comes from nowhere.
 
 CHECK 7, SAY IT = SEE IT: read the words line by line, the narrator too. Each time the words name a thing from THINGS (coin, box, key, map and so on), look for a SEE line that names the SAME thing. If there is none anywhere, add one under that line:
   words "I saved one coin."       add   SEE: momo shows coin

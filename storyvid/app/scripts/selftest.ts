@@ -472,6 +472,7 @@ try {
   const tinted = compile("park", "momo holds yellow umbrella; kiki holds a blue balloon").episode as any;
   t("colour words paint the thing", tinted?.tints?.umbrella === "honey_yellow" && tinted?.tints?.balloon === "sky_blue", JSON.stringify(tinted?.tints));
   t("prompt: colours are taught", md.includes("a yellow umbrella"));
+  t("prompt: the opening is taught (trouble now, the stake by line 3)", md.includes("something going wrong RIGHT NOW") && md.includes("By line 3 the viewer knows what will be lost") && md.includes("opens close on the face of whoever says line 1"));
   const full = { schemaVersion: "1.0", series: { title: "G", slug: "g" }, cast: ["momo", "kiki"].map(id => ({ id, displayName: id, species: "bunny", colors: { main: "mint" } })), locations: [{ id: "park", backdrop: "park" }] };
   const g = compileScripts("EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo, kiki\nmomo: For me?\nSEE: momo opens gift_box\nkiki: Look inside.\nSEE: momo takes flower out of gift_box", full)[0]!;
   const ev: any[] = g.episode.scenes[0].events;
