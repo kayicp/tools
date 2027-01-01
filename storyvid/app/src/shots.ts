@@ -8,7 +8,7 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, most: 2.1, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
 export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number): Shot[] {
@@ -43,10 +43,11 @@ export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: st
   for (const c of taken.sort((a, b) => a.t - b.t)) {
     const prev = out[out.length - 1];
     let { wish, subject } = c;
-    // the same subject again: step back to everyone. (Two sizes of one single often came out as the same zoom, held there by a neighbour.)
+    // The same subject again: stay on them, at a clearly different size. (It stepped back to everyone, and a speaker with two lines went tiny at
+    // the emotional point. A close shot is slid away from the neighbours now, so the two sizes do come out different.)
     if (prev && String(prev.subject) === String(subject)) {
       if (!subject || c.t - prev.start < SHOT.shortest) continue;
-      wish = 1; subject = null;
+      wish = prev.wish > SHOT.again ? SHOT.again : SHOT.reaction;
     }
     if (prev) prev.end = c.t;
     out.push({ start: c.t, end, wish, subject });
