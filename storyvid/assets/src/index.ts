@@ -1,5 +1,5 @@
 // The only file pipi imports from.
-export { Character } from "./characters/Character";
+export { Character, GripPaw } from "./characters/Character";
 export { IMPLEMENTED_SPECIES } from "./characters/species";
 export { IMPLEMENTED_ACCESSORIES } from "./characters/accessories";
 export { Backdrop, BACKDROP_GROUND_Y } from "./backdrops";

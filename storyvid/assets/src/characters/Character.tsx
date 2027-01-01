@@ -13,6 +13,16 @@ const SHOULDER_R: [number, number] = [254, 385];
 const HIP_L: [number, number] = [163, 445];
 const HIP_R: [number, number] = [237, 445];
 
+// The holding paw again, for drawing ON TOP of a thing in the hand (things are a separate layer that hid the rig's paw, so they floated).
+export const GripPaw = ({ species = "bunny", colors, k }: Pick<CharacterProps, "species" | "colors"> & { k: number }): React.ReactElement => {
+  const def = SPECIES_DEFS[species] ?? BUNNY, main = tone(colors?.main ?? "snow_white"), belly = tone(colors?.belly ?? "cream");
+  return (
+    <svg viewBox="-24 -26 48 52" width={48 * k} height={52 * k} overflow="visible" xmlns="http://www.w3.org/2000/svg">
+      <Shaded shape={ell(0, 0, 19, 21)} tone={def.faceMask ? (luminance(belly.base) > 0.5 ? belly : PALETTE.cream) : main} />
+    </svg>
+  );
+};
+
 /** Pure function of its props: no hooks, timers, randomness or CSS animation (Remotion renders frames out of order). */
 export const Character = (props: CharacterProps): React.ReactElement => {
   const { species = "bunny", colors, accessories = {}, expression = "neutral", mouth = "auto", blink = false, width = "100%", height = "100%" } = props;

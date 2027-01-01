@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { AbsoluteFill, Html5Audio, Sequence, staticFile, useCurrentFrame, spring, interpolate } from "remotion";
-import { Character, PALETTE, Backdrop, IMPLEMENTED_BACKDROPS, Emote, Item, ITEM_FLOOR, IMPLEMENTED_ITEMS } from "../../assets/src";
+import { Character, GripPaw, PALETTE, Backdrop, IMPLEMENTED_BACKDROPS, Emote, Item, ITEM_FLOOR, IMPLEMENTED_ITEMS } from "../../assets/src";
 import type { CharacterProps } from "../../assets/src";
 import { timelineOf, anchorTime, FPS } from "./timing";
 import type { Clip } from "./timing";
@@ -144,15 +144,17 @@ const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held
   const afloat = held && name === "balloon" && seen.look === "normal" && !seen.open;
   const S = afloat ? 230 : held ? 140 : 190;
   const lift = afloat ? BALLOON_STRING : 0; // high enough that it does not cover the holder's face
-  const top = afloat ? y - lift - S * ITEM_FLOOR : held ? y - S * 0.55 : y + 40 - S * ITEM_FLOOR;
+  // the string leans away from the holder: straight up from the hand it crossed the face
+  const lean = afloat && over !== undefined ? (x < over ? -115 : 115) : 0;
+  const top = afloat ? y - lift - S * ITEM_FLOOR : held ? y - S * 0.68 : y + 40 - S * ITEM_FLOOR;
   return (
     <>
     {afloat && (
       <svg width={40} height={lift} style={{ position: "absolute", left: x - 20, top: y - lift, overflow: "visible", zIndex: z, opacity: op }}>
-        <path d={`M20 0 Q32 ${lift * 0.3} 20 ${lift * 0.55} T20 ${lift}`} fill="none" stroke="#6b5646" strokeWidth={3} strokeLinecap="round" />
+        <path d={`M${20 + lean} 0 C${20 + lean} ${lift * 0.45} ${20 + lean} ${lift * 0.85} 20 ${lift}`} fill="none" stroke="#6b5646" strokeWidth={3} strokeLinecap="round" />
       </svg>
     )}
-    <div data-thing={name} style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${afloat ? ITEM_FLOOR * 100 : held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
+    <div data-thing={name} style={{ position: "absolute", left: x + lean - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${afloat ? ITEM_FLOOR * 100 : held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
       <Looked name={name} size={S} seen={{ ...seen, held }} />
     </div>
     </>
@@ -548,6 +550,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
   const middles = new Map<string, number>(); // each character's centre line on screen
   const backs = new Map<string, { x: number; y: number }>(); // just behind each character: where a hidden thing peeks out
+  const grips = new Map<string, { x: number; y: number; k: number }>(); // where to draw the paw over a held thing
   const seeThrough = new Map<string, number>(); // how solid each character is (doors, poofs): what they carry fades with them
   const layerOf = new Map<string, number>(); // drawing layer of each body (who is in front): what they hold is drawn on the same one
   // A reach (0.4 s before a pick_up / put_down / give / reveal snaps): the character turns to and leans toward what they reach for.
@@ -710,6 +713,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const hand = hands.get(p.character)!;
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
+    if (abed === 0) grips.set(p.character, { x: hands.get(p.character)!.x, y: hands.get(p.character)!.y, k: U * sc }); // not in bed: there the thing rests on the floor
     layerOf.set(p.character, paired === "pat" ? 5 : rankOf.get(p.character)!); // the patting paw is in front of the friend's head
     middles.set(p.character, sx + shift);
     backs.set(p.character, { x: sx + shift - dir * 102 * sc, y: GROUND - 108 + lift }); // half of the thing peeks out past the hip (tuned on stills)
@@ -999,6 +1003,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               }
               const drop = drops.find(o => o.item === q.item && t >= o.T && t < o.T + FALL), fell = drop ? (t - drop.T) / FALL : 1;
               return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170 - 190 * (1 - fell * fell)} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} over={q.holder && !flying ? middles.get(q.holder) : undefined} friend={q.holder ? [...middles].filter(([id, m]) => id !== q.holder && Math.abs(m - middles.get(q.holder!)!) < 340).map(([, m]) => m)[0] : undefined} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
+            })}
+            {/* the paw closes over what it holds (drawn after the things, on the holder's layer) */}
+            {[...grips].map(([id, g]) => {
+              const c = series.cast.find(m => m.id === id);
+              if (!c || !things.some(q => q.holder === id && q.shown && !tucked(q) && IMPLEMENTED_ITEMS.includes(q.item))) return null;
+              return <div key={"g" + id} style={{ position: "absolute", left: g.x - 24 * g.k, top: g.y - 26 * g.k, lineHeight: 0, zIndex: layerOf.get(id), opacity: seeThrough.get(id), filter: grade }}>
+                <GripPaw species={c.species as CharacterProps["species"]} colors={c.colors as CharacterProps["colors"]} k={g.k} />
+              </div>;
             })}
             {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
             {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (
