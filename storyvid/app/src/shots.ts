@@ -54,11 +54,62 @@ export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: st
   return out;
 }
 
+/** A close shot of `ids` (one friend, or two side by side) slid AWAY from the others: their faces wholly in, every other face out. The picture's centre, or undefined. */
+function slid(m: Who[], ids: string[], zoom: number, [left, right]: [number, number], head: number): number | undefined {
+  const mine = m.filter(q => ids.includes(q.id)), half = 540 / zoom;
+  if (mine.length < ids.length || mine.some(q => q.reach + 10 > half)) return undefined; // not there, or lying down: too wide
+  const min = Math.min(...mine.map(q => q.x)), max = Math.max(...mine.map(q => q.x));
+  const own = ids.length > 1 ? head : head * 1.1; // a single face gets a little air; a pair has none to give
+  let lo = Math.max(left + half, max + own - half), hi = Math.min(right - half, min - own + half);
+  for (const o of m) {
+    if (ids.includes(o.id) || o.id.startsWith("thing:")) continue;
+    if (o.x < min) lo = Math.max(lo, o.x + head * 1.25 + half);
+    else if (o.x > max) hi = Math.min(hi, o.x - head * 1.25 - half);
+    else return undefined;
+  }
+  const slack = Math.min((hi - lo) / 2, head * 0.25); // not right on a limit when there is room: a drawn head leans a little
+  return lo <= hi ? Math.min(hi - slack, Math.max(lo + slack, (min + max) / 2)) : undefined;
+}
+
+/** What a speaker's close shot may hold: them alone, else (standing between two) them and one neighbour, the nearer first. */
+function closeOn(m: Who[], id: string): string[][] {
+  const me = m.find(q => q.id === id);
+  if (!me) return [];
+  const others = m.filter(q => q.id !== id && !q.id.startsWith("thing:")).sort((a, b) => Number(b.busy) - Number(a.busy) || Math.abs(a.x - me.x) - Math.abs(b.x - me.x));
+  return [[id], ...others.map(o => [id, o.id])];
+}
+const PAIR = 1.5; // the least zoom a close shot is worth
+
+/** The stretch [first, last] of a single shot's moments around moment k that is all crowded or all clean; undefined = the shot is one piece.
+ *  No stretch is shorter than SHOT.react: a crowded one is stretched to that, and a clean one that is then too short counts as crowded. */
+function partOf(moments: Who[][], subject: string[] | null, seen: (q: Who) => boolean, head: number, k: number, fits: (m: Who[]) => boolean): [number, number] | undefined {
+  if (!subject) return undefined;
+  const least = Math.ceil(SHOT.react / 0.2), n = moments.length;
+  const crowded = moments.map(m => m.some(o => !subject.includes(o.id) && !o.id.startsWith("thing:") && seen(o)
+    && (o.busy || (!fits(m) && m.some(q => subject.includes(q.id) && Math.abs(o.x - q.x) < 540 / SHOT.most + head)))));
+  const fill = (want: boolean) => {
+    for (let a = 0, b = 0; a < n; a = b) {
+      for (b = a; b < n && crowded[b] === crowded[a]; ) b++;
+      if (crowded[a] !== want || b - a >= least) continue;
+      if (want) { for (let j = Math.max(0, Math.min(a, n - least)); j < Math.min(n, Math.max(0, Math.min(a, n - least)) + least); j++) crowded[j] = true; }
+      else for (let j = a; j < b; j++) crowded[j] = true;
+    }
+  };
+  fill(true);
+  fill(false);
+  const at = Math.min(n - 1, Math.max(0, k));
+  let a = at, b = at;
+  while (a > 0 && crowded[a - 1] === crowded[at]) a--;
+  while (b + 1 < n && crowded[b + 1] === crowded[at]) b++;
+  return a === 0 && b === n - 1 ? undefined : [a, b];
+}
+
 /** Zoom and zoom centre for time t. `at` lists who is where at a moment. */
 export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: number) => Who[], set: (u: number) => [left: number, right: number] = () => [0, 1080], most = SHOT.most, head = SHOT.faceEdge): { zoom: number; mid: number } { // head = half a head as drawn
   let i = 0;
   while (i + 1 < shots.length && t >= shots[i + 1]!.start) i++;
-  const s = shots[i], flat = { zoom: 1, mid: 540 };
+  let s = shots[i];
+  const flat = { zoom: 1, mid: 540 };
   if (!s) return flat;
   const moments: Who[][] = [];
   for (let u = s.start; ; u += 0.2) {
@@ -66,6 +117,29 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
     if (u >= s.end - 0.02) break;
   }
   const seen = (q: Who) => q.x >= 0 && q.x <= 1080;
+  // Someone walking through or standing close makes the shot wide only WHILE that lasts. (One step at the start used to keep the whole shot wide, 9 s of tiny faces.)
+  const alone = s.subject?.length === 1 ? s.subject[0]! : undefined, edges = set(t);
+  const part = partOf(moments, s.subject, seen, head, Math.floor((t - s.start) / 0.2), m => !!alone && closeOn(m, alone).some(ids => slid(m, ids, ids.length > 1 ? PAIR : SHOT.most, edges, head) !== undefined));
+  if (part) {
+    const from = s.start + part[0] * 0.2, to = part[1] + 1 >= moments.length ? s.end : s.start + (part[1] + 1) * 0.2;
+    moments.splice(part[1] + 1);
+    moments.splice(0, part[0]);
+    s = { ...s, start: from, end: to };
+  }
+  const age = Math.min(1, Math.max(0, (t - s.start) / (s.end - s.start)));
+  const creep = 1 + SHOT.creep * (opening && i === 0 ? -age : age);
+  for (const ids of alone ? closeOn(at(Math.min(Math.max(t, s.start), s.end - 0.02)), alone) : []) {
+    if (moments.some(m => m.some(o => !ids.includes(o.id) && o.busy && seen(o)))) continue;
+    const clean = (z: number) => moments.every(m => slid(m, ids, z, edges, head) !== undefined);
+    const tries: number[] = [];
+    for (let z = Math.min(s.wish, most); z <= most + 1e-9; z += 0.05) tries.push(z);
+    for (let z = Math.min(s.wish, most) - 0.05; z >= PAIR - 1e-9; z -= 0.05) tries.push(z);
+    const z = tries.find(clean);
+    if (z === undefined) continue;
+    const zoom = Math.min(most, z * creep);
+    const mid = slid(at(Math.min(Math.max(t, s.start), s.end - 0.02)), ids, zoom, set(t), head);
+    if (mid !== undefined) return { zoom, mid };
+  }
   const everyone = [...new Set(moments.flat().filter(seen).map(q => q.id))];
   // the subject may stand just outside the wider view: the shot's camera goes to them
   const present = new Set(moments.flat().map(q => q.id)), aimed = new Set((s.subject ?? []).filter(id => present.has(id)));
@@ -97,8 +171,7 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   const wish = single ? s.wish : near ? SHOT.near : members.size < everyone.length ? SHOT.medium : most < SHOT.near ? 1 : 1.08; // an umbrella overhead caps the zoom: go wider instead, so the two sizes still differ
   let zoom = Math.max(1, Math.min(fit, most, Math.max(wish, out)));
   if (out > zoom + 0.05) zoom = 1; // no clean way to leave them out: show the whole picture
-  const age = Math.min(1, Math.max(0, (t - s.start) / (s.end - s.start)));
-  zoom = Math.max(1, zoom * (1 + SHOT.creep * (opening && i === 0 ? -age : age)));
+  zoom = Math.max(1, zoom * creep);
   // the centre follows the subject through the shot
   const now = spanOf(at(Math.min(Math.max(t, s.start), s.end - 0.02))) ?? spans.find(p => p);
   const mid = now ? (now[0] + now[1]) / 2 : 540;

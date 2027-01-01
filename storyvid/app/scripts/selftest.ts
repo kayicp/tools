@@ -997,6 +997,12 @@ try {
   t("finds: nothing lies there beforehand, it appears at that moment", !got.props.length && got.events.some((e: any) => e.type === "reveal" && e.item === "cake" && e.at.line === "L2"), JSON.stringify([got.props, got.events]));
 }
 
+// session 176: a speaker trips AFTER the words they say under it, not at the first one
+{
+  const fall = (line: string) => { const ep = compileScripts(`EPISODE 1: T\nSCENE: park | day | cozy_slow\nHERE: momo\nmomo: ${line}\nSEE: momo trips`, { cast: [{ id: "momo" }] })[0]!.episode, tl = estimate(ep); const e = ep.scenes[0].events.find((x: any) => x.name === "fall_over"); return (anchorTime(ep, tl, e.at) - tl.lines.L1!.start) / (tl.lines.L1!.end - tl.lines.L1!.start); };
+  t("trip: after a calm line, during a cry", fall("Easy does it, easy does it...") > 0.6 && fall("Whoa, this is very slippery!") < 0.1, `${fall("Easy does it, easy does it...")} ${fall("Whoa, this is very slippery!")}`);
+}
+
 // session 174: a dropped thing breaks as it falls (not seconds later); one set down gently is not a drop
 {
   const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: home_living | day | cozy_slow\nHERE: momo\nmomo: My cup.\nSEE: momo takes out cup\nmomo: I will carry it very carefully now.\nSEE: ${see}`, { cast: [{ id: "momo" }] })[0]!.episode;

@@ -1356,6 +1356,12 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         if (wanted.length > n) wanted.splice(n, wanted.length - n, x); // as written, so check.ts can name the line, and "everyone ..." is reported once
       });
       doAll(b.see);
+      // A speaker who trips under their own longer line says it first ("easy does it..."), then goes down: the fall and all that follows it
+      // move to the end of the line. Not for a cry ("whoa", "ouch"): those are said in the fall itself.
+      const own = sc.events.findIndex((e: any, i: number) => i >= before && e.type === "action" && e.name === "fall_over" && e.character === b.speaker && e.at.edge === "start" && !e.at.offsetMs);
+      const later = seconds - 0.7;
+      if (own >= 0 && ws.length > 2 && later > 0.8 && !/\b(whoa|woah|oops|ouch|ow|oof|ah+|help)\b/i.test(b.text))
+        for (const e of sc.events.slice(own) as any[]) if (e.at.line === id && e.at.edge !== "end") e.at = { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((timeOf(e.at) + later) * 1000)) };
       if (b.pause) { silent = true; k = 0; doAll(b.after); silent = false; }
       // the feeling in "momo (crying):" is the face, unless a SEE line already gave one
       if (b.mood && present.has(b.speaker) && !sc.events.slice(before).some((e: any) => e.type === "expression" && e.character === b.speaker)) {

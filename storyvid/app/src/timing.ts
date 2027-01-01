@@ -51,7 +51,7 @@ export function estimate(ep: EpisodeT, audio?: number | Record<string, number>) 
   // The next line waits for an event that happens late on this one, however short the recorded voice clip is.
   const late: Record<string, number> = {};
   for (const s of ep.scenes) for (const ev of ((s as any).events ?? []) as any[])
-    if (ev.at?.edge === "start" && ev.at.offsetMs > 0 && WAITS.includes(ev.type)) late[ev.at.line] = Math.max(late[ev.at.line] ?? 0, ev.at.offsetMs / 1000);
+    if (ev.at?.edge === "start" && ev.at.offsetMs > 0 && WAITS.includes(ev.type) && ev.name !== "idle") late[ev.at.line] = Math.max(late[ev.at.line] ?? 0, ev.at.offsetMs / 1000);
   const all: Word[] = [];
   const lines: Record<string, { start: number; end: number }> = {};
   for (const l of ep.voiceover) {

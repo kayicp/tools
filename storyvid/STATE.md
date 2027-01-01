@@ -1,6 +1,7 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-31.md (older: -12-27, -12-21, -12-20, -12-18)
 
 ## Creator TODO
+- git commit + push (session 176: app/src shots.ts, compile.ts, timing.ts, app/scripts/selftest.ts, STATE.md).
 - git commit + push (sessions 172-173: app/src Episode.tsx, shots.ts, world.ts; STATE.md).
 - Try your own idea: paste prompts/dist/story.md into DeepSeek (new chat), idea at the bottom, then paste the reply into the app page. You never have to show the agent the idea or the reply.
 
@@ -36,6 +37,8 @@ Session 175b DONE, SAVED (Episode.tsx): narrator words keep ONE place through a 
 Session 176 STARTED 2027-01-01: creator pushed, made a DeepSeek story, watched it: dislikes video AND story. Wants MOTION judged (not stills). Render ds video, dense frames + motion numbers, list faults as a TikTok viewer.
 Faults (ds-10 rendered, dense frames): (1) speaker tiny: wide shot of 2-3 through the emotional climax, floor empty; (2) 3-5 s stretches with <1% pixels moving (39-43, 53-58, 61-64, 67-72 s); (3) trip fires while 'easy does it' is still on screen (not traced); (4) story: slow opening, no hook in first 3 s. Doing (1): single shots slide sideways instead of giving up (shots.ts). frame-check baseline: single 1135, sliced faces 7, unchanged>6s 19%.
 Creator rule: NEVER ask for or mention voice recording until the agent says the video passes all quality checks as a TikTok user.
+176 SAVED, not fully verified: (1) shots.ts: close single slid away from neighbours, two-shot for a middle speaker, a walk keeps a shot wide only while it lasts. (3) compile.ts, timing.ts, selftest: own trip under a calm line happens at its end. Sandbox: typecheck + selftest PASS.
+(2) still stretches NOT reproduced (frame-pair diff on ds-10: none >= 3 s, before or after). frame-check on the saved version (37 stories): sliced 10->7, unchanged >6 s 20%->8%, single-face frames 1670->2153. NEXT: speaker out of picture ds-10 @72.5 and ds-13 @10.8 (old fault), then watch motion.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A SEE timed on a spoken word uses its FIRST occurrence: with repeated words ("easy does it, easy does it") an action can fire early (compile.ts at()).
