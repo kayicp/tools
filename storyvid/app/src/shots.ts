@@ -86,9 +86,10 @@ const PAIR = 1.5; // the least zoom a close shot is worth
 function stretch(moments: Who[][], k: number, isCrowded: (m: Who[]) => boolean): { a: number; b: number; crowded: boolean } {
   const least = Math.ceil(SHOT.react / 0.2), n = moments.length, crowded = moments.map(isCrowded);
   const fill = (want: boolean) => {
+    const was = [...crowded]; // stretches are read from before this pass: a padded one was padded again and again, until it filled the shot
     for (let a = 0, b = 0; a < n; a = b) {
-      for (b = a; b < n && crowded[b] === crowded[a]; ) b++;
-      if (crowded[a] !== want || b - a >= least) continue;
+      for (b = a; b < n && was[b] === was[a]; ) b++;
+      if (was[a] !== want || b - a >= least) continue;
       if (want) { const from = Math.max(0, Math.min(a, n - least)); for (let j = from; j < Math.min(n, from + least); j++) crowded[j] = true; }
       else for (let j = a; j < b; j++) crowded[j] = true;
     }
@@ -186,9 +187,10 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
     const half = 540 / z, c = Math.min(Math.max(mid, left + half), right - half);
     return others.some(o => [c - half, c + half].some(edge => Math.abs(o.x - edge) < head * 0.8));
   };
-  if (zoom > 1.2) {
+  if (zoom > 1.05) { // a gentle zoom slices too: someone running off left a picture with half a friend at each side
     for (let z = zoom; z <= Math.min(most, fit); z += 0.05) if (!sliced(z)) return { zoom: z, mid };
     for (let z = zoom - 0.05; z > 1; z -= 0.05) if (!sliced(z)) return { zoom: z, mid }; // no tighter framing is clean (a friend stepped close): pull back
+    return flat; // no framing is clean: the whole picture
   }
   return { zoom, mid };
 }
