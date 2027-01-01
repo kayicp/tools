@@ -68,7 +68,7 @@ A viewer decides in two seconds and may have the sound off. So the PICTURE must 
 - Something visible changes on almost every line: a face, a motion, a walk, a thing. Never two lines in a row where both just stand and talk.
 - Cause, then reaction: after anything happens, the other character reacts (a face, "momo gasps", "momo trips").
 - Give a goal the viewer can follow with their eyes: a thing to find, carry, hide, buy or open.
-- One turn in the second half that grows out of MY IDEA itself. Put a PAUSE just before it. A closed box, a surprise present or a birthday is used ONLY if my idea asks for one.
+- One turn in the second half that grows out of MY IDEA itself, and PLANT it: a line or SEE line in the first half already shows the clue, without saying what it means. An excuse, a favorite, a secret or a spare thing first heard of when it fixes the problem is not a turn, and neither is someone just showing up to explain. Put a PAUSE just before the turn. A closed box, a surprise present or a birthday is used ONLY if my idea asks for one.
 - Stay on my idea to the end. The thing my idea is about (a cookie, a sand castle) is what the ending is about; show it. Do not swap it for something else. If the app cannot draw it, use the nearest thing in the picture, but the words and the title still call it what MY IDEA calls it (a sand castle is never called a cake).
 - Everything has a reason the viewer has already seen or heard. No rain, thing or helper arrives from nowhere just to finish the story.
 - Show the ending, do not explain it: the last lines never sum up a lesson ("So they learned...", "So it got one after all.").
@@ -394,7 +394,7 @@ CHECK 4, WHO AND WHERE: go down the script and keep track of who is on screen, a
 
 CHECK 5, LIMITS: at most 2 special transitions, 6 "sound" instructions and 5 starred words.
 
-CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 is something going wrong now, with no setting up first. By line 3 the viewer knows what is lost if it is not fixed. Never two lines in a row with nothing new to see. The ending answers line 1 and is about the same thing my idea is about. No box, present or birthday that my idea did not ask for. Nothing comes from nowhere.
+CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 is something going wrong now, with no setting up first. By line 3 the viewer knows what is lost if it is not fixed. Never two lines in a row with nothing new to see. The ending answers line 1 and is about the same thing my idea is about. No box, present or birthday that my idea did not ask for. Nothing comes from nowhere. Find the first-half line that plants the turn; if there is none, add one.
 
 CHECK 7, SAY IT = SEE IT: read the words line by line, the narrator too. Each time the words name a thing from THINGS (coin, box, key, map and so on), look for a SEE line that names the SAME thing. If there is none anywhere, add one under that line:
   words "I saved one coin."       add   SEE: momo shows coin

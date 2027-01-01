@@ -123,7 +123,7 @@ const IDIOMS: [RegExp, string][] = [
   [/^(?:takes a bite (?:of|out of)|tastes) (.+)$/, "eats $1"],
   // third batch: longer ways to say a move that exists
   [/^(?:jumps|hops) up and down$/, "bounces"], [/^(?:jumps|hops) with joy$/, "jumps"], [/^spins around$/, "spins"], [/^shakes? with (?:fear|fright)$/, "trembles"],
-  [/^claps for (?!the\b)\w+$/, "claps"], [/^laughs out loud$/, "laughs"], [/^bows (?:his|her|their) head$/, "droops"], [/^stands (?:very )?still$/, "waits"],
+  [/^claps for (?!the\b)\w+$/, "claps"], [/^laughs? out loud$/, "laughs"], [/^bows (?:his|her|their) head$/, "droops"], [/^stands (?:very )?still$/, "waits"],
   // second batch from the phrase probe (2026-12-26)
   [/^(?:jumps|leaps) back$/, "jolt back"], [/^freezes (?:in place|solid|up)$/, "freezes"], [/^holds (?:his|her|their) breath$/, "scared"],
   [/^(?:pats|rubs) (?:his|her|their) (?:tummy|belly)$/, "happy"], [/^closes (?:his|her|their) eyes$/, "sleepy"],

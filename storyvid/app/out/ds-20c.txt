@@ -1,0 +1,65 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Twenty Minutes","slug":"twenty-minutes","logline":"A cat chases the bus with the one thing her human cannot leave without.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"rose_red","accent":"sky_blue"}},
+"cast":[{"id":"mochi","displayName":"Mochi","species":"bunny","colors":{"main":"snow_white","belly":"cream","accent":"rose_red"},"accessories":{"head":"bow_red","neck":"scarf_red"}},
+{"id":"sam","displayName":"Sam","species":"chimp","colors":{"main":"cocoa_brown","belly":"caramel","accent":"sky_blue"},"accessories":{"face":"glasses_round","back":"backpack"}}],
+"locations":[{"id":"home_living","backdrop":"home_living","label":"home"},{"id":"market","backdrop":"market","label":"the road out"}]}
+```
+
+EPISODE 1: Twenty Minutes
+SCENE: home_living | day | bouncy_happy
+HERE: mochi, sam
+mochi (shouting): Hey! Put that *ticket* down!
+SEE: sam takes out ticket; sam happy
+sam (quick): Can't. The bus is in 20 minutes.
+SEE: sam looks at front_door
+mochi (desperate): 20 minutes, then a whole year of nothing at all!
+SEE: mochi sad
+sam (gentle): Good job. Mountains. Fresh air. Here, hold this.
+SEE: sam gives ticket to mochi; sam goes to table
+mochi (whispering): Hold it. Not keep it. Hold it.
+SEE: mochi mischievous
+narrator: Mochi held it. Behind her back.
+SEE: mochi hides ticket
+sam: Right. Ticket. ...Mochi.
+SEE: sam goes to mochi; sam frowns
+mochi: It's gone.
+SEE: mochi shrugs; mochi sweat drop
+narrator: The bus does not wait. Neither does Sam.
+SEE: sam leaves
+mochi (panicking): Okay. Okay! Car. Go. Go!
+SEE: mochi goes outside
+LATER: market | day | bouncy_happy | whip_pan
+narrator: Same minute. Down the road, the bus stop.
+SEE: sam goes to crate_stack; big cart
+mochi (shouting): Beep beep!
+SEE: mochi enters; mochi goes to wheel; sound blip_up
+sam (surprised): Mochi?! You can't even reach the pedals!
+SEE: sam surprised; sam turns back
+mochi (proud): I can reach the horn.
+SEE: mochi smug
+sam (laughing): I'll miss that stupid horn. And you.
+SEE: sam laugh
+mochi (soft): You forgot something.
+SEE: mochi takes out ticket; big ticket
+sam (surprised): You drove here... to give it back?
+SEE: sam surprised; sam jolt back; music tender_sad
+PAUSE 1.5
+SEE: mochi nods; mochi shy
+sam (thinking): Ticket's in your hand. Bus is right here.
+SEE: sam confused
+PAUSE 1
+mochi (hopeful): So... get in.
+SEE: mochi excited
+sam (warm): ...Alright. Give it here. Drive me.
+SEE: mochi gives ticket to sam; sam happy; music bouncy_happy
+PAUSE 1
+SEE: sam goes to cart; sam sits
+mochi (excited): Beep beep!
+SEE: sound blip_up; mochi laugh; sam covers ears; screen confetti
+sam (shouting): Not twice!
+
+POST
+Caption: She had 20 minutes and one very bad plan
+Cover text: PUT THAT TICKET DOWN
+Hashtags: #animatedstory #cutestory #storytime #bunny #cozyanimation
+Pinned comment: Would you have given the ticket back?
