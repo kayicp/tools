@@ -1,0 +1,67 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Don't Sell My Umbrella","slug":"dont-sell-my-umbrella","logline":"He sold her gift. She already knows.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"rose_red","accent":"sky_blue"}},
+"cast":[{"id":"bo","displayName":"Bo","species":"chimp","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"body":"apron","back":"backpack"}},
+{"id":"nia","displayName":"Nia","species":"rat","colors":{"main":"mint","belly":"snow_white","accent":"rose_red"},"accessories":{"head":"flower_crown","neck":"scarf_red"}},
+{"id":"pip","displayName":"Pip","species":"rat","colors":{"main":"silver","belly":"snow_white","accent":"grape_purple"},"accessories":{"face":"glasses_round","neck":"bowtie"}}],
+"locations":[{"id":"market","backdrop":"market","label":""},{"id":"home_living","backdrop":"home_living","label":""}]}
+```
+
+EPISODE 1: Don't Sell My Umbrella
+SCENE: market | rainy | quirky_playful
+HERE: bo, pip
+bo (urgent): Careful with that! It's not just an umbrella!
+SEE: red umbrella on cart; bo points at umbrella
+pip: 5 coins. And I'm being generous.
+SEE: pip smug; pip shows 5 coin
+bo: Nia gave me that. She visits at 6!
+SEE: bo worried; bo thinks of nia
+pip: Then buy it back.
+SEE: pip shrugs
+bo (sad): It's raining all week and I've got nothing.
+SEE: bo sad; pip takes umbrella
+pip: I'll hold it till Friday. 5 coins.
+SEE: pip opens umbrella
+bo: Deal. Don't sell it to anyone.
+SEE: bo sells umbrella to pip; bo takes out coin_bag
+PAUSE 1
+bo (determined): 5 coins. I'll earn every one.
+SEE: bo determined; bo shows coin_bag
+
+LATER: home_living | day | hopeful_march | time_skip
+HERE: bo
+narrator: 3 days later. Bo has 2 coins.
+SEE: 2 coin on table
+bo (tired): Wash cups, sweep floors, then wash cups again. 2 coins.
+SEE: bo washes cup
+bo (hopeful): 3 more days. 3 more coins.
+SEE: bo sweeps
+PAUSE 1
+narrator: Then someone knocked. 2 days early.
+SEE: sound door_knock; bo jumps back
+bo (panicked): It's Nia! She can't see it's gone!
+SEE: bo scared; bo goes to front_door
+nia (bright): Bo! You sold your umbrella.
+SEE: nia enters from front_door; nia closes umbrella; nia holds up umbrella
+bo (stunned): You... you *know*?
+SEE: bo surprised
+nia: I bought it back Tuesday. Pip tells me everything.
+SEE: nia happy
+bo (small): 2 coins. That's all I got.
+SEE: bo sad; bo shows 2 coin
+nia (soft): 2 coins is pie.
+SEE: nia takes out pie
+PAUSE 1.5
+bo (laughing): You knew the whole time.
+SEE: bo laugh; bo covers mouth; music bouncy_happy
+nia (smug): Everything. Even the cups.
+SEE: nia smug; nia gives umbrella to bo
+bo (happy): Mine again.
+SEE: bo hugs nia
+nia: Bo. We're inside.
+SEE: bo opens umbrella; nia laugh; screen confetti
+
+POST
+Caption: Never sell a present from the one friend who notices everything
+Cover text: HE SOLD HER GIFT
+Hashtags: #animatedstory #chimp #cutestory #storytime #cozyanimation
+Pinned comment: How many days early did Nia show up?
