@@ -53,7 +53,7 @@ Session 175b DONE, SAVED (Episode.tsx): narrator words keep ONE place through a 
 1. Creator's notes on a watched story (if they volunteer any).
 2. First real season / story with DeepSeek (creator-gated), then `npm run wishes`.
 3. Voice clips in page renders: run with synthetic audio only; waits for one real clip (realme 10, WAV, quiet room).
-4. Checks: scenery-word check; warn when an event is >1 screen from the speaker within 1.6 s; repair.ts 'dots' placeholder is a guess.
+4. Checks, looked at 2027-01-01, nothing built: off-screen event warning = 0 hits in ds-9..14 (action/emote/expression >1080 px from speaker), not worth building; 'dots' placeholder never fired in ds-9..14 (check.ts), leave; scenery-word check has no definition in SPEC or STATE: define from a real failing story first.
 5. Art: more backdrops only when a story needs them (menus.ts BACKDROPS + strip + index.tsx + spots.ts + implemented.ts).
 6. Sound PARKED by the creator: do not reopen unless asked.
 
