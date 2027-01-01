@@ -1,0 +1,66 @@
+TEST 10b: same idea as ds-10, written by Claude under the same rules. Paste into the preview.
+
+```json
+{"schemaVersion":"1.0","series":{"title":"The Wind Did It","slug":"the-wind-did-it","logline":"One broken cup, four bad excuses.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"rose_red","accent":"honey_yellow"}},
+"cast":[{"id":"pip","displayName":"Pip","species":"bunny","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"head":"bow_red"}},
+{"id":"nora","displayName":"Nora","species":"bunny","colors":{"main":"snow_white","belly":"cream","accent":"sky_blue"},"accessories":{"neck":"scarf_blue"}},
+{"id":"theo","displayName":"Theo","species":"rat","colors":{"main":"silver","belly":"cream","accent":"leaf_green"},"accessories":{"face":"glasses_round"}}],
+"locations":[{"id":"home_living","backdrop":"home_living","label":"home"}]}
+```
+
+EPISODE 1: The Wind Did It
+SCENE: home_living | day | quirky_playful
+HERE: pip, nora
+nora: My favorite cup. Don't even breathe on it.
+SEE: cup on table; big cup
+nora: I'll be right outside that window.
+SEE: nora points at window; nora leaves
+pip: Just one little sip...
+SEE: pip takes cup; pip happy
+PAUSE 1
+SEE: pip trips; pip drops cup; cup breaks
+pip (whispering): No, no, no, no!
+SEE: pip scared; pip hides cup; music sneaky_creeping
+nora: Tea time! Pour it in my cup.
+SEE: nora enters from front_door; nora happy; pip jumps back
+pip: New style! Tea goes in... a flower.
+SEE: pip takes out flower; pip gives flower to nora
+nora: It's dripping on my toes.
+SEE: nora puzzled; pip sweat drop
+pip: Then a balloon! Very roomy.
+SEE: pip takes out balloon; pip shows balloon
+PAUSE 0.5
+SEE: pip pops balloon; pip jolt back
+pip (blurt): The wind! The wind took your cup!
+SEE: pip spin; nora looks at window
+nora: The window is shut.
+SEE: nora smug
+theo (cheerful): Pip! I saved you my last cookie.
+SEE: theo enters from front_door; theo takes out cookie; theo happy
+pip (fast): Him! Theo broke it!
+SEE: pip points at theo; theo surprised
+theo (tiny): Me? But... I only just got here.
+SEE: theo sad; theo droop; music tender_sad
+PAUSE 2
+SEE: zoom on pip; pip sad
+pip (quiet): Stop. It wasn't him. It was *me*.
+SEE: pip takes cup; pip shows cup; pip cry
+nora (gentle): I know. I was at the window.
+SEE: nora goes to pip
+pip: Then why did you let me go on?
+SEE: pip surprised
+nora (warm): I wanted to hear it from *you*.
+SEE: nora hugs pip; theo smiles
+PAUSE 1
+nora: Now hold it still. We'll glue it.
+SEE: cup is fixed; sound sparkle; music bouncy_happy
+pip (very careful): Easy does it, easy does it...
+SEE: pip happy; theo gives cookie to nora
+nora (fast): I'll be at the window.
+SEE: nora smug; pip scared; theo laugh
+
+POST
+Caption: Pip tried everything except one thing
+Cover text: THE WIND DID IT
+Hashtags: #animatedstory #bunnies #storytime #cuteanimals #cozyanimation
+Pinned comment: When would you have told the truth?

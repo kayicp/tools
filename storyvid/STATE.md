@@ -22,7 +22,7 @@ Story beats mostly survived: the 145-word-squeeze suspicion is NOT supported.
 Left: (1) FIXED, SAVED (session 169, Episode.tsx): a scene with three draws them at 0.85 (TRIO); stills of ds-9, ds-12 checked, motion not watched. Verify PASS except sound files and dist/story.md (differs only by the pasted idea).
 (2) FIXED, SAVED (session 170): "finds X" appears only at that moment (compile.ts, story.md, selftest); ds-12 stills checked. A mid-scene "X on counter" still lies there from the start (as the prompt says).
 (3) DONE, SAVED (session 171, Episode.tsx): "screen night_tint" is ignored in a night scene (double darkening). Hidden thing peeking past the hip LEFT: it is designed (the viewer sees what is hidden). Verify of 170+171 together: PASS except sound files and dist idea.
-NEXT: nothing known that blocks. Creator tries their own idea; do not comb ds stories further without a new fault.
+Creator tried their own idea, dislikes story AND video, will not say why. Taste test running: app/out/ds-10.txt (DeepSeek) vs ds-10b.txt (Claude, same rules). Mine clearly better -> fix story.md; both as bad -> fix the app; slightly better -> app first, then prompt. Do not tell them what to look for.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A pair overlaps a little (GAP 320 vs head ~315 + rat ears). ds-5 far give: loaf passes across the middle friend.
