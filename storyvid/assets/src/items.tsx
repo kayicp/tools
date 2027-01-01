@@ -485,6 +485,14 @@ const OPEN_ART: Record<string, () => React.ReactElement> = {
 
 // The candle with its flame blown out: black wick and a little curl of smoke.
 const UNLIT_ART: Record<string, () => React.ReactElement> = {
+  // a broken cup (Episode.tsx): the same cup, no steam
+  cup: () => <g>
+    <Ink d="M138 116 Q174 114 170 140 Q166 162 132 160" tone={T.mint} w={13} />
+    <Shaded shape={path("M50 98 L142 98 L136 166 Q134 184 114 184 L78 184 Q58 184 56 166 Z", [50, 98, 92, 86])} tone={T.mint} />
+    <Shaded shape={ell(96, 99, 46, 11)} tone={T.snow_white} light={false} />
+    <Shaded shape={ell(96, 100, 37, 7)} tone={T.caramel} light={false} />
+    <Shaded shape={path("M96 154 C72 138 80 120 96 132 C112 120 120 138 96 154 Z", [78, 124, 36, 30])} tone={T.bubblegum_pink} light={false} />
+  </g>,
   candle: () => <g>
     <Shaded shape={ell(100, 176, 54, 9)} tone={T.silver} />
     <Shaded shape={rrect(80, 90, 40, 86, 8)} tone={T.cream} />

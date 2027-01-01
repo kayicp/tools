@@ -997,5 +997,13 @@ try {
   t("finds: nothing lies there beforehand, it appears at that moment", !got.props.length && got.events.some((e: any) => e.type === "reveal" && e.item === "cake" && e.at.line === "L2"), JSON.stringify([got.props, got.events]));
 }
 
+// session 174: a dropped thing breaks as it falls (not seconds later); one set down gently is not a drop
+{
+  const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: home_living | day | cozy_slow\nHERE: momo\nmomo: My cup.\nSEE: momo takes out cup\nmomo: I will carry it very carefully now.\nSEE: ${see}`, { cast: [{ id: "momo" }] })[0]!.episode;
+  const times = (see: string) => { const ep = run(see), tl = estimate(ep), at = (f: (e: any) => boolean) => { const e = ep.scenes[0].events.find((x: any) => x.at.line === "L2" && f(x)); return e ? anchorTime(ep, tl, e.at) : NaN; }; return { fall: at(e => e.name === "fall_over"), down: at(e => e.type === "put_down"), broke: at(e => e.type === "change" && e.to === "broken") }; };
+  for (const see of ["momo trips; momo drops cup; cup breaks", "momo trips; cup breaks"]) { const x = times(see); t(`breaks while falling: ${see}`, x.down === x.broke && x.broke - x.fall < 0.5, JSON.stringify(x)); }
+  const y = times("momo puts down cup; cup breaks"); t("a thing set down gently breaks later, not in a fall", y.broke > y.down + 0.3, JSON.stringify(y));
+}
+
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");
 process.exit(fails ? 1 : 0);

@@ -8,7 +8,7 @@
 - Never ask them what is wrong with a video or reply; they will not share their idea or its reply. Finding faults is the agent's job.
 - They only say "continue" and git push; "continue" = the agent's recommendation (best for long term).
 - Do not ask for voice lines until the agent has said the quality is high enough.
-- They CANNOT run commands. Work by reading + sandbox checks; say what is unverified.
+- They CANNOT run commands. Work by reading + sandbox checks (git clone https://github.com/kayicp/tools, public); say what is unverified.
 - Save to disk after every fix (START.md). Run long checks in the background, never sleep-wait.
 
 ## Resume here
@@ -27,8 +27,11 @@ Creator tried their own idea, dislikes story AND video, will not say why. Taste 
 2027-01-01 session 172 TASTE TEST DONE (agent judged, blind second viewer, stills only, sound not heard): ds-10 (DeepSeek) slightly BETTER than ds-10b (Claude). So: fix the APP, not the prompt. Faults in both, by cost: line-up staging for 20-40 s; actions do not read (cup break, holding); one line's caption jumps top/middle/bottom; slow gaps; empty bottom third. Also: ds-10 flower shows twice at ~31 s. FIXED, SAVED (Episode.tsx): a line with a close-up holds its bubble at top 370; verify all PASS in sandbox (disk copy not run), stills of ds-9, 10, 10b, 12. Narrator captions still move in close-ups (left).
 Session 173 (creator away: "keep going with your recommendations"). DONE, SAVED (world.ts WIDE3=400, shots.ts, Episode.tsx): three friends now get close singles. 30 random stories: single frames 689->1135, unchanged >6 s 37%->19%; sliced faces 4->7 (a friend half out of a wide shot; ds-9 ~4.5 s walk-past), LEFT. A reaction shot now names the talker in the bubble. verify PASS in sandbox (disk copy not run).
 NEXT: make a cup break read (now only a crack line); then slow gaps; empty bottom third.
+Session 174 DONE, SAVED (compile.ts, world.ts, looks.ts, Episode.tsx, items.tsx, selftest.ts): a trip/drop breaks the thing mid-fall with a burst, lands on the feet side, broken cup has no steam + a spill. ds-10 stills checked; selftest PASS; verify fails only sound files (sandbox; disk copy not run). Next: ds-10b stills, then slow gaps, then empty bottom third.
+Session 174b: ds-10b break checked; spill no longer travels with a picked-up cup (Episode.tsx, saved, typecheck only). SLOW GAPS looked at, LEFT: mostly walks (sad exits, runs already) or writer PAUSEs; "run if the story waits >1.5 s" shortened only 1 gap in ds-9..14 by 1 s, not kept. EMPTY BOTTOM THIRD, LEFT: GROUND=1250 and the safe zone ends at 1260 (platform captions sit there). NEXT: make "holding" read (taste test fault); ds stills first. Start in a new chat.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
+- A SEE timed on a spoken word uses its FIRST occurrence: with repeated words ("easy does it, easy does it") an action can fire early (compile.ts at()).
 - A pair overlaps a little (GAP 320 vs head ~315 + rat ears). ds-5 far give: loaf passes across the middle friend.
 - "bun knocks" shows only a lean + sound. park_gate does not swing on "opens the door" (needs new art).
 - In a close-up the bubble slides across the face for a split second.

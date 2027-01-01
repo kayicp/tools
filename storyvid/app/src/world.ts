@@ -238,13 +238,18 @@ function placeThings(worlds: SceneWorld[]): void {
     const here = new Map<string, number>(); // item -> final x, for what lies in this scene right now
     const land = (item: string, x: number, t: number): number => {
       const who = sample(sw, t + 0.05).filter(p => p.visible), me = who.find(p => Math.abs(p.x - x) < 110);
-      let base = x;
+      let base = x, falls = false;
       if (me) { // put down where someone stands: beside them, away from the others
-        const others = who.filter(p => p !== me), side = others.length ? (others.reduce((n, p) => n + p.x, 0) / others.length > me.x ? -1 : 1) : me.facing === "left" ? 1 : -1;
+        const others = who.filter(p => p !== me);
+        // tripping: the head goes away from a friend beside them, else away from the way they face (Episode.tsx), so it lands on the FEET side or the body covers it
+        falls = !!sw.tracks.find(tr => tr.character === me.character)?.lies?.some(([a]) => Math.abs(a - t) < 0.4);
+        const near = others.filter(p => Math.abs(p.x - me.x) <= 460).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
+        const side = falls ? ((near ? near.x > me.x : me.facing !== "left") ? 1 : -1)
+          : others.length ? (others.reduce((n, p) => n + p.x, 0) / others.length > me.x ? -1 : 1) : me.facing === "left" ? 1 : -1;
         base = me.x + side * 175;
       }
       const near = [0, 1, -1, 2, -2, 3, -3].map(k => base + k * 190);
-      if (me) near.splice(1, 0, 2 * me.x - base); // second choice: their other side, which stays in the picture
+      if (me && !falls) near.splice(1, 0, 2 * me.x - base); // second choice: their other side, which stays in the picture
       const spots = near.filter(c => c >= 80 && c <= sw.width - 80);
       const noThing = (c: number) => [...here.values()].every(o => Math.abs(o - c) >= CLEAR);
       const at = spots.find(c => noThing(c) && who.every(p => Math.abs(p.x - c) >= BODY)) ?? spots.find(noThing) ?? base;

@@ -109,7 +109,7 @@ const RIGHT = "polygon(52% 0%, 100% 0%, 100% 100%, 52% 100%, 44% 78%, 58% 55%, 4
 export function lookCss(look: Look, age: number, f: number): LookCss {
   const k = Math.min(1, Math.max(0, age / 0.25)); // every change takes a quarter second, so it is seen happening
   switch (look) {
-    case "broken": return { halves: [{ clipPath: LEFT, transform: `translate(${-9 * k}%, ${3 * k}%) rotate(${-10 * k}deg)` }, { clipPath: RIGHT, transform: `translate(${9 * k}%, ${3 * k}%) rotate(${10 * k}deg)` }] };
+    case "broken": return { halves: [{ clipPath: LEFT, transform: `translate(${-27 * k}%, ${8 * k}%) rotate(${-48 * k}deg)` }, { clipPath: RIGHT, transform: `translate(${24 * k}%, ${5 * k}%) rotate(${30 * k}deg)` }] };
     case "glowing": { const p = 14 + 6 * Math.sin(f / 4); return { filter: `drop-shadow(0 0 ${p * k}px #fff3a0) drop-shadow(0 0 ${2 * p * k}px #ffc81f)` }; }
     case "shaking": return { transform: `rotate(${10 * k * Math.sin(f * 1.4)}deg)` };
     case "tiny": return { transform: `scale(${1 - 0.5 * k})` };

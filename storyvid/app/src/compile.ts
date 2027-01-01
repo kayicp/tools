@@ -733,13 +733,25 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
 
       /** Something happens to a thing. If nobody holds it and it does not lie here, zoom on it first, or nobody would see the change. */
       const change = (item: string, to: Look, noise = to === "broken" && item === "balloon" ? "pop" : LOOK_SOUND[to]) => {
-        const when = at(item.replace(/^new:/, ""));
-        const visible = [...hand.values()].includes(item) || lying.get(item)?.loc === loc.id;
+        let when = at(item.replace(/^new:/, ""));
+        // BREAKS BY FALLING: a thing dropped on this line (or held by someone who trips) leaves the paws mid-fall and smashes there, not seconds later
+        const here = () => sc.events.slice(before) as any[];
+        const fallOf = (c: string) => here().find(e => e.type === "action" && e.character === c && e.name === "fall_over");
+        const holder = [...hand].find(([, it]) => it === item)?.[0];
+        if (to === "broken" && holder && fallOf(holder)) drop(holder, when);
+        const put = to === "broken" ? [...here()].reverse().find(e => e.type === "put_down" && e.item === item && (fallOf(e.character) || /\bdrops\b/i.test([...b.see, ...b.after].join(";")))) : undefined; // set down gently is not a drop
+        if (put) {
+          const fall = fallOf(put.character), plop = sc.events.findIndex((e: any) => e.type === "sfx" && e.name === "plop" && e.at === put.at);
+          if (plop >= 0) sc.events.splice(plop, 1);
+          when = { line: id, edge: "start", offsetMs: Math.min(12000, Math.round((fall ? timeOf(fall.at) + 0.2 : timeOf(put.at)) * 1000)) };
+          put.at = when;
+        }
+        const visible = !!put || [...hand.values()].includes(item) || lying.get(item)?.loc === loc.id;
         if (!visible) { putInPicture(item); ev({ at: when, type: "closeup", item }); }
         const then = visible ? when : { ...when, offsetMs: Math.min(12000, (when.offsetMs ?? 0) + 600) }; // the camera gets there first, then it happens
         ev({ at: then, type: "change", item, to });
         if (to === "broken") spoiled.add(item); else if (to === "normal") spoiled.delete(item);
-        if (noise) sfx(noise, then);
+        if (noise) sfx(noise, put ? { ...then, offsetMs: Math.min(12000, (then.offsetMs ?? 0) + 300) } : then); // a dropped thing is heard when it lands
       };
 
       /** The box stays where it is (in a hand or on the floor): it shakes, then the lid is off. Returns when it opens. */

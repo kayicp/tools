@@ -89,16 +89,22 @@ const Chip: React.FC<{ name: string; x: number; y: number; pop: number }> = ({ n
   <div style={{ position: "absolute", left: x - 70, top: y - 32, width: 140, height: 64, borderRadius: 20, background: "#fff6d8", border: "5px solid #f4c542", fontSize: 28, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${pop})`, zIndex: 5 }}>{nice(name)}</div>
 );
 // The item art with what has happened to it (looks.ts): broken in two, glowing, shrunk, flipped, faded, dirty...
-type Seen = { look: Look; age: number; f: number; size?: number; open?: boolean; unlit?: boolean; tint?: string };
+type Seen = { look: Look; age: number; f: number; size?: number; open?: boolean; unlit?: boolean; tint?: string; held?: boolean };
 const NORMAL: Seen = { look: "normal", age: 0, f: 0 };
 const Looked: React.FC<{ name: string; size: number; seen: Seen }> = ({ name, size, seen }) => {
   // a popped balloon is a limp scrap, not two halves (two red halves read as a broken heart)
   if (name === "balloon" && seen.look === "broken") seen = { ...seen, look: "normal", open: true };
   const css = lookCss(seen.look, seen.age, seen.f);
+  const spilt = name === "cup" && seen.look === "broken"; // no steam from a broken cup, and what was in it is on the floor
   return (
     <div style={{ position: "relative", width: size, height: size, transform: (seen.size ?? 1) === 1 ? css.transform : `scale(${seen.size}) ${css.transform ?? ""}`, filter: css.filter, opacity: css.opacity, transformOrigin: "50% 70%" }}>
+      {spilt && !seen.held && (
+        <svg viewBox="0 0 200 200" width={size} height={size} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          <path d="M20 176 Q30 158 70 164 Q100 150 132 164 Q188 160 184 178 Q190 194 140 190 Q100 202 62 190 Q14 194 20 176 Z" fill="#9a5a2e" stroke="#6b3a1c" strokeWidth={4} opacity={0.9 * Math.min(1, seen.age / 0.25)} />
+        </svg>
+      )}
       {css.halves
-        ? css.halves.map((h, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: size, height: size, transform: h.transform }}><div style={{ width: size, height: size, clipPath: h.clipPath }}><Item name={name} size={size} open={seen.open} unlit={seen.unlit} tint={seen.tint} /></div></div>)
+        ? css.halves.map((h, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: size, height: size, transform: h.transform }}><div style={{ width: size, height: size, clipPath: h.clipPath }}><Item name={name} size={size} open={seen.open} unlit={seen.unlit || spilt} tint={seen.tint} /></div></div>)
         : <Item name={name} size={size} open={seen.open} unlit={seen.unlit} tint={seen.tint} />}
       {seen.look === "dirty" && (
         <svg viewBox="0 0 200 200" width={size} height={size} style={{ position: "absolute", left: 0, top: 0 }}>
@@ -147,7 +153,7 @@ const ThingArt: React.FC<{ name: string; x: number; y: number; pop: number; held
       </svg>
     )}
     <div data-thing={name} style={{ position: "absolute", left: x - S / 2, top, width: S, height: S, transform: `scale(${pop})`, transformOrigin: `50% ${afloat ? ITEM_FLOOR * 100 : held ? 55 : ITEM_FLOOR * 100}%`, zIndex: z, opacity: op }}>
-      <Looked name={name} size={S} seen={seen} />
+      <Looked name={name} size={S} seen={{ ...seen, held }} />
     </div>
     </>
   );
@@ -159,6 +165,18 @@ const Sparkle: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => 
       const a = j * Math.PI / 3, r = 30 + p * 90, s = 22 * (1 - p) + 4;
       return <path key={j} transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r})`} d={`M0 ${-s} L${s * 0.3} ${-s * 0.3} L${s} 0 L${s * 0.3} ${s * 0.3} L0 ${s} L${-s * 0.3} ${s * 0.3} L${-s} 0 L${-s * 0.3} ${-s * 0.3} Z`} fill="#ffe27a" opacity={1 - p} />;
     })}
+  </svg>
+);
+
+// Something breaks: a white starburst and pieces thrown up and out. `p` = 0..1.
+const FALL = 0.3, SMASH = 0.7; // seconds
+const Smash: React.FC<{ x: number; y: number; p: number }> = ({ x, y, p }) => (
+  <svg style={{ position: "absolute", left: x - 250, top: y - 250, width: 500, height: 500, pointerEvents: "none", zIndex: 7 }} viewBox="-250 -250 500 500">
+    {[-170, -130, -90, -50, -10].map(d => {
+      const a = d * Math.PI / 180, r0 = 70 + p * 70, r1 = r0 + 55 * (1 - p);
+      return <line key={d} x1={Math.cos(a) * r0} y1={Math.sin(a) * r0} x2={Math.cos(a) * r1} y2={Math.sin(a) * r1} stroke="#ffffff" strokeWidth={13} strokeLinecap="round" opacity={1 - p} />;
+    })}
+    {[-2, -1, 1, 2].map(j => <path key={j} transform={`translate(${j * (30 + p * 55)} ${-150 * Math.sin(Math.PI * Math.min(1, p * 1.1)) / Math.abs(j) + p * 30}) rotate(${j * p * 240})`} d="M-17 10 L0 -18 L18 8 Z" fill="#fffaf0" stroke="#7a5a48" strokeWidth={4} strokeLinejoin="round" opacity={Math.min(1, 2.5 * (1 - p))} />)}
   </svg>
 );
 
@@ -410,6 +428,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // A lid never comes off before the words of its line are said ("is that for me?"). compile.ts times it from an ESTIMATE; a recorded voice can be longer.
   const afterWords = (T: number, line: string, to: string, item: string) => to === "open" && OPENABLE.includes(item) ? Math.max(T, tl.lines[line]!.end) : T;
   const marks: Mark[] = episode.scenes.flatMap(sc => sc.events.flatMap((e): Mark[] => e.type === "change" ? [{ T: afterWords(anchorTime(episode, tl, e.at), e.at.line, e.to, e.item), item: e.item, to: e.to as Look }] : e.type === "eat" ? [{ T: anchorTime(episode, tl, e.at) + 0.01, item: e.item, to: "normal" }] : []));
+  // dropped and broken at the same moment: it falls from the paws first and breaks when it lands
+  const drops = (world ? sw.ops : []).filter(o => o.kind === "put_down" && marks.some(m => m.item === o.item && m.to === "broken" && Math.abs(m.T - o.T) < 0.05));
+  for (const m of marks) if (m.to === "broken" && drops.some(o => o.item === m.item && Math.abs(m.T - o.T) < 0.05)) m.T += FALL;
   for (const q of things) if (!q.holder && hiddenAt(marks, q.item, t)) q.shown = false; // set aside while still hidden: stays out of sight
   // an umbrella in the rain is up, unless the story says anything about it
   const rainy = scene.timeOfDay === "rainy" || scene.events.some(e => e.type === "screen" && e.name === "rain");
@@ -976,7 +997,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
                 const u = (t - anchorTime(episode, tl, e.at)) / 0.5, from = hands.get(e.character), to = hands.get(e.to);
                 if (u >= 0 && u < 1 && from && to) { flying = true; spotAt = { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - Math.sin(Math.PI * u) * 260 }; }
               }
-              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} over={q.holder && !flying ? middles.get(q.holder) : undefined} friend={q.holder ? [...middles].filter(([id, m]) => id !== q.holder && Math.abs(m - middles.get(q.holder!)!) < 340).map(([, m]) => m)[0] : undefined} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
+              const drop = drops.find(o => o.item === q.item && t >= o.T && t < o.T + FALL), fell = drop ? (t - drop.T) / FALL : 1;
+              return <ThingArt key={"t" + q.item} name={q.item} x={spotAt.x + fx} y={spotAt.y - up - k * 170 - 190 * (1 - fell * fell)} pop={(age >= 0 && age < 0.3 ? 1 + 0.5 * (1 - age / 0.3) : 1) * (1 - 0.4 * k)} held={!!q.holder} over={q.holder && !flying ? middles.get(q.holder) : undefined} friend={q.holder ? [...middles].filter(([id, m]) => id !== q.holder && Math.abs(m - middles.get(q.holder!)!) < 340).map(([, m]) => m)[0] : undefined} seen={seenAs(q.item)} z={flying ? 5 : layer(q)} op={q.holder ? seeThrough.get(q.holder) : 1} />;
             })}
             {/* "3 coins": the others appear beside the first while the camera is on them, so they can be counted */}
             {shot && shot.count > 1 && Array.from({ length: shot.count - 1 }, (_, n) => (
@@ -993,7 +1015,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
               const from = hands.get(o.character), to = hands.get(o.to);
               return from && to ? <PairFx key={"g" + i} name="gift" x={(from.x + to.x) / 2} age={t - o.T} /> : null;
             })}
-            {sw.ops.filter(o => t >= o.T && t < o.T + 0.45).map((o, i) => {
+            {/* the moment of breaking: a flash and bits flying, where the thing is */}
+            {marks.filter(m => m.to === "broken" && m.item !== "balloon" && t >= m.T && t < m.T + SMASH).map((m, i) => {
+              const q = things.find(z => z.item === m.item && z.shown), at = q && thingXY(q);
+              return q && at ? <Smash key={"x" + i} x={at.x + fan(q)[0]} y={at.y - fan(q)[1]} p={(t - m.T) / SMASH} /> : null;
+            })}
+            {sw.ops.filter(o => t >= o.T && t < o.T + 0.45 && !drops.includes(o)).map((o, i) => {
               const q = things.find(z => z.item === o.item), at = q && thingXY(q);
               return at ? <Sparkle key={"k" + i} x={at.x} y={at.y} p={(t - o.T) / 0.45} /> : null;
             })}
