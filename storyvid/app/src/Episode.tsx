@@ -923,6 +923,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // One line, ONE place for its bubble: a line with a close-up in it holds the bubble high, under the title, from start to end (it used to fly down to the feet and back mid-read).
   const said0 = tl.lines[line.id].start, said1 = tl.lines[line.id].end;
   const held = !end && scene.events.some(e => { if (e.type !== "closeup") return false; const T0 = anchorTime(episode, tl, e.at); return Math.min(said1, T0 + (durOf(e, T0) ?? 2)) - Math.max(said0, T0) > 0.15; });
+  // a title or chapter ribbon sits at the top: while one belongs to this line, the words of a close-up line go under the picture instead
+  const ribbon = scene.onScreenText.some(o => { if (o.style !== "title" && o.style !== "chapter") return false; const T0 = anchorTime(episode, tl, o.at); return T0 < said1 && T0 + (durOf(o, T0) ?? 2.2) > said0; });
   // Where that point is on screen after the other camera moves; grow around it, slide it toward the middle, never past the picture's edge.
   let lens: React.CSSProperties | undefined;
   if (shot) {
@@ -1105,8 +1107,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       </AbsoluteFill>
       </AbsoluteFill>
       {!end && !talker && stillUp && (
-        <div style={{ position: "absolute", left: 130, right: 130, top: lerp(450, 1060, shot?.k ?? 0), display: "flex", justifyContent: "center" }}>
-          {/* in a close-up the words drop under the picture: at the top they covered the face */}
+        <div style={{ position: "absolute", left: 130, right: 130, top: held ? (ribbon ? 1060 : 250) : 450, display: "flex", justifyContent: "center" }}>
+          {/* one line, one place: a close-up in the line holds the words above the face, or under the picture when a ribbon has the top */}
           <div style={{ textAlign: "center", textWrap: "balance", padding: "6px 30px 12px", borderRadius: 44, background: caption.length ? "rgba(59,42,80,0.34)" : "transparent" }}>
           {caption.map(w => {
             const { em, big, move } = look(w);
