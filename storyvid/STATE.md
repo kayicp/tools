@@ -33,6 +33,10 @@ Session 174b: ds-10b break checked; spill no longer travels with a picked-up cup
 Session 175 holding DONE, SAVED (Episode.tsx, Character.tsx, assets index.ts): paw drawn over held things, thing lifted into the grip, balloon string leans clear of the face. ds-9, 10, 10b stills checked; selftest PASS; verify fails only sound files (sandbox; disk copy not run; motion not watched).
 Session 175b DONE, SAVED (Episode.tsx): narrator words keep ONE place through a close-up line (250; 1060 when a title/chapter ribbon has the top; else 450). ds-12, ds-14 stills checked; selftest PASS; verify fails only sound files. NEXT: Queue item 4 (checks). Start in a new chat.
 
+Session 176 STARTED 2027-01-01: creator pushed, made a DeepSeek story, watched it: dislikes video AND story. Wants MOTION judged (not stills). Render ds video, dense frames + motion numbers, list faults as a TikTok viewer.
+Faults (ds-10 rendered, dense frames): (1) speaker tiny: wide shot of 2-3 through the emotional climax, floor empty; (2) 3-5 s stretches with <1% pixels moving (39-43, 53-58, 61-64, 67-72 s); (3) trip fires while 'easy does it' is still on screen (not traced); (4) story: slow opening, no hook in first 3 s. Doing (1): single shots slide sideways instead of giving up (shots.ts). frame-check baseline: single 1135, sliced faces 7, unchanged>6s 19%.
+Creator rule: NEVER ask for or mention voice recording until the agent says the video passes all quality checks as a TikTok user.
+
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A SEE timed on a spoken word uses its FIRST occurrence: with repeated words ("easy does it, easy does it") an action can fire early (compile.ts at()).
 - A pair overlaps a little (GAP 320 vs head ~315 + rat ears). ds-5 far give: loaf passes across the middle friend.
