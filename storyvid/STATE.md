@@ -8,8 +8,11 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Faults in 8 ds replies (me + blind reader): turn only reported; stake/want unclear; ending swaps in a quip (8/8); logic holes; unearned changes of heart; cryptic lines; countdown in nearly every one.
   DONE, SAVED (story.md src+dist): rules for each. Selftest PASS, verify fails only sounds. NOT TRIED with DeepSeek. Stand-in (haiku, 2 ideas, no old-prompt baseline): turn shown on screen, no countdown, no quip ending, plain lines; still weak: planting, soft "best friends" closers.
   NEXT for story: creator makes NEW DeepSeek replies with the new prompts/dist/story.md; judge those before adding more rules.
-  Test ideas given (new DeepSeek chat each, save as app/out/ds-21..25): 21 'the crown is broken'; 22 'she won't give the key back'; 23 'one friend is hiding something'; then rerun the ds-19 and ds-18 ideas word for word (compare).
-  Creator TODO: commit + push prompts/src/story.md, prompts/dist/story.md, STATE.md.
+  Test ideas given (new DeepSeek chat each, save as app/out/ds-21..25): 21 'the crown is broken'; 22 'she won't give the key back'; 23 'one friend is hiding something'; old ideas skipped (creator no longer has them).
+  TASK NOW: creator saved app/out/ds-1, ds-2, ds-3 (= ideas 21,22,23, NEW story.md) and pushed. Judging them (story + app playback).
+  Found: turn/ending much better, but joke tag after the answer 3/3, ds-2 has a countdown + no real turn, ds-3 copied the EXAMPLE (@example, momo/kiki, Grandma). NOW: rewriting story.md's example to obey the rules.
+  App faults (NEXT for the agent): ds-1 @9.8 and @57 speaker off screen; bent vs fixed crown looks the same; ds-2 47 s one unchanged picture.
+  DONE, SAVED (session 187): new example (Tilly and Bram, 20 lines, 136 words, no joke ending), 'invent new names' note, CHECK 6 deletes a joke tag. Sandbox: selftest PASS, verify fails only sounds. NOT TRIED with DeepSeek; example not watched.
 - Done and on disk (sessions 183-184): only the story's main thing gets a close-up (first+last); held close-up no longer bobs; shared view not zoomed; pans ease in and brake (MAXV 900, ACC 2000). ds jerks 23->9, reversals 40->26. Motion not watched by eye.
 - DONE, SAVED (Episode.tsx punchOk): punch_in skipped when the camera travels >100 px in the next second (9 ds: only ds-18c 71.9 skipped). Selftest PASS, no new frame faults; no automated check added.
   ds-18c 70-75 s pans are MOTIVATED (nib speaks from the far end, then walks across): left as is.
@@ -19,7 +22,7 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Measured: STANDING friends are too far apart for one picture only 1% of the time, so spacing is not the cause.
 
 ## Creator TODO
-- git commit + push (see Now). Then paste the new prompts/dist/story.md into a new DeepSeek chat.
+- git commit + push. Then new DeepSeek chat per idea with prompts/dist/story.md: 'the crown is broken', 'she won't give the key back', 'one friend is hiding something'; save as app/out/ds-4, ds-5, ds-6.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)

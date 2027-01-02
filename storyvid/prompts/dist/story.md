@@ -313,68 +313,69 @@ Nothing comes after POST.
 ---------------------------------------------------------------------
 AN EXAMPLE OF THE FORMAT ONLY
 ---------------------------------------------------------------------
-It shows the shapes my app reads. Do not reuse its story, characters, objects, lines or ending.
+It shows the shapes my app reads. Do not reuse its story, names, handle, objects, lines or ending. "momo" and "kiki" in the lists above are stand-ins too: invent new names unless MY IDEA gives them.
 
 === EXAMPLE START ===
 ```json
-{"schemaVersion":"1.0","series":{"title":"One Job","slug":"one-job","logline":"Guard the cookie.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"sunset_orange","accent":"sky_blue"}},
-"cast":[{"id":"momo","displayName":"Momo","species":"bunny","colors":{"main":"caramel","belly":"cream","accent":"sky_blue"},"accessories":{"body":"apron"}},
-{"id":"kiki","displayName":"Kiki","species":"bunny","colors":{"main":"lavender","belly":"cream","accent":"rose_red"},"accessories":{"face":"glasses_round"}}],
-"locations":[{"id":"bakery","backdrop":"bakery_inside","label":""}]}
+{"schemaVersion":"1.0","series":{"title":"The Missing Lunch","slug":"the-missing-lunch","logline":"He ate her lunch. He is hiding his own.","handle":"@tillyandbram","captionStyle":"bouncy_pop","themeColors":{"primary":"leaf_green","accent":"sky_blue"}},
+"cast":[{"id":"tilly","displayName":"Tilly","species":"rat","colors":{"main":"silver","belly":"cream","accent":"rose_red"},"accessories":{"neck":"scarf_blue"}},
+{"id":"bram","displayName":"Bram","species":"chimp","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"head":"sun_hat"}}],
+"locations":[{"id":"park","backdrop":"park","label":""}]}
 ```
 
-EPISODE 1: You Had One Job
-SCENE: bakery | day | quirky_playful
-HERE: momo, kiki
-kiki (sharp, quick): Momo! Stop drooling on that cookie!
-SEE: cookie on counter; big cookie
-kiki: You have one job. Guard Grandma's cookie. Be strong!
-SEE: kiki takes out clock
-momo (chest out): Me? Strong? I am a wall.
-SEE: momo smug; kiki leaves
-narrator: The wall lasted about four seconds.
-SEE: momo thinks of cookie; momo sweat drop
-momo: I will simply stand very far away.
-SEE: momo goes to oven
-momo (dreamy): Why does far away smell so good?
-SEE: momo goes to counter; momo lean in
-PAUSE 1
-SEE: momo takes cookie
-momo (very serious): I am only checking it for hidden danger.
-SEE: momo determined
-momo: Sniffing is not eating. Licking is not eating.
-SEE: momo happy
-momo (tiny voice): Oh. No.
-SEE: momo eats cookie
+EPISODE 1: The Missing Lunch
+SCENE: park | day | quirky_playful
+HERE: tilly, bram
+tilly (shouting): Bram! Stop! That's my apple!
+SEE: apple on picnic_blanket; bram takes apple; big apple
+bram (mouth full): Your apple? It was just lying there.
+SEE: bram eats apple
+tilly: That was my whole lunch for today!
+SEE: tilly thinks of apple; tilly angry
+tilly: I only put it down to fix my scarf.
+SEE: tilly droop
+bram: Oh. I thought somebody left it behind.
+SEE: bram surprised
+bram: Are you very hungry?
+SEE: bram looks at tilly
+tilly: I walked all morning. My tummy hurts.
+SEE: tilly sad
+bram (fast): Well, I have nothing. Nothing at all.
+SEE: bram takes out banana; bram hides banana
+tilly (small): It's fine. I'll just sit a while.
+SEE: tilly sits on the bench
+bram (quiet): I'm hungry too. That's the trouble.
+SEE: bram droop; music tender_sad
+tilly: You? You just had an apple.
+SEE: tilly confused
+bram: One apple is small. I'm very big.
+SEE: bram shrug
 PAUSE 1.5
-SEE: momo scared
-momo (whispering fast): Quick. I need a very round, very brown flower.
-SEE: momo takes out flower
-narrator: This was his best plan.
-SEE: momo puts flower on counter
-kiki (singing): I'm back! And that is a flower.
-SEE: kiki enters from street_door; kiki confused
-momo (breaking): I ate it. I'm a very small wall.
-SEE: momo cry; music tender_sad
-PAUSE 1.5
-SEE: kiki shows clock
-kiki (thrilled): Forty seconds! Momo, that's a new record!
-SEE: kiki excited; screen confetti; music bouncy_happy
-momo (tiny, hopeful): Wait. Is forty seconds... good?
-SEE: momo confused
-kiki (soft): For you? That's the best wall I ever had.
-SEE: kiki takes out cookie; momo love
+SEE: bram goes to tilly
+bram: But I ate yours. So this is yours.
+SEE: bram shows banana
+tilly: You had a banana this whole time?
+SEE: tilly surprised
+bram (shy): It's my lunch. I didn't want to share.
+SEE: bram shy
+tilly: And now you do?
+SEE: tilly looks at bram
+bram: Yes. Your tummy needs it more than mine.
+SEE: bram gives banana to tilly; music bouncy_happy
 PAUSE 1
-kiki (sweetly): So here's a new one. Guard it.
-SEE: kiki puts cookie on display_case
-momo (doomed): One job.
-SEE: kiki leaves; momo tremble
+tilly (soft): Then sit down. Half of it is yours.
+SEE: tilly peels banana; bram sits on the bench
+bram (hopeful): Half? Even after I ate your apple?
+SEE: bram surprised
+tilly (warm): Even after that. You gave yours up.
+SEE: tilly and bram share the banana; bram love
+PAUSE 1
 
 POST
-Caption: He really did try for almost a whole minute
-Cover text: YOU HAD ONE JOB
-Hashtags: #animatedstory #bunny #cutestory #storytime #cozyanimation
-Pinned comment: Did you spot the clock before the end?
+Caption: Tilly has no lunch and Bram has a secret
+Cover text: HE ATE HER LUNCH
+Hashtags: #animatedstory #cutestory #storytime #friendship #cozyanimation
+Pinned comment: Would you have shared yours?
 === EXAMPLE END ===
 
 ---------------------------------------------------------------------
@@ -396,7 +397,7 @@ CHECK 4, WHO AND WHERE: go down the script and keep track of who is on screen, a
 
 CHECK 5, LIMITS: at most 2 special transitions, 6 "sound" instructions and 5 starred words.
 
-CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 is something going wrong now, with no setting up first. By line 3 the viewer knows what is lost if it is not fixed. Never two lines in a row with nothing new to see. The last three lines show what happened to the thing at risk in line 1, which is the thing my idea is about, with no joke added after. No box, present or birthday that my idea did not ask for. Nothing comes from nowhere. Find the first-half line that plants the turn; if there is none, add one. Find the SEE line where the turn happens; if the turn is only talked about, show it. Read the spoken lines alone: rewrite any line that does not answer the one before it or needs explaining.
+CHECK 6, THE VIDEO: it follows MY IDEA (who is in it, what happens). Line 1 is something going wrong now, with no setting up first. By line 3 the viewer knows what is lost if it is not fixed. Never two lines in a row with nothing new to see. The last three lines show what happened to the thing at risk in line 1, which is the thing my idea is about, with no joke added after: if your last line is a brag, a tease, a new order, a plan or a clever line, delete it. Names, handle and relatives are your own, not copied from the example. No box, present or birthday that my idea did not ask for. Nothing comes from nowhere. Find the first-half line that plants the turn; if there is none, add one. Find the SEE line where the turn happens; if the turn is only talked about, show it. Read the spoken lines alone: rewrite any line that does not answer the one before it or needs explaining.
 
 CHECK 7, SAY IT = SEE IT: read the words line by line, the narrator too. Each time the words name a thing from THINGS (coin, box, key, map and so on), look for a SEE line that names the SAME thing. If there is none anywhere, add one under that line:
   words "I saved one coin."       add   SEE: momo shows coin
