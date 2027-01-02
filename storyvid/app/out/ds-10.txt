@@ -1,0 +1,874 @@
+thought
+````
+Thought for 2m
+Let me write a story. The idea: "she won't give the key back." No cast specified. So I design characters.
+
+One problem only: a key that a friend won't give back. Needs a goal, a turn planted in the first half, the turn happening on screen.
+
+Let me design: Place: home_living or bakery_inside? Key matters. Maybe a girl rat has a key to... a padlock? The app has padlock and key. Let's do: Momo (bunny) needs the key to open a padlock... hmm, but the padlock thing — "momo opens padlock". Actually a key and padlock could work: a cookie jar? No, only listed things.
+
+Idea: A chimp named Pim borrows Kiki's key (to her... house door / bakery) and won't give it back. Line 1: "Hey! That's my key!"
+
+Better: make it visual and simple. Setting: home_living. Character A (bunny, "Nell") is packing for a trip? Keep simple: key to a padlock that keeps a cake safe? Hmm, but present/birthday only if idea asks.
+
+Let's do: Rat named Bo has taken the key to the well/bakery... Let's think of a goal viewer can follow: the key opens a padlock on... a box? A box that has something in it. But the box + present thing: "a closed box, a surprise present or a birthday is used ONLY if my idea asks for one." Hmm. A padlock is fine.
+
+Alternative: The key is to the front door. Momo (bunny) needs to go home / open the door to get in, and Bo (chimp) has the key and won't give it back. She keeps saying "one more minute." The turn: plant in first half — Bo is holding a cookie? Hmm.
+
+Better turn idea: Bo won't give the key back because... she's using it. Plant: something in the first half that shows why. E.g., Bo has a padlock and a box — no, that's box/present-ish but box is allowed generally. Hmm, "closed box" — the rule says a closed box, surprise present or birthday only if the idea asks. Ambiguous; safer to avoid box.
+
+Turn idea 2: Bo is chewing on the key? No, key can't be chewed.
+
+Turn idea 3: The key is a wind-up key for a clock? No, key is a key.
+
+Turn idea 4: Bo won't give it back because she's locked something and lost... hmm.
+
+Let's do this: the key opens the front door. Momo needs to get inside because it's raining? No — rain as a forced turn isn't allowed, but rain is fine if it's there for the whole scene... Actually "no sudden rain forces the turn." So keep rain out or use it as background from scene start.
+
+Simple strong version: Momo needs the key to get into the house — her ice cream is melting? Ice cream! The thing at risk: ice cream melting. But the idea is the key, and "the thing my idea is about (a cookie, a sand castle) is what the ending is about" — the key. Hmm, the key is the thing at risk. So ending must show the key with Momo, or the door open.
+
+Let me build: Momo (bunny, cream, bandana) has a key to the front door — she's carrying groceries? Things she can hold: cake, ice_cream, cup, basket. She's holding an ice_cream? Or a cake. She needs to open the door but her hands are full and her friend Kip (chimp) has grabbed the key to play "keep away."
+
+Actually simpler and funnier: Momo holds a cake (it's for grandma? no, that's a gift). Momo holds a cup of tea? Hmm.
+
+Let me do: Momo has an ice cream, wants to get inside before it melts. Bo the rat took the key. Line 1: "Bo! Give me my key back!" And ice cream in hand.
+
+Plant for the turn: In the first half, Momo says something like "Open the door, my ice cream's melting!" and Bo says "I'm busy." What's she busy with? She's practicing something. Plant: Bo says "I'm doing my trick" — she's learning to unlock the padlock? Hmm.
+
+Turn idea that works on screen: Bo won't give it back because she's locked herself... no.
+
+Let me think about what the app can show that would make Bo refuse: Bo has a padlock and is trying to open it (momo opens padlock — but she can't). She took the key to practice opening the padlock, and the padlock is stuck. She won't admit it. Plant: early line, Bo hides something behind her back ("momo hides cookie" — hides padlock). Then mid: the padlock comes out. Then the turn: Momo's ice cream — Momo uses the ice cream to... hmm, ice cream isn't a repair.
+
+Alternative turn: Momo tries the door anyway — the door isn't locked! No: then key irrelevant.
+
+Better turn: Bo admits the padlock is stuck; Momo says "let me try"; the key works (padlock opens), Bo is amazed, gives the key back happily. But the turn should be a thing that happens on screen and grows out of the idea. The idea is "she won't give the key back." The turn: Bo finally hands it over — but why? Because something changed her mind, shown on screen. The classic: Momo's ice cream melts (SEE: ice_cream melts) and Bo sees it dripping, feels bad, gives the key. But is "melting ice cream" a second problem? No, it's the stakes of the one problem.
+
+But wait — the thing at risk in line 1 must be the thing the idea is about: the key. Ending shows who has the key: Momo, and the door opens. Good. Ice cream is the pressure. But then the ice cream melting — it's a consequence, not a second problem. Fine.
+
+Hmm, but "Once it is solved, do not start a second one." OK.
+
+Let me reconsider: maybe stronger and funnier — Bo is a chimp who can't reach... no.
+
+Actually a cleaner, more visual turn: Bo has been using the key to open the padlock on her own little... and inside is something. But no box.
+
+Let me commit to: padlock. Bo the rat found Momo's key and is trying to open a padlock she's been struggling with (a padlock on the bakery's... let's use home_living front_door and a padlock). Hmm, but a padlock on a door isn't joinable ("nothing can be stuck, tied or put ON another thing"). So just have the padlock as a separate held object. Fine — Bo holds a padlock. Actually then the front door being locked is inconsistent-ish, but viewers won't care. Or make the setting bakery_inside? Key to the bakery door at closing time. Hmm, home is cleaner: "Give me my key, I need to get in!"
+
+Wait, if the door is locked and Bo has the key, how is Bo outside? She's outside with the key. Momo is locked out. Good. Momo is holding an ice cream.
+
+Story flow:
+
+Scene 1: home_living, day, quirky_playful. HERE: momo, bo.
+Line 1 (momo, shouting): "Bo! That's my key! Give it back!" (8 words) — SEE: key in bo's hand... hmm, key on... Let's write "SEE: bo holds up key; big key". Wait, the key must be on screen from the start or taken out. "bo takes out key" works, but it should be at line 1 — the camera opens close on the face of whoever says line 1. Let me do SEE: key on... no spots in home_living for that. Use "bo takes out key" under line 1? The key then appears in her hand. That's fine and instant.
+
+Actually better: line 1 is Momo saying it while Bo holds it. SEE under line 1: bo holds up key; big key. But to hold it, it must exist. Use "bo takes out key". Then it's in her hand. OK: SEE: bo takes out key; big key.
+
+Hmm, "big key" is a zoom — allowed once for the thing the title is about, first and last time. Good, use "big key" here and at the end.
+
+Line 2 (bo, smug): "I know it's yours. I'm keeping it." (7) SEE: bo smug
+Line 3 (momo): "But my ice cream is melting! I need to get inside!" — need ice cream on screen: SEE: momo takes out ice_cream. Words: "My ice cream is melting and I need to get in!" (10). Must name ice_cream in SEE — yes.
+
+By line 3 viewer knows: key + ice cream at risk. Who wants what: Momo wants the key, Bo wants to keep it.
+
+Line 4 (bo): "So? It's only ice cream." (5) SEE: bo shrug
+Line 5 (momo): "It's the last one! The cart's gone till spring!" (9) — hmm "cart" not a THING in list... "cart" is a spot in market. Ice cream cart — say "the cart". Check 7 says only THINGS names need SEE. "cart" is fine as a word? It's a spot name in market, but we're at home. Should be fine.
+Actually simpler: "It's the last one in the whole village." (8)
+Line 6 (bo): "Then eat it faster." (4) SEE: bo grins
+Line 7 (momo): "I can't! I have to hold the door with both hands." Hmm, she needs hands. Let's say: "The door sticks. I need both hands." SEE: momo points at front_door
+
+Now the plant: Bo is hiding a padlock.
+Line 8 (momo): "And why do you even want my key?" (9) SEE: momo confused
+Line 9 (bo, quick): "No reason. Just... a reason." (5) SEE: bo hides key... hmm, key must stay visible-ish. SEE: bo backs away; bo covers mouth? Let's do SEE: bo backs away; bo nervous. Actually the plant: she hides the padlock. She's holding key in one hand and padlock in the other? One hand holds one thing. So padlock would replace key. Hmm.
+
+Fix: she takes out the padlock and holds it, then... key goes where? "A hand holds one thing. Taking a second thing puts the first one down." So the key would be put down. Hmm. Maybe: Bo holds key, and the padlock is on the ground at her feet ("padlock on cobbles" — but spots: home_living has front_door, sofa, window, table, bookshelf, bed). "padlock on table" works. Good: padlock on table from the start of a later line.
+
+So: SEE: padlock on table — under a line. Then Bo keeps glancing at it.
+
+Line 10 (momo): "What's that padlock for?" (4) SEE: momo looks at table; big padlock? no, only one big — keep padlock small. SEE: momo looks at table
+Line 11 (bo, mumble): "My bike lock. The key doesn't fit." — hmm bike. Let's say "It's my lock. Your key is the wrong shape." Hmm, key/padlock should work.
+Let's do: "My lock. I lost its key last week." (7) — but "key" word. Fine, it's a THING and key is shown. Good — the plant! Bo needs a key. That's the plant: she needs the key herself, that's why she won't give it back.
+
+Wait — that's actually the whole reason, not a turn. Good: the turn can be that Momo's key DOES open Bo's padlock. Then Bo gets what she wants, and gives Momo's key back. Show it: "momo opens padlock" — the key opens it. Then Bo is delighted, gives the key back, Momo opens the door.
+
+Hmm but "momo opens padlock" requires Momo to have the key. Sequence: Bo hands key to Momo to try? Then Bo could just keep it. Let's do: Momo says "Let me try." Bo gives key (hesitant). Momo opens the padlock. Bo is amazed → gives key back happily. That's a nice cause-reaction.
+
+But wait: if Bo gives the key to try, then Momo already has it — the giving back is the payoff. Fine.
+
+And the ice cream: it melts during the pause, which is why Bo feels pressure. Let's place: PAUSE with SEE: ice_cream melts — Momo's ice cream drips. Then Bo reacts, gives in.
+
+Hmm, but the actual turn (the padlock opening) happens before. Order:
+
+Let's restructure to keep it tight:
+
+momo: "Bo! That's my key! Give it back!" SEE: bo takes out key; big key
+bo: "I know. I'm keeping it." SEE: bo smug
+momo: "My ice cream's melting and I can't get inside!" SEE: momo takes out ice_cream
+bo: "So? It's only ice cream." SEE: bo shrug
+momo: "It's the last one all winter!" SEE: momo sad
+bo: "Then eat it faster." SEE: bo grins
+momo: "The door sticks. I need both hands." SEE: momo points at front_door
+momo: "And why do you want my key so badly?" SEE: momo confused
+bo (mumbling): "No reason." SEE: bo covers mouth... hmm, she's holding key. Cover mouth with both hands while holding key? Fine, app-wise ok. Let's do SEE: bo backs away; bo nervous
+momo: "You're hiding something." SEE: momo leans in
+bo (sigh): "Fine. I lost my lock's key. Yours looks the same." SEE: padlock on table; bo sad — wait, "padlock on table" places it, good.
+momo: "Then let me try it!" SEE: momo goes to bo
+bo: "But then you'll take it inside." SEE: bo droop
+momo: "I'll give it right back. Promise." SEE: momo determined
+PAUSE 1
+bo: "Okay. But just one try." SEE: bo gives key to momo — hmm, actually "momo takes key from bo"? "momo grabs cookie from kiki" is snatch. Use "bo gives key to momo".
+momo: "Watch." SEE: momo opens padlock; padlock is open? Hmm — "momo opens padlock" makes it open. Good. SEE: momo opens padlock; sound clink
+bo (gasping): "It opened! It actually opened!" SEE: bo excited; bo jump
+momo: "Here. It's yours now." SEE: momo gives key to bo — wait, then Momo has no key! Momo needs it to open the door.
+Hmm. Fix: after Bo's delight, Bo gives key back and opens the door for Momo? Or Momo opens the door first with the key, then gives key to Bo.
+
+Order: Momo opens the padlock. Bo is thrilled. Momo says "Now the door." Momo opens the door with the key... wait, one key, it's Momo's. Momo can open the door with it, then hand it to Bo.
+
+But the ending must be about the key and show who has it. Ending: Bo has the key (she needed it), and Momo... has her ice cream inside? Hmm, but then Momo loses her key — she needs it to get in and out. Actually she's inside, fine. Hmm, but slightly unsatisfying: Momo gives away her own key.
+
+Alternative: Momo opens the door (with the key), then hands the key to Bo: "Take it. My lock's the same shape." Hmm.
+
+Or better: Bo opens the door for Momo with the key as a peace offering, and Momo says "keep it, I have a spare"— but a spare heard-of-later isn't a turn; it's not a turn here though, it's the resolution... Actually the rule says "an excuse, a favorite, a secret or a spare thing first heard of when it fixes the problem is not a turn." A spare key fixing it would be a non-turn. So avoid spare key.
+
+Cleanest: Momo opens the padlock (proving the key works for Bo's lock too). Bo is thrilled. Momo opens the front door with the key and goes in. Then Momo hands the key out to Bo — but she's inside. She could give it before going in: "Here. Open yours, then bring it back tonight." That's a plan — "no new plan at the end." Hmm, last line shouldn't be a plan.
+
+Let me end differently: Momo opens the door and holds it, then gives the key. Sequence ending:
+
+momo: "Watch this." SEE: momo opens padlock; sound clink
+bo (excited): "It opened! You did it!" SEE: bo jump; bo excited
+momo: "Now the door. Then it's yours." SEE: momo opens the door with key — is there a command? "momo opens the door" exists. Good: SEE: momo opens the door
+bo (soft): "You're really giving it to me?" SEE: bo surprised
+momo: "You needed it more than me. Come on, inside." SEE: momo hands key to bo — hmm "momo hands kiki the bread" shape; "momo gives key to bo". And Momo goes outside/in? Momo is at home front door, going inside: "momo goes home" is village only. home_living has front_door as a door. Going in... hmm, home_living is the living room AND bed — it's already inside. So the front_door is the entry; going in = "momo goes to sofa"?
+Simplify: the door leads into the house; Momo at home_living front_door. When Momo opens it and walks in, she "goes to sofa" — fine, the camera follows. Actually simpler: keep it in the living room, door opens, Momo steps through (goes to sofa), ice cream safe.
+
+Last line should show who has the key and how Momo feels. Ending lines:
+
+bo (happy): "Here, I'll hold the door!" hmm she doesn't need to.
+Let's finalize ending on 3 lines:
+19. bo (soft): "You'd give me your key?" SEE: bo surprised
+20. momo: "You needed it. I only needed 5 minutes." hmm numbers as digits fine.
+21. SEE: momo gives key to bo; bo love — line: momo (warm): "Go on. Get your lock open." That's a plan/order though.
+
+Hmm. Let's make final line Momo's warm line + SEE giving key + Momo licks ice cream. "See? Everybody's happy." — that's a sum-up.
+
+Let me try: last three lines:
+
+momo: "Here. Take it. My ice cream's safe now." SEE: momo gives key to bo
+bo (surprised): "You're really giving it to me?"
+momo (warm): "You needed it more." SEE: momo licks ice_cream; bo love
+That ends on Momo's feeling and shows Bo has the key. But ice cream should be safe — the door was opened. Hmm, but Momo isn't inside yet. Let's have Momo go to sofa before. Actually the "safe" is: door open, she's inside.
+
+Hmm wait — maybe simpler: skip the door opening complication. Bo opens the padlock idea only. Then:
+
+momo opens padlock (with key)
+Bo is overjoyed
+Momo opens front door, goes in
+Momo turns back, gives key to Bo
+Bo love, momo smiles, ice cream
+Let me now also handle: Momo holds ice cream AND key AND opens padlock. One hand one thing problem. Order: Momo gives... hmm. Momo holds ice cream in one hand. She needs the key. Realistically she'd need to put ice cream down. Commands: "momo puts ice_cream down" — puts X on spot needs "puts X on table". Then she'd have no ice cream in hand for the last shot.
+
+Solution: Bo holds the key, and Bo opens her own padlock with... no, Momo has to be the one. Alternative: Bo holds padlock, Momo holds key...
+
+OK let's do: Momo puts the ice cream on the table (before trying the key), then takes the key, opens the padlock, opens the door, and then... the ice cream is on the table — she can "momo takes out ice_cream" again? Taking out = from pocket; it was on the table. Use "momo picks up ice_cream" (a thing lying around). Fine.
+
+Actually simpler: keep the ice cream in Momo's hand the whole time and don't fuss — the app likely allows the key in the other hand? The rules say "A hand holds one thing. Taking a second thing puts the first one down." So taking the key would put the ice cream down automatically. Then the ice cream is on the floor/put down. Fine — but then "momo picks up ice_cream" to restore. Let's be explicit and clean:
+
+Plan:
+15. bo gives key to momo → SEE: bo gives key to momo (ice cream put down automatically? Better: explicit "momo puts ice_cream on table" earlier)
+
+Let's insert before: momo puts ice cream on table under a line, then takes key.
+
+Revised order from line 12:
+12. momo: "Let me try. Please." SEE: momo goes to bo
+13. bo: "Fine. One try. Then give it back." SEE: bo droop
+14. momo: "I promise." SEE: momo puts ice_cream on table; momo determined
+15. bo: "Okay." SEE: bo gives key to momo
+PAUSE 1
+16. momo: "Watch." SEE: momo opens padlock; sound clink
+17. bo (excited): "It opened! You did it!" SEE: bo jump; bo excited
+18. momo: "Now the door. Then the key is yours." SEE: momo opens the front door — shape "momo opens the door" ✓
+19. bo (soft): "You mean it?" SEE: bo surprised
+20. momo: "You needed it more than me." SEE: momo picks up ice_cream; momo goes to sofa
+21. momo (warm): "Here. Get your lock open." SEE: momo gives key to bo; bo love
+
+Hmm, last line is an order. "Go on. It's yours." Let's make last line: momo (warm): "Go on. It's yours." with star. And SEE: momo gives key to bo; bo love; momo licks ice_cream. That's nice. But is it "who has the thing now"? Yes, Bo holds the key. Hmm — but the idea is "she won't give the key back," so ending with Bo having the key is a nice ironic resolution: she got the key, but legitimately. Good, and Momo is happy with her ice cream.
+
+Wait — but does Momo get inside? She's at sofa, door open. Fine.
+
+Hmm, one issue: Momo is the one who needs the key to get in, and she gives it away — she's already inside with the door open, so ok.
+
+Now word/line counts. Let me count lines: target 14-22, words 115-145.
+
+Draft lines:
+
+momo (shouting): "Bo! That's my key! Give it back!" = 7 words ✓ (≤10)
+bo (smug): "I know it's yours. I'm keeping it." = 7
+momo: "My ice cream's melting and I can't get inside!" = 9
+bo: "So? It's only ice cream." = 5
+momo: "It's the last one all winter!" = 6
+bo: "Then eat it faster." = 4
+momo: "The door sticks. I need both hands." = 7
+momo: "And why do you want my key so badly?" = 9
+bo (mumbling): "No reason." = 2
+momo: "You're hiding something." = 3
+bo (sighing): "Fine. I lost my lock's key. Yours looks the same." = 10
+momo: "Then let me try. Please!" = 5
+bo: "One try. Then give it back." = 6
+momo: "I promise." = 2
+bo (reluctant): "Okay. Okay." = 2
+momo: "Watch this." = 2
+bo (shocked): "It opened! It actually opened!" = 5
+momo: "Now the door. Then it's all yours." = 7
+bo (small): "You mean it?" = 3
+momo: "You needed it more than me." = 6
+momo (warm): "Go on. It's yours." = 4
+Total words: 7+7+9+5+6+4+7+9+2+3+10+5+6+2+2+2+5+7+3+6+4
+= 7+7=14; +9=23; +5=28; +6=34; +4=38; +7=45; +9=54; +2=56; +3=59; +10=69; +5=74; +6=80; +2=82; +2=84; +2=86; +5=91; +7=98; +3=101; +6=107; +4=111.
+
+111 — need 115-145. Need more. 21 lines is near max (22). Let me add lines and words.
+
+Add a couple lines and expand. Maybe add a narrator line? Not needed. Let's add lines with more content.
+
+Let me restructure slightly, adding a bit of banter and one more reaction. Also need the plant early enough.
+
+Add after line 5:
+
+bo: "Winter's long. You'll find another." (5)
+And momo: "Not like this one." hmm.
+Let me instead expand the middle with more back-and-forth and add lines. Careful with 22-line cap.
+
+Current 21 lines; can add 1 more line to reach 22, plus lengthen lines.
+
+Let me rewrite with longer lines (≤12 words) and 22 lines.
+
+Revised:
+
+momo (shouting): "Bo! That's my key! Give it back right now!" = 9
+bo (smug): "I know it's yours. I'm keeping it anyway." = 7
+momo: "But my ice cream's melting and I can't get inside!" = 9
+bo: "So? It's only ice cream. It'll be fine." = 8
+momo: "It's the last one all winter! The cart's gone!" = 9
+bo: "Then eat it faster. Not my problem." = 7
+momo: "I can't. The door sticks. I need both hands." = 9
+momo: "And anyway, why do you want my key so badly?" = 10
+bo (mumbling): "No reason. None at all." = 4
+momo: "You're hiding something. I can tell." = 6
+bo (sighing): "Fine. I lost the key to my lock last week." = 10
+momo: "Your lock? Then let me try it. Please!" = 8
+bo: "One try. Then you give it straight back." = 8
+momo: "I promise. Watch." — hmm, split into two lines? "I promise." and "Watch this."
+momo: "I promise." = 2
+bo (reluctant): "Okay. Okay. One try only." = 5
+momo: "Watch this." = 2
+bo (shocked): "It opened! It actually opened! You did it!" = 8
+momo: "Now the door. Then the key is all yours." = 9
+bo (small): "You'd really give it to me?" = 6
+momo: "You needed it more than me." = 6
+momo (warm): "Go on. It's yours now." = 5
+Total: 9+7+9+8+9+7+9+10+4+6+10+8+8+2+5+2+8+9+6+6+5
+=9+7=16;+9=25;+8=33;+9=42;+7=49;+9=58;+10=68;+4=72;+6=78;+10=88;+8=96;+8=104;+2=106;+5=111;+2=113;+8=121;+9=130;+6=136;+6=142;+5=147.
+
+147 — 2 over. Trim 2-3 words. Line 5: "It's the last one all winter! The cart's gone!" (9) → "It's the last one all winter!" (6) saves 3 → 144. Good, 144 within 115-145. Hmm tight. Let me trim a bit more for safety: line 12 "Your lock? Then let me try it. Please!" (8) → "Then let me try it. Please!" (6) saves 2 → 142.
+
+Actually also line 17 has 8. Fine.
+
+Let me recount carefully with final text.
+
+Final lines:
+
+"Bo! That's my key! Give it back right now!" → Bo(1) That's(2) my(3) key(4) Give(5) it(6) back(7) right(8) now(9) = 9
+"I know it's yours. I'm keeping it anyway." → I know it's yours I'm keeping it anyway = 7
+"But my ice cream's melting and I can't get inside!" → But my ice cream's melting and I can't get inside = 9
+"So? It's only ice cream. It'll be fine." → So It's only ice cream It'll be fine = 8
+"It's the last one all winter!" → 6
+"Then eat it faster. Not my problem." → Then eat it faster Not my problem = 7
+"I can't. The door sticks. I need both hands." → I can't The door sticks I need both hands = 9
+"And anyway, why do you want my key so badly?" → And anyway why do you want my key so badly = 10
+"No reason. None at all." → 4
+"You're hiding something. I can tell." → 5
+"Fine. I lost the key to my lock last week." → Fine I lost the key to my lock last week = 10
+"Then let me try it. Please!" → 6
+"One try. Then you give it straight back." → One try Then you give it straight back = 8
+"I promise." → 2
+"Okay. Okay. One try only." → 5
+"Watch this." → 2
+"It opened! It actually opened! You did it!" → It opened It actually opened You did it = 8
+"Now the door. Then the key is all yours." → 9
+"You'd really give it to me?" → 6
+"You needed it more than me." → 6
+"Go on. It's yours now." → Go on It's yours now = 5
+Sum: 9+7=16; +9=25; +8=33; +6=39; +7=46; +9=55; +10=65; +4=69; +5=74; +10=84; +6=90; +8=98; +2=100; +5=105; +2=107; +8=115; +9=124; +6=130; +6=136; +5=141.
+
+141 words, 21 lines. Within 115-145 and 14-22. Good.
+
+Pauses: 2-4 needed. Add PAUSE 1 after line 11 (the reveal — plant payoff? no, the reveal is line 11), and PAUSE 1.5 before the turn (before line 16 "Watch this" — turn is the padlock opening). And maybe a PAUSE 1 at the end. Need SEE lines under PAUSE.
+
+Turn: the padlock opening at line 16. Plant: line 11 (and earlier hint line 9/10). Hmm, the plant should be in the first half — line 11 is line 11 of 21, that's the middle. Rules say "a line or SEE line in the first half already shows the clue." Line 11 is right at the middle (11 of 21). Let's plant earlier: put the padlock on the table early! SEE: padlock on table under line 5 or 6, and Momo notices at line 10. And Bo's line 9 "No reason" plus line 8. Actually better plant: padlock visible on the table from line 5 onwards, and Bo keeps glancing. Then line 11 explains.
+
+Let me put "padlock on table" under line 5. Then line 10 momo: "You're hiding something." + SEE: momo looks at table. Then line 11 reveal.
+
+Hmm, but SEE: padlock on table under line 5 is a good silent plant. Good.
+
+Also should Bo look at the padlock: SEE: bo looks at table under line 6 or 9. Careful — padlock on table is at the table; momo is by the door. Fine.
+
+Now SEE lines. Let me write the whole script with SEE lines, checking shapes.
+
+SCENE: home_living | day | quirky_playful (first scene, no transition)
+HERE: momo, bo
+
+momo (shouting): "Bo! That's my key! Give it back right now!"
+SEE: bo takes out key; big key
+— "bo takes out key" ✓ shape "momo takes out cookie". "big key" ✓.
+
+bo (smug): "I know it's yours. I'm keeping it anyway."
+SEE: bo smug ✓ (face)
+
+momo: "But my ice cream's melting and I can't get inside!"
+SEE: momo takes out ice_cream ✓; momo sad ✓ — two instructions ok (2-3 allowed).
+
+bo: "So? It's only ice cream. It'll be fine."
+SEE: bo shrug ✓
+
+momo: "It's the last one all winter!"
+SEE: padlock on table ✓ (thing on spot); momo droop ✓
+
+bo: "Then eat it faster. Not my problem."
+SEE: bo grins ✓
+
+momo: "I can't. The door sticks. I need both hands."
+SEE: momo points at front_door ✓ — "momo points at kiki" shape; "momo looks at house_door for a spot". "points at front_door" — the shape is "momo points at kiki (also waves at, bows to, smiles at)". For a spot it says "looks at house_door". Points at a spot may not be supported. Safer: "momo looks at front_door". Use that.
+
+momo: "And anyway, why do you want my key so badly?"
+SEE: momo looks at bo ✓
+
+bo (mumbling): "No reason. None at all."
+SEE: bo nervous ✓ ; bo looks at table — hmm that's 2, fine. Actually "bo looks at table" — "momo looks at pie" for any thing; table is a spot. "looks at the bench" is a spot example. So "bo looks at table" fine.
+
+momo: "You're hiding something. I can tell."
+SEE: momo leans in ✓
+
+bo (sighing): "Fine. I lost the key to my lock last week."
+SEE: bo sad ✓
+PAUSE 1
+SEE: momo surprised ✓
+
+Hmm, PAUSE after line 11 with SEE under PAUSE — allowed ("SEE lines under PAUSE happen in the silence"). But momo surprised isn't a big beat. Maybe better: PAUSE 1.5 before line 16 (the turn). Let's place pauses:
+
+PAUSE 1 after line 11 (reaction beat)
+PAUSE 1.5 before line 16 (turn)
+PAUSE 1 at the end.
+That's 3 pauses. Good.
+
+momo: "Then let me try it. Please!"
+SEE: momo goes to bo ✓
+
+bo: "One try. Then you give it straight back."
+SEE: bo droop ✓
+
+momo: "I promise."
+SEE: momo puts ice_cream on table ✓ — shape "momo puts cookie on counter" ✓ (table is a spot in home_living). Wait, momo is holding ice cream (took out at line 3) ✓. Good.
+
+Hmm, but Momo also needs the key. She puts ice cream down at 14, gets key at 15. Good ordering.
+
+bo (reluctant): "Okay. Okay. One try only."
+SEE: bo gives key to momo ✓ ("momo gives cookie to kiki" shape).
+PAUSE 1.5
+SEE: momo determined ✓
+
+momo: "Watch this."
+SEE: momo opens padlock ✓ ; sound clink ✓
+Wait — padlock is on the table, and momo needs to open it there. "momo opens padlock" — she should be near it. She's at bo (went to bo at line 12). Bo is near... hmm, table position. It's fine, but let's move momo to the table: at line 14 "momo puts ice_cream on table" — she's presumably near. Eh, "puts X on spot" doesn't move her necessarily. Let's add "momo goes to table" at line 14 instead of "goes to bo" at 12... but she went to bo at 12. Then at 14: SEE: momo goes to table; momo puts ice_cream on table. And bo follows? Bo is holding key; at 15 "bo gives key to momo" — bo needs to be near. Hmm, "gives" might work across screen? Camera is narrow. Safer: at 14, "bo goes to momo" too? Only 2-3 instructions per line, that's 3: "momo goes to table; momo puts ice_cream on table; bo goes to momo". OK.
+
+Actually simpler: keep padlock on the table and have the whole scene there. Momo goes to table at line 12 area. Let's do:
+
+SEE: momo goes to bo ✓ (she needs to be near bo to take the key)
+SEE: momo goes to table; momo puts ice_cream on table
+SEE: bo goes to momo; bo gives key to momo — 2 instructions ✓
+Good.
+
+momo: "Watch this."
+SEE: momo opens padlock; sound clink ✓
+
+bo (shocked): "It opened! It actually opened! You did it!"
+SEE: bo excited; bo jump ✓
+
+momo: "Now the door. Then the key is all yours."
+SEE: momo opens the door ✓ ; momo goes to front_door — hmm, she's at the table. "momo opens the door" — she must be at the door spot. Let's do "momo goes to front_door; momo opens the door". Two instructions ✓.
+
+But she's holding the key ✓. And the ice cream is on the table — she picks it up later.
+
+bo (small): "You'd really give it to me?"
+SEE: bo surprised ✓ ; bo goes to momo — she's at table, momo at door. Add it. 2 instructions.
+
+momo: "You needed it more than me."
+SEE: momo picks up ice_cream — hmm, she's at the door, ice cream at table. Need "momo goes to table; momo picks up ice_cream". But then she's away from the door... and gives key to bo at 21. Bo is near the door. Hmm.
+
+Simplify: don't pick up the ice cream at 20. Instead: line 20 with SEE: momo smiles at bo ✓. Then line 21 with SEE: momo gives key to bo; bo love; momo takes out ice_cream — she had it on the table, so "takes out" is from pocket... slightly off but "takes out" is for anything that wasn't there before. Since it's on the table, "picks up" is more correct. Let's do: 21. SEE: momo gives key to bo; bo love; and Momo's ice cream — eh.
+
+Alternative: keep ice cream in Momo's hand the whole time and have BO hold... no, Bo holds the key then gives it.
+
+Alternative: Momo puts ice cream on table at 14 and picks it up at 21 before giving key? Order: gives key then picks up. Two instructions: "momo gives key to bo; bo love". Then the ice cream is still on the table — but that's fine, it's visible in the background? Not really, camera on faces.
+
+Hmm, the ice cream is the stakes. Ending should show it's fine. Let's restructure ending: Momo puts ice cream down at 14, opens padlock, opens door, then: line 20 "You needed it more than me." + SEE: momo gives key to bo. Line 21 bo reaction? But last line should be Momo or Bo with feeling and show resolution.
+
+Better ending:
+20. momo: "You needed it more than me." SEE: momo gives key to bo; bo love
+21. momo (warm): "Go on. It's yours now." SEE: momo picks up ice_cream; momo licks ice_cream — hmm two instructions, but she's at the door and ice cream at table. Ugh.
+
+Alternative: put the ice cream on the front_door? "puts X on spot" — front_door is a spot. So: at 14, "momo goes to front_door; momo puts ice_cream on front_door". Then everything happens at the door, and at the end she picks it up right there.
+
+But wait, the padlock is on the table. She opens the padlock at the table then. Hmm. Move padlock: put padlock on front_door too? Padlock on the front door makes sense (a lock on the door!). But "nothing can be put ON another thing" — padlock on front_door spot is fine as "padlock on front_door". That's actually better: it's a lock on the door! Then Bo's story: "I lost the key to my lock" — her lock is hanging on Momo's door? Weird but ok. Hmm, actually it's plausible she brought it.
+
+Hmm, but if the padlock is on the front door and the door is locked, how did anyone... whatever. Let's not overthink; the door isn't locked, the padlock is just hanging there. Actually — nicer: Bo's padlock is on her bike... no bike.
+
+Decision: padlock on table (simple), ice cream on front_door. Momo at door at the end, picks up ice cream from the door. Hmm, ice cream on a door spot is odd too.
+
+Simplest: ice cream stays in Momo's hand throughout, and the key... Momo takes key with her free hand — accept that the app auto-puts-down. Ugh.
+
+OK cleanest final structure: put the ice cream down on the table at 14 (with momo at table), do the padlock there, then at 18 the door is opened — but Momo walks to the door. Then ice cream is left on the table, and at the end she can't get it.
+
+Let me just have Bo bring the ice cream to her! At the end: bo picks up ice_cream; bo gives ice_cream to momo. That's actually a lovely closing beat and shows Bo's thanks.
+
+Ending:
+19. bo (small): "You'd really give it to me?" SEE: bo surprised; bo goes to momo — wait bo is at table, momo at door. Bo goes to momo. Then the ice cream is at the table, behind. Hmm.
+
+Alternative: Momo doesn't walk to the door at all — she opens the door from... no.
+
+New idea to fix all: skip the door-walking. Momo opens the padlock at the table, then says "Now the door" and just "momo opens the door" without walking (the app may allow it; but she's at the table which is near the door presumably in the same room — fine, mild). Then at the end, Bo picks up the ice cream and gives it to her.
+
+Let's do:
+18. momo: "Now the door. Then the key is all yours." SEE: momo opens the door
+19. bo (small): "You'd really give it to me?" SEE: bo surprised
+20. momo: "You needed it more than me." SEE: momo gives key to bo; bo love
+21. bo (happy): "Here. Take your ice cream." SEE: bo picks up ice_cream; bo gives ice_cream to momo — wait, bo just got the key; holding key then picking up ice cream puts the key down. Hmm. "a hand holds one thing" — taking a second thing puts the first down. So bo would put the key down. Not ideal for "who has the key at the end."
+
+So let Bo give the ice cream BEFORE receiving the key:
+19. bo (small): "You'd really give it to me?" SEE: bo surprised
+20. bo: "Here. Your ice cream first." SEE: bo picks up ice_cream; bo gives ice_cream to momo — hmm but bo is at the table where the ice cream is, good. And momo... at the table too (she opened the padlock there). Good.
+21. momo (warm): "Go on. It's yours now." SEE: momo gives key to bo; bo love — momo now holds ice cream, so she can't hold the key. Ugh. She gives the key to bo — she has it in hand; giving it away is fine (giving doesn't require empty hand).
+
+Wait: at 20, Bo picks up the ice cream and gives it to Momo — Momo is holding the key. Taking the ice cream means putting the key down. Then at 21 Momo can't give the key.
+
+Argh. Order: 20. Momo gives key to bo (SEE: momo gives key to bo) — then 21. Bo gives ice cream to momo.
+
+momo: "You needed it more than me." SEE: momo gives key to bo; bo love
+bo (happy): "Here. Your ice cream. Go sit down." — plan-ish. Let's: bo (happy): "Here. Your ice cream, safe and cold." SEE: bo picks up ice_cream; bo gives ice_cream to momo
+Hmm "safe and cold" — ice cream melted a bit. "still cold". Fine: "Here. It's still cold."
+
+But 21 lines with last line by Bo showing Momo gets the ice cream and Bo has the key... the key possession is shown at 20's SEE. And bo love. Then line 21 the ice cream. Ending shows both. Good. But "no new joke/complaint after" — fine.
+
+Hmm, but does ending on the ice cream undercut the key? The idea is the key. The final SEE has Bo holding... she picks up the ice cream which means putting the key down! Damn — bo holds key from 20. At 21 "bo picks up ice_cream" puts the key down.
+
+Hmm. So maybe: Bo picks up ice cream and gives it to Momo, and then... last SEE shows bo with key again? No.
+
+Alternative: Bo holds the padlock (opened) in one hand and key in the other? No.
+
+Simplest fix: at 20, momo gives the key to bo, and momo takes the ice cream back in the SAME see line? "momo gives key to bo; bo picks up ice_cream; bo gives ice_cream to momo" — 3 instructions, allowed. Then last line 21 is Momo's warm line with the star, SEE: bo love; momo licks ice_cream.
+
+Let's do:
+20. bo (small): "You'd really give it to me?" SEE: bo surprised
+21. momo: "You needed it more than me. Take it." — hmm "take it" order. Words: You needed it more than me Take it = 8. SEE: momo gives key to bo; bo love
+Then we need the ice cream + final line. That's 22 lines:
+22. momo (warm): "Go on. It's yours." — but ice cream?
+
+Hmm, I have 22 max. Let's count: currently 21 lines in my draft. Adding one more = 22, fine. But then the ice cream pick up...
+
+Let me finalize:
+19. momo: "Now the door. Then the key is all yours." SEE: momo opens the door
+20. bo (small): "You'd really give it to me?" SEE: bo surprised
+21. momo (warm): "You needed it more than me." SEE: momo gives key to bo; bo love; bo picks up ice_cream — wait bo picking up ice cream right after getting key = key put down. Argh, same problem.
+
+OK: bo picks up ice cream BEFORE receiving the key. So:
+20. bo (small): "You'd really give it to me?" SEE: bo surprised; bo picks up ice_cream — hmm she picks up ice cream to...
+21. bo: "Here. Take your ice cream back." SEE: bo gives ice_cream to momo — now bo's hand is free again, but she doesn't have the key yet.
+22. momo (warm): "Go on. It's yours now." SEE: momo gives key to bo; bo love; momo licks ice_cream
+
+That works! Momo holds ice cream (given), gives key away. Bo ends with key, love face. Momo licks her ice cream. 22 lines.
+
+But wait: at 20 bo picks up ice cream — is the ice cream near bo? Bo is at the table (she was there since 15 "bo goes to momo" — hmm, she went to momo at 15). Let's track positions: 12 momo goes to bo (they're near the door area). 14 momo goes to table; momo puts ice cream on table. Then 15 bo goes to momo (to table). So both at table. Padlock is on the table. Good. 18 momo opens the door — from the table. Slight cheat, acceptable. Or add "momo goes to front_door" at 18 and back at 20? Let's add "momo goes to front_door; momo opens the door" at 18 and at 20 "bo goes to momo" then bo picks up ice cream — but the ice cream is at the table. Ugh.
+
+Let's just keep everyone at the table and let the door be opened from there (the room is small, front_door is a spot in the same room — the camera would show it). Fine.
+
+Actually — reconsider: does Momo even need to open the door on screen? The stakes were "I can't get inside." Ending with the door open is good payoff. Keep it.
+
+Hmm, but if the padlock is on the table and Momo opens it there, and then opens the door — two "opens". Fine.
+
+Also line 21 "Here. Take your ice cream back." — "ice cream" named → SEE has ice_cream ✓.
+
+Now, at 20 "bo picks up ice_cream" — she's holding nothing? She has nothing since 15 (gave key). Wait, at 16 Momo opens the padlock — padlock stays on the table, opened. Bo holds nothing. ✓
+
+Now let me also verify: momo holds key from 15. At 16 opens padlock. At 18 opens door (still holding key) ✓. At 20 receives ice cream (puts key down!) — problem again. At 22 gives key to bo — she needs it in hand.
+
+Fix: 20 bo picks up ice cream; 21 bo gives ice_cream to momo — momo holds key, receiving ice cream means putting key down. Then 22 she gives key...
+
+Unless: at 21, momo puts ice cream... no.
+
+Real fix: Momo gives the key at 21, then receives the ice cream at 22. But then last line is Bo's.
+
+OK:
+20. bo (small): "You'd really give it to me?" SEE: bo surprised
+21. momo (warm): "You needed it more than me. Take it." SEE: momo gives key to bo; bo love
+22. bo (happy): "Here. Your ice cream. It's still cold." SEE: bo picks up ice_cream; bo gives ice_cream to momo
+
+Wait — bo holds key, picks up ice cream (key down), gives ice cream away (key still down). So at the very end Bo holds nothing. Bad.
+
+Unless "picks up" and "gives" — after giving the ice cream, the key is on the table, not in her hand.
+
+Hmm! Unless Bo gives the ice cream with the key... no.
+
+New approach: let the padlock be what Bo ends holding, and the key too? Can't.
+
+Alternative: Bo gives the ice cream to Momo BEFORE getting the key:
+20. bo (small): "Here. Your ice cream first." SEE: bo picks up ice_cream; bo gives ice_cream to momo — but bo is holding nothing, momo holds key. Momo receives ice cream → puts key down. Then:
+21. momo (warm): "And this is yours now too." SEE: momo picks up key? No — "picks up" is for a thing lying around; the key is on the table, so yes "momo picks up key" works! Then "momo gives key to bo" — two instructions on one line: "momo picks up key; momo gives key to bo" — but she's holding ice cream, so picking up key puts the ice cream down. Circular.
+
+OK, the real solution: Momo gives the key FIRST (with key in hand, no ice cream), then Bo gives her the ice cream, and the final shot has Bo with... the key on the table.
+
+Hmm. What if Bo picks up the ice cream, gives it to Momo, and then Momo hands the key... no.
+
+What if the last line is Momo's, and the last SEE is "momo gives key to bo; bo love" — and the ice cream is handled by Momo licking it earlier? Like at 19 she picks it up, licks it (proving it's fine), then at 20 gives the key.
+
+Sequence: 18 opens door. 19 momo picks up ice_cream; momo licks ice_cream — but she holds the key. Picking up ice cream puts the key down. THEN she'd need to pick the key up again. And picking up the key puts the ice cream down. Always the same issue.
+
+Accept: Momo puts the ice cream down on the table (14) and NEVER holds it again; the ending shows the door open (she can go in) and the key handed over. The ice cream on the table is fine — she'll get it. Actually the melted ice cream is the emotional pressure and its payoff is the door opening. That's enough.
+
+Final ending:
+19. momo: "Now the door. Then the key is all yours." SEE: momo opens the door
+20. bo (small): "You'd really give it to me?" SEE: bo surprised
+21. momo (warm): "You needed it more than me." SEE: momo gives key to bo; bo love
+22. momo: "Go on. It's yours." SEE: momo picks up ice_cream; momo licks ice_cream
+
+Wait — Momo gives the key at 21, then at 22 picks up ice cream (hand free ✓) and licks. That works! And the final shot: Bo holding the key with a love face, Momo licking her ice cream.
+
+But is the last line "Go on. It's yours." an order? It's short and warm, and the SEE shows resolution. Acceptable? "if your last line is a brag, a tease, a new order, a plan or a clever line, delete it" — hmm. Let's make the last line more resolving: momo (warm): "It's yours. Enjoy it." Eh.
+
+Alternative last line: momo (warm): "Now we both have what we need." — sum-up-ish but okay. Hmm, "So they learned" is banned but a simple statement is fine.
+
+Let's do: 22. momo (warm): "There. Now we're both happy." Hmm sum-up.
+
+Try: 22. momo (warm): "It's yours. Really." — 4 words. Shows the key is Bo's. Good, not an order. Then SEE: momo picks up ice_cream; momo licks ice_cream; bo love.
+
+Actually bo love already at 21. Fine, keep bo love at 22 instead: SEE: momo picks up ice_cream; momo licks ice_cream. Bo holds key, love from 21... Let's put bo love at 22.
+
+Hmm, but wait — at 21 "momo gives key to bo" then at 22 the words "It's yours" refer to key ✓ (key named in words at 21/22; SEE names key ✓).
+
+Let me reconsider line 21/22 merge to reduce awkwardness:
+21. momo (warm): "You needed it more than me. It's yours." = 8 words. SEE: momo gives key to bo; bo love
+22. momo (warm): "Go on, take it." = 4. Hmm.
+
+I'll go with:
+21. momo (warm): "You needed it more than me. It's yours." SEE: momo gives key to bo; bo love
+22. momo (happy): "Now go get that lock open." — order.
+
+Final decision: keep it as:
+21. momo (warm): "You needed it more than me." SEE: momo gives key to bo; bo love
+22. momo (warm): "It's yours now. Go on." SEE: momo picks up ice_cream; momo licks ice_cream
+
+"It's yours now. Go on." — fine.
+
+Now count lines: 22 (max). Words recount needed with all changes.
+
+Full final list with words:
+
+"Bo! That's my key! Give it back right now!" = 9
+"I know it's yours. I'm keeping it anyway." = 7
+"But my ice cream's melting and I can't get inside!" = 9
+"So? It's only ice cream. It'll be fine." = 8
+"It's the last one all winter!" = 6
+"Then eat it faster. Not my problem." = 7
+"I can't. The door sticks. I need both hands." = 9
+"And anyway, why do you want my key so badly?" = 10
+"No reason. None at all." = 4
+"You're hiding something. I can tell." = 5
+"Fine. I lost the key to my lock last week." = 10
+"Then let me try it. Please!" = 6
+"One try. Then you give it straight back." = 8
+"I promise." = 2
+"Okay. Okay. One try only." = 5
+"Watch this." = 2
+"It opened! It actually opened! You did it!" = 8
+"Now the door. Then the key is all yours." = 9
+"You'd really give it to me?" = 6
+"You needed it more than me." = 6
+"It's yours now. Go on." = 5 — wait, this shifts numbering. Let me recount with 22 lines where line 19 is momo's "Now the door", 20 bo's "You'd really...", 21 momo "You needed it more than me.", 22 momo "It's yours now. Go on."
+Sum: 9+7+9+8+6+7+9+10+4+5+10+6+8+2+5+2+8+9+6+6+5 = let's add: 9,16,25,33,39,46,55,65,69,74,84,90,98,100,105,107,115,124,130,136,141.
+
+Wait that's 21 values. Lines: 1-18 plus 19,20,21,22 = but I listed only up to 18 then 19(6),20(6),21(5). Let me recount: lines 1..18 words = 9,7,9,8,6,7,9,10,4,5,10,6,8,2,5,2,8,9 → sum: 9+7=16,+9=25,+8=33,+6=39,+7=46,+9=55,+10=65,+4=69,+5=74,+10=84,+6=90,+8=98,+2=100,+5=105,+2=107,+8=115,+9=124. Then 19: "You'd really give it to me?" = 6 → 130. 20: "You needed it more than me." = 6 → 136. 21: "It's yours now. Go on." = 5 → 141.
+
+22 lines, 141 words. ✓ 115-145 ✓, 14-22 ✓, line 1 = 9 ✓, all ≤12 ✓.
+
+Pauses: 3 (after 11, before 16, and... let's place: PAUSE 1 after line 11, PAUSE 1.5 before line 16 (after 15), PAUSE 1 after line 21? Or at end. Rule: "2 to 4 PAUSE lines". Also turn needs a pause just before it. Place PAUSE 1.5 between 15 and 16. And PAUSE 1 after 11. And PAUSE 1 after 21 (before final line) — hmm, or after 20. Let's put PAUSE 1 after 11, PAUSE 1.5 after 15, PAUSE 1 after 21. Wait, "PAUSE 1.5 (silence after the line above)" — so it goes after a line. Fine.
+
+Hmm, three pauses with SEE under the pause lines. Under PAUSE 1 after 11: SEE: momo surprised. Under PAUSE 1.5 after 15: SEE: momo determined. Under PAUSE 1 after 21: SEE: bo love? — but bo love is already at 21's SEE. Use something else: SEE: momo smiles at bo. Hmm, then at 22 momo picks up ice cream. OK.
+
+Actually let's put PAUSE 1 after 21 with SEE: momo smiles at bo — that's a nice beat before the final line. But wait, is a 4th pause needed? 3 is fine.
+
+Now transitions: first scene has none. Should I add a LATER? Story is one continuous scene. Maybe keep one scene only — simpler and safe. But a time jump could help. Not necessary.
+
+Hmm, but with only one scene, "location" list is just home_living.
+
+Music: start quirky_playful, change at line 17 to bouncy_happy (mood turns). Rule: "music name on the line where it turns." At 17, the padlock opens — music turns happy. ✓
+
+Transitions used: none besides first scene → 0 special transitions ✓ (limit 2).
+
+Sounds: max 6. Use: clink (16), ding (17)? Actually "sound clink" for the padlock, "sound sparkle" or "ding_rising_pair" for the open. Let's use: sound clink (16), sound ding_rising_pair (17), sound sting_cheerful_close (end? but only if happy end — yes, but last scene...). Use 3: clink, ding_rising_pair, sting_cheerful_close at 22. Hmm, sting at the very end might be nice. Keep 3 sounds.
+
+Starred words: max 5. Use yours (22) and maybe opened? One is enough, maybe two. Use one: yours.
+
+Faces/motions check: fine.
+
+Now, "line 1 opens close on the face of whoever says line 1" — app does automatically.
+
+"By line 3 the viewer knows what will be lost and from plain words WHO wants WHAT" — line 3: ice cream melting, can't get inside. Who wants what: Bo wants the key, Momo needs it. ✓ The thing at risk (key) is on screen ✓.
+
+Plant for the turn: line 5 SEE padlock on table + line 9 SEE bo looks at table + line 11 reveal. Good — padlock appears at line 5, first half ✓.
+
+Turn happens on screen: line 16 SEE momo opens padlock ✓.
+
+Wait — is the padlock a "closed box"? It's a padlock, allowed generally. ✓
+
+Character design: Momo the bunny? Names: let's use "Nell" (bunny) and "Bo" (rat). Actually "Bo" is short and fine. Let me pick: Nell (bunny, cream, bandana) and Pip (rat, caramel, bow_blue)? Hmm "Pip" fine. But I've been writing "bo". Let's keep "bo" as id with display name "Bo".
+
+Cast:
+
+nell: bunny, cream/snow_white/rose_red, head bandana
+bo: rat, caramel/cocoa_brown/honey_yellow, head bow_blue
+Wait, both have head accessory — fine.
+
+Colors: main/belly/accent from the color list. Cream ✓, snow_white ✓, rose_red ✓, caramel ✓, cocoa_brown ✓, honey_yellow ✓.
+
+Locations: home_living with label "" or "Home". Use label "".
+
+Title: "The Key She Kept" — hmm. "She Won't Give It Back" (5 words). Good.
+
+Now, does anything need checking on "no second problem"? The melted ice cream — Momo's ice cream: does it melt on screen? Add SEE: ice_cream melts at some point? Not required but nice. If it melts, it's fine at the end? Ice cream melts and can't be un-melted. Hmm, then the ending with her licking it is sad. Skip melting; the words say melting. Actually a SEE: ice_cream melts could be nice but let's skip for safety — no, "SAY IT = SEE IT" only requires SEE for THINGS, and ice_cream is shown ✓.
+
+Hmm, but the stakes never escalate visually. Let's add "ice_cream melts" under line 7 or 10? If it melts, then at the end she licks a melted ice cream — acceptable, cartoon. Actually the app: "ice_cream (can melt)". It probably becomes a puddle-ish. Then "momo licks ice_cream" fine.
+
+I'll add "ice_cream melts" under line 7 — no wait, the ice cream is in her hand at line 3-14. Melt while held is fine. Put it under line 10 or 11 for pressure. Let's put under PAUSE after 11: SEE: ice_cream melts; momo surprised. Good, that's a nice pressure beat.
+
+Hmm, but then line 12 "Then let me try it" — cause: she sees it melting... Actually better order: the pause shows melting → then momo's plea. Fine.
+
+Now CHECK 4 tracking:
+
+Nell on screen throughout ✓ (never leaves).
+Bo on screen throughout ✓.
+Momo(nell) holds: ice_cream from 3; puts it on table at 14; picks up key at 15 (given); opens padlock 16; opens door 18; gives key to bo at 21; picks up ice cream at 22 ✓.
+Bo holds: key from 1; gives to nell at 15; picks up nothing else ✓.
+Wait, at line 15 "bo gives key to momo" — bo has key ✓.
+
+Line 17 "bo jump; bo excited" — fine.
+
+Line 18 "momo opens the door" — nell has key ✓.
+
+One more: at line 14, "momo goes to table; momo puts ice_cream on table" — she's holding ice cream ✓.
+
+At line 12 "momo goes to bo" ✓ (bo on screen).
+
+At 15 "bo goes to momo; bo gives key to momo" — hmm, if nell went to bo at 12, they're together; then nell goes to table at 14, so bo must follow. ✓ included.
+
+At 16 "momo opens padlock" — padlock on table, nell at table ✓.
+
+Now CHECK 3 — verify each SEE shape:
+
+bo takes out key ✓ ("momo takes out cookie")
+big key ✓
+bo smug ✓ (face)
+momo takes out ice_cream ✓; momo sad ✓
+bo shrug ✓
+padlock on table ✓ ("cookie on counter")
+momo droop ✓
+bo grins ✓
+momo looks at front_door ✓ ("momo looks at house_door" for a spot)
+momo looks at bo ✓ ("looks at kiki")
+bo nervous ✓; bo looks at table ✓
+momo leans in ✓
+bo sad ✓
+momo surprised ✓
+momo goes to bo ✓
+bo droop ✓
+momo puts ice_cream on table ✓
+bo goes to momo ✓
+bo gives key to momo ✓ ("momo gives cookie to kiki")
+momo determined ✓
+momo opens padlock ✓
+sound clink ✓
+bo excited; bo jump ✓
+momo opens the door ✓
+bo surprised ✓
+momo gives key to bo ✓
+momo picks up ice_cream ✓ ("momo picks up cookie")
+momo smiles at bo ✓ ("momo smiles at kiki" — shape "momo points at kiki (also waves at, bows to, smiles at)" ✓)
+music quirky_playful / bouncy_happy ✓
+sound ding_rising_pair ✓
+sound sting_cheerful_close ✓
+momo licks ice_cream ✓
+bo love ✓
+All good. Note "big key" appears once ✓ (zoom once).
+
+Hmm, "momo opens the door" — the exact listed shape is "momo opens the door" ✓.
+
+Line 18 words mention "door" — not a THING, fine.
+
+CHECK 6: last three lines (19,20,21... actually last three spoken = 20,21,22): 20 "You needed it more than me.", 21 "It's yours now. Go on.", 22... wait I have 22 lines. Last three: 20,21,22. Line 22 is "It's yours now. Go on." Hmm, then 21 is "You needed it more than me." and 20 "You'd really give it to me?" — wait no.
+
+Let me lay out lines 18-22 properly:
+18. momo: "Now the door. Then the key is all yours." SEE: momo opens the door
+19. bo (small): "You'd really give it to me?" SEE: bo surprised
+20. momo: "You needed it more than me." SEE: momo gives key to bo; bo love
+21. momo (warm): "It's yours now. Go on." SEE: momo picks up ice_cream; momo licks ice_cream; sound sting_cheerful_close
+PAUSE 1
+
+Wait then pauses: after 11 (PAUSE 1), after 15 (PAUSE 1.5), after 21 (PAUSE 1). Good, 3 pauses.
+
+Lines = 21. Words: recount without line "It's yours" being separate... Let me recount the whole thing now with the final line list (21 lines):
+
+9
+7
+9
+8
+6
+7
+9
+10
+4
+5
+10
+6
+8
+2
+5
+2
+8
+9
+6
+6
+5
+Sum = 141 (as computed). ✓ 21 lines ✓.
+
+Hmm, but does the ending show "how the main friend feels"? Momo licks ice cream (happy), Bo love. ✓
+
+Now line 21 has 3 instructions + sound — 3 instructions plus sound. Is sound counted in the 2-3 limit? "Two or three are enough" — sounds usually separate. Fine.
+
+Also "sound" count: clink (16), ding_rising_pair (17), sting_cheerful_close (21) = 3 ✓ ≤6.
+
+Music changes: 2 total (opening + change at 17) ✓.
+
+Transitions: none. Should I add one? A single scene with no transitions is fine.
+
+Wait — CHECK 8 about LATER: none.
+
+Now PART A JSON. Need series block with title, slug, logline, handle, captionStyle, themeColors, cast, locations.
+
+Handle: @nellandbo? Let's use @keykeep. Eh: "@nellandbo".
+
+Caption (no ending spoiler): "Bo borrowed Nell's key and will not hand it over."
+Cover text: "SHE WON'T GIVE IT BACK" (5 words).
+Hashtags: 5.
+Pinned comment: question.
+
+Also need themeColors: primary cream? Use honey_yellow and sky_blue. Fine.
+
+Let me double-check line lengths ≤12 ✓, line 1 ≤10 (9) ✓.
+
+One more: line 3 "But my ice cream's melting and I can't get inside!" — 9 words ✓. Does line 3 tell who wants what? Combined with 1-2 yes.
+
+Also "the thing my idea is about... is what the ending is about" — the key ✓.
+
+Also check: nothing about a gift/box/birthday ✓.
+
+Write it out. Ensure no greeting text.
+
+One concern: line 9 "No reason. None at all." then line 10 — good.
+
+Also line 11 "Fine. I lost the key to my lock last week." — mentions "key" and "lock". SEE has bo sad. Check 7: "key" named — SEE anywhere has key ✓ (many). "lock" isn't a THING name; padlock is. Hmm — words say "lock", SEE names "padlock". Check 7 says use one name in both places. Let me say "padlock" in the line: "Fine. I lost the padlock key last week." (8 words, saves 2). Better: "Fine. I lost the key to my padlock." (8). Then total words 141-2 = 139. Fine.
+
+Also line 5 "It's the last one all winter!" ✓.
+
+Also should the padlock be shown at line 5 before it's mentioned at 11 ✓ (plant).
+
+Now, does Bo hold the padlock? It's on the table. Line 11 she says she lost the key. Fine.
+
+Let's write final output.
+
+Cover text 2-5 words: "SHE WON'T GIVE IT BACK" = 6 words? "SHE", "WON'T", "GIVE", "IT", "BACK" = 5 ✓.
+
+Title 2-5 words: "She Won't Give It Back" = 5 ✓.
+
+Logline: "Bo has Nell's key and one very melty excuse."
+
+Location label: "Home".
+
+Write JSON compactly.
+
+Cast entries need colors: main, belly, accent, accessories.
+
+nell: species bunny, main cream, belly snow_white, accent rose_red, head bandana.
+bo: species rat, main caramel, belly cream, accent honey_yellow, head bow_blue.
+
+Done. Write it.
+````
+output:
+````
+```json
+{"schemaVersion":"1.0","series":{"title":"She Won't Give It Back","slug":"she-wont-give-it-back","logline":"Bo has Nell's key, and one very melty excuse.","handle":"@nellandbo","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"sky_blue"}},
+"cast":[{"id":"nell","displayName":"Nell","species":"bunny","colors":{"main":"cream","belly":"snow_white","accent":"rose_red"},"accessories":{"head":"bandana"}},
+{"id":"bo","displayName":"Bo","species":"rat","colors":{"main":"caramel","belly":"cream","accent":"honey_yellow"},"accessories":{"head":"bow_blue"}}],
+"locations":[{"id":"home_living","backdrop":"home_living","label":"Home"}]}
+```
+
+EPISODE 1: She Won't Give It Back
+SCENE: home_living | day | quirky_playful
+HERE: nell, bo
+nell (shouting): Bo! That's my key! Give it back right now!
+SEE: bo takes out key; big key
+bo (smug): I know it's yours. I'm keeping it anyway.
+SEE: bo smug
+nell: But my ice cream's melting and I can't get inside!
+SEE: nell takes out ice_cream; nell sad
+bo: So? It's only ice cream. It'll be fine.
+SEE: bo shrug
+nell: It's the last one all winter!
+SEE: padlock on table; nell droop
+bo: Then eat it faster. Not my problem.
+SEE: bo grins
+nell: I can't. The door sticks. I need both hands.
+SEE: nell looks at front_door
+nell: And anyway, why do you want my key so badly?
+SEE: nell looks at bo
+bo (mumbling): No reason. None at all.
+SEE: bo nervous; bo looks at table
+nell: You're hiding something. I can tell.
+SEE: nell leans in
+bo (sighing): Fine. I lost the key to my padlock.
+SEE: bo sad
+PAUSE 1
+SEE: ice_cream melts; nell surprised
+nell: Then let me try it. Please!
+SEE: nell goes to bo
+bo: One try. Then you give it straight back.
+SEE: bo droop
+nell: I promise.
+SEE: nell goes to table; nell puts ice_cream on table
+bo (reluctant): Okay. Okay. One try only.
+SEE: bo goes to nell; bo gives key to nell
+PAUSE 1.5
+SEE: nell determined
+nell: Watch this.
+SEE: nell opens padlock; sound clink
+bo (shocked): It opened! It actually opened! You did it!
+SEE: bo excited; bo jump; music bouncy_happy; sound ding_rising_pair
+nell: Now the door. Then the key is all yours.
+SEE: nell opens the door
+bo (small): You'd really give it to me?
+SEE: bo surprised
+nell: You needed it more than me.
+SEE: nell gives key to bo; bo love
+nell (warm): It's *yours* now. Go on.
+SEE: nell picks up ice_cream; nell licks ice_cream; sound sting_cheerful_close
+PAUSE 1
+
+POST
+Caption: Bo borrowed Nell's key and will not hand it over
+Cover text: SHE WON'T GIVE IT BACK
+Hashtags: #animatedstory #cutestory #storytime #friendship #cozyanimation
+Pinned comment: Would you have given the key back?
+````

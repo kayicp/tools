@@ -1,0 +1,825 @@
+thought:
+````
+Thought for 1m 35s
+Let me design a story where one friend is hiding something.
+
+Idea: "one friend is hiding something." Let me build a story around that.
+
+Cast: two bunnies? Let's use a rat and a chimp. Names: Pip (rat) and Noll (chimp). Or "Bex" and "Tuno".
+
+Story: Pip has something hidden behind their back. Actually "hiding something" — the app supports "hides X" (behind their back) and "shows X".
+
+Story idea: A friend is hiding something. Line 1 must be something going wrong right now. So: friend sees the other one hiding something and it goes wrong.
+
+Let me draft: Setting: home_living. Bex (rat) is hiding something behind her back. Tuno (chimp) bursts in... actually Tuno is already there.
+
+Line 1: "Bex! What's behind your back?" — that's a question, 6 words. But it should be something going wrong. Maybe: "Hey! You hid something behind your back!" Hmm.
+
+Better: the hiding itself causes trouble. E.g., Bex is hiding a cake... no, cake is used in example but fine.
+
+Let me think about a real plot: One friend is hiding something — a small creature? No, only three animals, and any animal can be a character. Actually a hidden thing must be from THINGS list.
+
+Idea: Bex is hiding a gift... no, gift_box only if idea asks. Let's use a hidden thing that's not a box.
+
+Plot: Bex (rat) is hiding a trophy she broke? Hmm, breaking a thing is possible: "trophy breaks". And "crown is fixed" mends... no, "To mend a broken thing, write 'crown is fixed' while someone holds it" — only crown? It says "crown is fixed" as an example. Actually "cookie is fixed" is in list: "cookie breaks ... also: cookie glows, shakes, shrinks, grows, flips, fades, gets dirty, is fixed". So "is fixed" applies to things generally.
+
+Simpler and stronger: Bex is hiding something behind her back, and it's the thing Tuno needs. The story: Tuno needs the map to find... hmm, map needs a location to matter.
+
+Alternative: Bex is hiding a flower — she's hiding that she took Tuno's flower / wilted it. Hmm.
+
+Let's do: Tuno is about to leave on a trip with a map. Wait.
+
+Let me pick a plot with strong visible stakes and a plantable turn.
+
+Plot: Tuno has a big cake? No, food shared at end is discouraged unless idea asks... Actually "no food is shared at the end" is a rule for check 6 — unless idea asks. So avoid food ending. Let's not use food.
+
+Plot with a clock (wrist clock): Tuno's wrist clock. Hmm, clock is a thing.
+
+Plot idea: Bex (rat) is hiding a ball she popped? Ball can't pop — balloon pops. So: Bex hid that she popped Tuno's balloon. But then the ending needs the balloon fixed, and balloon can't be fixed. Hmm.
+
+Plot idea: Bex hid a padlock key...
+
+Let's go with something emotionally clear: Bex is hiding a broken thing she broke, and she's scared to admit it. The thing at risk: Tuno's trophy (Tuno won something). Line 1: Tuno notices Bex's hands behind her back.
+
+But line 1 must be something going wrong now, best said by a character. Could be: "Bex, why are you standing like that?" — mild. Let's make it: "Bex! Your hands are behind your back again!" Hmm.
+
+Better opening: something goes wrong — Bex backs into the table and nearly drops the hidden thing. Line 1: "Careful! You almost dropped it!" Said by Tuno, who sees it. But if it's hidden, Tuno can't see it.
+
+Let's flip: Tuno's trophy is missing from the shelf and Bex is hiding it. Line 1: "My trophy! It's gone from the shelf!" — 7 words. But who says it? Tuno. And SEE: trophy missing... how to show missing? "trophy on bookshelf" then... hmm, no "takes" that removes.
+
+Simpler: Bex is on screen with hands behind back, trophy visible... no.
+
+Alternative approach: the hidden thing is a carrot... food.
+
+OK let's use the trophy and make it simple: Line 1 by Tuno: "Bex. Where is my trophy?" and SEE shows Bex hiding trophy behind her back. Actually "Bex hides trophy" — needs trophy on screen first? "hides" works: "momo hides cookie (behind their back; 'momo shows cookie' brings it out)". So the thing must exist. We can write "trophy on table" to have it there, then "bex takes trophy; bex hides trophy".
+
+Hmm but if the trophy is hidden, the viewer saw it once.
+
+Let me now build the story with the required turn that is planted.
+
+Turn idea: Bex broke the trophy (or the trophy's base... "trophy breaks"). Actually let's use something with a nicer repair: the trophy gets dirty — no. Let's have it break, and the turn is that Tuno... hmm, what's the turn?
+
+Turn that grows out of MY IDEA itself: the idea is "one friend is hiding something." The turn should be about hiding. So the turn: the hidden thing isn't what Tuno thought — or Bex reveals a SECOND hidden thing. Hmm, "There is only ONE of each thing" — but two different things are fine.
+
+Strong turn: Bex has been hiding something all along, and Tuno assumes it's the trophy. Actually Bex has been hiding something else — a padlock? Meh.
+
+Let me try: Bex is hiding a broken trophy, terrified. Turns out Tuno was ALSO hiding something: Tuno hid that she already... hmm, two hiders. That's cute: both are hiding something. The plant: Tuno keeps her own hand behind her back in the first half, and a line hints ("I have a secret too" — too on-the-nose). Better plant: Tuno keeps covering her mouth / one hand behind back, and there's a line like "You're not the only one with a secret" — no, plant should not say what it means.
+
+Hmm, but the turn should be a SEE line where it happens.
+
+Let me simplify to one clean turn: Bex hid the trophy because she broke it. Plant: earlier Bex nervously hides it and says something like "It's not even a big deal" while the trophy... The turn: Tuno says "Show me," Bex shows the broken trophy — that's the turn (visible: trophy comes out broken). But the break happened earlier, off-screen? No — the break should be shown. Break it in front of viewer: Bex backs away, trips, and the trophy breaks. Yes! The trophy breaks on screen.
+
+So: Line 1 Tuno asks where the trophy is. Bex lies. Bex hides it. Then Bex backs away and it falls and breaks — visible crash. Tuno is upset. Bex sad. Then the turn: how is it solved? Trophy can be "fixed" — "trophy is fixed" while someone holds it. That works: "trophy is fixed" is a valid instruction? The list says: "cookie breaks; also: cookie glows, shakes, shrinks, grows, flips, fades, gets dirty, is fixed". So "trophy is fixed" works.
+
+But fixing needs a reason. Reason: Tuno gets a key... hmm, mending "another thing is never the repair" — so no glue object. Hmm, so a fix has no tool. Fine — but it needs a cause.
+
+Turn idea: Bex has been hiding a coin_bag... no.
+
+New approach: the trophy breaks, and the turn is that Bex reveals the trophy was never Tuno's... no.
+
+Alternative: the turn is that Tuno admits she broke it first? Eh.
+
+Let me reconsider: Maybe simpler and funnier — the hidden thing is a cake after all. Hmm food.
+
+Let me try another idea: hiding a map. Bex is hiding a map that shows where she buried... no, digging.
+
+Hmm. Let's reconsider with "hiding" as comedy: Bex is hiding a frog... no frog.
+
+OK let's try: Bex is hiding a padlock she found, and it's locked, and Tuno's key... no, "another thing is never the repair" but opening a padlock needs no key ("momo opens padlock"). Hmm.
+
+Let me settle on the trophy story but with a good turn.
+
+Actually — better turn that grows out of hiding: Tuno has been hiding something too, and the reveal is that Tuno's hidden thing is the broken-off piece — no, can't join things.
+
+OK. Let's make the turn: Bex's hidden thing is a trophy she made herself as a copy? Can't draw two trophies... actually "Two to five of one thing can be shown at once" — two trophies possible. Hmm, that's getting complex.
+
+Let me try the cleanest: TURN = Bex, in the middle of the panic, reveals she was hiding a trophy she made — no.
+
+Let me try a different heart: Bex hid the trophy to polish it / surprise Tuno. So she wasn't hiding a break, she was hiding a nice thing. Then the break is the trouble. Hmm.
+
+Story version A (chosen):
+
+Tuno (chimp) has a trophy. Bex (rat) is hiding it behind her back.
+Line 1 (Tuno): "Bex! Where did my trophy go?" with SEE showing Bex hiding it, hands behind back.
+Bex lies: "I didn't touch it." (SEE: bex smiles nervously / bex smug)
+Tuno: "Then why are your hands behind your back?" (SEE: bex sweat drop)
+Bex backs away, trips, trophy falls and breaks. SEE: bex backs away; trophy breaks; shout CRASH!
+Tuno: "You broke it!" angry.
+Bex sad, "It was an accident. I'm sorry."
+Tuno: "It's my only one. Grandma gave it to me." — hmm, plant for the turn.
+Plant: Tuno says something that plants the turn.
+Turn: Tuno says "Hold it still." and then... trophy is fixed. But what fixes it? Need a cause the viewer saw.
+Cause idea: Tuno had a gift... no box allowed unless idea asks. But a gift_box is a present — rule says "A closed box, a surprise present or a birthday is used ONLY if my idea asks for one." So avoid.
+
+Cause: Bex's flower? no.
+
+Cause idea: Tuno hugs Bex and the trophy glows and is fixed? That's magic-ish but the fix command is "trophy is fixed" — the reason can be emotional. Hmm, "Everything has a reason the viewer has already seen or heard."
+
+Better cause: Tuno says "Hold the two halves." and "trophy is fixed" — but joining isn't allowed ("Things cannot be joined"). Well, the fixed command does it. But "another thing is never the repair" so glue isn't allowed. So a plain "trophy is fixed" while Bex holds it, right after Tuno says "Hold it. Don't move." That's a visible action with a spoken reason. Good enough and it's the standard app fix.
+
+Hmm, but is it satisfying? It's like a magic fix. Maybe give it a wink: Tuno says "Hold it tight. My grandma said it mends if you hold it." — but that's a "secret first heard of when it fixes the problem is not a turn" — that's fine, the turn is the reveal/fix.
+
+Actually wait. Let me reconsider the turn requirement: "One turn in the second half that grows out of MY IDEA itself, and PLANT it: a line or SEE line in the first half already shows the clue." The turn must grow out of the idea (hiding). So the turn should be about hiding, not about mending.
+
+Turn about hiding: Bex reveals she's been hiding something ELSE all along. Plant: first half shows Bex keeping one hand behind her back... hmm, but she holds the trophy with one hand. Two hands.
+
+Alternative turn: Tuno's reaction turns out to be about her own hiding. Tuno: "I hid the trophy first! I broke it this morning and put it back." No — then it wasn't Bex...
+
+Hmm, actually here's a strong one: Bex hid the trophy because SHE broke it. The turn: Tuno says "I know. I broke it this morning. I was hiding that too." Hmm but "if it happened earlier, show it happening" — a memory could show it! Memory is allowed: "A memory also wants 'screen memory_sepia' under its first line, its own HERE line with who is in it, and fade_white with a new HERE line to come back." That's a lot of machinery but it works and it's a genuine turn. But it costs 2 special transitions (fade_white in and out = 2). That uses my whole special-transition budget. That's fine — allowed max 2.
+
+Hmm, but then the fix: trophy still broken. Ending needs resolution. If Tuno admits she broke it first, the emotional stakes dissolve but the trophy is still broken. Ending on "it's still broken but we're fine" — but "END ON THE ANSWER... the viewer SEES who has the thing now, or what was lost". Broken trophy still broken = weak.
+
+So combine: memory shows Tuno broke it, then they fix it together. That's two problems though ("One problem only. Once it is solved, do not start a second one") — breaking is the problem, fixing is the answer. Fine.
+
+Hmm, this is getting heavy for 14-22 lines. Let me simplify.
+
+Simpler strong version:
+
+Actually, let me reconsider: the turn being "the hidden thing is not what you think" is great and cheap. What if Bex is hiding the trophy to give it... no presents.
+
+What if Bex is hiding something and it turns out she hid it to protect it — no.
+
+What if the hidden thing ISN'T the trophy: Tuno asks where the trophy is; Bex says "it's not here"; turns out Bex hid it in a safe spot (the oven? no, inside a thing — can't put things in things except gift_box/box). Hmm, "momo puts cookie on counter" — only on spots.
+
+OK: hidden behind back is the only hiding.
+
+Let me just go with: the turn is Bex finally showing what she's hiding, and it's the broken trophy — and the plant is that she's been holding it behind her back with something odd...
+
+Alright, alternative plant/turn pair that's cheap and clear:
+
+PLANT (first half): Bex says "I can fix it!" earlier about something trivial, confidently. Hmm.
+
+You know what, let me use the memory idea but keep it tight. Actually simpler: no memory. Instead:
+
+PLANT: In the first half, Tuno says "Grandma said this trophy is for the best helper." Then, when it breaks, Tuno's devastation has meaning. TURN: Bex, who has been hiding, comes back... hmm.
+
+Let me try yet another angle with more comedy, which suits TikTok better:
+
+Bex is hiding something. Tuno keeps guessing wrong. Each guess, Bex sweats. Tuno guesses bigger and bigger (cookie? coin? the map?). Then the turn: Tuno says "Fine. Show me." Bex shows... it's Tuno's trophy, broken. Actually that's not a turn, that's just a reveal.
+
+Hmm — turn = surprise. Guessing game is fun. And the reveal is a surprise reversal: Tuno expected something bad...
+
+Let's do this: Bex is hiding something and won't show. Tuno gets suspicious, assumes the worst (thinks of cake — she ate the cake). Turns out Bex was hiding a trophy she won FOR Tuno... no presents rule. Hmm, a trophy isn't a present exactly. "A closed box, a surprise present or a birthday is used ONLY if my idea asks for one." Trophy as surprise present is borderline — but it's not a wrapped box, so it's fine-ish. But if it's a nice surprise, the ending is happy and nothing is lost... Line 1 must be trouble.
+
+OK, decision time. I'll do the broken-trophy with a plant and a real visible turn:
+
+FINAL PLOT:
+
+Place: home_living. Cast: Tuno (chimp, honey_yellow, sun_hat), Bex (rat, sky_blue, bow_blue).
+Line 1 (Tuno, angry-ish): "Bex! My trophy is gone from the shelf!" (8 words). SEE: trophy on table... hmm, if it's gone from the shelf, show it hidden.
+Actually let's do: line 1 Tuno: "Hey! What's behind your back, Bex?" (6 words) — SEE: bex hides trophy; big trophy? No, hidden. Hmm — a hidden thing can't be "big". We could show it first: "trophy on table; bex takes trophy; bex hides trophy" — three instructions on one SEE line, fine.
+
+But then the viewer sees it, so line 1's mystery is gone. Actually that's fine — dramatic irony is better for a phone screen: viewer knows, Tuno doesn't. That's good "picture tells the story."
+
+Let's go:
+
+Tuno (suspicious): "Hey! What's behind your back, Bex?" SEE: trophy on table; bex takes trophy; bex hides trophy
+Bex (fast): "Nothing. Just my hands." SEE: bex sweat drop
+Tuno: "Then why is the shelf empty?" SEE: bex looks at bookshelf... hmm, bex is facing Tuno. Fine: "tuno points at bookshelf". Wait, is there a bookshelf in home_living? Yes: bookshelf is a spot.
+Bex: "Because... you won it already. Once is enough." Hmm. Let's do: Bex: "Okay. Okay. It's your trophy." SEE: bex shows trophy
+Tuno (excited): "You took it?!" SEE: tuno surprised; tuno jumps — wait, jumping while surprised. Fine.
+Bex: "I wanted to polish it for your big day." SEE: bex shy
+Hmm, plant? Let's plant the fix here: Bex has a cloth? no cloth thing.
+Plant alternative: earlier Tuno says "Grandma's trophy. Best helper in the whole village."
+Tuno: "Grandma's trophy. I'm the best helper this week." — awkward.
+Let me restructure lines for natural flow.
+Let me write the script properly now with tight, natural dialogue.
+
+Cast:
+
+tuno: chimp, honey_yellow, sun_hat (proud, loud)
+bex: rat, sky_blue, bow_blue (mumbly, fast)
+Wait — Tuno wearing a sun_hat, fine.
+
+Script:
+
+SCENE: home_living | day | quirky_playful
+
+tuno (shouting): "Hey! What's behind your back, Bex?" (6 words)
+SEE: trophy on table; bex takes trophy; bex hides trophy
+
+bex (fast): "Nothing! Just my hands. Normal hands." (6)
+SEE: bex sweat drop
+
+tuno: "Then why is my shelf empty?" (6)
+SEE: tuno points at bookshelf
+
+bex (small): "Okay. Fine. It's your trophy." (6)
+SEE: bex shows trophy; big trophy
+
+tuno (excited): "You stole my trophy?" (4)
+SEE: tuno surprised
+
+bex: "I took it to clean it. For the village show." (9)
+SEE: bex shy
+— plant: "village show" is the deadline, so it matters.
+
+tuno (proud): "Grandma won that trophy. Now it's my turn." (9)
+SEE: tuno thumps chest
+
+bex: "See? I just wanted it shiny." (6)
+SEE: bex smiles... "bex happy"
+Now the accident:
+
+tuno (leaning): "Give it here, then." (4)
+SEE: bex backs away; bex trips — hmm "trips" is a motion: "momo trips". And trophy drops: "bex drops trophy"? Then "trophy breaks".
+Let's: SEE: bex backs away; bex trips; trophy breaks
+Wait, if she trips, does she drop it? Not automatic. Add "bex drops trophy; trophy breaks" — that's 4 instructions on one line, acceptable ("Two or three are enough" — 4 is okay-ish but let's trim).
+SEE: bex backs away; bex drops trophy; trophy breaks
+Then shout CRASH! on the next line.
+
+bex (shouting): "Careful! Careful!" — no, that's before. Let's do line 10 as the crash reaction:
+
+tuno (shouting): "My trophy!" (2)
+SEE: shout CRASH!; trophy breaks? — order issue.
+Let me put: line 9 SEE: bex backs away; bex drops trophy. Line 10: tuno (shouting) "My trophy!" SEE: trophy breaks; shout CRASH!; screen shake.
+Hmm, trophy breaks on line 10's SEE, fine.
+
+bex (cry): "It slipped. I'm so sorry." (5)
+SEE: bex cry
+
+tuno (angry): "Grandma's trophy! It's in 2 pieces!" (6)
+SEE: tuno angry; tuno looks at trophy
+
+bex: "I can fix it. I think." (5)
+SEE: bex picks up trophy
+
+tuno: "How? There's no glue in this house." (8)
+SEE: tuno shrug
+PAUSE 1.5
+
+bex: "Hold it with me. Tight." (5)
+SEE: bex goes to tuno
+TURN: the fix.
+
+bex: "Grandma said a trophy mends if 2 friends hold it." (9)
+Hmm — is that a "secret first heard of when it fixes the problem"? Yes but that's okay.
+Actually better: put the plant earlier. Let me plant it in line 7 or 8: bex says "Grandma said it mends if two people hold it" — that's a plant that's too explanatory early. Hmm. But rule: "a line or SEE line in the first half already shows the clue, without saying what it means."
+Clue: earlier, Bex holds the trophy with both hands and Tuno's hand is on it too? Hmm.
+Simpler plant: line 6, Bex says "I took it to clean it" and SEE shows "bex holds trophy" — no clue.
+
+Let me plant with the two-of-them: line 8 SEE: tuno puts hand... can't. Hmm, "momo and kiki hold hands" is a command.
+
+Plant option: Tuno's grandma mention. Line 7 mentions Grandma. Then turn: Bex says "Grandma said..." — that's using the plant loosely. Actually a better plant: Tuno says in first half: "Grandma fixed everything with her hands." Then at the turn, Bex says "Use your hands. Like Grandma." Meh.
+
+Cleanest plant: Tuno, early, while Bex holds the trophy with both hands, Tuno grabs it too — the trophy shakes/glows? No.
+
+Let me plant: line 8 SEE: "tuno and bex hold hands" — hmm they're both holding the trophy.
+
+OK simpler: The plant is that Bex is holding the trophy with both hands and Tuno's line 8 is "Give it here" and Bex says "No, I'm holding it right." Plant = holding. Turn = holding together fixes it. Let's do that. It's subtle but real.
+
+So line 8: bex: "Let me hold it. I'll hold it right." (7) SEE: bex holds up trophy (both hands)
+Then line 9 tuno: "Fine. But hold it tight."
+Then she trips anyway.
+
+Hmm. Let me redo lines 8-9:
+8. bex: "Let me hold it. I'll hold it properly." (7) SEE: bex holds up trophy; bex determined
+9. tuno: "Fine. Just hold it tight." (5) SEE: bex backs away; bex drops trophy
+10. tuno (shouting): "My trophy!" SEE: trophy breaks; shout CRASH!; screen shake
+...
+16. bex: "Hold it with me. Both hands." SEE: bex goes to tuno; bex picks up trophy
+17. tuno (confused): "Why both hands?"
+18. bex: "Grandma said it mends when 2 friends hold it."
+Hmm, 3 lines for the fix. And then:
+19. SEE: trophy is fixed; PAUSE 1
+20. tuno (surprised): "It's whole again!"
+21. bex (shy): "Shiny, too."
+22. tuno: "You hid it to clean it. Thank you." SEE: tuno hugs bex
+
+That's 22 lines, at the max. Word count needs 115-145.
+
+Let me also make sure "screen shake" and "shout" are used sparingly, and only one camera zoom on one thing (big trophy at line 4, and at the payoff... the rule says zoom in on only ONE thing, first and last time — so big trophy at the start and again at the end). Let me use "big trophy" at line 4 and again at the payoff.
+
+Let me count words carefully.
+
+Also need 2-4 PAUSEs.
+
+Also: transitions — mostly cut, one fade_black maybe. Special transitions max 2. Let's use none or one.
+
+Also "no food shared at end" — no food at all. Good.
+
+Also "Nobody misses an easy answer right in front of them." Fine.
+
+Also: the padlock/glue mention: line 14 says "There's no glue in this house." Glue isn't a thing in THINGS list — "If a line says the name of a thing, a SEE line must name that thing too" — glue isn't in THINGS so it doesn't need a SEE. But to be safe, maybe say "There's nothing to stick it with." Let's keep "glue" — it's not a THINGS name so no SEE needed. Actually CHECK 7 says "Each time the words name a thing from THINGS". Glue is not in THINGS. Fine.
+
+Hmm, but "Things cannot be joined: nothing can be stuck" — mentioning glue and then not using it is fine and slightly funny. Keep.
+
+Now, the trophy breaking: does the app need "bex drops trophy" before "trophy breaks"? Probably the break command alone is enough, but drops adds clarity. Fine.
+
+Now let's finalize the script and count.
+
+Draft:
+
+EPISODE 1: The Hidden Trophy
+
+SCENE: home_living | day | quirky_playful
+HERE: tuno, bex
+
+tuno (shouting): "Hey! What's behind your back, Bex?" → words: Hey!(1) What's(2) behind(3) your(4) back,(5) Bex?(6) = 6 ✓ (≤10)
+SEE: trophy on table; bex takes trophy; bex hides trophy
+
+bex (fast): "Nothing! Just my hands. Normal hands." → 6
+SEE: bex sweat drop
+
+tuno: "Then why is my shelf empty?" → 6
+SEE: tuno points at bookshelf
+
+bex (small): "Okay. Fine. It's your trophy." → 6
+SEE: bex shows trophy; big trophy
+
+tuno (excited): "You took my trophy?" → 4
+SEE: tuno surprised
+
+bex: "To clean it. For the village show." → 7
+SEE: bex shy
+
+tuno (proud): "Grandma won that. It's mine this year." → 7
+SEE: tuno thumps chest
+
+bex: "Let me hold it. I'll hold it properly." → 7
+SEE: bex holds up trophy; bex determined
+
+tuno: "Fine. Just hold it tight." → 5
+SEE: bex backs away; bex drops trophy
+
+tuno (shouting): "My trophy!" → 2
+SEE: trophy breaks; shout CRASH!; screen shake
+
+bex (crying): "It slipped. I'm so sorry." → 5
+SEE: bex cry
+
+tuno (angry): "Grandma's trophy! In 2 pieces!" → 5
+SEE: tuno angry; tuno looks at trophy
+
+bex: "I can fix it. I think." → 5
+SEE: bex picks up trophy
+
+tuno: "How? There's no glue in this house." → 7
+SEE: tuno shrug
+
+PAUSE 1.5
+
+bex (determined): "Hold it with me. Both hands." → 6
+SEE: bex goes to tuno
+
+tuno (confused): "Why both hands?" → 3
+SEE: tuno confused
+
+bex: "Grandma said it mends when 2 friends hold it." → 9
+SEE: tuno puts... hmm. Both hold. SEE: "tuno and bex hold hands"? They need to hold the trophy. Let's do: SEE: trophy glows — hmm, glows is allowed.
+Actually: "bex holds up trophy; tuno and bex hold hands" — but holding hands while holding trophy... Let's just do SEE: trophy glows.
+Wait, but then the fix.
+
+tuno (surprised): "It's warm." → 2
+SEE: big trophy; trophy is fixed
+Hmm, order: it should glow, then fix. Let's put the fix under 18 or 19.
+
+Let me restructure the fix beat:
+15. bex (determined): "Hold it with me. Both hands." SEE: bex goes to tuno
+16. tuno (confused): "Why both hands?" SEE: tuno confused
+17. bex: "Grandma said it mends if 2 friends hold it." SEE: trophy glows
+PAUSE 1
+18. tuno (surprised): "It's warm!" SEE: big trophy
+19. bex (hopeful): "Hold tighter!" SEE: trophy is fixed; screen sparkles
+PAUSE 1
+20. tuno (surprised): "It's whole again!" SEE: tuno surprised; tuno looks at trophy
+21. bex (shy): "And shiny. Like new." SEE: bex shy; bex wipes... hmm "bex happy"
+22. tuno (warm): "You hid it to clean it. Thank you, Bex." → 8 SEE: tuno hugs bex
+
+Wait — the last three lines must settle it and end on the answer. Line 22 ends with a hug and thanks. Good. But "no new joke after". Good.
+
+Hmm, line 21 "And shiny. Like new." then 22 thanks — fine.
+
+But is "You hid it to clean it" a summary/lesson? It's a callback, allowed ("A callback is allowed only if it is part of the answer"). It's fine.
+
+Now count total words.
+
+1: 6
+2: 6 (6)
+3: 6 (12)
+4: 6 (18)
+5: 4 (22)
+6: 7 (29)
+7: 7 (36)
+8: 7 (43)
+9: 5 (48)
+10: 2 (50)
+11: 5 (55)
+12: 5 (60)
+13: 5 (65)
+14: 7 (72)
+15: 6 (78)
+16: 3 (81)
+17: 9 (90)
+18: 2 (92)
+19: 2 (94)
+20: 4 (98)
+21: 4 (102)
+22: 8 (110)
+
+Total 110 words. Need 115-145. Add ~10-15 words. Also lines = 22 (max). So I must add words to existing lines without exceeding 12 per line.
+
+Let me beef up some lines.
+
+Line 2: "Nothing! Just my hands. Normal, regular hands." → 7 (was 6) → total 111
+Line 3: "Then why is my shelf empty, Bex?" → 7 → 112
+Line 6: "I took it to clean it. For the village show." → 9 → 114
+Line 7: "Grandma won that trophy. It's my turn this year." → 9 → 116 ✓
+Line 12: "Grandma's trophy! It's in 2 pieces on the floor!" → 9 → 120
+Line 13: "I can fix it. I think I can fix it." → 8 → 123
+Line 14: "How? There's no glue anywhere in this house." → 8 → 127
+Line 16: "Why both hands? Tell me why both hands." → 8 → 132
+Line 18: "It's warm! The trophy is getting warm!" → 7 → 139
+Line 20: "It's whole again. Look at it. Whole!" → 7 → 146 — too many.
+
+Let me recount carefully with the final set.
+
+Actually let me just carefully write and count.
+
+"Hey! What's behind your back, Bex?" = 6
+"Nothing! Just my hands. Normal, regular hands." = 6? Nothing(1) Just(2) my(3) hands(4) Normal(5) regular(6) hands(7) = 7
+"Then why is my shelf empty, Bex?" = 7
+"Okay. Fine. It's your trophy." = Okay(1) Fine(2) It's(3) your(4) trophy(5) = 5
+"You took my trophy?" = 4
+"I took it to clean it. For the village show." = I(1) took(2) it(3) to(4) clean(5) it(6) For(7) the(8) village(9) show(10) = 10
+"Grandma won that trophy. It's my turn this year." = Grandma(1) won(2) that(3) trophy(4) It's(5) my(6) turn(7) this(8) year(9) = 9
+"Let me hold it. I'll hold it properly." = Let(1) me(2) hold(3) it(4) I'll(5) hold(6) it(7) properly(8) = 8
+"Fine. Just hold it tight." = 5
+"My trophy!" = 2
+"It slipped. I'm so sorry." = It(1) slipped(2) I'm(3) so(4) sorry(5) = 5
+"Grandma's trophy! It's in 2 pieces!" = Grandma's(1) trophy(2) It's(3) in(4) 2(5) pieces(6) = 6
+"I can fix it. I think I can fix it." = 8
+"How? There's no glue anywhere in this house." = How(1) There's(2) no(3) glue(4) anywhere(5) in(6) this(7) house(8) = 8
+"Hold it with me. Both hands." = 6
+"Why both hands? Tell me why." = Why(1) both(2) hands(3) Tell(4) me(5) why(6) = 6
+"Grandma said it mends if 2 friends hold it." = Grandma(1) said(2) it(3) mends(4) if(5) 2(6) friends(7) hold(8) it(9) = 9
+"It's warm! The trophy is getting warm!" = It's(1) warm(2) The(3) trophy(4) is(5) getting(6) warm(7) = 7
+"Hold tighter!" = 2
+"It's whole again. Look!" = It's(1) whole(2) again(3) Look(4) = 4
+"And shiny. Like new." = 4
+"You hid it to clean it. Thank you, Bex." = You(1) hid(2) it(3) to(4) clean(5) it(6) Thank(7) you(8) Bex(9) = 9
+Total: 6+7+7+5+4+10+9+8+5+2+5+6+8+8+6+6+9+7+2+4+4+9
+
+6+7=13
+13+7=20
+20+5=25
+25+4=29
+29+10=39
+39+9=48
+48+8=56
+56+5=61
+61+2=63
+63+5=68
+68+6=74
+74+8=82
+82+8=90
+90+6=96
+96+6=102
+102+9=111
+111+7=118
+118+2=120
+120+4=124
+124+4=128
+128+9=137
+
+137 words. In range 115-145. ✓
+22 lines. ✓ (14-22)
+Line 1: 6 words ✓
+Max line = 10 (line 6) ✓ (≤12)
+
+PAUSEs: 2 needed (2-4). Let me place PAUSE 1.5 after line 14, PAUSE 1 after line 17, maybe PAUSE 1 after line 21 before the hug. That's 3. Good — max 4.
+
+Hmm, but PAUSE after line 21 with nothing happening — need SEE under PAUSE or fine without. "SEE lines under PAUSE happen in the silence." Not required. Let's put PAUSE 1 after 21 with no SEE, or put SEE: bex smile.
+
+Actually careful: PAUSE lines don't count as spoken lines. Good.
+
+Now check starred words: at most 5. Let's use one or two. Maybe "Grandma's" on line 12. And "warm"? Let's do line 12 "It's Grandma's trophy! In 2 pieces!" — hmm restructure. Let's just star one: line 12: "Grandma's trophy! It's in 2 pieces!" Keep 6 words.
+
+Hmm, starring mid-line is fine.
+
+Now check SEE instructions all valid:
+
+"trophy on table" ✓ (thing on spot). "bex takes trophy" ✓. "bex hides trophy" ✓.
+Wait — order: trophy on table, bex takes trophy, bex hides trophy. But "trophy on table" must be before the first line that needs it — it's under line 1, which is when she takes it. Slight risk: the thing appears on line 1 then immediately taken. Acceptable? "A thing is not on screen until a SEE line names it. To have it there from the start, write 'cookie on counter'." Better: put "trophy on table" on a line before... there's no line before line 1. Hmm. Since the trophy is hidden at the start, the viewer doesn't need to see it on the table. Just: "bex takes trophy; bex hides trophy" — but takes requires a thing already lying around. Hmm, "takes (a thing already lying around)". So I need it on screen. Options: use "bex takes out trophy" (from pocket) then "bex hides trophy". That works without it being on the table. But then it appears from her pocket — fine and clear.
+Actually "trophy on table" under line 1 then "bex takes trophy; bex hides trophy" — the app would show the trophy on the table, then Bex takes it, then hides it. That's fine too and reads well. But it's 3 instructions. I'll keep it simple: "trophy on table; bex grabs trophy; bex hides trophy". Hmm, "grabs ... from kiki" needs kiki. Use "bex takes trophy".
+
+I'll go with: SEE: trophy on table; bex takes trophy; bex hides trophy
+
+"bex sweat drop" ✓ (icon)
+"tuno points at bookshelf" ✓ (points at spot)
+"bex shows trophy" ✓; "big trophy" ✓
+"tuno surprised" ✓ (face)
+"bex shy" ✓
+"tuno thumps chest" ✓
+"bex holds up trophy" ✓ ("momo holds up cup (same as shows)"); "bex determined" ✓
+"bex backs away" ✓; "bex drops trophy" ✓
+"trophy breaks" ✓; "shout CRASH!" ✓; "screen shake" ✓
+"bex cry" ✓
+"tuno angry" ✓; "tuno looks at trophy" ✓
+"bex picks up trophy" ✓
+"tuno shrug" ✓
+PAUSE
+"bex goes to tuno" ✓
+"tuno confused" ✓
+"trophy glows" ✓
+PAUSE
+"big trophy" — second zoom, allowed (one thing, first and last time). But wait — line 4 already had big trophy. "The camera zooms in on only ONE thing per video (the one the title and lines are about), first and last time" — so trophy first at line 4 and last at line 18. OK. ✓
+"trophy is fixed" ✓; "screen sparkles" ✓
+PAUSE
+"tuno surprised" ✓; "tuno looks at trophy" ✓
+"bex shy" ✓; "bex happy"? "happy" is a FACE, and "momo smug (any FACE)" — so "bex happy" ✓.
+PAUSE
+"tuno hugs bex" ✓
+Sounds: at most 6 own sounds. I have "shout CRASH!" — is that a sound? It's a comic word, probably counts. Let me add a couple: "sound pop" maybe at the fix? Actually the app adds sounds for picking up etc. Let me add 2-3:
+
+line 9/10: "shout CRASH!" (comic word, maybe not a sound instruction but fine)
+line 4: "sound ding"?
+line 19: "sound shimmer_chime"
+Let's add "sound shimmer_chime" on line 19 and "sound ding" on line 4. Total 2 sounds + 1 shout. Fine.
+Music: quirky_playful at start. Change to tender_sad at line 11? Then "after music tender_sad the app keeps the ending quiet (no cheerful last chime)". Hmm, but the ending is happy. Better: music tender_sad at line 13-14 area, then music hopeful_march at line 15? That's 2 music changes — allowed ("not on every scene", mood turns). Let's do:
+
+SCENE music: quirky_playful
+line 11: music tender_sad
+line 15: music hopeful_march
+That's fine, but might be a lot. Let's keep two changes; they're meaningful.
+Actually to be safe: line 11 "music tender_sad", line 19 "music triumphant_bright". Hmm, two changes. Fine.
+
+Transitions: first SCENE has no transition. Any LATER? I don't have a time jump. Should I? Not required. One scene only — that's acceptable? "Use doors and walking to change places inside the story" — recommended but not mandatory. Home living room only. Fine.
+
+Hmm, but maybe add a small later/scene change? Adds risk. Keep one scene. But wait — does the story need a second location? No.
+
+Actually, "Something visible changes on almost every line" — my SEE lines cover that.
+
+Now check: "Never two lines in a row with nothing new to see." Lines 11,12,13,14 all have SEE. ✓ All lines have SEE except... let me verify each line has a SEE. 1-22 all have SEE. Good.
+
+PAUSE placement: after 14 (before the turn), after 17, after 21. Hmm, rule: "Put a PAUSE just before the turn." The turn is the fix at 19 — pause after 14 is before the turn beat. Actually let's put the pause right before line 15 (the turn begins). PAUSE after 14 ✓.
+
+Wait, is line 15-17 the turn setup and 19 the turn? The turn happens in front of the viewer at "trophy is fixed" (19). PAUSE after 14 is fine, and another after 17.
+
+Hmm, but too many pauses near. Let's do: PAUSE 1.5 after 14, PAUSE 1 after 17, PAUSE 1 after 21. Three total. OK.
+
+Now check 6: does the turn grow out of MY IDEA (hiding something)? Hmm. The hiding is resolved at line 4 (reveal). The turn is the mending. Does the mending "grow out of" the idea of hiding? Loosely — "Grandma said it mends when 2 friends hold it" is a rule from nowhere. Hmm. Let me strengthen the connection to hiding.
+
+Alternative: make the plant/turn about hiding: at the turn, Tuno admits SHE hid something — she hid that she broke... no.
+
+Or: the turn is that Bex was hiding a SECOND thing — a cloth... no cloth. Hmm, could be "trophy"? Only one trophy.
+
+Wait — what if Bex's hidden thing is not the trophy but something she used to fix it? Like she hid a padlock... no.
+
+Hmm. What if the plant/turn is: earlier, Bex hides something small too — she keeps one hand behind her back. Then the turn: she brings out the other hidden thing which fixes the trophy. But "another thing is never the repair" for broken things — only "is fixed" mends. Hmm, but the OTHER thing could be the reason: e.g., a coin? No.
+
+OK, let me reconsider: maybe the turn should be that Tuno reveals she's hiding something. Plant: Tuno's other hand behind her back / Tuno covers her mouth.
+
+Actually here's a clean idea: The plant — line 3, Tuno "points at bookshelf" with one hand while her other hand stays behind her back. Then turn: Tuno takes out... what would fix it? Nothing fixes it except "is fixed".
+
+Hmm, so structurally: the fix must be "trophy is fixed". The cause must be emotional/verbal.
+
+Let me make the cause grow from the hiding idea: Bex says "Grandma said it mends if 2 friends hold it" — the two friends = hiding forgiven. Eh.
+
+Better: make the plant be about holding. Line 8 Bex says "Let me hold it properly" — plant. Then at the turn, holding together fixes it. That's what I have, and it's the plant. Does it grow out of "hiding"? Partly: the hiding caused the break, the holding undoes it.
+
+I think it's acceptable. But let me make the plant clearer and put it earlier with a proper clue. Add to line 7 or 8 a hint that the trophy likes being held. Hmm.
+
+Alternative approach that ties to hiding strongly: Tuno says at line 12 (angry) "You hid it and broke it!" and Bex at the turn says "Hold it with me — you can't hide a trophy from Grandma." Meh.
+
+Let me try: line 7 tuno: "Grandma held that trophy up high. It's my turn this year." — plant of holding. Then Bex at 8: "Let me hold it like she did." Then turn: hold it together.
+
+I'll adjust line 7: "Grandma held it up high. It's my turn this year." = Grandma(1) held(2) it(3) up(4) high(5) It's(6) my(7) turn(8) this(9) year(10) = 10. Then line 8: "Then let me hold it properly." = 6.
+
+Hmm, "held it up high" — plant. And at the turn Bex says "Hold it with me, both hands" and "Grandma said it mends if 2 friends hold it." Decent.
+
+Recount with changes:
+7. "Grandma held it up high. It's my turn this year." = 10 (was 9, +1)
+8. "Then let me hold it properly." = 6 (was 8, -2)
+Net -1 → 136.
+
+Hmm, line 8 at 6 words. Fine.
+
+Actually "Then let me hold it properly" — good response to line 7.
+
+Let me redo the total: previous 137 - 1 = 136. Still in range.
+
+Now CHECK 7 (say it = see it): things named in words:
+
+"trophy" — SEE has trophy many times ✓
+"hands" — not a THING ✓
+"shelf"/"bookshelf" — spot, not thing ✓
+"village show" — not a thing
+"glue" — not a thing
+"pieces" — fine
+"Grandma" — not a thing
+No other THINGS named. ✓
+CHECK 4: who/where. Both on screen throughout. Bex holds trophy from line 1, holds up on 4 and 8, drops on 9, picks up on 13. ✓ Nobody gives something they don't have. Max 2 characters. ✓
+Line 13 "bex picks up trophy" — trophy is on the floor after dropping. ✓
+Line 15 "bex goes to tuno" — they're already both there. Fine, adds closeness. Actually might be redundant but harmless. Keep.
+
+Hmm wait, at line 15 Bex is holding the trophy from line 13. Then 17 trophy glows while Bex holds. Then 19 "trophy is fixed" — "To mend a broken thing, write 'crown is fixed' while someone holds it". Bex holds it ✓.
+
+CHECK 5: special transitions 0, sounds: let me count — "shout CRASH!" (1), "sound ding" (2), "sound shimmer_chime" (3). Under 6. Starred words: 1. ✓
+
+CHECK 8: no LATER. ✓
+
+Now, does line 1 show something going wrong right now? "Hey! What's behind your back, Bex?" — it's a question, not exactly wrong. Hmm. The rule: "line 1 is something going wrong RIGHT NOW". Let me sharpen: Tuno sees Bex hiding. Maybe: "Hey! You're hiding something behind your back!" = Hey(1) You're(2) hiding(3) something(4) behind(5) your(6) back(7) = 7. That's better — and it names "hiding" right in line 1, tying to the idea. But "hiding something" is the idea — good.
+
+Hmm but then line 2 "Nothing! Just my hands." works.
+
+Let me use: "Hey! You're hiding something behind your back!" (7 words). Line 1 ≤10 ✓.
+
+Recount: 136 + 1 = 137.
+
+Also: "By line 3 the viewer knows what will be lost" — the trophy. Line 1 SEE shows trophy being taken. Line 3 "Then why is my shelf empty, Bex?" Hmm, the trophy's importance (village show) comes at line 6. That's a bit late. Let's move the stakes earlier: line 5 could be tuno: "You took my trophy?" and line 6 bex: "To clean it. For the village show." Actually stake = the trophy itself. It's shown at line 1. Fine.
+
+Hmm, let me make line 3 carry more: "It's for the village show tonight!" Hmm, but then line 3 is a statement not an answer. Line 2 → line 3 must answer.
+
+tuno: "Then why is my shelf empty?" (6) — good, answers.
+Then 4. bex: "Okay. Fine. It's your trophy." (5)
+tuno (excited): "You took my trophy?" (4)
+bex: "I took it to clean it. For the village show." (10)
+Better: swap so stakes come at 3-ish. Alternative:
+3. tuno: "Empty shelf! And the show is tonight!" = Empty(1) shelf(2) And(3) the(4) show(5) is(6) tonight(7) = 7
+Hmm, then the "then why" logic is lost. But it still reacts to "Just my hands".
+
+Let's do: 3. tuno: "My shelf is empty! The show is tonight!" = 7. Good, stakes at line 3. ✓
+
+Then 4. bex: "Okay! Fine! It's your trophy." = 5.
+
+Total change: line 3 was 7, now 7. Same.
+
+Line 1 was 7 (was 6, +1) → total 137. Line 3 stays 7. So total = 137. Good.
+
+Let me now verify full word count precisely.
+
+"Hey! You're hiding something behind your back!" = Hey(1) You're(2) hiding(3) something(4) behind(5) your(6) back(7) = 7
+"Nothing! Just my hands. Normal, regular hands." = 7
+"My shelf is empty! The show is tonight!" = My(1) shelf(2) is(3) empty(4) The(5) show(6) is(7) tonight(8) = 8
+"Okay! Fine! It's your trophy." = 5
+"You took my trophy?" = 4
+"I took it to clean it. For the village show." = 10
+"Grandma held it up high. It's my turn this year." = 10
+"Then let me hold it properly." = 6
+"Fine. Just hold it tight." = 5
+"My trophy!" = 2
+"It slipped. I'm so sorry." = 5
+"Grandma's trophy! It's in 2 pieces!" = 6
+"I can fix it. I think I can fix it." = 8
+"How? There's no glue anywhere in this house." = 8
+"Hold it with me. Both hands." = 6
+"Why both hands? Tell me why." = 6
+"Grandma said it mends if 2 friends hold it." = 9
+"It's warm! The trophy is getting warm!" = 7
+"Hold tighter!" = 2
+"It's whole again. Look!" = 4
+"And shiny. Like new." = 4
+"You hid it to clean it. Thank you, Bex." = 9
+Sum: 7+7=14; +8=22; +5=27; +4=31; +10=41; +10=51; +6=57; +5=62; +2=64; +5=69; +6=75; +8=83; +8=91; +6=97; +6=103; +9=112; +7=119; +2=121; +4=125; +4=129; +9=138
+
+138 words ✓ (115-145)
+
+Lines: 22 ✓
+Line 1: 7 ✓
+Max: 10 ✓
+Pauses: 3 ✓
+
+Good. Hmm, line 3 "My shelf is empty! The show is tonight!" — the shelf being empty: is the trophy "gone from the shelf"? She took it. Fine.
+
+Wait, issue: line 3 says "My shelf is empty" — shelf isn't a THING so no SEE needed, but the earlier SEE on line 3 is "tuno points at bookshelf". Good.
+
+Now line 6 mentions "village show" and line 3 mentions "show". Fine.
+
+Now CHECK: the "trophy" must be on the table? Actually if the shelf is empty, the trophy was on the shelf. Let's write line 1 SEE: "trophy on bookshelf; bex takes trophy; bex hides trophy". But she's holding it behind her back already at line 1... The app would show it on the bookshelf then she takes it. Slightly odd but readable. Hmm.
+
+Alternative: skip "trophy on table" and just "bex takes out trophy; bex hides trophy" — takes out from pocket. But she took it from the shelf. Hmm, "takes out" implies pocket.
+
+I'll use: "trophy on bookshelf; bex takes trophy; bex hides trophy". Then line 3 "points at bookshelf" refers to the now-empty shelf. But the app may not show "empty". Fine.
+
+Hmm, actually simpler and cleaner: line 1 SEE: "bex takes out trophy; bex hides trophy; big trophy" — no, big shows it, but she hides it. Skip big here (big is at line 4).
+
+Let me use: SEE: trophy on bookshelf; bex takes trophy; bex hides trophy. Fine.
+
+Hmm, but a thing on a bookshelf — is bookshelf a valid spot for "puts X on spot"? Spots are for walking. "momo puts cookie on counter" — counter is a spot. bookshelf is a spot. OK.
+
+Now, one more consideration: line 4 "bex shows trophy" then "big trophy" — good.
+
+Also line 8 "bex holds up trophy" then line 9 she backs away and drops. Fine.
+
+Also check: "bex drops trophy" — trophy is at Bex's position on the floor. Then "trophy breaks". ✓
+
+Line 13 "bex picks up trophy" ✓.
+
+Now PART A JSON. Cast: tuno (chimp), bex (rat). Colors from allowed list. Accessories: tuno head sun_hat; bex head bow_blue. Maybe bex neck scarf? One or two per character max — one is fine.
+
+Locations: home_living.
+
+Handle: @tunoandbex.
+
+Title: "The Hidden Trophy" (3 words). Episode title same.
+
+series block fields per example: schemaVersion, series{title, slug, logline, handle, captionStyle, themeColors{primary, accent}}, cast, locations.
+
+captionStyle: "bouncy_pop".
+
+logline: "Bex hid the trophy to clean it. Then it broke."
+
+Cover text: 2-5 words: "SHE BROKE IT HIDING" — hmm. "WHY IS SHE HIDING IT" (5 words). Good.
+
+Caption: "Bex had a good reason. The floor did not care." One line, no spoiler.
+
+Hashtags: 4-5.
+
+Pinned comment: question.
+
+Now the SEE for line 19: "trophy is fixed; screen sparkles; sound shimmer_chime" — 3 instructions, fine.
+
+Music: SCENE: home_living | day | quirky_playful (no transition on first scene).
+line 11: music tender_sad
+line 19: music triumphant_bright
+
+Hmm, two music changes. Acceptable.
+
+Actually put the sad music on line 12 (Tuno angry) — line 11 Bex cries is the mood turn. Keep at 11.
+
+Hmm, "tender_sad" at 11 then "triumphant_bright" at 19. Fine.
+
+Let me also double check line 12 starred: "Grandma's trophy! It's in 2 pieces!" — fine.
+
+Also need "card" maybe? Not required.
+
+One more: "screen sparkles" is in SCREEN effects ✓.
+
+Let me assemble final output. No greeting.
+
+Also need "zoom on name" maybe once or twice — optional. Skip; big trophy covers zoom.
+
+Ensure HERE line: "HERE: tuno, bex".
+
+Final check on rule "Nobody looks at or talks to the camera" ✓.
+
+Write it out.
+````
+output:
+````
+```json
+{"schemaVersion":"1.0","series":{"title":"The Hidden Trophy","slug":"the-hidden-trophy","logline":"Bex hid the trophy to clean it. Then it hit the floor.","handle":"@tunoandbex","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"sky_blue"}},
+"cast":[{"id":"tuno","displayName":"Tuno","species":"chimp","colors":{"main":"honey_yellow","belly":"cream","accent":"cocoa_brown"},"accessories":{"head":"sun_hat"}},
+{"id":"bex","displayName":"Bex","species":"rat","colors":{"main":"sky_blue","belly":"snow_white","accent":"rose_red"},"accessories":{"head":"bow_blue"}}],
+"locations":[{"id":"home_living","backdrop":"home_living","label":""}]}
+```
+
+EPISODE 1: The Hidden Trophy
+SCENE: home_living | day | quirky_playful
+HERE: tuno, bex
+tuno (shouting): Hey! You're hiding something behind your back!
+SEE: trophy on bookshelf; bex takes trophy; bex hides trophy
+bex (fast): Nothing! Just my hands. Normal, regular hands.
+SEE: bex sweat drop
+tuno: My shelf is empty! The show is tonight!
+SEE: tuno points at bookshelf
+bex (small): Okay! Fine! It's your trophy.
+SEE: bex shows trophy; big trophy; sound ding
+tuno (excited): You took my trophy?
+SEE: tuno surprised
+bex: I took it to clean it. For the village show.
+SEE: bex shy
+tuno (proud): Grandma held it up high. It's my turn this year.
+SEE: tuno thumps chest
+bex: Then let me hold it properly.
+SEE: bex holds up trophy; bex determined
+tuno: Fine. Just hold it tight.
+SEE: bex backs away; bex drops trophy
+tuno (shouting): My trophy!
+SEE: trophy breaks; shout CRASH!; screen shake
+bex (crying): It slipped. I'm so sorry.
+SEE: bex cry; music tender_sad
+tuno (angry): *Grandma's* trophy! It's in 2 pieces!
+SEE: tuno angry; tuno looks at trophy
+bex: I can fix it. I think I can fix it.
+SEE: bex picks up trophy
+tuno: How? There's no glue anywhere in this house.
+SEE: tuno shrug
+PAUSE 1.5
+bex (determined): Hold it with me. Both hands.
+SEE: bex goes to tuno
+tuno (confused): Why both hands? Tell me why.
+SEE: tuno confused
+bex: Grandma said it mends if 2 friends hold it.
+SEE: trophy glows
+PAUSE 1
+tuno (surprised): It's warm! The trophy is getting warm!
+SEE: big trophy
+bex: Hold tighter!
+SEE: trophy is fixed; screen sparkles; sound shimmer_chime; music triumphant_bright
+PAUSE 1
+tuno (surprised): It's whole again. Look!
+SEE: tuno surprised; tuno looks at trophy
+bex (shy): And shiny. Like new.
+SEE: bex shy; bex happy
+PAUSE 1
+tuno (warm): You hid it to clean it. Thank you, Bex.
+SEE: tuno hugs bex
+
+POST
+Caption: Bex had a very good reason. The floor did not care.
+Cover text: WHY IS SHE HIDING IT
+Hashtags: #animatedstory #cutestory #storytime #friendship #cozyanimation
+Pinned comment: Would you have told on yourself?
+````

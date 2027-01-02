@@ -1,0 +1,476 @@
+thought:
+````
+Thought for 31s
+Let me invent the story.
+
+Two animals: a rat and a chimp? Idea: "she won't give the key back."
+
+Who wants what: A chimp (Kip) wants his key back from a rat (Pip) who won't give it back. Loss a child feels at once: he can't get into his house — his own bed, his dinner, his home. That's immediate.
+
+Wait — better: make it so the rat has a good reason. Two friends who both want something. Rat needs the key too — because the key opens the bakery where she works / or she locked her own thing. Hmm, but there's only one key. Both want the key. Reason for rat: she needs it to open the bakery before the bread burns? Deadline... the instructions say turns must not need a deadline, but the premise can have stakes. Better: the key opens the bakery oven door? Hmm.
+
+Simplest strong version: They're locked OUT together. The key is one key that opens the front door. The rat holds it and won't give it back because... she's hiding something — the key is bent/broken? No, that's info.
+
+Let me make it: both live in the same burrow house. Chimp wants in — his dinner is inside, he's hungry, and his feet hurt. Rat won't give the key because she wants to go back to the flower cart first, or because she's scared of something inside? Hmm.
+
+Better idea per rules: Rat won't give the key back because she found the key and it's hers now — she's using it as a shiny thing, a "pretty treasure". She thinks it's a gem-like shiny object. Kid-relatable: she wants to keep the shiny thing. But she also wants to go inside eventually. So: she wants to keep the key as a treasure; he wants his key to get in.
+
+Actually let's make it concrete and physical, no talking changes. Things allowed: key, coin, gem, basket, flower, balloon, padlock, box, door spots.
+
+Story: Chimp Kip is locked out of his house (front_door, burrow_village house_door). He wants in — dinner is on the table, he's hungry and it's cold. Rat Nib holds the key. Nib won't give it back because she's using it to... open something of her own? She wants to trade it for a flower? Hmm, she has no reason besides stubbornness — that's fine actually but "good reason" is better.
+
+Good reason for the rat: she's keeping the key because she wants the chimp to stay outside and play with her. She's lonely; if he goes in, the day is over and she's alone. That's a child-feeling reason. She won't give the key back because "then you'll go inside and shut the door."
+
+So: Kip wants in (dinner, hungry). Nib wants him to stay out (company). Neither is wrong.
+
+Turn: something already seen in the first half. Things seen: the key on a string? No string. The padlock. The window. The basket. Hmm — allowed SEE: key on table (a spot). Use "key on table" — no, it's the door spot.
+
+Turns must be actions using something already seen:
+Turn A: Nib hides the key in her apron pocket / in the basket. Then Kip picks her up? Can't join. Hmm.
+Turn B: Kip takes the padlock and locks the door with... no, the door needs the key.
+Turn C: Kip stops trying to get in and instead gives her something so she wants to come in too — e.g., he takes out a cookie from his pocket and shares it. Then she gives the key. But that's a "sweet" solution, not a surprise.
+Turn D: The surprise: Kip grabs the key and instead of opening the door, he opens the door and pulls... he can't pull. He opens the door, walks in, and — she's outside, sad — then he comes back out with a chair? Can't.
+
+Think about the "surprise then obvious one second later" quality. What if the key doesn't open the door at all — it opens the padlock on the flower cart? No, new info.
+
+Better: The turn is Kip takes the key from her hand, and instead of using it on his own door, he uses it to open HER door — wait, same door.
+
+Alternative: The key is on the table inside the house and the door is already open... no.
+
+Let me restructure: The trouble is happening now: Nib holds the key and won't hand it over. Kip wants in because his dinner is inside (he can see it through the window — SEE: window, food on table? Food things allowed: pie, cake, bread, cookie). Yes! Put a pie on the table, seen through the window. That's the stakes: his pie is inside getting cold, and he's hungry.
+
+Nib's reason: she wants him to stay outside with her. She says "if you go in, you close the door. Then I'm alone."
+
+Attempt 1 (BUT fails): Kip asks nicely, offers a trade — he gives her his balloon? He has a balloon; she says no, "I don't want a balloon, I want a friend." Actually trading a balloon for the key is a good attempt that fails.
+
+Attempt 2 (worse): He tries to get in without the key — through the window! He climbs... can't climb per se, but "goes to window" and pushes — window is shut. Or he takes the key by force, grabs it from her, she cries, he feels bad, gives it back. Then he's back to zero and it's worse because now she's upset. Good.
+
+Turn: He uses something already seen. What has been seen? The key, the pie in the window, the balloon, the bench outside, the door.
+
+Turn candidate: Kip opens the door with the key (she finally lets go), and instead of going in, he props the door open with the balloon... hmm, things can't be joined.
+
+Turn candidate (strong): Kip takes the key, unlocks the door, goes in — and Nib droops outside — then Kip comes back out carrying the whole pie, and sits on the bench with her. The surprise is that he doesn't close the door on her; he brings the dinner out. That uses the pie seen in the first half and the bench seen in the first half. And it's obvious one second later: of course — she didn't want the key, she wanted him. That's the turn: he gives her the key back and takes the pie outside instead. "Keep the key. I'll bring the pie out."
+
+Yes! Turn: Kip gives the key back to Nib and walks in, then comes back with the pie and sits on the bench. She's stunned, then happy. They share the pie.
+
+But wait — the rules say "she won't give the key back." The idea is her refusal. So the resolution can't be her finally giving it. It must be him solving it around her. So: he takes the key? Or he never gets the key?
+
+Even better turn: Kip stops asking. He puts his key... hmm he has no key.
+
+Let's lock: Kip needs the key. Nib won't give it back. He grabs it (attempt 2 — she cries, he gives it back = worse). Then turn: he takes the key from her again but this time doesn't open his door — he opens the door, and hands the key back to her, saying keep it, and carries the pie out to the bench. She keeps the key AND gets him.
+
+Hmm, but if he hands the key back, she has the key and he has no way in — but the door is open. Fine, that's the "obvious" part: he doesn't need the key anymore because the door is open and they're eating outside.
+
+Actually simpler and more visual: The final result: they share the pie on the bench, door standing open, key in Nib's hand. Good closing image.
+
+Let me reconsider: does the pie need to be brought out? "momo takes out cookie" (from pocket). For pie: SEE allowed for pie? The list has "momo and kiki share the pie". And "big cookie" only for the one thing the story is about — the story is about the key, so use "big key" — wait, "big cookie" is the shape; the example writes "big apple". So "big key" works.
+
+Pie on table — spot is table, but place is burrow_village which has tree_bench, well, flower_cart, house_door. Hmm. The pie is inside the house though. Spots for burrow_village: tree_bench, well, flower_cart, house_door. So the pie inside would be seen through... there's no window spot in burrow_village. So maybe use home_living place: front_door, sofa, window, table, bed. But then "front_door" is the door and "table" is inside — the story happens outside the front door though. If the place is home_living, the outside is implied and the table with the pie can be seen through the window. That works visually? "pie on table" — a spot of my place. Yes, home_living includes table and window. Good: the cartoon is from the side, so we see the house wall with a window and the table with the pie inside, and the front door.
+
+So place: home_living. Story is all at front_door, with the window visible.
+
+Now the balloon — do I need it? A trade attempt needs a thing. Kip has a balloon. He offers it. She says no. Then he could... Actually a balloon is useful for the ending too? Keep it simple: he offers the balloon, she refuses, he pops it? No popping possible (it's not in shapes). He can "hides balloon" or "puts balloon down". Let's have him give the balloon to her and she puts it down — refusing.
+
+Hmm, wait. Better attempt 1 that's more kid-true: he begs, he says please, he does a silly dance? Faces only. Let's do: he asks nicely, offers the balloon. BUT she says "I don't want a balloon. I want you to stay."
+
+Attempt 2 (worse): he grabs the key from her, she cries, he gives it back. Now they're both sad and it's worse.
+
+Turn: PAUSE before the turn. Then: he takes the key from her again — this time she lets go — he unlocks the door, goes in, and she droops. Then he comes back out with the pie and sits on the bench. But bench isn't in home_living. Spots: front_door, sofa, window, table, bed. Sofa is inside. Hmm. They could sit on the front step — but the spot is "front_door" and SEE has "momo sits" without a spot. Fine: "kip sits at front_door" — the example uses "tilly sits on the bench". I'll write "kip sits on the step" — is that allowed? The shape list has "momo sits" and example adds a place. I'll write "SEE: kip sits at front_door".
+
+So the ending: door open, Kip sits on the step with the pie, pats the step, Nib sits, they share the pie, key in her hand.
+
+Wait, but she still holds the key — nice touch: "key in nib's hand" isn't a listed shape. I could do "SEE: nib shows key" then "key on..." hmm. Let me just use "nib holds the key" — not listed exactly. Closest allowed shapes: "nib takes out key" (from pocket — she took it out at the start, which is good actually: she takes it out of her apron). Then later "nib shows key". Fine, I'll use listed shapes and not invent much.
+
+Actually the start: the key should be visible and held. "SEE: big key; nib takes out key; nib hides key" — she takes it out, shows it, then hides it behind her back. Good, that's the trouble: she has it and won't hand it over.
+
+Now dialogue. 14–22 spoken lines, 115–145 words, max 12 words a line, line 1 max 10 words. Distinct voices: Kip is a chimp, eager, hungry, a bit dramatic, says "please" a lot. Nib is a rat, quick, stubborn, dry, clever.
+
+Let me draft lines and count.
+
+kip (shouting): "Nib! Give me back my key! My dinner's inside!" — 9 words. Good, trouble now.
+SEE: pie on table; big key; nib hides key
+
+nib (smug): "I found it. So now it's mine."
+SEE: nib smug
+
+kip: "You found it by my own front door!"
+SEE: kip points at front_door
+
+nib: "And I'm keeping it. Keys are shiny."
+SEE: nib shows key
+
+kip (pleading): "Please, Nib. My pie is getting cold."
+SEE: kip droops; kip thinks of pie
+Hmm "kip thinks of cookie" shape — use "kip thinks of pie"? The shape says "(it is wished for or missing)" and example used "tilly thinks of apple". So "kip thinks of pie" is fine.
+
+nib: "Then go in. Oh wait. You can't."
+SEE: nib laugh
+
+kip: "I'll give you my balloon. A whole balloon!"
+SEE: kip takes out balloon; kip gives balloon to nib
+
+nib: "Don't want a balloon. Balloons don't talk."
+SEE: nib puts balloon down
+
+kip (sad): "So what do you want?"
+SEE: kip sad
+
+nib (quiet): "Nothing. You'll go inside and shut the door."
+SEE: nib droops; music tender_sad
+
+kip: "And? That's what doors are for."
+SEE: kip confused
+
+nib: "And then I'm outside. Alone. All evening."
+SEE: nib sits at front_door
+PAUSE 1.5
+
+kip: "Oh. So the key isn't the problem."
+SEE: kip surprised
+
+nib (small): "No. It's the door."
+SEE: nib shakes head
+
+kip: "Fine. Keep the key."
+SEE: kip shrugs
+PAUSE 1
+
+nib: "What? Really?"
+SEE: nib surprised
+
+kip: "Really. But you have to help me carry something."
+SEE: kip opens... hmm. He unlocks the door — with what? He doesn't have the key!
+
+Problem: if he says "keep the key," he can't open the door. So he must take the key, open the door, then give it back.
+
+Revise: 15. kip takes the key, opens the door, then hands it back.
+15. kip (calm): "Here's the thing. You can keep it."
+SEE: kip takes key; kip opens... "momo opens box" is the shape for opening. For door: "kip opens front_door" — I'll allow it since spots are named freely. Hmm, risky. The shapes list has "momo opens box". A door is a place, not a thing. The example had no door opening. I'll write "SEE: kip takes key from nib; kip goes to front_door; door opens" — "door opens" isn't listed either. Let's use "SEE: kip takes key from nib; kip enters" — "momo enters" is listed. Good: he takes the key, goes in. Then he comes back — "momo leaves" / "momo enters". He enters the house, then "kip enters" again with pie? "kip takes out pie" (from inside, like from pocket). Good enough: "SEE: kip enters; pie is fixed"? Hmm "cookie is fixed" is for broken food.
+
+Simplify:
+SEE: kip takes key from nib; kip enters
+then
+SEE: kip enters; kip takes out pie — awkward double enter.
+
+Let me do: SEE: kip takes key from nib; kip enters; music bouncy_happy. Then next beat: nib droops alone. Then SEE: kip enters; kip shows pie; kip sits at front_door. Then "SEE: kip gives key to nib".
+
+Hmm, but where's the key when he enters? He gives it back after. Let's do:
+17. kip: "Open it for me. Then keep it."
+SEE: kip gives key to nib? She has it.
+
+Cleanest: he asks her to open the door, then she keeps the key, he brings the pie out and they eat on the step with the door open. Her opening the door is her contribution. That's charming: "You open it. Then you keep it."
+
+But then she'd be opening her own door and going in... she stays out because he sits down with the pie.
+
+Revised turn:
+15. kip (calm): "Nib. Keep the key."
+SEE: kip shrugs
+PAUSE 1
+16. nib: "But then how do you get your pie?"
+SEE: nib confused
+17. kip: "You open the door for me. Then you keep it."
+SEE: nib surprised; nib goes to front_door; nib enters
+18. kip (calling): "And bring two plates!"
+Hmm plates aren't a thing. "And don't shut it!" Better.
+18. kip (shouting): "And leave the door open!"
+SEE: nib laugh
+19. (nib comes out) — need her to come out. SEE: nib enters; nib gives...
+Let's: SEE: nib enters; kip takes out pie — no, she has the pie.
+
+Simplify: she opens, he goes in, both come out.
+SEE: kip enters; nib enters
+then
+SEE: kip enters; nib enters; kip shows pie; big pie? (big cookie only for the one thing — the key, so skip big pie)
+19. kip (happy): "See? Pie outside tastes better."
+SEE: kip sits at front_door
+20. nib: "You're weird. Move over."
+SEE: nib sits; nib puts key down?
+21. (result) SEE: kip and nib share the pie; music bouncy_happy
+22. nib (mouth full): "Tomorrow you can keep the key."
+SEE: nib laugh
+Hmm that's a joke after the result — rules say delete jokes after the result. Keep it as the last line? The result should be seen, then stop. So last SEE should be the sharing. Line 22 can be a small line with a SEE before the final SEE. Let me end with:
+21. nib (soft): "This is better than a balloon."
+SEE: kip and nib share the pie; key on the step; music bouncy_happy
+22. none.
+
+That's 21 spoken lines. Word count check needed: 115–145.
+
+Let me count words roughly.
+
+"Nib! Give me back my key! My dinner's inside!" = Nib(1) Give2 me3 back4 my5 key6 My7 dinner's8 inside9 = 9. OK (≤10).
+"I found it. So now it's mine." = 6
+"You found it by my own front door!" = 8
+"And I'm keeping it. Keys are shiny." = 6
+"Please, Nib. My pie is getting cold." = 7
+"Then go in. Oh wait. You can't." = 7
+"I'll give you my balloon. A whole balloon!" = 8
+"Don't want a balloon. Balloons don't talk." = 7
+"So what do you want?" = 5
+"Nothing. You'll go inside and shut the door." = 8
+"And? That's what doors are for." = 6
+"And then I'm outside. Alone. All evening." = 7
+"Oh. So the key isn't the problem." = 7
+"No. It's the door." = 4
+"Fine. Keep the key." = 4
+"But then how do you get your pie?" = 8
+"You open it for me. Then you keep it." = 9
+"And leave the door open!" = 5
+"See? Pie outside tastes better." = 5
+"You're weird. Move over." = 4
+"This is better than a balloon." = 6
+Total: 9+6+8+6+7+7+8+7+5+8+6+7+7+4+4+8+9+5+5+4+6
+= 9+6=15; +8=23; +6=29; +7=36; +7=43; +8=51; +7=58; +5=63; +8=71; +6=77; +7=84; +7=91; +4=95; +4=99; +8=107; +9=116; +5=121; +5=126; +4=130; +6=136.
+
+136 words. Within 115–145. Lines: 21, within 14–22.
+
+PAUSE count: need 2–4, one just before the turn. Turn = beat 4 (line 15/17). Place PAUSE before line 15. Also one at the start? No. Let's do PAUSE 1.5 before line 13 (after line 12's SEE — actually right before the turn means before line 15). Let me place: PAUSE 1.5 after line 12 SEE (before 13) and PAUSE 1 before line 15 (the turn). And PAUSE 1 at the end after sharing. That's 3.
+
+Hmm, "one just before the turn" — the turn is line 15 ("Fine. Keep the key."). Put PAUSE 1 right there. Good.
+
+Wait, is line 15 the turn or line 17? The turn is the decision to give up the key and instead bring the pie out. Line 15 starts it. Good.
+
+Also check: does the story need "who wants what" by line 3 — yes: Kip wants his key/dinner, line 3 clarifies his door.
+
+SEE lines under most lines — yes.
+
+Faces: fine.
+
+Now, one issue: "she won't give the key back" — the resolution where she opens the door and keeps the key is good.
+
+Also need: at most 3 animals — 2. Good.
+
+Names: Kip (chimp), Nib (rat).
+
+Now Part A JSON: series title, slug, logline, handle, captionStyle, themeColors, cast with species/colors/accessories, locations.
+
+Title: "The Key Keeper" or "She Won't Give It Back". Let's use "The Key Keeper" — hmm, caption shouldn't give away ending. Title fine.
+
+Logline: "She has his key. He has a cold pie waiting." Something like that.
+
+Colors from palette: Kip main cocoa_brown, belly cream, accent honey_yellow. Nib main silver, belly snow_white, accent bubblegum_pink. Accessories: Nib head bow_red? Let's: Nib — head: bow_red. Kip — body: apron? Kip is home, apron fits. Give Kip neck scarf_blue? Let's keep: Kip body apron; Nib head bow_red.
+
+Location: home_living, backdrop home_living.
+
+Caption: "Nib found a key. Kip wants it back. Only one of them will budge." Don't give away ending.
+Cover text: "SHE WON'T GIVE IT BACK" (5 words).
+Hashtags: 4-5.
+Pinned comment: question.
+
+Now write the script with SEE lines. Also SCENE line: place | time | music. Time: sunset (warm, evening, dinner). Music: quirky_playful start.
+
+Also need "HERE: kip, nib".
+
+Let me assemble carefully, ensuring every SEE uses listed shapes.
+
+Beat 1 (trouble now):
+
+kip (shouting): "Nib! Give me back my key! My dinner's inside!"
+SEE: pie on table; big key; nib hides key
+nib (smug): "I found it. So now it's mine."
+SEE: nib smug
+kip: "You found it by my own front door!"
+SEE: kip points at front_door; kip angry
+nib: "And I'm keeping it. Keys are shiny."
+SEE: nib shows key; nib mischievous
+kip (pleading): "Please, Nib. My pie is getting cold."
+SEE: kip droops; kip thinks of pie
+Beat 2 (try, fails):
+6. nib (laugh): "Then go in. Oh wait. You can't."
+SEE: nib laugh
+7. kip: "I'll give you my balloon. A whole balloon!"
+SEE: kip takes out balloon; kip gives balloon to nib
+8. nib: "Don't want a balloon. Balloons don't talk."
+SEE: nib puts balloon down
+9. kip (sad): "So what do you want?"
+SEE: kip sad
+
+Beat 3 (worse / and the real reason):
+10. nib (quiet): "Nothing. You'll go inside and shut the door."
+SEE: nib droops; music tender_sad
+11. kip: "And? That's what doors are for."
+SEE: kip confused
+12. nib: "And then I'm outside. Alone. All evening."
+SEE: nib sits at front_door; zoom on nib
+PAUSE 1.5
+13. kip: "Oh. So the key isn't the problem."
+SEE: kip surprised
+14. nib (small): "No. It's the door."
+SEE: nib shakes head
+
+Beat 4 (turn):
+PAUSE 1
+15. kip (calm): "Fine. Keep the key."
+SEE: kip shrugs; kip looks at nib
+16. nib: "But then how do you get your pie?"
+SEE: nib confused
+17. kip: "You open it for me. Then you keep it."
+SEE: nib surprised; nib goes to front_door; nib enters
+18. kip (shouting): "And leave the door open!"
+SEE: nib laugh; music bouncy_happy
+
+Beat 5 (result):
+SEE: kip enters; nib enters; kip shows pie
+19. kip (happy): "See? Pie outside tastes better."
+SEE: kip sits at front_door
+20. nib: "You're weird. Move over."
+SEE: nib sits; nib puts key down
+21. nib (soft): "This is better than a balloon."
+SEE: kip and nib share the pie; music bouncy_happy
+PAUSE 1
+
+Wait: line 21 is spoken by nib and it's the last line after the result — acceptable since it lands with the sharing SEE. Fine.
+
+Hmm, "kip shows pie" — shape is "momo shows cookie". Pie substitution fine. "pie on table" at start — fine.
+
+"nib puts key down" — shape exists ("momo puts cookie down"). Good.
+
+"zoom on momo" exists. Good.
+
+"music tender_sad" and "music bouncy_happy" exist.
+
+"nib enters" twice — he enters, then she enters. Then "kip shows pie" then "kip sits". OK.
+
+Wait, order: after line 18, SEE: kip enters; nib enters; kip shows pie — both enter then Kip shows pie, fine, then he sits outside. Slightly odd (they entered then sit at front_door). Since it's a side view, entering the door then coming back out — acceptable, but maybe clearer: SEE: kip enters; kip enters; ... eh. Let's do:
+SEE: kip enters; music bouncy_happy
+(beat pause)
+SEE: kip enters; kip shows pie; big pie? no.
+Then line 19, SEE: kip sits at front_door
+Then line 20 SEE: nib enters; nib sits; kip gives... hmm she's inside.
+
+Simplify:
+After 18: SEE: kip enters; music bouncy_happy
+19. kip: "See? Pie outside tastes better." — he's not outside yet.
+Put SEE: kip enters; kip enters...
+
+Let me restructure ending:
+SEE: kip enters; music bouncy_happy
+19. (silent beat) → just SEE: kip enters; kip shows pie; kip sits at front_door
+20. kip (happy): "See? Pie outside tastes better."
+SEE: kip pats... not listed. SEE: kip happy
+21. nib: "You're weird. Move over."
+SEE: nib enters; nib sits; nib puts key down
+22. nib (soft): "This is better than a balloon."
+SEE: kip and nib share the pie; music bouncy_happy
+
+That's 22 lines — at the max limit. Word count with an extra line? Let me recount by adding line 20 and shifting.
+
+New lines list:
+
+9
+6
+8
+6
+7
+7
+8
+7
+5
+8
+6
+7
+7
+4
+4
+8
+9
+5
+"See? Pie outside tastes better." 5
+"You're weird. Move over." 4
+"This is better than a balloon." 6
+= 136 words, 21 lines. Good, 21 is within 14–22. So one silent SEE beat is fine (the tool handles it as SEE only).
+
+Final line order:
+18. kip (shouting): "And leave the door open!"
+SEE: nib laugh; music bouncy_happy
+SEE: kip enters
+19. kip (happy): "See? Pie outside tastes better."
+SEE: kip enters; kip shows pie; kip sits at front_door
+20. nib: "You're weird. Move over."
+SEE: nib enters; nib sits; nib puts key down
+21. nib (soft): "This is better than a balloon."
+SEE: kip and nib share the pie; music bouncy_happy
+PAUSE 1
+
+Hmm, "kip enters" twice in a row across beats — acceptable but let's make the first one "kip enters" and then the second "kip enters" again reads odd. Alternative: SEE: kip enters; music bouncy_happy, then SEE: kip shows pie; kip sits at front_door (no second enter). Better.
+
+Also should there be a "door opens"? Not in shapes. Fine.
+
+Check line 1 trouble-now: yes.
+
+Caption without ending: "Nib has Kip's key. Kip has a very cold pie. Nobody is going inside." — that's 3 sentences, fine.
+
+Cover text: "SHE WON'T GIVE IT BACK" — 5 words.
+
+Hashtags: #animatedstory #cutestory #friendship #storytime #cozyanimation
+
+Pinned comment: "Would you keep the key or give it back?"
+
+Series title: "The Key Keeper". Slug: the-key-keeper. Handle @kipandnib.
+
+Now write it out.
+````
+output:
+````
+```json
+{"schemaVersion":"1.0","series":{"title":"The Key Keeper","slug":"the-key-keeper","logline":"She has his key. He has a cold pie waiting inside.","handle":"@kipandnib","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"bubblegum_pink"}},
+"cast":[{"id":"kip","displayName":"Kip","species":"chimp","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"body":"apron"}},
+{"id":"nib","displayName":"Nib","species":"rat","colors":{"main":"silver","belly":"snow_white","accent":"bubblegum_pink"},"accessories":{"head":"bow_red"}}],
+"locations":[{"id":"home_living","backdrop":"home_living","label":""}]}
+```
+
+EPISODE 1: The Key Keeper
+SCENE: home_living | sunset | quirky_playful
+HERE: kip, nib
+kip (shouting): Nib! Give me back my key! My dinner's inside!
+SEE: pie on table; big key; nib hides key
+nib (smug): I found it. So now it's mine.
+SEE: nib smug
+kip: You found it by my own front door!
+SEE: kip points at front_door; kip angry
+nib: And I'm keeping it. Keys are shiny.
+SEE: nib shows key; nib mischievous
+kip (pleading): Please, Nib. My pie is getting cold.
+SEE: kip droops; kip thinks of pie
+nib (laugh): Then go in. Oh wait. You can't.
+SEE: nib laugh
+kip: I'll give you my balloon. A whole balloon!
+SEE: kip takes out balloon; kip gives balloon to nib
+nib: Don't want a balloon. Balloons don't talk.
+SEE: nib puts balloon down
+kip (sad): So what do you want?
+SEE: kip sad
+nib (quiet): Nothing. You'll go inside and shut the door.
+SEE: nib droops; music tender_sad
+kip: And? That's what doors are for.
+SEE: kip confused
+nib: And then I'm outside. Alone. All evening.
+SEE: nib sits at front_door; zoom on nib
+PAUSE 1.5
+kip: Oh. So the key isn't the problem.
+SEE: kip surprised
+nib (small): No. It's the door.
+SEE: nib shakes head
+PAUSE 1
+kip (calm): Fine. Keep the key.
+SEE: kip shrugs; kip looks at nib
+nib: But then how do you get your pie?
+SEE: nib confused
+kip: You open it for me. Then you keep it.
+SEE: nib surprised; nib goes to front_door; nib enters
+kip (shouting): And leave the door open!
+SEE: nib laugh; music bouncy_happy
+SEE: kip enters
+kip (happy): See? Pie outside tastes better.
+SEE: kip shows pie; kip sits at front_door
+nib: You're weird. Move over.
+SEE: nib enters; nib sits; nib puts key down
+nib (soft): This is better than a balloon.
+SEE: kip and nib share the pie; music bouncy_happy
+PAUSE 1
+
+POST
+Caption: Nib found a key and Kip wants it back. Only one of them will budge.
+Cover text: SHE WON'T GIVE IT BACK
+Hashtags: #animatedstory #cutestory #friendship #storytime #cozyanimation
+Pinned comment: Would you keep the key or give it back?
+````

@@ -1,0 +1,572 @@
+thought:
+````
+Thought for 1m
+Let me invent the story.
+
+Two friends, one hiding something. Let's use species: bunny, rat, chimp. Max 3 animals.
+
+Idea: one friend is hiding something. Let's make it concrete and child-feelable loss.
+
+Story: A bunny named Pip has a cake for a party? Hmm, "hiding something" — the friend is hiding a thing. Let's think of a loss a child feels at once: losing your birthday cake, losing your only coin, losing your pet's... no, only these things.
+
+Let me design: Chimp named Momo has a cake on the picnic blanket — it's for a party. Rat named Kiki is hiding something behind her back / under... but things can't be joined or hidden under other things? "momo hides cookie" is a shape — hiding means pocket presumably. So Kiki hides something in her pocket.
+
+What is Kiki hiding? Something that would fix Momo's problem, but she doesn't want to give it up. Good: Momo's cake has fallen / is ruined? Hmm, but things can't be joined.
+
+Let's make: Momo is carrying a cake to the pond for a party. Kiki has a candle (for the cake) hidden in her pocket — she wants to keep it because... hmm, candle needs to go on cake (joining). "Things cannot be joined, tied or used as tools on each other." A candle on a cake might be fine visually.
+
+Alternative: Momo wants to give a gift_box to someone at the party; Kiki is hiding the... Let's simplify.
+
+Better idea with a strong child loss: Momo's cake is on the picnic blanket, and it's Momo's birthday. Kiki hides the last piece of... no.
+
+Let's do: Momo has a cake. It's for a party at the pond. Momo needs to carry it. Kiki has a basket hidden — basket can hold cake (joining-ish, but basket holding a cake is fine visually as carrying). Hmm.
+
+Actually, let's make the hidden thing emotional and simple: Kiki is hiding a balloon. Momo's balloon popped? No — "there is only one of each thing."
+
+Try: Momo lost... hmm, let's just make it clean:
+
+Setting: park, pond. Momo the bunny has a cake on the picnic_blanket, for a pond party. Momo wants to bring the cake to the pond spot (park_bench? pond). Kiki the rat arrives, hiding something behind her back — a balloon she got for herself.
+
+Wait, better: the thing hidden should be what solves the problem, and Kiki's good reason is she wants it for herself.
+
+Problem: Momo is carrying cake to the pond. The cake needs a candle (it's a birthday). Momo forgot the candle. Kiki has a candle in her pocket, hidden. Why does Kiki want the candle? She's cold? She likes to hold it? Hmm, weak.
+
+Different angle: The thing hidden is a GIFT_BOX. Momo is bringing a gift to the party. Kiki is hiding... no, the hidden thing must be Kiki's.
+
+Let's do: Momo's cake gets eaten by... no, three characters max, keep two.
+
+New plan: Momo the chimp has a cake on the blanket, it's a birthday cake for their friend (not on screen) — "a friend who is talked about but has not entered is not on screen" — fine.
+
+Actually simplest and strongest: Momo is baking/ carrying a cake, and it's RAINING? No, only if idea has weather. Skip.
+
+Let's do the pie: Momo has a pie on the blanket, warm from the oven. Momo wants to bring it home to Grandma? Hmm.
+
+OK let me commit to this:
+
+WHO: Momo the bunny wants to bring the birthday cake to the pond for Kiki's birthday surprise. What Momo loses if not: the birthday is ruined, Kiki has no cake.
+
+But wait — if it's Kiki's birthday, then Kiki hiding the candle is weird but fine. Actually better: Kiki doesn't know about the cake. Kiki is hiding something she found...
+
+Hmm, let me flip: KIKI has the problem, MOMO is hiding something. That's the "friend who also has a good reason" pattern: Momo hides something Momo needs too.
+
+Kiki wants: a cake for her birthday? No cake available...
+
+Let's use the market/bakery? Bakery_inside has display_case with cake. Hmm but one place preferred.
+
+Final commitment:
+
+Place: park. Spot: picnic_blanket, pond, oak_tree, park_bench.
+
+Setup: Momo the bunny has baked a cake and set it on the picnic blanket at the park. It's for Kiki's birthday at the pond. Momo wants to surprise Kiki. But Momo has no candle. Actually — the cake needs to get to the pond and Momo has no hands free? Too complex.
+
+Simplest turn idea: The hidden thing is a CANDLE. Kiki arrives, hiding it, because she brought a candle for her own cake? No.
+
+New approach — the hidden thing is what Kiki needs to solve HER problem, and Momo hides it because Momo also wants it.
+
+Kiki's problem: Kiki's ice_cream is melting / Kiki dropped her ice_cream? "there is only one of each thing." Kiki has an ice_cream, it falls on the blanket. Kiki is sad. Momo has a cake — cake doesn't fix ice cream.
+
+Hmm. Let's use the "one friend hiding something" as the comedic engine: Momo keeps hiding the cake every time Kiki comes near, because Momo wants to surprise her. Kiki thinks Momo is being weird / thinks Momo is hiding something from her, gets hurt feelings. Turn: Momo hides the cake behind... and then the cake...
+
+Turn candidates:
+
+Kiki finds the cake because Momo's hiding spot is where Kiki sits — Kiki sits on the blanket, sees it.
+Momo hides the cake in the basket and the basket is Kiki's — Kiki takes her basket back.
+The thing Momo hides keeps peeking out — the balloon?
+Let's build with the cake and a "big cake" close-up.
+
+Beat outline:
+
+Trouble already happening: Momo is on the blanket with a cake, waiting for Kiki. Kiki comes. Momo doesn't want her to see the cake yet — Momo hides the cake behind her back... but hiding a cake is not a shape; "momo hides cookie" — yes, hide shape works generically with cake.
+Momo tries to keep Kiki away: Momo points at the pond, says "let's look at the ducks!" BUT Kiki wants to sit on the blanket.
+So Momo sits on the blanket to cover... no, cake is behind back. Momo sits down ON the cake? That's the classic and funny. Yes! Momo sits on the blanket right where the cake is — squish. That makes it worse.
+Turn: Kiki pulls the cake out from under Momo? Or Momo stands up and the cake is flat, and then... The turn should be a surprise and obvious one second later. Kiki takes the flattened cake and...
+Better turn: The cake is squashed flat. Momo is sad. Then Kiki, instead of being upset, does something. Hmm but turn must use something already seen in the first half.
+
+Alternative turn: Momo's cake gets squashed, but Kiki pulls out the candle she was hiding all along — the candle is what makes a squashed cake still a birthday cake. That's good! And the candle was seen in the first half (Kiki hides it). Kiki was hiding the candle because she wanted to surprise Momo? But then both are hiding things — that's fine, it's a double surprise, and it makes the title "hiding something" land.
+
+Hmm, but "one friend is hiding something" — idea wins. Let's keep Momo as the hider and Kiki's candle as the reveal. Both hiding = cute symmetry. But then Kiki's good reason: she was hiding the candle to surprise Momo, and Momo was hiding the cake to surprise Kiki. Both are surprising each other. That's actually lovely and it's the "two friends who both want something."
+
+But careful: if Kiki is hiding the candle, why does Kiki hide it? Because she wanted to give Momo a candle for Momo's... hmm, whose birthday is it? If it's Kiki's birthday, Kiki wouldn't bring a candle.
+
+Fix: It's not a birthday. It's "a cake for the two of us" — a picnic cake. Kiki brings a candle because... a candle for the cake? Cute: Kiki wanted to put a candle on the cake. Hmm, needs joining.
+
+Alternative: Make it Momo's birthday-ish? Let's just say: it's their "half-birthday" or just a picnic cake. Or better: it's the cake for a pond picnic, and the candle is because it's their one-year friendship day. That's explainable in a line.
+
+Hmm, maybe simpler: cake = "our cake for the picnic." Kiki's candle = "I brought a candle so it looks like a party."
+
+Actually cleanest: Kiki is hiding a candle because Kiki wants to surprise Momo with a little party. Momo is hiding the cake because Momo wants to surprise Kiki with a little party. Same goal. That's the "both want the same thing, both hide it" story. Nice and it's warm.
+
+Let's now check the squashing. If Momo hides the cake behind back, and Kiki comes, Momo sits down on the blanket to hide it? The cake is behind Momo's back, not on the blanket. So: Momo hides cake behind back, then needs both hands? Let's stage:
+
+Beat 1: cake on picnic_blanket, big cake. Momo excited, arranging it. Kiki's footsteps. Momo hides the cake behind her back. Kiki enters, surprised Momo is acting odd.
+Beat 2: Kiki wants to sit and eat lunch. Momo says "wait, let's look at the pond!" Momo points at pond. Kiki shrugs and starts to sit down on the blanket anyway — BUT Momo jumps in and sits down first, to keep Kiki from the blanket. Kiki is confused/hurt.
+Beat 3: So Kiki says "fine, I'll sit here" and sits right on Momo's lap? Hmm. Or Kiki goes to sit next to Momo on the blanket, and Momo, scooting over to make room, puts the cake down on the blanket and then sits on it. Let's do: Momo puts the cake down behind (on the blanket) and sits down fast — squish. Then Momo realizes.
+Turn: Kiki sees the flattened cake. Momo is crushed. Then Kiki takes out the hidden candle and puts it in the middle of the flat cake — cake is fixed / it's a party anyway.
+Wait, candle in cake = joining. Hmm, "things cannot be joined" — but placing a candle on a cake is a natural visual. There's a shape "momo takes flower out of box" and "momo puts hat on kiki". No "puts candle on cake" shape. I'll use SEE lines available: "kiki takes out candle", "kiki puts candle down" — could place it on the cake visually. I think acceptable: "kiki puts candle down" with the cake right there reads as on the cake. Good enough, and the SEE line "cake is fixed" exists — nice.
+
+Hmm, "cake is fixed" is for cookie? List says "momo breaks cookie ... cookie is fixed" — probably generic for the story's thing. I'll use "cake is fixed" — risky but it's a listed shape adapted. Actually the list literally: "momo eats cookie momo splits cookie momo breaks cookie cookie is fixed". "cookie is fixed" is a shape. Since our thing is cake, "cake is fixed" is the analog. I'll use it — matches the example which used "tilly thinks of apple" (apple not cookie). Good, the example proves things get substituted.
+
+Now the ending: they share the flat cake, candle lit. Result: they share the cake, both laugh. "momo and kiki share the pie (food)" — use "momo and kiki share the cake".
+
+Now, the loss a child feels at once: the birthday/party is ruined, and worse — Momo thinks Kiki will be disappointed. Also Kiki feels left out / thinks Momo is hiding something from her. Good.
+
+Wait — one issue: the "surprise" nature. Momo hides the cake. Kiki thinks Momo is hiding something and gets a bit hurt. Then when the cake is revealed (squashed), the surprise is out. Then Kiki's candle. Fine.
+
+Actually let's improve the turn so the squashing isn't the turn but the low point, and the turn is Kiki's candle. Yes — beat 3 is "makes it worse" = the squish. Beat 4 = turn = Kiki's candle reveal. Beat 5 = result = sharing.
+
+Check turn uses something already seen: candle — yes, seen at start (Kiki hides candle, big-ish). Must show it early. Yes, in beat 1 Kiki enters hiding the candle behind her back and Momo sees it but says nothing? Hmm, if Momo sees it, why does Momo not mention? Momo can be too busy hiding the cake. Fine: Kiki enters, hides candle behind back, Momo hides cake behind back. Both look shifty. Good comedy, and the viewer sees both.
+
+Actually, better for the "surprise, obvious one second later": Momo sees Kiki's candle when Kiki thinks no one's looking? Keep simple.
+
+Let me also make sure the candle gets a SEE line early: "kiki takes out candle; kiki hides candle". Good.
+
+Names: Momo and Kiki are given as placeholders; I should use my own names. Let's use "Pim" (bunny) and "Nell" (rat). Species: bunny and rat — cute, side view. Or chimp. Two characters: bunny + rat.
+
+Names: "Bo" and "Wren"? Let's use "Pim" (bunny, chimp? no bunny) and "Nell" (rat). Good.
+
+Handle: @pimandnell.
+
+Colors from list. Pim: main snow_white, belly cream, accent sky_blue. Accessory: head bandana? Let's give Pim head: bow_blue? Accessories options: head (bow_red, bow_blue, top_hat, sun_hat, bandana, flower_crown), face glasses_round, neck scarf_red/scarf_blue/bowtie, body apron. Give Pim: apron (baker) — cute, since cake. Give Nell: bow_red on head, glasses_round? One or two accessories each. Pim: body apron. Nell: head bow_red, face glasses_round.
+
+Wait — Pim baked the cake, apron fits. Good.
+
+Theme colors: primary honey_yellow, accent bubblegum_pink. Title: "The Hidden Cake" or "Something Hidden". Idea: one friend is hiding something. Title: "Hiding Something". Slug: hiding-something.
+
+Location: park only.
+
+Now write the script. 14–22 spoken lines, 115–145 words, max 12 words a line, line 1 max 10 words. 2–4 PAUSE lines, one just before the turn. Most lines have a SEE line under.
+
+Careful: dialogue must answer the previous line, different talking styles: Pim = flustered, over-explaining, fast. Nell = flat, dry, short.
+
+Wait, is Momo/Nell the one with the problem? Pim has the problem (cake surprise). Nell's good reason: she wants to surprise Pim too. Hmm, that's not really a conflict reason — the conflict comes from Nell wanting to sit. It works: Nell wants to sit and eat, Pim wants to keep the cake hidden.
+
+Let me draft.
+
+Line 1 (trouble happening now, ≤10 words): "Nell! You're early. Stay right there!" — hmm trouble = Pim hiding cake as Nell arrives. Let's open with Nell walking in and Pim hiding the cake.
+
+Actually the trouble already happening should be the hiding. Line 1: Pim: "Nell, stop! Don't come past the tree!" (9 words) — good, and SEE: cake on blanket, big cake, Pim hides cake.
+
+Hmm, "big cake" close-up: only for the one thing the story is about — yes, the cake.
+
+Let me write with SEE lines.
+
+PIM (shouting): Nell, stop! Don't come past the oak tree!
+SEE: big cake; pim hides cake; nell surprised
+
+NELL: Why? Is there a bee?
+SEE: nell looks at oak_tree
+
+PIM (fast): No! No bee. Just... stand there and look at the pond.
+SEE: pim points at pond; nell confused
+
+NELL: I walked here to sit on the blanket.
+SEE: nell goes to picnic_blanket
+
+PIM: Wait, wait, wait! I'll sit first!
+SEE: pim jumps; pim sits on picnic_blanket
+
+NELL: You're being very weird today.
+SEE: nell sits next to pim
+
+PIM (nervous): Weird? Me? I'm normal. Very normal.
+SEE: pim laugh; pim droops
+
+NELL: Pim. Are you hiding something?
+SEE: nell leans in
+
+PIM: Hiding? No. Well. Sort of. Maybe.
+SEE: pim shrug
+
+NELL: Show me.
+SEE: pim surprised
+
+PIM: Okay. But don't be upset.
+SEE: pim puts cake down... hmm the cake is behind her back. "pim shows cake"? Shape is "momo shows cookie" — use "pim shows cake". But then the squish: Pim stands up holding it? Let's do: pim stands up; pim shows cake — the cake is squashed flat. So the squish already happened while sitting (viewer sees cake under Pim? Actually Pim hid it behind her back, then sat — the cake got sat on while behind her back? Awkward.)
+
+Simplify staging: Pim hides the cake by sitting on the blanket with the cake behind her back, then when she scoots over to make room for Nell, she puts the cake down on the blanket and sits on it. Hmm, that requires SEE lines: "pim puts cake down" then "pim sits". Line 6 SEE: nell sits next to pim → but Pim needs to make room.
+
+Alternative simpler: Pim sits down on the blanket where the cake is — but the cake was behind her back...
+
+Cleanest: Beat 2 = Pim hides the cake by putting it behind her back. Beat 3: Nell wants to sit where Pim is, Pim says sit here and scoots — while scooting, Pim puts the cake down and sits on it. SEE: pim puts cake down; pim sits.
+
+So:
+5. PIM: Wait! I'll sit first! → SEE: pim jumps; pim puts cake down; pim sits
+Hmm but then the cake is squished instantly, so line 11 reveal shows flat cake. Then the "makes it worse" is the squish, and Pim doesn't know until she stands.
+
+Then:
+6. NELL: Move over a little.
+7. PIM: Sure. Sure! Plenty of room.
+SEE: pim scoots... no scoot shape. Use "pim nods". Fine.
+8. NELL: You're acting so strange.
+9. PIM: Strange is normal for me.
+Hmm.
+
+Let's get to the reveal: Nell asks what Pim is hiding; Pim stands up and shows the flat cake.
+
+Revised order:
+
+PIM (shouting): Nell, stop! Don't come past the oak tree!
+SEE: cake on picnic_blanket; big cake; pim hides cake
+NELL: Why? Is there a bee?
+SEE: nell confused
+PIM (fast): No bee. Just stand there. Look at the pond.
+SEE: pim points at pond
+NELL: I came here to sit down.
+SEE: nell goes to picnic_blanket
+PIM: Wait! I'll sit first!
+SEE: pim jumps; pim puts cake down; pim sits
+NELL: Okay, move over.
+SEE: nell sits next to pim
+PIM: Nice day. Very nice. Nothing to see here.
+SEE: pim laugh
+NELL: Pim, you're hiding something.
+SEE: nell leans in
+PIM: Me? Never. Maybe.
+SEE: pim shrug; pim nervous? (face) — SEE: pim shrug
+NELL: Then what's behind you?
+SEE: nell points at pim
+PIM: Um. A surprise. A flat surprise now.
+SEE: pim stands up; pim shows cake
+Hmm — "A flat surprise now" gives it away before the SEE. That's fine, SEE confirms.
+NELL (surprised): You sat on the cake.
+SEE: nell surprised; pim sad
+PIM: I made it for our picnic. Now look at it.
+SEE: pim cry? sad
+PAUSE 1.5 (just before the turn)
+NELL: Good. Flat cake is easier to cut.
+SEE: nell takes out candle
+PIM: You had a candle this whole time?
+SEE: pim surprised
+NELL: I wanted to surprise you too. Little party.
+SEE: nell shy
+PIM: You were hiding something too!
+SEE: pim laugh
+NELL: Sit. We'll put it in the middle.
+SEE: nell puts candle down; cake is fixed
+PIM: Flat cake. Best cake.
+SEE: pim happy
+NELL: Happy picnic day, Pim.
+SEE: pim and nell share the cake; music bouncy_happy
+PAUSE 1
+Hmm, that's 20 lines. Word count? Let me count words.
+
+Nell, stop! Don't come past the oak tree! = 8 (Nell, stop, Don't, come, past, the, oak, tree) = 8 ✓
+Why? Is there a bee? = 5
+No bee. Just stand there. Look at the pond. = 8
+I came here to sit down. = 6
+Wait! I'll sit first! = 4
+Okay, move over. = 3
+Nice day. Very nice. Nothing to see here. = 7
+Pim, you're hiding something. = 4
+Me? Never. Maybe. = 3
+Then what's behind you? = 4
+Um. A surprise. A flat surprise now. = 7
+You sat on the cake. = 5
+I made it for our picnic. Now look at it. = 9
+Good. Flat cake is easier to cut. = 7
+You had a candle this whole time? = 6
+I wanted to surprise you too. Little party. = 7
+You were hiding something too! = 5
+Sit. We'll put it in the middle. = 7
+Flat cake. Best cake. = 4
+Happy picnic day, Pim. = 4
+Total = 8+5+8+6+4+3+7+4+3+4+7+5+9+7+6+7+5+7+4+4
+= 8+5=13; +8=21; +6=27; +4=31; +3=34; +7=41; +4=45; +3=48; +4=52; +7=59; +5=64; +9=73; +7=80; +6=86; +7=93; +5=98; +7=105; +4=109; +4=113.
+
+113 — need 115-145. Add a couple lines / words.
+
+Let me add a bit. Maybe add lines in the middle and one at end.
+
+Add after line 6:
+NELL: You look like you stole something. (6)
+PIM: I steal nothing. I bake. (5)
+
+Wait, "I steal nothing. I bake." Good, adds character. Then total 124.
+
+Also maybe add at line 13 area. Let's add:
+13. PIM: I made it for our picnic. Now look at it. (9)
+14. PIM (sad): All that icing. Wasted. (5) — hmm two Pim lines in a row is fine.
+Total 129.
+
+Maybe add Nell line early: after 2? "Why? Is there a bee?" then Pim. Fine.
+
+Add a Nell line at 9ish. Let's add:
+NELL: Whatever it is, I'll still like it. (7) — nice, hmm but should come after reveal? Put before reveal as reassurance... Actually good after Pim says "hiding something".
+
+Let me restructure with word count target ~130.
+
+Final line list:
+
+PIM (shouting): Nell, stop! Don't come past the oak tree! (8)
+NELL: Why? Is there a bee? (5)
+PIM (fast): No bee. Just stand there. Look at the pond. (8)
+NELL: I walked here. I want to sit. (7)
+PIM: Wait! I'll sit first! (4)
+NELL: Move over a little, Pim. (5)
+PIM: Sure. Plenty of room. Nice day. (6)
+NELL: You look like you stole something. (6)
+PIM: Me? I steal nothing. I bake. (6)
+NELL: So you're hiding something. (4)
+PIM: Hiding? No. Well. Sort of. (5)
+NELL: Then what is behind you? (5)
+PIM: Um. A surprise. A flat one now. (7)
+NELL (surprised): Pim. You sat on the cake. (6)
+PIM (sad): I made it for our picnic. Look at it. (8)
+PIM (cry): All that icing. Wasted. (4)
+PAUSE 1.5
+NELL: Flat cake is easier to cut. (5)
+PIM: You had a candle this whole time? (6)
+NELL: I wanted to surprise you too. (6)
+PIM: You were hiding something too! (5)
+NELL: Sit. We'll put it in the middle. (7)
+PIM: Flat cake. Best cake. (4)
+NELL: Happy picnic day, Pim. (4)
+Count: 8+5+8+7+4+5+6+6+6+4+5+5+7+6+8+4+5+6+6+5+7+4+4
+= 8,13,21,28,32,37,43,49,55,59,64,69,76,82,90,94,99,105,111,116,123,127,131.
+
+131 words, 23 lines. Limit is 14-22 lines. 23 is one too many. Drop one. Drop line 16 "All that icing. Wasted." (4) → 127 words, 22 lines. Good, 127 within 115-145. And 22 lines within limit.
+
+Hmm but I liked that line. Instead drop line 9? "Me? I steal nothing. I bake." (6) → 125 words, 22 lines. Hmm. Let me keep 22 lines and 127 words by dropping 16.
+
+Actually let's drop line 7's extra? Let's just drop line 16. Final: 22 lines, 127 words. Line 1 = 8 words ✓ (≤10).
+
+PAUSE count: need 2-4, one just before the turn. Turn = candle reveal at line 18. So PAUSE just before line 17 or 18. Put PAUSE 1.5 before line 17 (Nell's "flat cake is easier to cut") — hmm, the turn is really the candle. Put PAUSE 1.5 right before line 18? But line 17 is Nell's setup. Put PAUSE 1.5 between 16 and 17, that's "just before the turn" region. Then another PAUSE 1 at the end after line 22 or 23. Let's have 3 pauses: after line 6? Let's do PAUSE 1 after line 13 (before reveal) — no, one must be just before turn. Use: PAUSE 1.5 before line 17, PAUSE 1 after line 21, PAUSE 1 at end. That's 3.
+
+Now SEE lines. Every important moment needs a SEE, and every named thing.
+
+SEE lines check:
+
+cake on picnic_blanket ✓ (spot from place: picnic_blanket ✓)
+big cake ✓
+pim hides cake ✓
+nell confused ✓
+pim points at pond ✓ (pond is a spot ✓)
+nell goes to picnic_blanket ✓
+pim jumps ✓
+nell sits ✓
+pim nods / pim laugh
+pim shrug
+nell points at pim
+pim stands up; pim shows cake
+nell surprised; pim sad
+pim cry
+nell takes out candle
+pim surprised
+nell shy
+pim laugh
+nell puts candle down; cake is fixed
+pim happy
+pim and nell share the cake; music bouncy_happy
+zoom on pim, music tender_sad somewhere
+candle seen early! Important: candle must be seen in first half. Where? Nell enters hiding it. Need SEE early: line 2 area: "nell takes out candle; nell hides candle"? But if Pim sees... Pim is busy. Put it under line 2 or 3 as a quick aside: "nell takes out candle; nell hides candle". Actually better under line 4 or 5 while Pim is fussing. Let's put under line 3: nell takes out candle; nell hides candle — but line 3's SEE is pim points at pond. Combine: "pim points at pond; nell hides candle". Hmm, must be visible. Let's give line 4: "nell takes out candle; nell hides candle". And Pim doesn't notice because Pim is busy. Fine.
+Hmm, but line 10 "So you're hiding something" — Pim thinks it's about the cake. Good.
+
+Also need the candle to have been "seen in the first half" — yes line 4.
+
+Now check "things cannot be joined/tied/used as tools" — candle on cake is a placement. Acceptable.
+
+Also: "words change nothing on screen; only a SEE line does" — so the squish must be a SEE. "pim puts cake down; pim sits" — the squish happens on sitting. Good, and line 13/14 SEE shows flat cake: "pim stands up; pim shows cake" — viewer sees flat cake. Should add "cake is flat"? Not a listed shape. "pim shows cake" + close-up "big cake"? Use "big cake" again? Maybe. It's the story's thing; fine to reuse. Let's do: "pim stands up; pim shows cake" — the visible flat cake is enough.
+
+Wait: the cake was behind Pim's back and Pim sat down on the blanket. Did she put it down and sit on it? Line 5 SEE: "pim jumps; pim puts cake down; pim sits" — she puts it down then sits on it. Good. But then it's under her, hidden. Good.
+
+One more: does Pim "hide cake" at line 1 then "puts cake down" at 5 — consistent.
+
+Also at line 5, Pim sits on the blanket where cake is; cake gets squished. Viewer sees? Pim sits on it, so cake is under her — the squish isn't visible until she stands. That's the surprise. Good.
+
+Hmm, but a viewer might not see the cake under her. Add to line 6 or 7 a small SEE: nothing needed. Fine.
+
+Now Beat structure check with BUT/SO:
+
+Trouble: Nell arrives, Pim hides the cake.
+BUT 2. Pim tries to keep Nell away (points at pond) — fails, Nell comes to sit.
+SO 3. Pim jumps and sits first — sits on the cake. Worse.
+Turn: Nell reveals candle; flat cake is fine.
+Result: they share it.
+Wait beat 2 and 3: "they try, BUT it fails" — Pim tries to stop Nell sitting, fails. "SO they try something else, which makes it worse" — Pim sits first, squishing the cake. Good.
+
+Now, does Pim's "hiding" get a good reason? Yes: surprise picnic.
+
+PART A JSON.
+
+Cast ids: pim, nell. Species: bunny, rat.
+
+Now write the reply. Only three parts.
+
+Colors: pim main snow_white, belly cream, accent sky_blue, body apron. nell main silver, belly cream, accent bubblegum_pink, head bow_red.
+
+Theme: primary honey_yellow, accent bubblegum_pink. captionStyle bouncy_pop.
+
+Title: "Hiding Something". Slug: hiding-something. Logline: "He's hiding a cake. She's hiding a candle. Nobody sits still."
+
+Handle @pimandnell.
+
+SCENE: park | day | quirky_playful. HERE: pim, nell.
+
+Wait — Nell enters later per script but HERE says who is on screen at the start. In the example both were there at start. Line 1 Pim shouts at Nell before she's close... Let's set HERE: pim, nell — Nell enters at the start of the scene walking in. SEE line 1 includes nell surprised. Fine, put nell in HERE.
+
+Hmm, actually line 1 SEE has "nell surprised" so she's visible. OK.
+
+Music: quirky_playful at start, tender_sad at the sad moment, bouncy_happy at the end.
+
+Let me write final script with SEE lines properly placed.
+
+Draft:
+
+SCENE: park | day | quirky_playful
+HERE: pim, nell
+pim (shouting): Nell, stop! Don't come past the oak tree!
+SEE: cake on picnic_blanket; big cake; pim hides cake; nell surprised
+nell: Why? Is there a bee?
+SEE: nell confused
+pim (fast): No bee. Just stand there. Look at the pond.
+SEE: pim points at pond
+nell: I walked here. I want to sit.
+SEE: nell takes out candle; nell hides candle
+pim: Wait! I'll sit first!
+SEE: pim jumps; pim puts cake down; pim sits
+nell: Move over a little, Pim.
+SEE: nell goes to picnic_blanket; nell sits
+pim: Sure. Plenty of room. Nice day.
+SEE: pim nods; pim laugh
+nell: You look like you stole something.
+SEE: nell looks at pim
+pim: Me? I steal nothing. I bake.
+SEE: pim smug
+nell: So you're hiding something.
+SEE: nell leans in
+pim: Hiding? No. Well. Sort of.
+SEE: pim shrug
+nell: Then what is behind you?
+SEE: nell points at pim
+pim: Um. A surprise. A flat one now.
+SEE: pim stands up; pim shows cake; zoom on pim
+nell (surprised): Pim. You sat on the cake.
+SEE: nell surprised; pim sad; music tender_sad
+PAUSE 1.5
+nell: Flat cake is easier to cut.
+SEE: nell takes out candle
+pim: You had a candle this whole time?
+SEE: pim surprised
+nell: I wanted to surprise you too.
+SEE: nell shy
+pim: You were hiding something too!
+SEE: pim laugh
+nell: Sit. We'll put it in the middle.
+SEE: nell puts candle down; cake is fixed
+PAUSE 1
+pim: Flat cake. Best cake.
+SEE: pim happy
+nell: Happy picnic day, Pim.
+SEE: pim and nell share the cake; music bouncy_happy
+PAUSE 1
+
+Line count 22 ✓. Words 127 ✓ (recount after edits — I dropped the icing line, so lines: let me recount words with final list).
+
+1: 8
+2: 5
+3: 8
+4: 7
+5: 4
+6: 5
+7: 6
+8: 6
+9: 6
+10: 4
+11: 5
+12: 5
+13: 7
+14: 6
+15: 8
+16: 5
+17: 6
+18: 6
+19: 5
+20: 7
+21: 4
+22: 4
+
+Sum: 8+5+8+7+4+5+6+6+6+4+5+5+7+6+8+5+6+6+5+7+4+4
+8,13,21,28,32,37,43,49,55,59,64,69,76,82,90,95,101,107,112,119,123,127. = 127 ✓
+
+Line 1 = 8 words ≤10 ✓. All lines ≤12 ✓.
+
+Max 3 animals — 2 ✓.
+
+"nell takes out candle; nell hides candle" — is "hides candle" valid? Shape list has "momo hides cookie" so generic hide works. ✓
+
+"pim puts cake down" — shape "momo puts cookie down" ✓.
+"pim shows cake" ✓. "nell puts candle down" ✓. "cake is fixed" ✓ (analog).
+"pim smug" face ✓ (smug is a face).
+"zoom on pim" ✓.
+"pim and nell share the cake" — shape says "(food)" so share the cake ✓.
+
+Now PART C. Caption not giving away ending. Cover text 2-5 words. Hashtags 4-5. Pinned comment one question.
+
+Caption: "Pim has a picnic surprise and Nell has questions." Cover text: "WHAT IS HE HIDING" (5 words). Hashtags: #animatedstory #surprise #friendship #cutestory #picnic. Pinned: "What would you hide for a surprise?"
+
+Good. Write it out.
+````
+output:
+````
+```json
+{"schemaVersion":"1.0","series":{"title":"Hiding Something","slug":"hiding-something","logline":"He is hiding a cake. She is hiding a candle. Nobody sits still.","handle":"@pimandnell","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"bubblegum_pink"}},
+"cast":[{"id":"pim","displayName":"Pim","species":"bunny","colors":{"main":"snow_white","belly":"cream","accent":"sky_blue"},"accessories":{"body":"apron"}},
+{"id":"nell","displayName":"Nell","species":"rat","colors":{"main":"silver","belly":"cream","accent":"bubblegum_pink"},"accessories":{"head":"bow_red"}}],
+"locations":[{"id":"park","backdrop":"park","label":""}]}
+```
+
+EPISODE 1: Hiding Something
+SCENE: park | day | quirky_playful
+HERE: pim, nell
+pim (shouting): Nell, stop! Don't come past the oak tree!
+SEE: cake on picnic_blanket; big cake; pim hides cake; nell surprised
+nell: Why? Is there a bee?
+SEE: nell confused
+pim (fast): No bee. Just stand there. Look at the pond.
+SEE: pim points at pond
+nell: I walked here. I want to sit.
+SEE: nell takes out candle; nell hides candle
+pim: Wait! I'll sit first!
+SEE: pim jumps; pim puts cake down; pim sits
+nell: Move over a little, Pim.
+SEE: nell goes to picnic_blanket; nell sits
+pim: Sure. Plenty of room. Nice day.
+SEE: pim nods; pim laugh
+nell: You look like you stole something.
+SEE: nell looks at pim
+pim: Me? I steal nothing. I bake.
+SEE: pim smug
+nell: So you're hiding something.
+SEE: nell leans in
+pim: Hiding? No. Well. Sort of.
+SEE: pim shrug
+nell: Then what is behind you?
+SEE: nell points at pim
+pim: Um. A surprise. A flat one now.
+SEE: pim stands up; pim shows cake; zoom on pim
+nell (surprised): Pim. You sat on the cake.
+SEE: nell surprised; pim sad; music tender_sad
+PAUSE 1.5
+nell: Flat cake is easier to cut.
+SEE: nell takes out candle
+pim: You had a candle this whole time?
+SEE: pim surprised
+nell: I wanted to surprise you too.
+SEE: nell shy
+pim: You were hiding something too!
+SEE: pim laugh
+nell: Sit. We'll put it in the middle.
+SEE: nell puts candle down; cake is fixed
+PAUSE 1
+pim: Flat cake. Best cake.
+SEE: pim happy
+nell: Happy picnic day, Pim.
+SEE: pim and nell share the cake; music bouncy_happy
+PAUSE 1
+
+POST
+Caption: Pim has a picnic surprise and Nell has questions.
+Cover text: WHAT IS HE HIDING
+Hashtags: #animatedstory #surprise #friendship #cutestory #picnic
+Pinned comment: What would you hide to surprise a friend?
+````
