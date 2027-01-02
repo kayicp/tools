@@ -126,6 +126,8 @@ export function trackThings(series: TSeries, ep: { scenes: TScene[] }, pos: (at:
         else { held.delete(item); lying.delete(item); ops.push({ ev: e, kind, character: c, item }); }
       } else {
         const from = e.from ?? "", acc = series.cast?.find(x => x.id === c)?.accessories ?? {};
+        // held by someone who is not in this scene: whoever reveals it here has brought it along
+        if (held.has(item) && !onScreen.has(held.get(item)!)) held.delete(item);
         if (held.has(item)) errors.push(`${ev}: ${item} already exists (held by ${held.get(item)}), so a reveal would make a second one.`);
         else {
           lying.delete(item); // revealed while one lies around: it is now the one in their hand

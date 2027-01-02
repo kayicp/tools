@@ -692,7 +692,9 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
         const word = item.replace(/^new:/, "");
         if (hand.has(c)) drop(c, at(), tucked.has(hand.get(c)!));
         const holder = [...hand].find(([, it]) => it === item)?.[0];
-        if (holder) { give(holder, c, item); return; }
+        if (holder && present.has(holder)) { give(holder, c, item); return; }
+        // whoever had it is somewhere else: never fetch them into this scene to hand it over (a shopkeeper turned up inside the house). It is simply brought along.
+        if (holder) { hand.delete(holder); brought = true; }
         let l = lying.get(item);
         if ((!l || l.loc !== loc.id) && (brought || arrived.has(c) || eaten.has(item))) { // out of their pocket
           const when = at(word);

@@ -8,7 +8,7 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
 export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number, lead?: string): Shot[] {
@@ -25,6 +25,16 @@ export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: st
     if (other && ids.has(l.speaker) && l.end - l.start > SHOT.long) cuts.push({ t: l.start + (l.end - l.start) * 0.6, subject: [other], wish: SHOT.medium, min: SHOT.react });
   });
   for (const r of reactions) if (lines.find(l => r.t >= l.start && r.t < l.end)?.speaker !== r.who) cuts.push({ t: r.t, subject: [r.who], wish: SHOT.reaction, min: SHOT.react });
+  // A talk of single faces never showed the two friends together (a whole video about staying beside someone, never both in one picture).
+  // So after SHOT.together seconds of singles, the next line is shot on the speaker AND the one they are talking with.
+  let both = lines[0]?.start ?? 0;
+  for (const c of cuts.filter(c => c.min === SHOT.shortest)) {
+    const i = lines.findIndex(l => l.start === c.t), me = c.subject?.length === 1 ? c.subject[0]! : undefined;
+    if (!c.subject) { both = c.t; continue; }
+    if (i < 1 || !me || lines[i]!.speaker !== me || c.t - both < SHOT.together) continue;
+    const other = lines.slice(0, i).reverse().find(o => o.speaker !== me && ids.has(o.speaker))?.speaker;
+    if (other) { c.subject = [me, other]; c.wish = SHOT.medium; both = c.t; }
+  }
   const out: Shot[] = [];
   // the speaker's cuts come first; a look at someone else only fits where it leaves both shots long enough to be seen
   const taken: typeof cuts = [];
