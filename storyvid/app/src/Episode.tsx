@@ -901,7 +901,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     // who is talking, and how much it counts right now
     const talk = episode.voiceover.slice(from, to + 1).flatMap(l => {
       const p = poses.find(q => q.character === l.speaker && q.visible), w = p && tl.lines[l.id] ? lineWeight(t, tl.lines[l.id].start, tl.lines[l.id].end) : 0;
-      return p && w > 0 ? [{ x: p.x - (cam ?? 0), w }] : [];
+      return p && w > 0 ? [{ x: p.x - (cam ?? 0), w, who: p.character }] : [];
     });
     const overhead = (c: (typeof cues)[number]) => c.item === "umbrella" && things.some(z => z.item === c.item && z.shown && z.holder) && seenAs(c.item).open === true;
     const pointOf = (c: (typeof cues)[number]) => {
@@ -921,7 +921,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       const speaker = episode.voiceover.find(l => l.id === c.line)?.speaker, base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9, wide = c.count > 1 || overhead(c);
       const all = u === t ? poses : sample(sw, u, speakerAt(episode, tm, u));
       const moved = (all.find(p => p.character === holder)?.x ?? 0) - (poses.find(p => p.character === holder)?.x ?? 0); // a held thing travels
-      const faces = all.filter(p => p.visible).map(p => ({ d: p.x - (cam ?? 0) - at - moved, half: p.lies ? 300 : 165 * trio, need: p.character === holder || p.character === speaker }));
+      const faces = all.filter(p => p.visible).map(p => ({ d: p.x - (cam ?? 0) - at - moved, half: p.lies ? 300 : 165 * trio, need: p.character === holder || p.character === speaker || p.character === speakerAt(episode, tm, u) }));
       if (!slices(faces, -at, 1080 - at, base)) return undefined;
       return cleanFrame(faces, wide ? 210 : 100, -at, 1080 - at, base, overhead(c) ? 0.1 : 0.3, wide ? base : 1.5);
     };
@@ -957,7 +957,8 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       if (c.count <= 1 && !overhead(c)) for (const p of poses) {
         if (!p.visible || p.character === holder || p.character === episode.voiceover.find(l => l.id === c.line)?.speaker) continue; // never push the talker out (an off-picture thing did: the opening cut to a listener)
         const d = Math.abs(p.x - (cam ?? 0) - x), half = 540 / (1 + most), tighter = d > 185 ? 540 / (d - 165) - 1 : 0;
-        if (d - 165 < half && d + 150 > half && tighter > most && tighter <= 1.4) most = tighter;
+        const says = Math.max(0, ...talk.filter(s => s.who === p.character).map(s => s.w)); // talking NOW counts too, not only whoever asked for the close-up
+        if (d - 165 < half && d + 150 > half && tighter > most && tighter <= 1.4) most = lerp(tighter, most, says);
       }
       // averaged over a second, so the framing glides when friends move instead of jumping
       const around = [-0.4, -0.2, 0, 0.2, 0.4].map(o => { const f = clean(c, point.x, o ? t + o : t); return f ? { x: point.x + f.dx, most: f.most } : { x, most }; });
@@ -965,7 +966,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       most = around.reduce((n, f) => n + f.most, 0) / around.length;
       // Three friends stand apart: judge the framing actually USED (the aim above may have moved off the thing) and push in until no face is half in.
       if (trio < 1 && c.count <= 1 && !overhead(c)) {
-        const cut = (m: number) => { const half = 540 / (1 + m), mid = Math.min(Math.max(x, half), 1080 - half); return poses.some(p => { const d = Math.abs(p.x - (cam ?? 0) - mid), h = 165 * trio * 0.7, talks = p.character === episode.voiceover.find(l => l.id === c.line)?.speaker; return p.visible && d > half - h && (talks || d < half + h); }); }; // the talker is never pushed out
+        const cut = (m: number) => { const half = 540 / (1 + m), mid = Math.min(Math.max(x, half), 1080 - half); return poses.some(p => { const d = Math.abs(p.x - (cam ?? 0) - mid), h = 165 * trio * 0.7, talks = p.character === episode.voiceover.find(l => l.id === c.line)?.speaker || p.character === speakerAt(episode, tm, t); return p.visible && d > half - h && (talks || d < half + h); }); }; // the talker is never pushed out
         for (let m = most; m <= 1.5; m += 0.05) if (!cut(m)) { most = m; break; }
       }
       return { x, y, most };

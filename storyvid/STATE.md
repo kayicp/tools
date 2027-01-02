@@ -11,7 +11,9 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Test ideas given (new DeepSeek chat each, save as app/out/ds-21..25): 21 'the crown is broken'; 22 'she won't give the key back'; 23 'one friend is hiding something'; old ideas skipped (creator no longer has them).
   TASK NOW: creator saved app/out/ds-1, ds-2, ds-3 (= ideas 21,22,23, NEW story.md) and pushed. Judging them (story + app playback).
   Found: turn/ending much better, but joke tag after the answer 3/3, ds-2 has a countdown + no real turn, ds-3 copied the EXAMPLE (@example, momo/kiki, Grandma). NOW: rewriting story.md's example to obey the rules.
-  App faults (NEXT for the agent): ds-1 @9.8 and @57 speaker off screen; bent vs fixed crown looks the same; ds-2 47 s one unchanged picture.
+  JUDGED ds-4,5,6 (session 188): joke tag after the answer 3/3 -> about 1/3. Still: invented stake/urgency (ds-4 '5 minutes' countdown), turn forced by sudden rain (ds-5), contrived logic (ds-6 padlocked lunch), ds-6 copies the EXAMPLE's skeleton (hungry, sits, 'half each', share food). DeepSeek breaks rules already written: do NOT pile on more.
+  DONE, SAVED (session 188): anti-copy line in CHECK 6 (src+dist); close-up no longer pushes the current talker out (Episode.tsx, frame-check catches it). 6 ds: speaker off screen 3->0, bubble over face 1->0, no new faults. Selftest PASS, verify fails only sounds. Motion not watched.
+  NEXT: new DeepSeek replies (ds-7..9). Agent next: thing cut at side (7x), name tag under bubble (2x), bent vs fixed crown looks the same.
   DONE, SAVED (session 187): new example (Tilly and Bram, 20 lines, 136 words, no joke ending), 'invent new names' note, CHECK 6 deletes a joke tag. Sandbox: selftest PASS, verify fails only sounds. NOT TRIED with DeepSeek; example not watched.
 - Done and on disk (sessions 183-184): only the story's main thing gets a close-up (first+last); held close-up no longer bobs; shared view not zoomed; pans ease in and brake (MAXV 900, ACC 2000). ds jerks 23->9, reversals 40->26. Motion not watched by eye.
 - DONE, SAVED (Episode.tsx punchOk): punch_in skipped when the camera travels >100 px in the next second (9 ds: only ds-18c 71.9 skipped). Selftest PASS, no new frame faults; no automated check added.
@@ -22,7 +24,7 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Measured: STANDING friends are too far apart for one picture only 1% of the time, so spacing is not the cause.
 
 ## Creator TODO
-- git commit + push. Then new DeepSeek chat per idea with prompts/dist/story.md: 'the crown is broken', 'she won't give the key back', 'one friend is hiding something'; save as app/out/ds-4, ds-5, ds-6.
+- git commit + push. Then new DeepSeek chat per idea with prompts/dist/story.md: 'the crown is broken', 'she won't give the key back', 'one friend is hiding something'; save as app/out/ds-7, ds-8, ds-9.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)
