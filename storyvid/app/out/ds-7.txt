@@ -1,0 +1,61 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"The Broken Crown","slug":"the-broken-crown","logline":"Her crown snapped an hour before the flower show, and her friend is sure he can fix anything.","handle":"@pimandnub","captionStyle":"bouncy_pop","themeColors":{"primary":"bubblegum_pink","accent":"leaf_green"}},
+"cast":[{"id":"pim","displayName":"Pim","species":"bunny","colors":{"main":"cream","belly":"snow_white","accent":"bubblegum_pink"},"accessories":{"head":"bow_red"}},
+{"id":"nub","displayName":"Nub","species":"rat","colors":{"main":"cocoa_brown","belly":"caramel","accent":"honey_yellow"},"accessories":{"face":"glasses_round","body":"apron"}}],
+"locations":[{"id":"burrow_village","backdrop":"burrow_village","label":""}]}
+```
+
+EPISODE 1: The Broken Crown
+SCENE: burrow_village | day | quirky_playful
+HERE: pim, nub
+crown on tree_bench
+pim (upset): No! My crown! It just snapped in two!
+SEE: pim takes crown; crown breaks; pim cry
+nub (surprised): Whoa! Give it here. I'm good at fixing.
+SEE: nub takes crown; big crown
+pim: I'm the flower queen at the show today!
+SEE: pim sad; flower on flower_cart
+pim (worried): The queen can't wear a broken crown.
+SEE: pim droop
+nub: Sure she can. Watch. Fix one: my pen.
+SEE: nub puts crown on tree_bench; nub takes out pen; nub leans in
+pim (hopeful): Is it holding?
+SEE: pim leans in
+nub (quiet): No. The pen is too thin.
+SEE: crown shakes; nub droop
+nub: Okay. Fix two. Something strong.
+SEE: nub takes out padlock
+pim (excited): Oh! That looks strong!
+SEE: pim excited; sound clink
+nub: There. How does it feel?
+SEE: nub takes crown; nub puts crown on pim; pim spins around
+pim: It's... heavy. My head keeps dipping.
+SEE: pim droop
+pim (crying): It's ruined. I can't be queen like this.
+SEE: pim cry; music tender_sad
+nub: Don't cry. Give me a second.
+SEE: nub confused; nub sits
+PAUSE 1.5
+nub (excited): Wait! A queen needs a *flower*!
+SEE: nub excited; nub idea bulb; nub runs to flower_cart
+pim (confused): A flower?
+SEE: pim confused; pim takes off crown
+nub (proud): A flower fills a crack better than a padlock does.
+SEE: nub buys flower; nub runs to pim
+nub: Hold it steady.
+SEE: nub puts flower on crown; crown glows; sound sparkle
+pim (surprised): Oh! It looks... pretty.
+SEE: pim surprised
+nub (proud): Try it on.
+SEE: pim wears a crown
+PAUSE 1
+pim (happy): It's better than before.
+SEE: pim happy; pim spins around; music bouncy_happy
+pim (warm): Come on. The queen needs her fixer.
+SEE: pim hugs nub; sound sting_cheerful_close
+
+POST
+Caption: The flower show starts today, and Pim's crown just snapped.
+Cover text: HER CROWN SNAPPED
+Hashtags: #animatedstory #cutestory #storytime #friendship #cozyanimation
+Pinned comment: What would you have used to fix it?

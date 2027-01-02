@@ -1,0 +1,61 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Behind His Back","slug":"behind-his-back","logline":"Tuck took the gem. He is hiding why.","handle":"@pimandtuck","captionStyle":"bouncy_pop","themeColors":{"primary":"mint","accent":"honey_yellow"}},
+"cast":[{"id":"pim","displayName":"Pim","species":"rat","colors":{"main":"mint","belly":"cream","accent":"rose_red"},"accessories":{"face":"glasses_round"}},
+{"id":"tuck","displayName":"Tuck","species":"chimp","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"head":"sun_hat"}}],
+"locations":[{"id":"park","backdrop":"park","label":""}]}
+```
+
+EPISODE 1: Behind His Back
+SCENE: park | day | quirky_playful
+HERE: pim, tuck
+pim (shouting): Hey! Where is my gem? It was right here!
+SEE: gem on picnic_blanket; big gem; tuck takes gem
+tuck (mumbling): Um... what gem?
+SEE: tuck hides gem; tuck sweat drop
+pim: That gem! My big sister found it. She gave it to me.
+SEE: pim points at tuck; pim frowns
+tuck (slow): Oh. That one.
+SEE: tuck backs away
+pim: Give it back. It's the only one I have.
+SEE: pim determined
+tuck: I will. In a minute.
+SEE: tuck shiver
+pim: You said that a minute ago.
+SEE: pim angry
+tuck (careful): If a thing gets a little ruined, do you still keep it?
+SEE: tuck droop
+pim: Ruined? What got ruined?
+SEE: pim surprised
+tuck (fast): Nothing! Nothing is ruined.
+SEE: tuck nervous
+pim (flat): Tuck.
+SEE: pim looks at tuck
+PAUSE 1.5
+tuck (small): Okay. Don't be mad.
+SEE: tuck shows gem; gem breaks
+pim (gasping): It's cracked in half!
+SEE: pim jumps back; pim surprised
+tuck (sad): I dropped it. Right there on the path.
+SEE: tuck sad; music tender_sad
+pim: So you hid it from me.
+SEE: pim looks at gem
+tuck (quiet): You liked it so much. I thought you'd yell at me.
+SEE: tuck cry
+pim (soft): Yell at a crack?
+SEE: pim smiles at tuck
+tuck (small): Here. It's yours.
+SEE: tuck gives gem to pim
+PAUSE 1
+pim (warm): Cracked and all. I *still* want it.
+SEE: pim happy; big gem; sound shimmer_chime
+tuck (hopeful): Really?
+SEE: tuck looks up; tuck surprised
+PAUSE 1
+pim (warm): Come here, you.
+SEE: pim and tuck hug; pim love; music bouncy_happy
+
+POST
+Caption: Tuck has something behind his back and Pim wants it back
+Cover text: WHAT'S BEHIND HIS BACK
+Hashtags: #animatedstory #friendship #cutestory #cartoonanimals #storytime
+Pinned comment: Would you hide it too, or fess up right away?
