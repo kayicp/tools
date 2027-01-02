@@ -64,6 +64,7 @@ NEXT: that one; no more prompt change from these. Wait for a real story; if a re
 
 Session 181 2027-01-02: creator: 'many important things in ALL test videos need fixing, I won't say what'. FIXED + SAVED (phrasing.ts, Episode.tsx): narrator captions were cut every 4 words ('knocked. 2' / 'days early.'); bubble could split a number from its noun. Sandbox typecheck + selftest PASS, ds-19 stills checked; no automated check added; full verify not run.
 Creator 2027-01-02: watermark is NOT the problem; washing and floor are low priority; 'other more important things'. FIXED + SAVED (Episode.tsx): a turn squeezed the body to 0.6 (thin face), now 0.88; frames + selftest PASS in sandbox.
+Creator 2027-01-02 (later): view jumping is HIGH priority, with more important things above it (unsaid). FIXED + SAVED (shots.ts): longer holds (shortest 2.4, quickest 1.4, react 1.6, look 1.8, hold 2.2). 5 stories (ds-9,12,17,18c,19): view changes within 1.6 s 99 -> 73, speaker out of picture 7 -> 3, sliced faces 1 -> 2. Selftest PASS; motion not watched. 73 left: find their cause (punch-ins? friends walking in?).
 Seen, NOT fixed (ds-18c first 10 s): friends walk through each other (~0.8 s); the thing line 1 names (crown) shows only ~6 s later; framing jumps wide/close/wide. NEXT: walk-through, then thing on screen when named.
 Seen in ds-19 / ds-18c stills, NOT fixed: (1) friends face the viewer, hardly look at each other (acting.ts gaze is small, listener only); (2) washing is hard to see (ds-19 ~38 s, low); (4) floor fills the bottom third (low).
 

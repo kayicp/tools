@@ -8,7 +8,7 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 1.8, quickest: 0.8, react: 1.1, look: 1.5, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 2.4, quickest: 1.4, react: 1.6, look: 1.8, hold: 2.2, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
 export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number, lead?: string): Shot[] {
@@ -94,9 +94,9 @@ function closeOn(m: Who[], id: string): string[][] {
 const PAIR = 1.5; // the least zoom a close shot is worth
 
 /** The stretch [a, b] of a shot's moments around moment k that is all crowded or all clean.
- *  No stretch is shorter than SHOT.react: a crowded one is stretched to that, and a clean one that is then too short counts as crowded. */
+ *  No stretch is shorter than SHOT.hold: a crowded one is stretched to that, and a clean one that is then too short counts as crowded. */
 function stretch(moments: Who[][], k: number, isCrowded: (m: Who[]) => boolean): { a: number; b: number; crowded: boolean } {
-  const least = Math.ceil(SHOT.react / 0.2), n = moments.length, crowded = moments.map(isCrowded);
+  const least = Math.ceil(SHOT.hold / 0.2), n = moments.length, crowded = moments.map(isCrowded);
   const fill = (want: boolean) => {
     const was = [...crowded]; // stretches are read from before this pass: a padded one was padded again and again, until it filled the shot
     for (let a = 0, b = 0; a < n; a = b) {
