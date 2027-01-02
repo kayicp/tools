@@ -7,6 +7,8 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
 - TASK: thing close-ups cause most view changes left. Keep them only for the thing the story turns on (app/src/shots.ts). Then writer camera moves (ds-18c).
 - DONE, SAVED (shots.ts keptInserts, Episode.tsx, selftest.ts, story.md src+dist): only the story's main thing gets a close-up, first and last time. A held close-up no longer bobs up and down (camera locked to the resting paw; height set by the asking line).
   Measured (camera bursts, 9 ds stories, every 0.1 s): 156 -> 96 (during thing close-ups 94 -> 30). 6 stills same framing as before. Motion not watched by eye, sound not heard.
+- Session 184 STARTED ('continue'). Traced ds-10: (A) the shared view's small zoom (1.06-1.11) is re-aimed edge to edge in one step (75-120 px jerks); fix in shots.ts. (B) camera.ts starts pans at full speed (800 px in 0.6 s to a door); fix: ease in and out. One at a time, measured.
+  (A) DONE, SAVED (shots.ts: shared view of 2+ is not zoomed). 9 ds stories: jerks 23->14, reversals 40->30, fast steps 68->80, no new frame faults. Selftest PASS. Doing (B) now.
 - NEXT: camera moves outside close-ups: ds-10 (8-35 s, ~14 bursts) first, trace it; then writer camera moves (ds-18c 68-74 s).
 
 ## Creator TODO

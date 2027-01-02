@@ -138,6 +138,8 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   }
   const creep = creepOf(s);
   const everyone = [...new Set(moments.flat().filter(seen).map(q => q.id))];
+  // THE SHARED VIEW IS NOT ZOOMED. A slight zoom had to be aimed, and re-aiming it jerked the picture sideways (75-120 px in one step) while the camera panned.
+  if (!s.subject && everyone.length > 1) return flat;
   // the subject may stand just outside the wider view: the shot's camera goes to them
   const present = new Set(moments.flat().map(q => q.id)), aimed = new Set((s.subject ?? []).filter(id => present.has(id)));
   const members = new Set(aimed.size ? aimed : everyone);
