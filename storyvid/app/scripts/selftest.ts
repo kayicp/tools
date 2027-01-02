@@ -918,6 +918,13 @@ try {
   t("reader: emoji, wide colons and braces lose no line", layouts.every(n => n === 2), layouts.join());
 } catch (err) { fails++; console.log(`FAIL  reader self-test crashed: ${(err as Error).message}`); }
 
+// ---- one thing cannot sit on another (2027-01-02: "puts flower on crown" dropped the flower and the turn never showed)
+try {
+  const md = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../prompts/src/story.md"), "utf8");
+  const run = (see: string) => compileScripts(`EPISODE 1: T\nSCENE: burrow_village | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: momo takes out flower; ${see}`, { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!.fix!.filter(f => f.includes("nothing can be put on"));
+  t("prompt: one thing cannot be put on another, and the app says so", md.includes("Things cannot be joined") && run("momo puts flower on crown").length === 1 && run("momo puts flower on well").length === 0, JSON.stringify(run("momo puts flower on crown")));
+} catch (err) { fails++; console.log(`FAIL  stacking self-test crashed: ${(err as Error).message}`); }
+
 // ---- chore sounds are their own (2026-12-27)
 try {
   const c = compileScripts("EPISODE 1: T\nSCENE: bakery_inside | day | cozy_slow\nHERE: momo, kiki\nmomo: One.\nSEE: momo takes out cookie; momo eats cookie\nkiki: Two.\nSEE: kiki sweeps\nmomo: Three.\nSEE: fireworks", { cast: [{ id: "momo" }, { id: "kiki" }] })[0]!;

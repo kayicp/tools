@@ -430,7 +430,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
   // the writer may spell numbers out; the screen shows digits (timing.ts still times the spoken words)
   r.title = toDigits(r.title); r.teaser = toDigits(r.teaser);
   for (const s of r.scenes) for (const b of s.beats) b.text = toDigits(b.text);
-  const notes = [...r.notes], wanted: string[] = [];
+  const notes = [...r.notes], wanted: string[] = [], stacked: string[] = [];
   const cast: string[] = series.cast.map((c: any) => c.id), locs: any[] = series.locations;
   const aliases = [...names.keys()].sort((a, b) => b.length - a.length);
   const subject = (c: string) => {
@@ -1170,6 +1170,9 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
           const seat = to ? spotLike(m[2]!) : undefined;
           const when = seat?.kind === "ground" ? goTo(c, seat.name) : at(item.replace(/^new:/, ""));
           drop(c, when); sfx("plop", when);
+          // "puts flower on crown": one thing cannot sit on another, so it ends up on the floor. Say so, or the writer's turn never shows.
+          const under = to && !seat ? thing(m[2]!) : "";
+          if (has(M.PROPS, under) && under !== "sand_castle") stacked.push(`Line ${id.slice(1)}: nothing can be put on the ${under.replace(/_/g, " ")}, so the ${item.replace(/^new:/, "").replace(/_/g, " ")} lands on the floor. Change the story so it does not need that.`);
         } else if ((m = rest.match(/^(?:think(?:s|ing)?\s+(?:of|about)|dream(?:s|ing)?\s+(?:of|about)|worries about|imagines|remembers|wants|wishes for|misses)\s+(.+)$/))) {
           const what = m[1]!.replace(/^(the|a|an)\s+/, "");
           if (names.has(what)) ev({ at: at(), type: "emote", character: c, name: "heart" }); // thinking of a friend
@@ -1452,7 +1455,7 @@ function build(r: Raw, series: any, names: Map<string, string>): Compiled {
   }
   for (const e of stuck.values()) e.to = "float_away"; // nobody ever got it: it drifts off and fades, as before
   return {
-    num: r.num, notes, wanted, fix: selfCheck(r, voiceover, scenes, carried, new Set([...filled, ...bubbles.map(x => x.line)]), added.length),
+    num: r.num, notes, wanted, fix: [...selfCheck(r, voiceover, scenes, carried, new Set([...filled, ...bubbles.map(x => x.line)]), added.length), ...stacked],
     lines: r.scenes.flatMap(s => s.beats).map((b, i) => ({ id: `L${i + 1}`, who: b.speaker, text: b.text, see: [...b.see, ...b.after] })),
     episode: {
       schemaVersion: "1.0",

@@ -3,18 +3,15 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
 
 ## ALWAYS (creator 2027-01-02): log the task here BEFORE starting it, and the result after. A chat can be cut off at any moment.
 
-## Now (session 186)
-- TASK NOW (creator 2027-01-02): 'fix/improve/polish the STORY problems that ALL test videos have' (they will not say which; story-craft teaching in story.md is now allowed). Read all ds replies, get a blind second reader, find repeated faults, fix story.md (never their story) or the app; then ask for new replies. Camera items below wait.
-  Faults in 8 ds replies (me + blind reader): turn only reported; stake/want unclear; ending swaps in a quip (8/8); logic holes; unearned changes of heart; cryptic lines; countdown in nearly every one.
-  DONE, SAVED (story.md src+dist): rules for each. Selftest PASS, verify fails only sounds. NOT TRIED with DeepSeek. Stand-in (haiku, 2 ideas, no old-prompt baseline): turn shown on screen, no countdown, no quip ending, plain lines; still weak: planting, soft "best friends" closers.
-  NEXT for story: creator makes NEW DeepSeek replies with the new prompts/dist/story.md; judge those before adding more rules.
-  Test ideas given (new DeepSeek chat each, save as app/out/ds-21..25): 21 'the crown is broken'; 22 'she won't give the key back'; 23 'one friend is hiding something'; old ideas skipped (creator no longer has them).
-  TASK NOW: creator saved app/out/ds-1, ds-2, ds-3 (= ideas 21,22,23, NEW story.md) and pushed. Judging them (story + app playback).
-  Found: turn/ending much better, but joke tag after the answer 3/3, ds-2 has a countdown + no real turn, ds-3 copied the EXAMPLE (@example, momo/kiki, Grandma). NOW: rewriting story.md's example to obey the rules.
-  JUDGED ds-4,5,6 (session 188): joke tag after the answer 3/3 -> about 1/3. Still: invented stake/urgency (ds-4 '5 minutes' countdown), turn forced by sudden rain (ds-5), contrived logic (ds-6 padlocked lunch), ds-6 copies the EXAMPLE's skeleton (hungry, sits, 'half each', share food). DeepSeek breaks rules already written: do NOT pile on more.
-  DONE, SAVED (session 188): anti-copy line in CHECK 6 (src+dist); close-up no longer pushes the current talker out (Episode.tsx, frame-check catches it). 6 ds: speaker off screen 3->0, bubble over face 1->0, no new faults. Selftest PASS, verify fails only sounds. Motion not watched.
-  NEXT: new DeepSeek replies (ds-7..9). Agent next: thing cut at side (7x), name tag under bubble (2x), bent vs fixed crown looks the same.
-  DONE, SAVED (session 187): new example (Tilly and Bram, 20 lines, 136 words, no joke ending), 'invent new names' note, CHECK 6 deletes a joke tag. Sandbox: selftest PASS, verify fails only sounds. NOT TRIED with DeepSeek; example not watched.
+## Now (session 190)
+- TASK (2027-01-02): DeepSeek limit reset. A/B old vs lean prompt, then judge the replies. RESULT so far: story-lean.md is on disk; no ds-10+ yet; waiting for the creator. No code changed.
+  Files: idea 'she won't give the key back' -> ds-10 (old) + ds-11 (lean); 'one friend is hiding something' -> ds-12 (old) + ds-13 (lean).
+- TASK (creator 2027-01-02): fix the STORY problems all test videos have (they will not say which). Judge new DeepSeek replies, fix story.md or the app, ask for new ones. Camera items below wait.
+  History: ds-1..3 joke tag 3/3, countdown, copied example -> new example + CHECK 6 lines. ds-4..6 joke tag 1/3, invented stakes, copied example's skeleton. ds-7..9: ds-9 good, ds-7 fair, ds-8 poor (countdown despite the rule). DeepSeek breaks written rules: do NOT pile on more.
+  DONE, SAVED: close-up no longer pushes the talker off screen (Episode.tsx). 'puts X on <thing>' now gets a note back to the writer (compile.ts) and story.md says things cannot be joined (selftest added). Sandbox: selftest PASS, verify fails only sounds. Motion not watched; not tried with DeepSeek.
+  Left: thing cut at side (mostly background things). Later: ds-9 'gem breaks' at the reveal, though the line says it broke earlier.
+  NEXT: new DeepSeek replies (ds-10..12). Agent next: name tag under bubble (2x), bent vs fixed crown looks the same.
+  DONE (2027-01-02): NO two-message split (creator rejected it). Researched; wrote prompts/story-lean.md (~1250 words vs 6600; story method first; ~35 commands; app unchanged). 35 shapes read by the app. NOT TRIED with DeepSeek. When the limit resets: A/B old vs lean on the SAME 2 new ideas; if lean wins, move it to src/dist (update selftests).
 - Done and on disk (sessions 183-184): only the story's main thing gets a close-up (first+last); held close-up no longer bobs; shared view not zoomed; pans ease in and brake (MAXV 900, ACC 2000). ds jerks 23->9, reversals 40->26. Motion not watched by eye.
 - DONE, SAVED (Episode.tsx punchOk): punch_in skipped when the camera travels >100 px in the next second (9 ds: only ds-18c 71.9 skipped). Selftest PASS, no new frame faults; no automated check added.
   ds-18c 70-75 s pans are MOTIVATED (nib speaks from the far end, then walks across): left as is.
@@ -24,7 +21,7 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Measured: STANDING friends are too far apart for one picture only 1% of the time, so spacing is not the cause.
 
 ## Creator TODO
-- git commit + push. Then new DeepSeek chat per idea with prompts/dist/story.md: 'the crown is broken', 'she won't give the key back', 'one friend is hiding something'; save as app/out/ds-7, ds-8, ds-9.
+- git commit + push. Then the A/B in 'Now': a new DeepSeek chat for EACH of the 4 files (old = prompts/dist/story.md, lean = prompts/story-lean.md); save whole replies as app/out/ds-10.txt ... ds-13.txt.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)
