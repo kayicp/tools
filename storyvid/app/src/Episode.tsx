@@ -384,7 +384,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // The bed stands at the very end of the set, so any zoom cuts the sleeper in half: no punch-in around going to bed.
   const bedAt = !world || loc.backdrop !== "home_living" ? undefined : scene.events.flatMap(e => e.type === "action" && e.name === "lie_down" ? [{ who: e.character, T: anchorTime(episode, tl, e.at) }] : [])
     .find(a => sample(sw, a.T + 0.1).some(p => p.character === a.who && Math.abs(p.x - 1950) < 140))?.T;
-  const punchOk = (move: string, T0: number) => bedAt === undefined || T0 < bedAt - 8 || (move !== "punch_in" && move !== "push_to_face");
+  // No punch-in while the camera is travelling: the two moves fight, and the cap above lets the zoom swell and shrink back as friends slide past.
+  const panning = (T0: number) => world && Math.abs(camX(cp, T0 + 1) - camX(cp, T0)) > 100;
+  const punchOk = (move: string, T0: number) => !(move === "punch_in" && panning(T0)) && (bedAt === undefined || T0 < bedAt - 8 || (move !== "punch_in" && move !== "push_to_face"));
   // Camera events (effects.ts); a scene-level move such as punch_in counts as an event at the scene start.
   const cf = cameraFx([
     { move: scene.camera.move, t0: s0, intensity: scene.camera.intensity },
