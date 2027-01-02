@@ -8,19 +8,18 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 2.4, quickest: 1.4, react: 1.6, look: 1.8, hold: 2.2, pause: 1, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 2.4, quickest: 1.4, react: 1.6, look: 1.8, hold: 2.2, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
 export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number, lead?: string): Shot[] {
   const ids = new Set(names.map(n => n[0]));
   const named = (text: string): string[] => [...new Set(names.filter(([, n]) => new RegExp(`\\b${n.replace(/[^\p{L}\p{N} ]/gu, "")}\\b`, "iu").test(text)).map(n => n[0]))];
   const cuts: { t: number; subject: string[] | null; wish: number; min: number }[] = [];
-  // CALM CAMERA (creator 2027-01-02: the cutting disorients). One view of everyone; a close-up only at a big moment:
-  // the video's first picture, and the first words after a pause the writer asked for. Listeners get no cut of their own.
+  // CALM CAMERA (creator 2027-01-02: the cutting disorients). One view of everyone; a close-up only for
+  // the video's first picture. Nobody else gets a cut of their own: switching between friends reads as competing for the view.
   lines.forEach((l, i) => {
     const hit = ids.has(l.speaker) ? [l.speaker] : named(l.text);
     if (i === 0 && lead) cuts.push({ t: l.start, subject: [hit.length === 1 && hit[0] === lead ? hit[0] : lead], wish: SHOT.most, min: SHOT.shortest });
-    else if (i > 0 && hit.length === 1 && l.start - lines[i - 1]!.end >= SHOT.pause) cuts.push({ t: l.start, subject: hit, wish: SHOT.single, min: SHOT.shortest });
     else cuts.push({ t: l.start, subject: null, wish: 1, min: SHOT.shortest });
   });
   void reactions;

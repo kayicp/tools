@@ -426,13 +426,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // A thing lying too far from the one talking to share a picture with them gets no close-up (it zoomed out, or on to a listener, and showed nothing).
   const tooFar = (e: (typeof scene.events)[number]) => {
     if (e.type !== "closeup" || !world) return false;
+    // one insert at a time: a second thing within 8 s would compete for the view (creator 2027-01-02)
+    if (scene.events.some(o => { if (o === e || o.type !== "closeup") return false; const d = anchorTime(episode, tl, e.at) - anchorTime(episode, tl, o.at); return d > 0 && d < 8; })) return true;
     const T0 = anchorTime(episode, tl, e.at), q = sampleThings(sw, T0).find(z => z.item === e.item && z.shown);
     if (!q || q.holder || q.x === undefined) return false;
     const p = sample(sw, T0).find(z => z.character === episode.voiceover.find(l => l.id === e.at.line)?.speaker && z.visible);
     return !!p && Math.abs(q.x + (q.dx ?? 0) - p.x) > 860;
   };
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
-  const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup" || tooFar(e)) return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
+  const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup" || tooFar(e)) return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: Math.max(2.8, durOf(e, T0) ?? 2) }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
   const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
     e => world && e.target && e.target !== "scene" ? (sample(sw, t).find(p => p.character === e.target && p.visible)?.x ?? (cam! + 540)) - cam! : 540);
   const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
@@ -886,7 +888,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // A thing that is not in the picture yet (about to be handed over) is aimed at where it will appear; one that never does, at whoever spoke.
   let shot: { x: number; y: number; k: number; own: number; item: string; count: number; aimX: number; aimY: number; most: number } | undefined;
   if (!end) {
-    const cues: { t0: number; len: number; item: string; count: number; line: string }[] = scene.events.flatMap(e => { if (e.type !== "closeup" || tooFar(e)) return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2, item: e.item, count: e.count ?? 1, line: e.at.line }]; });
+    const cues: { t0: number; len: number; item: string; count: number; line: string }[] = scene.events.flatMap(e => { if (e.type !== "closeup" || tooFar(e)) return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: Math.max(2.8, durOf(e, T0) ?? 2), item: e.item, count: e.count ?? 1, line: e.at.line }]; });
     const from = episode.voiceover.findIndex(l => l.id === scene.from), to = episode.voiceover.findIndex(l => l.id === scene.to);
     // who is talking, and how much it counts right now
     const talk = episode.voiceover.slice(from, to + 1).flatMap(l => {
