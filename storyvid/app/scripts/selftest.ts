@@ -23,7 +23,7 @@ import { estimate, END_HOLD, lineSeconds, anchorTime } from "../src/timing";
 import { lookAt, sizeAt, unlitAt, openAt } from "../src/looks";
 import { compileScripts } from "../src/compile";
 import { toDigits, spoken, spokenCount } from "../src/numbers";
-import { shotsOf } from "../src/shots";
+import { shotsOf, keptInserts } from "../src/shots";
 
 let fails = 0;
 const t = (name: string, ok: boolean, detail = "") => {
@@ -77,6 +77,7 @@ for (const see of ["bun walks pip to house_door", "bun runs back to pip", "bun c
   t("the key in the hand becomes the necklace", got.episode.scenes[0].events.some((e: any) => e.type === "change" && e.item === "key" && e.to === "gone"));
 }
 
+t("prompt says only one thing gets a zoom", fs.readFileSync(new URL("../../prompts/src/story.md", import.meta.url), "utf8").includes("zooms in on only ONE thing per video"));
 t("prompt teaches looking at a spot or the sky", fs.readFileSync(new URL("../../prompts/src/story.md", import.meta.url), "utf8").includes('"looks at house_door" for a spot, "looks at the sky"'));
 
 // numbers: shown as digits, timed and counted as spoken
@@ -1010,6 +1011,14 @@ try {
   const times = (see: string) => { const ep = run(see), tl = estimate(ep), at = (f: (e: any) => boolean) => { const e = ep.scenes[0].events.find((x: any) => x.at.line === "L2" && f(x)); return e ? anchorTime(ep, tl, e.at) : NaN; }; return { fall: at(e => e.name === "fall_over"), down: at(e => e.type === "put_down"), broke: at(e => e.type === "change" && e.to === "broken") }; };
   for (const see of ["momo trips; momo drops cup; cup breaks", "momo trips; cup breaks"]) { const x = times(see); t(`breaks while falling: ${see}`, x.down === x.broke && x.broke - x.fall < 0.5, JSON.stringify(x)); }
   const y = times("momo puts down cup; cup breaks"); t("a thing set down gently breaks later, not in a fall", y.broke > y.down + 0.3, JSON.stringify(y));
+}
+
+// session 183: only the story's own thing is shown big, first and last time
+{
+  const a = [{ item: "carrot", t: 4 }, { item: "balloon", t: 38 }, { item: "balloon", t: 48 }, { item: "balloon", t: 67 }];
+  const k = [...keptInserts(a, "One Red Balloon", ["A carrot!", "Red!"], [])].sort();
+  t("inserts: only the title's thing, first and last", String(k) === "1,3", String(k));
+  t("inserts: nothing asked, nothing shown", keptInserts([], "T", [], []).size === 0);
 }
 
 console.log(fails ? `\n${fails} self-test(s) FAILED. Paste the FAIL lines to the agent.` : "Self-tests: all passed.");

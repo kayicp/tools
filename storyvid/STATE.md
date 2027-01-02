@@ -5,10 +5,12 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
 
 ## Now (session 183)
 - TASK: thing close-ups cause most view changes left. Keep them only for the thing the story turns on (app/src/shots.ts). Then writer camera moves (ds-18c).
-- STATUS: starting. Sandbox = fresh clone of the public repo; first check it matches the disk copy of shots.ts, Episode.tsx, phrasing.ts.
+- DONE, SAVED (shots.ts keptInserts, Episode.tsx, selftest.ts, story.md src+dist): only the story's main thing gets a close-up, first and last time. A held close-up no longer bobs up and down (camera locked to the resting paw; height set by the asking line).
+  Measured (camera bursts, 9 ds stories, every 0.1 s): 156 -> 96 (during thing close-ups 94 -> 30). 6 stills same framing as before. Motion not watched by eye, sound not heard.
+- NEXT: camera moves outside close-ups: ds-10 (8-35 s, ~14 bursts) first, trace it; then writer camera moves (ds-18c 68-74 s).
 
 ## Creator TODO
-- git commit + push: app/src shots.ts, Episode.tsx, phrasing.ts, STATE.md (sessions 181-182 and later).
+- git commit + push (session 183): app/src shots.ts, Episode.tsx, app/scripts/selftest.ts, prompts/src+dist story.md, STATE.md.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)
@@ -27,7 +29,7 @@ Done:
 - Calm camera (creator picked A): one view of everyone; only close-up of a friend is the opening. Long unchanged pictures are INTENDED: do not add cuts back (frame-check "unchanged >6 s" ~60% is expected).
 - A standing friend faces into the picture (Episode.tsx turnIn): outward frames ds-9 2%, ds-18c 2%, ds-19 0%. Stills not checked.
 - Thing close-up holds >= 2.8 s, at most one per 8 s. View moves ds-18c+19+9: 52 -> 39. Selftest PASS; motion not watched.
-Left: thing close-ups (ds-19 8, ds-9 8); writer camera moves (ds-18c 6); opening zooms out in 0.3 s at ~3.5 s.
+Left: see NEXT above; opening zooms out in 0.3 s at ~3.5 s.
 Tried, not kept: slower push (PUSH_IN 0.5-0.7) fails the zoom selftest, left at 0.35 (do not weaken the test).
 
 ## Seen, not fixed (after the camera)

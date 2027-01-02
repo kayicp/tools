@@ -20,7 +20,7 @@ import { lookAt, sizeAt, lookCss, tuckAt, hiddenAt, openAt, unlitAt, OPENABLE } 
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
 import { OpenDoor, DOORS } from "./door";
-import { shotsOf, frameShot, SHOT, type Who } from "./shots";
+import { shotsOf, frameShot, keptInserts, SHOT, type Who } from "./shots";
 import { closeupAt, cleanFrame, slices, smooth, heldZooms, originAt, lineWeight, lerp } from "./zoom";
 import type { Aim } from "./zoom";
 import { speakerAct, listenerAct } from "./acting";
@@ -423,11 +423,15 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     ...series.cast.filter(x => new RegExp(`\\b${(x.displayName || x.id).replace(/[^\p{L}\p{N} ]/gu, "")}\\b`, "iu").test(first.text)).map(x => x.id),
     ...acts.map(a => a.who), ...here].find(id => here.includes(id));
   const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart, lead), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined, SHOT.faceEdge * trio);
-  // A thing lying too far from the one talking to share a picture with them gets no close-up (it zoomed out, or on to a listener, and showed nothing).
+  // Only the thing the story turns on is shown big, judged over the whole video (shots.ts keptInserts).
+  const asked = episode.scenes.flatMap(sc => sc.events.flatMap(e => (e.type === "closeup" ? [{ e, item: e.item, t: anchorTime(episode, tl, e.at) }] : [])));
+  const kept = keptInserts(asked, episode.episode.title, episode.voiceover.map(l => l.text), episode.scenes.flatMap(sc => sc.events.flatMap(e => (e.type === "change" || e.type === "give" ? [e.item] : []))));
+  const inserts = new Set<unknown>(asked.filter((_, i) => kept.has(i)).map(a => a.e));
+  // `tooFar` = not to be played. A thing lying too far from the one talking to share a picture with them gets no close-up (it zoomed out, or on to a listener, and showed nothing).
   const tooFar = (e: (typeof scene.events)[number]) => {
-    if (e.type !== "closeup" || !world) return false;
-    // one insert at a time: a second thing within 8 s would compete for the view (creator 2027-01-02)
-    if (scene.events.some(o => { if (o === e || o.type !== "closeup") return false; const d = anchorTime(episode, tl, e.at) - anchorTime(episode, tl, o.at); return d > 0 && d < 8; })) return true;
+    if (e.type !== "closeup") return false;
+    if (!inserts.has(e)) return true;
+    if (!world) return false;
     const T0 = anchorTime(episode, tl, e.at), q = sampleThings(sw, T0).find(z => z.item === e.item && z.shown);
     if (!q || q.holder || q.x === undefined) return false;
     const p = sample(sw, T0).find(z => z.character === episode.voiceover.find(l => l.id === e.at.line)?.speaker && z.visible);
@@ -571,6 +575,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     if ((HELD.includes(best.name) || best.name.startsWith("look_")) && world && sw.tracks.find(tr => tr.character === id)?.segs.some(s => s.t0 > best.T0 && s.t0 <= t)) return NO_FX;
     return actionFx(best.name, t - best.T0);
   };
+  const steady = new Map<string, number>(); // that hand's height at rest: what the camera aims at (following the gestures shook a close-up up and down)
   const hands = new Map<string, { x: number; y: number }>(); // where each character's hand is on screen (filled while drawing them)
   const middles = new Map<string, number>(); // each character's centre line on screen
   const backs = new Map<string, { x: number; y: number }>(); // just behind each character: where a hidden thing peeks out
@@ -740,6 +745,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     });
     // in bed, whatever was in the hand rests on the floor at the foot of the bed, not on top of the blanket
     const hand = hands.get(p.character)!;
+    steady.set(p.character, lerp(GROUND + (402 * U - feet) * sc, GROUND - 36, abed));
     if (abed > 0) hands.set(p.character, { x: lerp(hand.x, sx - 430, abed), y: lerp(hand.y, GROUND - 36, abed) });
     seeThrough.set(p.character, Math.min(op, shade));
     if (abed === 0) grips.set(p.character, { x: hands.get(p.character)!.x, y: hands.get(p.character)!.y, k: U * sc }); // not in bed: there the thing rests on the floor
@@ -901,7 +907,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       for (let u = Math.max(t, c.t0); !q && world && u <= c.t0 + c.len; u += 0.1) q = sampleThings(sw, u).find(z => z.item === c.item && z.shown);
       const at = q && thingXY(q);
       // an open umbrella is over the holder's head, far above the hand: aim between, or the close-up cuts the canopy off
-      if (q && at) return { x: at.x + fan(q)[0], y: at.y - fan(q)[1] - (overhead(c) ? 300 : 0) };
+      if (q && at) return { x: at.x + fan(q)[0], y: ((q.holder && steady.get(q.holder)) || at.y) - fan(q)[1] - (overhead(c) ? 300 : 0) };
       const me = poses.find(p => p.character === episode.voiceover.find(l => l.id === c.line)?.speaker && p.visible);
       return me ? { x: me.x - (cam ?? 0), y: GROUND - 300 } : { x: 540, y: 960 };
     };
@@ -937,9 +943,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         x = lerp(x, point.x + side * (apart + reach - other) / 2, w);
         most = lerp(most, Math.min(base, Math.max(0, 540 / ((apart + reach + other) / 2 + 20) - 1)), w);
       }
+      // Height is set once, by whose line asked for the close-up: following each new line tilted a held picture up and down.
+      const asker = poses.find(p => p.visible && p.character === episode.voiceover.find(l => l.id === c.line)?.speaker);
+      if (asker) y = lerp(y, (point.y + GROUND - 300) / 2, clamp01((Math.abs(point.x - (asker.x - (cam ?? 0))) - 60) / 120));
       for (const s of talk) {
         const apart = Math.abs(point.x - s.x), w = s.w * clamp01((apart - 60) / 120); // full by 180: from about 155 the talker's face was cut at full zoom
-        x = lerp(x, (point.x + s.x) / 2, w); y = lerp(y, (point.y + GROUND - 300) / 2, w);
+        x = lerp(x, (point.x + s.x) / 2, w);
         most = lerp(most, Math.min(base, Math.max(0, 540 / (apart / 2 + 140) - 1)), w);
       }
       // A SECOND friend left half in the picture at the edge: push in a little more, so they are out of it cleanly (the hook showed half a face).

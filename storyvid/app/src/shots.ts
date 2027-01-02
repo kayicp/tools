@@ -184,3 +184,17 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   }
   return { zoom, mid };
 }
+
+export const INSERT_GAP = 8; // s: two close-ups of things closer than this compete for the view
+type Insert = { item: string; t: number };
+/** Which thing close-ups to play (creator 2027-01-02: things competed for the camera). Only the thing the story turns on gets one, at most twice:
+ *  the first time and the last. It is the one the writer asked to see that the title and the spoken lines are about. Returns indexes into `asked`. */
+export function keptInserts(asked: Insert[], title: string, lines: string[], changed: string[]): Set<number> {
+  const says = (text: string, item: string) => new RegExp(`\\b${item.replace(/_/g, " ")}(?:s|es)?\\b`, "i").test(text);
+  const score = (item: string) => (says(title, item) ? 5 : 0) + lines.filter(l => says(l, item)).length
+    + asked.filter(a => a.item === item).length + changed.filter(c => c === item).length / 2;
+  const key = [...new Set(asked.map(a => a.item))].sort((a, b) => score(b) - score(a))[0];
+  const mine = asked.map((a, i) => ({ ...a, i })).filter(a => a.item === key).sort((a, b) => a.t - b.t);
+  const first = mine[0], last = mine[mine.length - 1];
+  return new Set(first ? [first.i, ...(last!.t - first.t >= INSERT_GAP ? [last!.i] : [])] : []);
+}

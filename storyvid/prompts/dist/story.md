@@ -115,7 +115,7 @@ Most changes want cut, fade_black or time_skip. Use at most 2 of the others in o
 OTHER CHANGES HAVE A RIGHT WAY TOO. Plain is the default; save the loud one for the moment that earns it.
   Someone arrives or goes   walking ("enters", "leaves"); "runs" or "sneaks" when the mood says so; magic only for surprise or comedy (below)
   The mood turns            "music name" on the line where it turns (the old track fades out, the new one fades in); not on every scene
-  A thing matters           "shows X" or "big X" the first time it matters and at the pay-off, not every time
+  A thing matters           "shows X" or "big X" the first time it matters and at the pay-off, not every time. The camera zooms in on only ONE thing per video (the one the title and lines are about), first and last time
   A feeling lands           "zoom on name", once or twice in a video; a PAUSE after it
   A shock or a crash        "screen shake" or "screen flash_white", rarely
   A thought or a wish       "name thinks of X"
