@@ -1,0 +1,63 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Something Behind Her Back","slug":"something-behind-her-back","logline":"Nib has Pip's lost key hidden behind her back.","handle":"@pipandnib","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"rose_red"}},
+"cast":[{"id":"pip","displayName":"Pip","species":"bunny","colors":{"main":"honey_yellow","belly":"cream","accent":"sky_blue"},"accessories":{"head":"bandana"}},
+{"id":"nib","displayName":"Nib","species":"rat","colors":{"main":"silver","belly":"cream","accent":"rose_red"},"accessories":{"back":"backpack"}}],
+"locations":[{"id":"park","backdrop":"park","label":"The Park"}]}
+```
+
+EPISODE 1: Something Behind Her Back
+SCENE: park | day | quirky_playful
+HERE: pip
+pip (upset): My key! It was right here on the blanket!
+SEE: basket on picnic_blanket; padlock on picnic_blanket; padlock is locked
+pip: Without it, my lunch stays locked up all day.
+SEE: pip droop; pip points at basket; pip looks left
+pip (calling): Nib! Nib, are you out here?
+SEE: pip looks right
+nib (too cheerful): Hi Pip! Lovely day for a picnic!
+SEE: nib enters; nib takes out key
+pip: Nib. What's in your hand?
+SEE: pip looks at nib; nib hides key
+nib: What? Nothing. Just my hand.
+SEE: nib shrug
+pip: Nib, you're hiding *something*.
+SEE: pip determined
+nib: Me? Never. Shiny things just jump into my pockets.
+SEE: nib grins
+pip: My lunch is in that basket. Locked. And I'm starving.
+SEE: pip sad; pip points at basket
+pip (small): Fine. I'll just sit here, hungry.
+SEE: pip sits
+PAUSE 1.5
+SEE: pip sighs; pip looks at padlock
+nib (quiet): You really can't get in without it?
+SEE: nib leans in
+pip: No. And there's a warm pie in there.
+SEE: pip thinks of pie
+PAUSE 1.5
+nib (soft): Okay. Fine. Here.
+SEE: nib goes to pip; nib shows key; sound shimmer_chime
+pip (surprised): *You* had it the whole time!
+SEE: pip surprised; pip stands up
+nib (shy): It's so shiny. I wanted to keep it.
+SEE: nib shy; nib gives key to pip
+pip (warm): You could have just asked me.
+SEE: pip opens padlock; sound clink
+pip: See? Warm pie. And I'm sharing it.
+SEE: pip takes out pie
+nib (shy): You're sharing? After I hid your key?
+SEE: nib surprised
+PAUSE 1
+SEE: nib looks at pie
+pip (warm): Half each. You gave it back.
+SEE: pip splits pie; music bouncy_happy
+nib (soft): Sorry I hid it.
+SEE: nib shy
+pip (warm): I know. Now eat.
+SEE: pip and nib share the pie; nib laugh
+
+POST
+Caption: Pip's key is gone and Nib is acting very normal about it
+Cover text: SHE'S HIDING SOMETHING
+Hashtags: #animatedstory #cutestory #storytime #friendship #cozyanimation
+Pinned comment: Would you have told her right away?

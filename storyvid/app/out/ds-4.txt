@@ -1,0 +1,61 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"The Broken Crown","slug":"the-broken-crown","logline":"He stepped on her crown before the flower show. Now nobody can wear it.","handle":"@posyandbramble","captionStyle":"bouncy_pop","themeColors":{"primary":"leaf_green","accent":"honey_yellow"}},
+"cast":[{"id":"posy","displayName":"Posy","species":"bunny","colors":{"main":"cream","belly":"snow_white","accent":"honey_yellow"},"accessories":{"head":"bow_red"}},
+{"id":"bramble","displayName":"Bramble","species":"rat","colors":{"main":"cocoa_brown","belly":"cream","accent":"sky_blue"},"accessories":{"neck":"scarf_blue"}}],
+"locations":[{"id":"burrow_village","backdrop":"burrow_village","label":"The Flower Show"}]}
+```
+
+EPISODE 1: The Broken Crown
+SCENE: burrow_village | day | bouncy_happy
+HERE: posy, bramble
+posy (shouting): Hey! My crown! You just stepped on it!
+SEE: crown on path; bramble trips; crown breaks; posy angry
+bramble (scared): I didn't see it! I'm so sorry, Posy!
+SEE: bramble scared
+posy: That crown is for the flower show! It starts in 5 minutes!
+SEE: posy points at flower_cart; posy sad
+bramble (small): You'll still win. You always win.
+SEE: bramble droop
+posy: Win what? Look at it!
+SEE: posy takes crown; posy shows crown
+bramble (quiet): Sorry. There's only one crown, so I'm just watching.
+SEE: bramble thinks of crown; bramble sad
+posy: So? I'll wear it. You can watch.
+SEE: posy smug
+bramble: I could fix it. I'm good at fixing.
+SEE: bramble determined
+posy: You fixed my clock once. It stopped.
+SEE: posy thinks of clock; bramble droop
+bramble: Give it here. Please.
+SEE: bramble takes crown; posy frowns
+bramble (straining): Almost... there.
+SEE: bramble shakes head
+posy: No it's not. It's 2 bits now.
+SEE: posy droop
+bramble (crying): I'm sorry. I ruined *your* show.
+SEE: bramble sad
+bramble (mumbling): I always wreck things.
+SEE: bramble droop; music tender_sad
+PAUSE 1.5
+SEE: posy looks at bramble; bramble droop
+posy (soft): Wait. Hold still.
+SEE: posy takes crown; posy splits crown
+bramble: Now it's really 2 pieces!
+SEE: bramble confused
+posy: Good. One each.
+SEE: posy gives crown to bramble
+bramble: But it's broken.
+SEE: bramble confused
+posy: So? Put it on.
+SEE: bramble wears a crown; posy wears a crown; sound ding_rising_pair
+PAUSE 1
+SEE: posy and bramble smile; big crown
+bramble (shy): Mine's crooked.
+posy (warm): Mine too. Come on, my fellow queen.
+SEE: posy goes to flower_cart; bramble goes to posy; music hopeful_march
+
+POST
+Caption: Posy's crown is in 2 pieces and the flower show starts in 5 minutes
+Cover text: HE STEPPED ON HER CROWN
+Hashtags: #animatedstory #cutestory #storytime #friendship #cozyanimation
+Pinned comment: Would you wear half a broken crown?
