@@ -8,50 +8,25 @@ export type Reaction = { t: number; who: string };
 export type Shot = { start: number; end: number; wish: number; subject: string[] | null }; // null = everyone
 /** A character (or a thing that must stay visible) at one moment: screen x before the zoom, half width, and whether they are on the move. */
 export type Who = { id: string; x: number; reach: number; busy: boolean };
-export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 2.4, quickest: 1.4, react: 1.6, look: 1.8, hold: 2.2, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
+export const SHOT = { single: 1.7, medium: 1.35, near: 1.45, reaction: 1.8, again: 1.45, most: 2.1, open: 2.4, creep: 0.035, shortest: 2.4, quickest: 1.4, react: 1.6, look: 1.8, hold: 2.2, pause: 1, long: 4.2, together: 9, faceEdge: 165 }; // faceEdge = half a head: this far past the side and no face shows
 
 /** The shots of one scene: a cut at the start of a line, plus cuts to whoever reacts. */
 export function shotsOf(lines: ShotLine[], reactions: Reaction[], names: [id: string, name: string][], end: number, lead?: string): Shot[] {
   const ids = new Set(names.map(n => n[0]));
   const named = (text: string): string[] => [...new Set(names.filter(([, n]) => new RegExp(`\\b${n.replace(/[^\p{L}\p{N} ]/gu, "")}\\b`, "iu").test(text)).map(n => n[0]))];
   const cuts: { t: number; subject: string[] | null; wish: number; min: number }[] = [];
+  // CALM CAMERA (creator 2027-01-02: the cutting disorients). One view of everyone; a close-up only at a big moment:
+  // the video's first picture, and the first words after a pause the writer asked for. Listeners get no cut of their own.
   lines.forEach((l, i) => {
     const hit = ids.has(l.speaker) ? [l.speaker] : named(l.text);
-    // The very first picture of the video is a face, not a row of small friends: `lead` is whose (the scroll-stopper).
     if (i === 0 && lead) cuts.push({ t: l.start, subject: [hit.length === 1 && hit[0] === lead ? hit[0] : lead], wish: SHOT.most, min: SHOT.shortest });
-    else cuts.push(hit.length === 1 ? { t: l.start, subject: hit, wish: SHOT.single, min: SHOT.shortest } : { t: l.start, subject: null, wish: 1, min: SHOT.shortest });
-    // a long speech: look at who is listening for the rest of it
-    const other = lines.slice(0, i).reverse().find(o => o.speaker !== l.speaker && ids.has(o.speaker))?.speaker;
-    if (other && ids.has(l.speaker) && l.end - l.start > SHOT.long) cuts.push({ t: l.start + (l.end - l.start) * 0.6, subject: [other], wish: SHOT.medium, min: SHOT.react });
+    else if (i > 0 && hit.length === 1 && l.start - lines[i - 1]!.end >= SHOT.pause) cuts.push({ t: l.start, subject: hit, wish: SHOT.single, min: SHOT.shortest });
+    else cuts.push({ t: l.start, subject: null, wish: 1, min: SHOT.shortest });
   });
-  for (const r of reactions) if (lines.find(l => r.t >= l.start && r.t < l.end)?.speaker !== r.who) cuts.push({ t: r.t, subject: [r.who], wish: SHOT.reaction, min: SHOT.react });
-  // A talk of single faces never showed the two friends together (a whole video about staying beside someone, never both in one picture).
-  // So after SHOT.together seconds of singles, the next line is shot on the speaker AND the one they are talking with.
-  let both = lines[0]?.start ?? 0;
-  for (const c of cuts.filter(c => c.min === SHOT.shortest)) {
-    const i = lines.findIndex(l => l.start === c.t), me = c.subject?.length === 1 ? c.subject[0]! : undefined;
-    if (!c.subject) { both = c.t; continue; }
-    if (i < 1 || !me || lines[i]!.speaker !== me || c.t - both < SHOT.together) continue;
-    const other = lines.slice(0, i).reverse().find(o => o.speaker !== me && ids.has(o.speaker))?.speaker;
-    if (other) { c.subject = [me, other]; c.wish = SHOT.medium; both = c.t; }
-  }
+  void reactions;
   const out: Shot[] = [];
-  // the speaker's cuts come first; a look at someone else only fits where it leaves both shots long enough to be seen
   const taken: typeof cuts = [];
-  for (const c of [...cuts.filter(c => c.min === SHOT.shortest), ...cuts.filter(c => c.min !== SHOT.shortest)]) {
-    const line = c.min === SHOT.shortest, gap = line ? SHOT.quickest : SHOT.react;
-    if (end - c.t >= SHOT.react && taken.every(o => Math.abs(o.t - c.t) >= gap)) taken.push(c);
-  }
-  // a look at a listener is short and comes BACK to whoever is talking, or the words seem to be the listener's. No time to come back = no look.
-  for (const c of [...taken].sort((a, b) => a.t - b.t)) {
-    const l = lines.find(o => c.t >= o.start && c.t < o.end);
-    if (!taken.includes(c) || !l || !ids.has(l.speaker) || c.subject?.length !== 1 || c.subject[0] === l.speaker) continue;
-    const back = Math.min(c.t + SHOT.look, l.end - SHOT.quickest);
-    if (back - c.t < SHOT.react) { taken.splice(taken.indexOf(c), 1); continue; }
-    // a later look that would sit on top of the way back gives way
-    for (const o of [...taken]) if (o !== c && o.min !== SHOT.shortest && o.t > c.t && o.t < back + SHOT.quickest) taken.splice(taken.indexOf(o), 1);
-    taken.push({ t: back, subject: [l.speaker], wish: SHOT.single, min: SHOT.react });
-  }
+  for (const c of cuts) if (end - c.t >= SHOT.react && taken.every(o => c.t - o.t >= SHOT.shortest)) taken.push(c);
   for (const c of taken.sort((a, b) => a.t - b.t)) {
     const prev = out[out.length - 1];
     let { wish, subject } = c;
@@ -188,10 +163,9 @@ export function frameShot(shots: Shot[], opening: boolean, t: number, at: (u: nu
   if (!width) return flat;
   const fit = 1080 / width;
   const out = Math.max(0, ...[...apart.values()].map(d => (d > head ? 540 / (d - head) : 0))); // zoom that leaves them all out
-  // Friends too close to be shot apart give the same picture line after line: every other such shot comes in on all of them.
+  // The shared view is the same size every time, so that coming back to it is not one more change.
   const single = !!s.subject && members.size <= s.subject.length;
-  const near = !single && i % 2 === 1 && members.size === everyone.length;
-  const wish = single ? s.wish : near ? SHOT.near : members.size < everyone.length ? SHOT.medium : most < SHOT.near ? 1 : 1.08; // an umbrella overhead caps the zoom: go wider instead, so the two sizes still differ
+  const wish = single ? s.wish : everyone.length === 1 ? SHOT.medium : members.size < everyone.length ? SHOT.medium : most < SHOT.near ? 1 : 1.08; // an umbrella overhead caps the zoom: go wider instead, so the two sizes still differ
   let zoom = Math.max(1, Math.min(fit, most, Math.max(wish, out)));
   if (out > zoom + 0.05) zoom = 1; // no clean way to leave them out: show the whole picture
   zoom = Math.max(1, zoom * creep);

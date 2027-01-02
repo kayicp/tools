@@ -689,7 +689,12 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const inBed = world && down?.name === "lie_down" && Math.abs((up ? xAt(p.character, up.up) ?? p.x : p.x) - 1950) < 140 && loc.backdrop === "home_living";
     const abed = inBed ? clamp01(-afx.rot / 90) : 0; // 0..1: how far into bed
     if (inBed) { flat = -1; afx = { ...afx, rot: -15 * abed, dx: 20 * abed, dy: -100 * abed }; sc *= 1 - 0.12 * abed; }
-    const dir = rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
+    // LOOK INTO THE PICTURE (creator 2027-01-02): on the left half facing left, or on the right half facing right, reads as disorienting.
+    // It happened when the friend they turned to was left out of the shot. Someone visible on that side may still be looked at.
+    const screenX = (x: number) => originX + (x - (cam ?? 0) - originX) * zoom + cf.ox, myX = screenX(p.x);
+    const inward = !world || p.how !== "idle" || rc || flat !== undefined || afx.face !== undefined ? 0 : myX < 500 ? 1 : myX > 580 ? -1 : 0;
+    const turnIn = inward !== 0 && !poses.some(q => { const x = screenX(q.x); return q !== p && q.visible && x > 0 && x < 1080 && (inward > 0 ? x < myX : x > myX); });
+    const dir = turnIn ? inward : rc ? rc.dir : flat ?? afx.face ?? (p.facing === "left" ? -1 : 1);
     // the feeling shows in the whole body: a sleeper breathes slowly and nods, sad hangs the head, scared quivers, excited can't stand still
     // ASLEEP is more than a sleepy face (tired, yawning, bored keep their eyes heavy but stay upright, no z's): lying down, or "falls asleep" / "zzz" since the last other face.
     const mood = expr[p.character];
@@ -721,7 +726,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     rdx = lerp(rdx, -118, tuck); rdy = lerp(rdy, 14, tuck); ldx = lerp(ldx, -14, tuck); ldy = lerp(ldy, 10, tuck);
     // Where the right hand really is on screen (the rig has it at 255,402 of a 400x500 box drawn at 1.12x, pivot = the feet), so held items sit IN the hand.
     const lean2 = step * lean * dir + (rc ? dir * rc.k * 12 : 0) + afx.rot * dir, shift = (rc ? dir * rc.k * 24 : 0) + afx.dx * dir + quiver, lift = dy - bounce - perk + afx.dy + near + (act?.lift ?? 0);
-    const facing = turns.get(p.character) ?? dir;
+    const facing = turnIn ? dir : turns.get(p.character) ?? dir;
     // half way up, turn smoothly from the side they lay on to the way they face now
     const turnDir = up && !rc ? dir + (facing - dir) * sm(up.u * 5 - 4) : rc || afx.face !== undefined || flat !== undefined ? dir : facing; // -1..1: in between = half way through a turn
     const bodyDir = (Math.sign(turnDir) || dir) * Math.max(0.88, Math.abs(turnDir)); // never squeezed (0.6 showed a thin, odd face): a turning body stays readable in any single frame
