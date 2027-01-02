@@ -1,0 +1,64 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Something Behind His Back","slug":"something-behind-his-back","logline":"He found it first. Now he can't hand it over.","handle":"@example","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"sky_blue"}},
+"cast":[{"id":"kiki","displayName":"Kiki","species":"bunny","colors":{"main":"snow_white","belly":"cream","accent":"rose_red"},"accessories":{"neck":"scarf_blue"}},
+{"id":"momo","displayName":"Momo","species":"rat","colors":{"main":"cocoa_brown","belly":"cream","accent":"honey_yellow"},"accessories":{"head":"bandana"}}],
+"locations":[{"id":"village","backdrop":"burrow_village","label":""}]}
+```
+
+EPISODE 1: Something Behind His Back
+SCENE: village | day | sneaky_creeping
+HERE: kiki
+kiki (angry): Momo! My key is gone and my door is shut!
+SEE: kiki angry; kiki points at house_door
+momo (eager): I'll find it! I'm the best finder here!
+SEE: momo enters from path; momo takes out key; big key; momo hides key
+narrator: He already had it.
+SEE: momo smug; momo sweat drop
+kiki (worried): It was Grandma's key. She's coming for tea.
+SEE: kiki sad; momo looks at kiki
+momo (loud): Then stand back! I'll search everything!
+SEE: momo points at signpost; momo ducks
+momo (muttering): Nothing here. Nothing at all.
+SEE: momo takes out key; momo hides key
+kiki (sharp): Wait. What was that?
+SEE: kiki surprised; kiki leans in
+momo (fast): What was what? Nothing was anything!
+SEE: momo jolts back; momo sweat drop
+kiki (slow): Turn around, Momo.
+SEE: kiki crosses her arms; kiki smug
+momo (babbling): Turn around? Love to! Big fan!
+SEE: momo spins around; sound boing; momo covers mouth
+kiki: Now your hands.
+SEE: kiki points at momo; momo trembles
+PAUSE 1
+SEE: momo sweat drop
+momo (panicking): They're busy! Very, very busy!
+SEE: momo jumps; momo drops key; sound thud
+PAUSE 1
+SEE: kiki looks at key; kiki surprised
+kiki (quiet): Momo. It's on the floor. Behind you.
+SEE: momo turns back; momo looks at key
+PAUSE 1.5
+SEE: zoom on momo
+momo (small): I know. I found it at *sunrise*.
+SEE: momo sad; momo droop; music tender_sad
+kiki: And you just said nothing?
+SEE: kiki confused
+momo (shy): You find everything. I wanted a thank you.
+SEE: momo shy; momo shrugs
+PAUSE 1
+SEE: kiki happy; kiki goes to momo; music bouncy_happy
+kiki (warm): Thank you, Momo. Really.
+SEE: kiki hugs momo
+momo (hopeful): Here. It's yours. Sorry I hid it.
+SEE: momo picks up key; big key; momo hands key to kiki; momo shy
+kiki (warm): Come on. Let's both go in.
+SEE: kiki opens the door; kiki happy
+momo (smug): Best finder in the village.
+SEE: momo smug; kiki laugh; sound sting_cheerful_close
+
+POST
+Caption: Momo is being extremely helpful and extremely weird
+Cover text: HE HID SOMETHING
+Hashtags: #animatedstory #bunny #cutestory #storytime #cozyanimation
+Pinned comment: Would you have handed it over right away?

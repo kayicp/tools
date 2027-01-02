@@ -1,0 +1,64 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"The Broken Crown","slug":"the-broken-crown","logline":"The parade crown snaps. Fix it before the parade.","handle":"@kipandbo","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"ocean_blue"}},
+"cast":[{"id":"kip","displayName":"Kip","species":"bunny","colors":{"main":"honey_yellow","belly":"cream","accent":"rose_red"},"accessories":{"neck":"bowtie"}},
+{"id":"bo","displayName":"Bo","species":"rat","colors":{"main":"ocean_blue","belly":"cream","accent":"silver"},"accessories":{"face":"glasses_round","back":"backpack"}}],
+"locations":[{"id":"village","backdrop":"burrow_village","label":"The Village"}]}
+```
+
+EPISODE 1: The Broken Crown
+SCENE: village | day | quirky_playful
+HERE: kip, bo
+kip (shouting): Bo! You're sitting on the crown!
+SEE: crown on tree_bench; crown breaks; bo jolt back
+kip: It's the parade crown! The whole village is waiting!
+SEE: kip takes crown; kip shows crown
+bo (guilty): It looked flat! How is it flat?
+SEE: bo shrug; kip angry
+kip: Crowns are not flat, Bo!
+SEE: kip cry
+bo: Okay. Okay. Let me see it.
+SEE: bo leans in
+bo: The metal's bent. One hard shove and it's fine.
+SEE: bo looks at crown; sound clink
+kip (hopeful): Then shove it!
+SEE: kip excited
+bo: I can't. I need both hands.
+SEE: bo shake head
+kip: Then I'll do it!
+SEE: kip determined
+kip (grunting): Nngh. Push, crown, push.
+SEE: crown shakes; kip sweat drop
+bo: It's slipping. You're holding too soft.
+SEE: bo points at crown
+kip (sad): I'm holding it too soft.
+SEE: kip puts crown on tree_bench; kip sad
+narrator: Kip sat down next to his broken crown.
+SEE: kip sits on the bench; music tender_sad
+PAUSE 1
+kip (quiet): Wait. You need two more *hands*.
+SEE: kip stands up; kip confused
+bo: Yours are shaking.
+SEE: bo shake head
+kip (steady): Not if I'm holding it. Both of mine.
+SEE: kip takes crown; kip determined; bo kneels
+PAUSE 1.5
+SEE: crown shakes; crown is fixed; bo backs away; sound ding
+kip (breathless): You did it.
+SEE: big crown; kip surprised
+bo (sheepish): Mostly. That pointy bit leans left.
+SEE: bo shy
+kip (laughing): So do *I*.
+SEE: kip laugh; kip wears crown; music bouncy_happy
+PAUSE 1
+bo: You're not mad?
+SEE: bo confused
+kip (proud): Mad? This is the best crown in the village.
+SEE: kip proud; kip points at crown
+kip: Now walk with me. Slowly.
+SEE: kip goes to path; bo goes to kip
+
+POST
+Caption: Bo only sat down for one second
+Cover text: THE BROKEN CROWN
+Hashtags: #animatedstory #bunny #cutestory #storytime #cozyanimation
+Pinned comment: Would you wear a crooked crown to a parade?

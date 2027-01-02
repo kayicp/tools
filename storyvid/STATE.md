@@ -3,7 +3,13 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
 
 ## ALWAYS (creator 2027-01-02): log the task here BEFORE starting it, and the result after. A chat can be cut off at any moment.
 
-## Now (session 185)
+## Now (session 186)
+- TASK NOW (creator 2027-01-02): 'fix/improve/polish the STORY problems that ALL test videos have' (they will not say which; story-craft teaching in story.md is now allowed). Read all ds replies, get a blind second reader, find repeated faults, fix story.md (never their story) or the app; then ask for new replies. Camera items below wait.
+  Faults in 8 ds replies (me + blind reader): turn only reported; stake/want unclear; ending swaps in a quip (8/8); logic holes; unearned changes of heart; cryptic lines; countdown in nearly every one.
+  DONE, SAVED (story.md src+dist): rules for each. Selftest PASS, verify fails only sounds. NOT TRIED with DeepSeek. Stand-in (haiku, 2 ideas, no old-prompt baseline): turn shown on screen, no countdown, no quip ending, plain lines; still weak: planting, soft "best friends" closers.
+  NEXT for story: creator makes NEW DeepSeek replies with the new prompts/dist/story.md; judge those before adding more rules.
+  Test ideas given (new DeepSeek chat each, save as app/out/ds-21..25): 21 'the crown is broken'; 22 'she won't give the key back'; 23 'one friend is hiding something'; then rerun the ds-19 and ds-18 ideas word for word (compare).
+  Creator TODO: commit + push prompts/src/story.md, prompts/dist/story.md, STATE.md.
 - Done and on disk (sessions 183-184): only the story's main thing gets a close-up (first+last); held close-up no longer bobs; shared view not zoomed; pans ease in and brake (MAXV 900, ACC 2000). ds jerks 23->9, reversals 40->26. Motion not watched by eye.
 - DONE, SAVED (Episode.tsx punchOk): punch_in skipped when the camera travels >100 px in the next second (9 ds: only ds-18c 71.9 skipped). Selftest PASS, no new frame faults; no automated check added.
   ds-18c 70-75 s pans are MOTIVATED (nib speaks from the far end, then walks across): left as is.
@@ -13,7 +19,7 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Measured: STANDING friends are too far apart for one picture only 1% of the time, so spacing is not the cause.
 
 ## Creator TODO
-- git commit + push: app/src camera.ts (the last push missed it), Episode.tsx, STATE.md.
+- git commit + push (see Now). Then paste the new prompts/dist/story.md into a new DeepSeek chat.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)
@@ -68,7 +74,7 @@ Tried, not kept: slower push (PUSH_IN 0.5-0.7) fails the zoom selftest, left at 
 
 ## Decided (creator; details in SPEC and the full history)
 - NAMING: old demos never block a rename; names the SAVED SEASON uses are never renamed (season/current/palette.txt). verify enforces it.
-- PROMPT = APP: whatever the app can do or draw, prompts/src/story.md teaches in the SAME change, plus a selftest sentence. No story-craft lessons in story.md, except the opening and planting the turn (approved 2027-01-01).
+- PROMPT = APP: whatever the app can do or draw, prompts/src/story.md teaches in the SAME change, plus a selftest sentence. Story-craft teaching in story.md is ALLOWED (creator 2027-01-02, replaces the old limit).
 - NO BUILD LIST for scripts: unknown SEE/things are warnings in the notes pasted back to the writer. Writer = DeepSeek V4.1 Flash.
 - Staging never blocks a video: continuity/things/not-on-screen are warnings.
 - Style: new backdrops use assets/src/backdrops/style.ts kit(); LOOK at renders before showing. Keep the current art style.

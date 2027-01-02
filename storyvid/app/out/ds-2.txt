@@ -1,0 +1,65 @@
+```json
+{"schemaVersion":"1.0","series":{"title":"Give It Back","slug":"give-it-back","logline":"Ten minutes to open the bakery, and she has the key.","handle":"@tuckandvee","captionStyle":"bouncy_pop","themeColors":{"primary":"honey_yellow","accent":"grape_purple"}},
+"cast":[{"id":"tuck","displayName":"Tuck","species":"bunny","colors":{"main":"honey_yellow","belly":"cream","accent":"sky_blue"},"accessories":{"body":"apron","neck":"bowtie"}},
+{"id":"vee","displayName":"Vee","species":"rat","colors":{"main":"grape_purple","belly":"cream","accent":"rose_red"},"accessories":{"head":"bandana"}}],
+"locations":[{"id":"market","backdrop":"market","label":""},{"id":"bakery","backdrop":"bakery_inside","label":"Inside"}]}
+```
+
+EPISODE 1: Give It Back
+SCENE: market | day | quirky_playful
+HERE: tuck, vee
+tuck (shouting): Hey! That's my key! Give it back!
+SEE: key on cobbles; vee takes key; vee backs away
+vee (sing-song): Finders keepers, Tuck. It's mine now.
+SEE: vee smug; vee shows key
+tuck: Bakery opens in 10 minutes. My cake must go inside!
+SEE: cake on cart; padlock on bakery_door; tuck points at cart
+vee (curious): Ooh. A whole cake. Smells like carrot.
+SEE: vee looks at cake; vee happy
+tuck: Carrot cake with extra frosting. Your favorite, right?
+SEE: tuck excited
+vee: Slice first. Key after. Maybe.
+SEE: vee sits; vee crosses her arms
+tuck (pleading): Vee, please! The frosting is still warm!
+SEE: tuck sad
+vee (dreamy): Warm frosting. Keep talking.
+SEE: vee love
+narrator: 10 minutes. One cake. Zero keys.
+SEE: tuck sweat drop
+PAUSE 1
+tuck: You're not moving, are you?
+SEE: vee shakes head; vee smug
+tuck (sighing): Fine. Cake it is.
+SEE: tuck goes to cart; tuck takes cake
+PAUSE 1
+SEE: tuck cuts cake
+vee (gasping): You *cut* it! You actually cut it!
+SEE: vee surprised; vee jumps back; music bouncy_happy
+tuck: One slice. Then the key.
+SEE: tuck determined; tuck gives cake to vee
+vee (mouth full): Deal. Ugh, this is really, really good.
+SEE: sound munch; vee happy
+PAUSE 1
+tuck: The key, Vee.
+SEE: vee hands key back; tuck happy
+tuck: Come on. Bring the cake.
+SEE: tuck opens padlock; tuck goes into the bakery
+vee: Wait for me!
+SEE: vee goes into the bakery
+SCENE: bakery | day | cut
+HERE: tuck, vee
+tuck: Window display. Right there.
+SEE: tuck points at display_case
+vee: I'll do it. Carefully.
+SEE: vee puts cake on display_case
+tuck (soft): Thanks, Vee.
+SEE: tuck happy; vee shy
+PAUSE 1.5
+vee: Next time, ask me first. I'm a very good cake guard.
+SEE: vee smug; tuck laugh
+
+POST
+Caption: He needed that key in 10 minutes. She needed a snack first.
+Cover text: SHE WON'T GIVE IT BACK
+Hashtags: #animatedstory #cutestory #bunny #storytime #cozyanimation
+Pinned comment: Would you have handed over the cake that fast?
