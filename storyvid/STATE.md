@@ -1,7 +1,7 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-31.md (older: -12-27, -12-21, -12-20, -12-18)
 
 ## Creator TODO
-- Rerun 3 ideas (ds-15, ds-18, ds-20), each in a new DeepSeek chat with the new prompts/dist/story.md; save as app/out/ds-15c.txt, ds-18c.txt, ds-20c.txt.
+- Make your own story with the current prompts/dist/story.md and watch it (tests are done).
 - git commit + push (session 178: app/src/compile.ts, prompts/src+dist story.md, STATE.md).
 - git commit + push (session 177: app/src shots.ts, Episode.tsx, app/scripts/selftest.ts, prompts/src+dist story.md, STATE.md).
 - Make your next story with the NEW prompts/dist/story.md (copy it again into a new DeepSeek chat).
@@ -55,7 +55,9 @@ NEXT: judge openings of new replies made with this prompt; if the thing in troub
 STORY TEST (2027-01-01, waiting for replies in app/out/): ds-15 left out, ds-16 + ds-16b waiting for a reply (same idea twice), ds-17 says fine but is not, ds-18 swapped boxes, ds-19 sold umbrella, ds-20 cat drives to airport. Pass marks, fixed BEFORE seeing replies: (a) line 1 trouble now; (b) stake clear by line 3; (c) the turn comes from the idea and was set up earlier; (d) ending shown, not explained; (e) nothing important from the idea dropped; (f) builds with no dropped SEE that matters. Good = 5 of 6 marks in at least 5 of the 7 replies. Fails repeated across replies -> fix story.md; (f) fails -> fix the app.
 STORY TEST RESULT (session 178, one judge, text only): marks a, b, d, e pass in nearly all 7. (c) FAILS in 6 (all but ds-17): the turn is first mentioned when it solves things (phone died x2, favorite food, second ticket, change of heart, 'Pip tells me'). By the rule above -> fix story.md (turn bullet + CHECK 6). Extends the craft-lesson exception to the turn (creator away: 'keep going'). (f) not yet run.
 Session 178 DONE, SAVED: (f) run (checker only, no stills): no errors; one command skipped in 7 ('bo laugh out loud', fixed in compile.ts). Score 5/6 for six replies, 6/6 ds-17 = 'Good' by the marks, but (c) repeats, so story.md src+dist now says to PLANT the turn (+ CHECK 6). Sandbox (public repo, same edits): typecheck ok, verify PASS except sound files. Disk copy not run. NEW RULE NOT TRIED with DeepSeek. Left: pick-up-from-far warnings (ds-16b, ds-18).
-NEXT: rerun ds-15, ds-18, ds-20 with the new dist/story.md, judge mark (c).
+RERUN JUDGED (ds-15c, 18c, 20c; text + checker, one judge): (c) was 0/3 on these ideas, now 3/3 planted. 15c 5/6 (line 1 is a greeting, not trouble), 18c and 20c 6/6 by the marks BUT the logic is hard to follow (18c: where the fish is; 20c: does Sam leave). One skipped SEE, 'sam covers ears', harmless, left.
+Session 179 DONE, SAVED: watched 10 stories as frame sheets. Fixed (Episode.tsx): name tags half under the bubble hidden (frame-check now counts it: 121 -> 2); opening cut to a LISTENER and title vanished (ds-16: close-up on a thing off the stage view); talker never pushed out by the 'second friend' rule; no close-up on a lying thing > 860 px from the talker. Sandbox verify PASS except sound files; disk copy not run; no video/sound watched, stills only. Left: held ticket is tiny and under the watermark (watermark: do not move); cart 'driving' looks like a market stall; no cat; first line from someone not yet in HERE opens on an empty-looking shot (ds-15c).
+NEXT: no more prompt change from these. Wait for a real story; if a reply is again hard to follow, add a plain-logic check to story.md.
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A SEE timed on a spoken word uses its FIRST occurrence: with repeated words ("easy does it, easy does it") an action can fire early (compile.ts at()).

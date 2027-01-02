@@ -79,6 +79,7 @@ const probe = `(speaker) => {
   }
   const bubble = document.querySelector("[data-bubble]");
   if (bubble && seen(bubble)) { const q = union([bubble]); if (q) for (const f of faces) if (over(q, f.face) > 0.2 * (f.face.r - f.face.l) * (f.face.b - f.face.t)) out.push(f.id === speaker ? "bubble over the speaker's face" : "bubble over a listener's face"); }
+  if (bubble && seen(bubble)) { const b = bubble.getBoundingClientRect(); for (const tg of document.querySelectorAll("[data-tag] span")) { if (!seen(tg)) continue; const r = tg.getBoundingClientRect(); if (r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom - 4) out.push("name tag under the bubble"); } }
   for (const th of document.querySelectorAll("[data-thing]")) {
     if (!seen(th)) continue;
     const q = union(th.querySelectorAll("path,ellipse,circle,rect,line,polygon")); if (!q) continue;

@@ -414,8 +414,16 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     ...series.cast.filter(x => new RegExp(`\\b${(x.displayName || x.id).replace(/[^\p{L}\p{N} ]/gu, "")}\\b`, "iu").test(first.text)).map(x => x.id),
     ...acts.map(a => a.who), ...here].find(id => here.includes(id));
   const framed = frameShot(shotsOf(sceneLines, reactions, series.cast.map(x => [x.id, x.displayName || x.id]), nextStart, lead), idx === 0, t, whoAt, u => [-camX(cp!, u), (sw?.width ?? 1080) - camX(cp!, u)], overheadUp ? 1.18 : undefined, SHOT.faceEdge * trio);
+  // A thing lying too far from the one talking to share a picture with them gets no close-up (it zoomed out, or on to a listener, and showed nothing).
+  const tooFar = (e: (typeof scene.events)[number]) => {
+    if (e.type !== "closeup" || !world) return false;
+    const T0 = anchorTime(episode, tl, e.at), q = sampleThings(sw, T0).find(z => z.item === e.item && z.shown);
+    if (!q || q.holder || q.x === undefined) return false;
+    const p = sample(sw, T0).find(z => z.character === episode.voiceover.find(l => l.id === e.at.line)?.speaker && z.visible);
+    return !!p && Math.abs(q.x + (q.dx ?? 0) - p.x) > 860;
+  };
   // a close-up of a thing does its own zoom on top: the rhythm steps back for it (and for a push_to_face, which grows around a face)
-  const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
+  const lensK = closeupAt(scene.events.flatMap(e => { if (e.type !== "closeup" || tooFar(e)) return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2 }]; }), t, () => ({ x: 0, y: 0, most: 0 }))?.k ?? 0;
   const faceAim = originAt(heldZooms(scene.events.flatMap(e => e.type === "camera" ? [{ move: e.move, t0: anchorTime(episode, tl, e.at), dur: durOf(e, anchorTime(episode, tl, e.at)), target: e.target }] : [])), t,
     e => world && e.target && e.target !== "scene" ? (sample(sw, t).find(p => p.character === e.target && p.visible)?.x ?? (cam! + 540)) - cam! : 540);
   const calm = (1 - lensK) * (1 - smooth(Math.abs(faceAim - 540) / 80));
@@ -814,6 +822,14 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   const headY = tag ? originY + (tag.y - originY) * zoom + cf.oy : 640;
   const bubbleLeft = Math.min(960 - BUBBLE_W, Math.max(120, headX - BUBBLE_W / 2));
   const bubbleBottom = Math.max(560, headY - 34);
+  // A name tag the speech bubble would half cover is hidden (it poked out from under the box). The bubble's height is an estimate on the generous side.
+  const underBubble = (g: { x: number; y: number }) => {
+    if (!talker) return false;
+    const h = Math.ceil(line.text.length / ((BUBBLE_W - 72) / 28)) * 64 + 56;
+    const top = held ? 370 : bubbleBottom - h, left = held ? 540 - BUBBLE_W / 2 : bubbleLeft;
+    const x = originX + (g.x - originX) * zoom + cf.ox, y = originY + (Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom) - originY) * zoom + cf.oy;
+    return x + 70 * zoom > left && x - 70 * zoom < left + BUBBLE_W && y + 56 * zoom > top && y < (held ? top + h : bubbleBottom) - 4;
+  };
   const look = (w: (typeof tl.words)[number]) => {
     // emphasis (episode.emphasis): the word is bigger / coloured / shaking while it is on screen
     const nw = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
@@ -856,7 +872,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   // A thing that is not in the picture yet (about to be handed over) is aimed at where it will appear; one that never does, at whoever spoke.
   let shot: { x: number; y: number; k: number; own: number; item: string; count: number; aimX: number; aimY: number; most: number } | undefined;
   if (!end) {
-    const cues: { t0: number; len: number; item: string; count: number; line: string }[] = scene.events.flatMap(e => { if (e.type !== "closeup") return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2, item: e.item, count: e.count ?? 1, line: e.at.line }]; });
+    const cues: { t0: number; len: number; item: string; count: number; line: string }[] = scene.events.flatMap(e => { if (e.type !== "closeup" || tooFar(e)) return []; const T0 = anchorTime(episode, tl, e.at); return [{ t0: T0, len: durOf(e, T0) ?? 2, item: e.item, count: e.count ?? 1, line: e.at.line }]; });
     const from = episode.voiceover.findIndex(l => l.id === scene.from), to = episode.voiceover.findIndex(l => l.id === scene.to);
     // who is talking, and how much it counts right now
     const talk = episode.voiceover.slice(from, to + 1).flatMap(l => {
@@ -886,8 +902,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       return cleanFrame(faces, wide ? 210 : 100, -at, 1080 - at, base, overhead(c) ? 0.1 : 0.3, wide ? base : 1.5);
     };
     // A close-up never pushes the one who is TALKING out of the picture: aim between the two and push in less. Eases into the full close-up after the words.
-    const move = closeupAt(cues, t, (c): Aim => {
+    const move = closeupAt(cues, t, (c): Aim | undefined => {
       const point = pointOf(c), base = overhead(c) ? 0.3 : c.count > 1 ? 0.6 : 0.9;
+      if (point.x < 0 || point.x > 1080) return undefined; // the thing is outside the picture: no close-up can show it, stay on the speaker
       let x = point.x, y = point.y, most = base;
       // A friend next to the thing (lying there, or in someone else's hand) is never sliced by the frame edge: the close-up widens to take them in.
       const holder = things.find(z => z.item === c.item && z.shown)?.holder;
@@ -911,7 +928,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       }
       // A SECOND friend left half in the picture at the edge: push in a little more, so they are out of it cleanly (the hook showed half a face).
       if (c.count <= 1 && !overhead(c)) for (const p of poses) {
-        if (!p.visible || p.character === holder) continue;
+        if (!p.visible || p.character === holder || p.character === episode.voiceover.find(l => l.id === c.line)?.speaker) continue; // never push the talker out (an off-picture thing did: the opening cut to a listener)
         const d = Math.abs(p.x - (cam ?? 0) - x), half = 540 / (1 + most), tighter = d > 185 ? 540 / (d - 165) - 1 : 0;
         if (d - 165 < half && d + 150 > half && tighter > most && tighter <= 1.4) most = tighter;
       }
@@ -930,7 +947,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
   }
   // One line, ONE place for its bubble: a line with a close-up in it holds the bubble high, under the title, from start to end (it used to fly down to the feet and back mid-read).
   const said0 = tl.lines[line.id].start, said1 = tl.lines[line.id].end;
-  const held = !end && scene.events.some(e => { if (e.type !== "closeup") return false; const T0 = anchorTime(episode, tl, e.at); return Math.min(said1, T0 + (durOf(e, T0) ?? 2)) - Math.max(said0, T0) > 0.15; });
+  const held = !end && scene.events.some(e => { if (e.type !== "closeup" || tooFar(e)) return false; const T0 = anchorTime(episode, tl, e.at); return Math.min(said1, T0 + (durOf(e, T0) ?? 2)) - Math.max(said0, T0) > 0.15; });
   // a title or chapter ribbon sits at the top: while one belongs to this line, the words of a close-up line go under the picture instead
   const ribbon = scene.onScreenText.some(o => { if (o.style !== "title" && o.style !== "chapter") return false; const T0 = anchorTime(episode, tl, o.at); return T0 < said1 && T0 + (durOf(o, T0) ?? 2.2) > said0; });
   // Where that point is on screen after the other camera moves; grow around it, slide it toward the middle, never past the picture's edge.
@@ -1070,7 +1087,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         })}
         {tags.map(g => ({ g, y: originY + (Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom) - originY) * zoom + cf.oy })).map(({ g, y }) => (
           // Always dark text on a cream label (the character's colour is only the ring), above the screen tints (50) so night or vignette never dim it.
-          <div key={"n" + g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) * tagsIn * (!talker && stillUp && !held && caption.length && y > 180 && y < 640 ? 0 : 1) }}>
+          <div key={"n" + g.id} data-tag={g.id} style={{ position: "absolute", left: g.x - 150, top: Math.max(g.y, originY + (NAME_TOP - originY - cf.oy) / zoom), width: 300, textAlign: "center", zIndex: 55, opacity: g.op * nameDim(g.id) * (1 - Math.min(1, (shot?.k ?? 0) * 3)) * (1 - covered(g.x)) * tagsIn * (!talker && stillUp && !held && caption.length && y > 180 && y < 640 ? 0 : 1) * (underBubble(g) ? 0 : 1) }}>
             <span style={{ display: "inline-block", padding: "2px 18px", borderRadius: 20, border: `6px solid ${colorOf(g.id)}`, boxShadow: "0 0 0 4px #3b2a50", background: "#fffaf0", color: "#3b2a50", fontSize: 32, fontWeight: 700 }}>{nameOf(g.id)}</span>
           </div>
         ))}
@@ -1130,7 +1147,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       )}
       {talker && (
         <div data-bubble={talker} style={{ position: "absolute", left: held ? 540 - BUBBLE_W / 2 : bubbleLeft, top: held ? 370 : undefined, bottom: held ? undefined : 1920 - bubbleBottom, width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
-          {(!tag || headX <= 0 || headX >= 1080 || held || shot || fade >= 0.5 || covered(tag.x) > 0.5 || tagsIn < 0.5) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
+          {(!tag || headX <= 0 || headX >= 1080 || held || shot || fade >= 0.5 || covered(tag.x) > 0.5 || tagsIn < 0.5 || underBubble(tag)) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
             {tl.words.filter(w => w.line === line.id).map(w => {
               const { em, big, move } = look(w);
@@ -1146,7 +1163,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         const T0 = anchorTime(episode, tl, o.at), len = durOf(o, T0) ?? 2.2;
         if (t < T0 || t >= T0 + len) return null;
         // The title is there on the very first frame (it is what a scroller sees); everything else pops in.
-        const a = o.style === "title" && T0 < 0.05 ? 1 : clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25)) * (o.style === "title" ? 1 - (shot?.k ?? 0) : 1); // the title steps aside for a close-up: it sat on the face
+        const a = o.style === "title" && T0 < 0.05 ? 1 : clamp01((t - T0) / 0.2), op = Math.min(a, clamp01((T0 + len - t) / 0.25)) * (o.style === "title" ? 1 - (shot?.k ?? 0) * clamp01((shot?.most ?? 0) / 0.3) : 1); // the title steps aside for a close-up: it sat on the face
         const base: React.CSSProperties = { position: "absolute", left: 120, right: 120, textAlign: "center", opacity: op, transform: `scale(${0.85 + 0.15 * a})`, zIndex: 20 };
         if (o.style === "chapter") return <div key={i} style={{ ...base, top: talker ? 240 : 300 }}><span style={{ display: "inline-block", padding: "10px 36px", borderRadius: 30, background: PALETTE[series.series.themeColors.primary as keyof typeof PALETTE].base, color: "#fff", fontSize: 54, fontWeight: 700, letterSpacing: 4 }}>{o.text}</span></div>;
         if (o.style === "aside") return <div key={i} style={{ ...base, top: 1120 }}><span style={{ display: "inline-block", padding: "12px 34px", borderRadius: 28, background: "#fff6d8", color: "#5a4632", fontSize: 44, fontStyle: "italic" }}>{o.text}</span></div>;
