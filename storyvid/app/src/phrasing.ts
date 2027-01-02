@@ -182,3 +182,16 @@ export function moodOf(how: string, faces: Record<string, string>, menu: readonl
   }
   return undefined;
 }
+
+/** Caption words in pages: a page ends with its sentence or at 4 words, a number stays with the word after it, and no word is left alone at the end of a sentence. */
+export function captionPages(words: string[]): number[][] {
+  const pages: number[][] = [];
+  let page: number[] = [];
+  const ends = (w: string) => /[.!?\u2026]["')*\u201d]*$/.test(w), number = (w: string) => /^\d+$/.test(w);
+  words.forEach((w, i) => {
+    page.push(i);
+    const lastOne = i + 1 < words.length && ends(words[i + 1]!) && !ends(w);
+    if (i === words.length - 1 || ends(w) || (page.length >= 4 && !number(w) && !lastOne)) { pages.push(page); page = []; }
+  });
+  return pages;
+}

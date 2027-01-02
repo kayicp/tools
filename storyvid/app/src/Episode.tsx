@@ -15,6 +15,7 @@ import type { Fx } from "./effects";
 import { Particles, TransitionOverlay } from "./fxlayers";
 import { transitionAt, transitionContent } from "./transitions";
 import { SITS_ON, looseHeld } from "./things";
+import { captionPages } from "./phrasing";
 import { lookAt, sizeAt, lookCss, tuckAt, hiddenAt, openAt, unlitAt, OPENABLE } from "./looks";
 import type { Look, Mark } from "./looks";
 import { Ambient } from "./ambient";
@@ -42,6 +43,13 @@ const FLAP = ["open_small", "open_wide", "open_small", "closed"] as const;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 // Walk cycle speed (radians per frame) and size of the bounce / lean, per way of travelling. Whole-body motion, the rig itself is untouched.
 const GAIT = { idle: [0, 0, 0], walk: [0.21, 14, 3], run: [0.3, 22, 6], hop: [0.16, 46, 0], sneak: [0.12, 5, 1.5] } as Record<string, number[]>;
+/** A flex row may break between any two words: a number and the word after it go in as one. */
+const keepNumbers = (spans: React.ReactElement[], words: string[]) => spans.reduce<React.ReactElement[]>((out, el, i) => {
+  if (i > 0 && /^\d+$/.test(words[i - 1]!)) out[out.length - 1] = <span key={`n${i}`} style={{ display: "inline-flex", alignItems: "baseline", columnGap: 14 }}>{out[out.length - 1]}{el}</span>;
+  else out.push(el);
+  return out;
+}, []);
+
 // Hand motion in rig units (the rig is 400x500; a hand is ~40 wide). Tune here if hands look too stiff or too floppy: swing/lift = walking, idle = slow float, talkOut/talkUp (right hand) + talkUpL (left) = gesture while talking.
 const HAND = { swing: 18, lift: 7, idle: 3, talkOut: 9, talkUp: 24, talkUpL: 9 };
 
@@ -350,8 +358,9 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
       .reduce<number | undefined>((since, e) => e.type === "expression" && e.character === id ? (e.value === "love" ? anchorTime(episode, tl, e.at) : undefined) : since, undefined);
     if (t - (earlier ?? s0) > LOVE_HOLD) expr[id] = "happy";
   }
-  const chunk = Math.floor(word.index / 4) * 4;
-  const caption = tl.words.filter(w => w.line === line.id && w.index >= chunk && w.index < chunk + 4);
+  const lineWords = tl.words.filter(w => w.line === line.id);
+  const page = captionPages(lineWords.map(w => w.text)).find(pg => pg.some(i => lineWords[i]!.index === word.index)) ?? [];
+  const caption = page.map(i => lineWords[i]!);
   const end = episode.episode.endCard.show && t >= tl.total - 1.5;
   const stage = layout(scene.actors);
 
@@ -715,7 +724,7 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
     const facing = turns.get(p.character) ?? dir;
     // half way up, turn smoothly from the side they lay on to the way they face now
     const turnDir = up && !rc ? dir + (facing - dir) * sm(up.u * 5 - 4) : rc || afx.face !== undefined || flat !== undefined ? dir : facing; // -1..1: in between = half way through a turn
-    const bodyDir = (Math.sign(turnDir) || dir) * Math.max(0.6, Math.abs(turnDir)); // never paper-thin: a turning body stays readable in any single frame
+    const bodyDir = (Math.sign(turnDir) || dir) * Math.max(0.88, Math.abs(turnDir)); // never squeezed (0.6 showed a thin, odd face): a turning body stays readable in any single frame
     const th = lean2 * Math.PI / 180;
     const vx = dir * sc * (255 + rdx - 200) * U, vy = (402 + rdy) * U * sc * sy - feet * sc * sy;
     hands.set(p.character, {
@@ -1149,11 +1158,11 @@ export const Episode: React.FC<Props> = ({ series, episode, audio, clips }) => {
         <div data-bubble={talker} style={{ position: "absolute", left: held ? 540 - BUBBLE_W / 2 : bubbleLeft, top: held ? 370 : undefined, bottom: held ? undefined : 1920 - bubbleBottom, width: BUBBLE_W, boxSizing: "border-box", padding: "22px 30px", borderRadius: said.tone === "shout" ? 18 : 44, background: "#fffaf0", border: said.tone === "shout" ? "11px solid #d92d2d" : said.tone === "whisper" ? "5px dashed #8d86a0" : "6px solid #3b2a50", zIndex: 30, transformOrigin: "50% 100%", transform: `translateX(${said.tone === "shout" && lineAge < 0.4 ? Math.sin(f * 2.4) * 9 : 0}px) scale(${bubblePop})` }}>
           {(!tag || headX <= 0 || headX >= 1080 || held || shot || fade >= 0.5 || covered(tag.x) > 0.5 || tagsIn < 0.5 || underBubble(tag)) && <div style={{ textAlign: "center", fontSize: 32, fontWeight: 700, color: "#8a6fb0" }}>{nameOf(talker)}</div>}
           <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", columnGap: 14, flexWrap: "wrap" }}>
-            {tl.words.filter(w => w.line === line.id).map(w => {
+            {keepNumbers(lineWords.map(w => {
               const { em, big, move } = look(w);
               const color = em?.style === "red_big" ? "#d92d2d" : em?.style === "yellow_big" ? "#c2620a" : said.tone === "whisper" ? "#4e4766" : "#3b2a50";
               return <span key={w.index} style={{ fontSize: big ? 68 : said.tone === "shout" ? 62 : said.tone === "whisper" ? 48 : 52, fontWeight: 700, fontStyle: said.tone === "whisper" ? "italic" : undefined, textTransform: said.tone === "shout" ? "uppercase" : undefined, color, transform: move, display: "inline-block", borderRadius: 12, background: w.index === word.index ? "#ffe27a" : "transparent" }}>{w.text}</span>;
-            })}
+            }), lineWords.map(w => w.text))}
           </div>
           {tag && headX > 0 && headX < 1080 && !held && (!shot || shot.k < 0.15) && fade < 0.5 && <div style={{ position: "absolute", left: Math.min(BUBBLE_W - 90, Math.max(40, headX - bubbleLeft - 30)), bottom: -34, width: 0, height: 0, borderLeft: "24px solid transparent", borderRight: "24px solid transparent", borderTop: "34px solid #3b2a50" }} />}
         </div>

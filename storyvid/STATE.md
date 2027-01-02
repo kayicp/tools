@@ -1,6 +1,7 @@
 # STATE — the board (single agent; max 90 lines). Full history (read only if a detail is missing): ../trashbin/STATE.full-2026-12-31.md (older: -12-27, -12-21, -12-20, -12-18)
 
 ## Creator TODO
+- git commit + push (session 181: app/src Episode.tsx, phrasing.ts, STATE.md).
 - Make your own story with the current prompts/dist/story.md and watch it (tests are done).
 - git commit + push (session 178: app/src/compile.ts, prompts/src+dist story.md, STATE.md).
 - git commit + push (session 177: app/src shots.ts, Episode.tsx, app/scripts/selftest.ts, prompts/src+dist story.md, STATE.md).
@@ -60,6 +61,11 @@ Session 179 DONE, SAVED: watched 10 stories as frame sheets. Fixed (Episode.tsx)
 Session 180 (creator: 'there are more important things, I won't say what'): looked again. FIXED + SAVED shots.ts: friends were almost never in one picture (ds-17: not once in 73 s; one-face frames 66% -> 53%); now a two-shot after 9 s of singles (SHOT.together). Sandbox verify PASS except sounds. Still looking; guesses only.
 Session 180 ALSO SAVED (compile.ts, things.ts): an absent holder was fetched into the scene to 'give' (ds-19: Pip appeared inside Bo's house); now whoever reveals it brought it. NOT looked at in full since these fixes: ds-15c, 16b, 18, 20c (and 15, 16, 20 since the two-shot). SEEN, NOT FIXED: the thing a line is about is often off screen (ds-18c crown/fish, ds-19 umbrella for the first 20 s). Likely the most important next.
 NEXT: that one; no more prompt change from these. Wait for a real story; if a reply is again hard to follow, add a plain-logic check to story.md.
+
+Session 181 2027-01-02: creator: 'many important things in ALL test videos need fixing, I won't say what'. FIXED + SAVED (phrasing.ts, Episode.tsx): narrator captions were cut every 4 words ('knocked. 2' / 'days early.'); bubble could split a number from its noun. Sandbox typecheck + selftest PASS, ds-19 stills checked; no automated check added; full verify not run.
+Creator 2027-01-02: watermark is NOT the problem; washing and floor are low priority; 'other more important things'. FIXED + SAVED (Episode.tsx): a turn squeezed the body to 0.6 (thin face), now 0.88; frames + selftest PASS in sandbox.
+Seen, NOT fixed (ds-18c first 10 s): friends walk through each other (~0.8 s); the thing line 1 names (crown) shows only ~6 s later; framing jumps wide/close/wide. NEXT: walk-through, then thing on screen when named.
+Seen in ds-19 / ds-18c stills, NOT fixed: (1) friends face the viewer, hardly look at each other (acting.ts gaze is small, listener only); (2) washing is hard to see (ds-19 ~38 s, low); (4) floor fills the bottom third (low).
 
 ## Open, minor (LEFT on purpose; reopen only if a new story shows it)
 - A SEE timed on a spoken word uses its FIRST occurrence: with repeated words ("easy does it, easy does it") an action can fire early (compile.ts at()).
