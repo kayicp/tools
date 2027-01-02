@@ -8,11 +8,16 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
 - DONE, SAVED (shots.ts keptInserts, Episode.tsx, selftest.ts, story.md src+dist): only the story's main thing gets a close-up, first and last time. A held close-up no longer bobs up and down (camera locked to the resting paw; height set by the asking line).
   Measured (camera bursts, 9 ds stories, every 0.1 s): 156 -> 96 (during thing close-ups 94 -> 30). 6 stills same framing as before. Motion not watched by eye, sound not heard.
 - Session 184 STARTED ('continue'). Traced ds-10: (A) the shared view's small zoom (1.06-1.11) is re-aimed edge to edge in one step (75-120 px jerks); fix in shots.ts. (B) camera.ts starts pans at full speed (800 px in 0.6 s to a door); fix: ease in and out. One at a time, measured.
-  (A) DONE, SAVED (shots.ts: shared view of 2+ is not zoomed). 9 ds stories: jerks 23->14, reversals 40->30, fast steps 68->80, no new frame faults. Selftest PASS. Doing (B) now.
-- NEXT: camera moves outside close-ups: ds-10 (8-35 s, ~14 bursts) first, trace it; then writer camera moves (ds-18c 68-74 s).
+  (A) DONE, SAVED (shots.ts: shared view of 2+ is not zoomed). 9 ds stories: jerks 23->14, reversals 40->30, fast steps 68->80, no new frame faults. Selftest PASS.
+  (B) DONE, SAVED (camera.ts: MAXV 900, ACC 2000, pans ease in and brake). Both: jerks 23->9, reversals 40->26, fast steps 68->89; 30 random stories no new faults; verify fails only the sound files.
+- TASK NOW: long pans for entrances (ds-10 ~15 s goes 800 px to the door and 500 back). Aim for ONE pan. Then writer camera moves (ds-18c 68-74 s).
+  Tried, NOT kept: aim the entrance pan at where the walker stops: no real gain, selftest 'door seen' fails (seeing the door is intended).
+  Tried, NOT kept: no pan if the talker is whole and nobody is half cut: no change in numbers.
+  Measured: STANDING friends are too far apart for one picture only 1% of the time, so spacing is not the cause.
+- NEXT: ds-18c 70-75 s pans 300 -> 755 -> 447 -> 98: find what moves (guess: walks, not checked) and the writer punch_in at 71.9 that fires during a pan (zoom 1.16 then back). A punch_in during a pan should probably be skipped.
 
 ## Creator TODO
-- git commit + push (session 183): app/src shots.ts, Episode.tsx, app/scripts/selftest.ts, prompts/src+dist story.md, STATE.md.
+- git commit + push (session 184): app/src shots.ts, camera.ts, STATE.md.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)

@@ -7,7 +7,8 @@ export const VIEW = 1080;   // visible strip width (frame is 1080 wide)
 const STEP = 1 / 30;        // simulation step, seconds
 const DEAD = 150;           // dead zone half-width: no pan while the focus stays this close to the view centre
 const EASE = 4;             // follow speed (1/s); higher = snappier
-const MAXV = 1100;          // camera never moves faster than this (px/s); long pans are quick but not instant
+const MAXV = 900;           // camera never moves faster than this (px/s): at 1100 a pan to a door read as a whip
+const ACC = 2000;            // px/s2: a pan gathers speed and brakes, it never starts at full speed
 const LOOK = 1.6;           // the camera starts moving this early (s) toward an entrance or exit that is about to happen, so the viewer sees it
 const PAN = 1.6;            // establishing pan length on the first visit to an area (s)
 const HALF = 125;           // half a character's body width
@@ -197,6 +198,7 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
   const establishing = first && !busy && first0 === undefined && Math.abs(far - goal) > 300; // opening on a close-up: no pan away from it
   let cam = establishing ? far : goal;
   const xs: number[] = [];
+  let vel = 0;
   for (let i = 0; i < n; i++) {
     const s = i * STEP, t = sw.t0 + s;
     const talking = talkingFn(t), quiet = quietFn(t);
@@ -219,8 +221,12 @@ function planScene(sw: SceneWorld, speakerFn: (t: number) => string | undefined,
       const off = target - (cam + VIEW / 2);
       if (Math.abs(off) > slack) {
         const want = target - Math.sign(off) * slack - VIEW / 2;
-        cam += clamp((want - cam) * (1 - Math.exp(-EASE * STEP)), -MAXV * STEP, MAXV * STEP);
-      }
+        const far_ = want - cam;
+        // never faster than it can still brake from (so it does not overshoot and swing back)
+        const goal_ = Math.sign(far_) * Math.min(MAXV, EASE * Math.abs(far_), Math.sqrt(2 * ACC * Math.abs(far_)));
+        vel += clamp(goal_ - vel, -ACC * STEP, ACC * STEP);
+      } else vel -= clamp(vel, -ACC * STEP, ACC * STEP);
+      cam += vel * STEP;
       cam = clamp(cam, 0, maxCam);
     }
     xs.push(cam);
