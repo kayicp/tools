@@ -28,17 +28,17 @@ run("saved season still builds (story names kept)", "npx", ["tsx", "scripts/seas
 run("reader copes with other layouts of the same story", "npx", ["tsx", "scripts/messy.ts"]);
 
 // The example episode the WAM learns from must itself play: no errors, nothing to build, and it passes the same self-check the WAM's scripts get.
-try {
-  const prompt = fs.readFileSync(path.join(root, "../prompts/src/story.md"), "utf8");
+for (const file of ["story.md", "story-lean.md"]) try {
+  const prompt = fs.readFileSync(path.join(root, "../prompts/src", file), "utf8");
   const example = prompt.split("=== EXAMPLE START ===")[1]?.split("=== EXAMPLE END ===")[0] ?? "";
   // The example carries its own series JSON, so it needs no fixture file.
   const r = checkPasted(example, 1);
-  step("the prompt's example episode plays as written", r.errors.length === 0 && !!r.episode && !r.buildList && !r.warnings.length);
-  step("thought bubble and eating reach the video", ["think", "eat"].every(t => !!r.episode?.scenes.some(s => s.events.some(e => e.type === t))));
+  step(`${file}: the example episode plays as written`, r.errors.length === 0 && !!r.episode && !r.buildList && !r.warnings.length);
+  if (file === "story.md") step("thought bubble and eating reach the video", ["think", "eat"].every(t => !!r.episode?.scenes.some(s => s.events.some(e => e.type === t))));
   for (const x of [...r.errors, ...r.warnings]) console.log("        - " + x);
   if (r.buildList) console.log(r.buildList);
 } catch (err) {
-  step("the prompt's example episode plays as written", false, (err as Error).stack ?? (err as Error).message);
+  step(`${file}: the example episode plays as written`, false, (err as Error).stack ?? (err as Error).message);
 }
 
 run("every listed sound has its file", "npx", ["tsx", "scripts/audio-check.ts"]);

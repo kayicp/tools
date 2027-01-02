@@ -4,14 +4,13 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
 ## ALWAYS (creator 2027-01-02): log the task here BEFORE starting it, and the result after. A chat can be cut off at any moment.
 
 ## Now (session 190)
-- TASK (2027-01-02): DeepSeek limit reset. A/B old vs lean prompt, then judge the replies. RESULT so far: story-lean.md is on disk; no ds-10+ yet; waiting for the creator. No code changed.
-  Files: idea 'she won't give the key back' -> ds-10 (old) + ds-11 (lean); 'one friend is hiding something' -> ds-12 (old) + ds-13 (lean).
+- DONE (session 190): A/B old vs lean (ds-10..13): lean won both (1 reply each, small sample). prompts/src/story-lean.md is now what the page's Copy button gives; added 'doors do not open / squash = breaks cake'. Sandbox: selftest + typecheck PASS, verify fails only sounds. Page not opened; new lines not tried with DeepSeek. prompts/dist/story-lean.md is written when the app page loads.
+  Old faults: ds-10 melting deadline, senseless end; ds-12 show deadline, magic mend. NEXT: judge ds-14..16 (is the turn SEEN with sound off? ds-11's was only talk).
 - TASK (creator 2027-01-02): fix the STORY problems all test videos have (they will not say which). Judge new DeepSeek replies, fix story.md or the app, ask for new ones. Camera items below wait.
   History: ds-1..3 joke tag 3/3, countdown, copied example -> new example + CHECK 6 lines. ds-4..6 joke tag 1/3, invented stakes, copied example's skeleton. ds-7..9: ds-9 good, ds-7 fair, ds-8 poor (countdown despite the rule). DeepSeek breaks written rules: do NOT pile on more.
   DONE, SAVED: close-up no longer pushes the talker off screen (Episode.tsx). 'puts X on <thing>' now gets a note back to the writer (compile.ts) and story.md says things cannot be joined (selftest added). Sandbox: selftest PASS, verify fails only sounds. Motion not watched; not tried with DeepSeek.
   Left: thing cut at side (mostly background things). Later: ds-9 'gem breaks' at the reveal, though the line says it broke earlier.
-  NEXT: new DeepSeek replies (ds-10..12). Agent next: name tag under bubble (2x), bent vs fixed crown looks the same.
-  DONE (2027-01-02): NO two-message split (creator rejected it). Researched; wrote prompts/story-lean.md (~1250 words vs 6600; story method first; ~35 commands; app unchanged). 35 shapes read by the app. NOT TRIED with DeepSeek. When the limit resets: A/B old vs lean on the SAME 2 new ideas; if lean wins, move it to src/dist (update selftests).
+  NEXT (agent): name tag under bubble (2x), bent vs fixed crown looks the same.
 - Done and on disk (sessions 183-184): only the story's main thing gets a close-up (first+last); held close-up no longer bobs; shared view not zoomed; pans ease in and brake (MAXV 900, ACC 2000). ds jerks 23->9, reversals 40->26. Motion not watched by eye.
 - DONE, SAVED (Episode.tsx punchOk): punch_in skipped when the camera travels >100 px in the next second (9 ds: only ds-18c 71.9 skipped). Selftest PASS, no new frame faults; no automated check added.
   ds-18c 70-75 s pans are MOTIVATED (nib speaks from the far end, then walks across): left as is.
@@ -21,7 +20,7 @@ History (read only if a detail is missing): ../trashbin/STATE.full-2027-01-02.md
   Measured: STANDING friends are too far apart for one picture only 1% of the time, so spacing is not the cause.
 
 ## Creator TODO
-- git commit + push. Then the A/B in 'Now': a new DeepSeek chat for EACH of the 4 files (old = prompts/dist/story.md, lean = prompts/story-lean.md); save whole replies as app/out/ds-10.txt ... ds-13.txt.
+- git add -A, commit, push (one file moved). Then open the app page, type an idea, Copy, new DeepSeek chat; 3 different ideas; save replies (no thoughts) as app/out/ds-14.txt, ds-15.txt, ds-16.txt. Then say continue.
 - Watch one test story: does the view switching still bother you?
 
 ## Creator rules (newest wins)
@@ -76,7 +75,7 @@ Tried, not kept: slower push (PUSH_IN 0.5-0.7) fails the zoom selftest, left at 
 
 ## Decided (creator; details in SPEC and the full history)
 - NAMING: old demos never block a rename; names the SAVED SEASON uses are never renamed (season/current/palette.txt). verify enforces it.
-- PROMPT = APP: whatever the app can do or draw, prompts/src/story.md teaches in the SAME change, plus a selftest sentence. Story-craft teaching in story.md is ALLOWED (creator 2027-01-02, replaces the old limit).
+- PROMPT = APP: prompts/src/story.md documents everything the app can do or draw (same change, plus a selftest). story-lean.md (what is pasted) stays SHORT: only what a story needs. Story-craft teaching is ALLOWED (creator 2027-01-02).
 - NO BUILD LIST for scripts: unknown SEE/things are warnings in the notes pasted back to the writer. Writer = DeepSeek V4.1 Flash.
 - Staging never blocks a video: continuity/things/not-on-screen are warnings.
 - Style: new backdrops use assets/src/backdrops/style.ts kit(); LOOK at renders before showing. Keep the current art style.

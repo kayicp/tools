@@ -77,6 +77,11 @@ for (const see of ["bun walks pip to house_door", "bun runs back to pip", "bun c
   t("the key in the hand becomes the necklace", got.episode.scenes[0].events.some((e: any) => e.type === "change" && e.item === "key" && e.to === "gone"));
 }
 
+// story-lean.md is what the creator pastes: its idea slot, and the two things DeepSeek got wrong in ds-11 and ds-13.
+{
+  const lean = fs.readFileSync(new URL("../../prompts/src/story-lean.md", import.meta.url), "utf8");
+  t("lean prompt: idea slot, doors do not open, a squash is a break", ["[PASTE YOUR STORY IDEA HERE]", "nobody goes inside a house", '"momo breaks cake"'].every(x => lean.includes(x)));
+}
 t("prompt says only one thing gets a zoom", fs.readFileSync(new URL("../../prompts/src/story.md", import.meta.url), "utf8").includes("zooms in on only ONE thing per video"));
 t("prompt teaches looking at a spot or the sky", fs.readFileSync(new URL("../../prompts/src/story.md", import.meta.url), "utf8").includes('"looks at house_door" for a spot, "looks at the sky"'));
 

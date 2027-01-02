@@ -15,6 +15,7 @@ Do this before you think about the format.
 ## 2. WHAT THE VIEWER CAN SEE
 A cute cartoon seen from the side: at most 3 animals (bunny, rat, chimp) who walk, hold one thing each, make faces and talk. Words change nothing on screen; only a SEE line does. So every important moment needs a SEE line, and every thing you name in a line needs one too.
 Things cannot be joined, tied or used as tools on each other. There is only one of each thing. A friend who is talked about but has not "entered" is not on screen.
+Doors and windows are scenery: they never open and nobody goes inside a house. "enters" and "leaves" mean walking onto or off the picture. If something gets squashed or dropped, show it with "momo breaks cake".
 
 PLACES and their spots (use one place; two only if the story moves):
   park: park_gate, oak_tree, park_bench, picnic_blanket, pond

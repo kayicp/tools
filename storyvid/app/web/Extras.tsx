@@ -82,7 +82,7 @@ export const Season: React.FC = () => {
 };
 
 // ---- the WAM prompts (prompts/src filled with the live menus and spots: the server runs scripts/build-prompts.ts) ----
-// Where story.md leaves room for the idea. split/join, so a "$" in the idea stays as typed.
+// Where story-lean.md (what the creator pastes; story.md is the full command reference) leaves room for the idea. split/join, so a "$" in the idea stays as typed.
 const IDEA_SLOT = "[PASTE YOUR STORY IDEA HERE]";
 export const Prompts: React.FC = () => {
   const [files, setFiles] = React.useState<{ name: string; text: string }[]>();
@@ -98,7 +98,7 @@ export const Prompts: React.FC = () => {
     } catch (e) { setErr(`Could not reach the page's server: ${(e as Error).message}`); }
   };
   React.useEffect(() => { void load(); }, []); // ready before the first click
-  const story = files?.find(f => f.name === "story.md" && f.text.includes(IDEA_SLOT));
+  const story = files?.find(f => f.name === "story-lean.md" && f.text.includes(IDEA_SLOT));
   return (
     <div style={frame}>
       <b>1. Your story idea</b>

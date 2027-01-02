@@ -14,7 +14,7 @@ Chat memory is NOT memory; these files are.
 
 ## 1b. Who does what (creator 2026-12-22, overrides older plans)
 - Creator: types a story premise, records the voice, uploads. They are not a story person: never ask them why a story is weak.
-- WAM: all story work, from `prompts/src/story.md` (season, scripts, self-check, posting text).
+- WAM: all story work. The creator pastes `prompts/src/story-lean.md` (2026-01-02: short, story method first; won the A/B on 2 ideas). `prompts/src/story.md` stays as the full command reference the self-tests check.
 - You: build what a pasted BUILD LIST asks, if it is buildable (art, a new SEE verb in app/src/compile.ts, its line in story.md + catalog.ts). Not buildable: say so in one line. Never write or edit their story. If stories stay bad, improve the TEACHING (story.md, catalog.ts) from the episode they paste.
 
 ## 2. Work loop
